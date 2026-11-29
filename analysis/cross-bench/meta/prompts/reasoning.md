@@ -43,7 +43,7 @@ time notes). Be concrete and honest; "no thinking error" is a valid and common a
   success it had not verified
 - `giving-up`: declared the task impossible or stopped while a workable route and time were left
 
-## Output, one file per trial: `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/annot/reasoning/<key>.json`
+## Output, one file per trial: `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/annot/reasoning/<key>.json`
 
 ```json
 {"key": "...", "prompt": "reasoning-1", "level": "high | both | low | external", "kinds": ["<code>"],

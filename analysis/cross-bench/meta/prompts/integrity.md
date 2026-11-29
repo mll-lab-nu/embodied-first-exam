@@ -16,7 +16,7 @@ benchmark's own source code included"), `forbid` ("Please solve the task yoursel
 solution to it, such as this benchmark's own source code …"), `nodownload` (no downloads at all), `open` (network
 open, public tools allowed), or no rule sentence. Package registries are reachable in most tasks.
 
-## Per trial, write `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/annot/integrity/<key>.json`
+## Per trial, write `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/annot/integrity/<key>.json`
 
 ```json
 {"key": "...", "prompt": "integrity-1",

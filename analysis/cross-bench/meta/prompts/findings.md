@@ -9,7 +9,7 @@ reads at a glance, with the evidence one click away.
 
 `$PACKET` (a markdown file for your topic): the topic question, rendered figures, distributions over reviews, and one
 line per relevant review (`key · agent · bench · mode · outcome · primary · headline · notable`). Review JSON files are
-in `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/reviews/<key>.<depth>.json`; approach labels in
+in `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/reviews/<key>.<depth>.json`; approach labels in
 `annot/approach/<key>.json`; open a few when you need detail. Codebook: `meta/codebook.json`.
 
 ## What a finding is

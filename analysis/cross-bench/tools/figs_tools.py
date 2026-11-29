@@ -1,6 +1,7 @@
 """Tool calls by group (tools/tooluse.py GROUPS): what the calls go to ({{fig:tooluse|by=agent_mode}}), when in the time
 limit ({{fig:tooltime|agent=<name>|mode=<mode>}}, {{fig:tooltime|by=agent|mode=standard}}) and whether successes and
-failures differ ({{fig:toolsucc|by=mode}}).
+failures differ ({{fig:toolsucc|by=mode}}); which ROS modules the code calls use ({{fig:ros|by=agent_mode}},
+{{fig:ros|unit=call}}) and their most used terms and libraries ({{fig:rosterms}}).
 
 Source: $XB_DATA/tooluse.csv (one row per valid trial with a raw trajectory, rsb left out; each call in one group,
 overall and per tenth of the trial's stated limit; calls after the limit count in the last tenth). Like the other
@@ -13,7 +14,10 @@ mode row of all trials fold into the grey 其他 for good, and a chart folds fur
 rows. validate_palette.js on the seven slots in stacking order: ALL PASS in both themes (light: adjacent CVD ≥ 9.4,
 normal ≥ 16.7; dark: CVD ≥ 9.0, normal ≥ 16.5; the grey is the neutral 其他 by design). The time strip shades cells
 with its own one-hue ramp --tt1…--tt5 (blue 250/350/450/550/700 light, 600/500/400/300/150 dark): --ordinal ALL PASS
-in both themes (monotone, ΔL ≥ 0.06, light end 2.11:1 / 2.15:1). Successes vs failures keep --ok / --n1."""
+in both themes (monotone, ΔL ≥ 0.06, light end 2.11:1 / 2.15:1). Successes vs failures keep --ok / --n1.
+
+ROS figures: $XB_DATA/tooluse_ros.csv and tooluse_ros_terms.csv (tools/tooluse_ros.py: the code calls of each trial whose
+raw log it parsed, by the ten ROS modules; term rules, not a judgement). The heat table uses the shared --q ramp."""
 from __future__ import annotations
 import math
 import statistics as S
@@ -24,9 +28,11 @@ import palette as PL
 import queries as Q
 from common import read_csv
 from tooluse import GROUPS, NBIN
+from tooluse_ros import MODULES, TERMS
 
 EXCLUDE = ("rsb", "ese")
-NAMES = {"tooluse": "工具调用的构成（按用途）", "tooltime": "各段时间里的工具调用", "toolsucc": "成功和失败的工具调用构成"}
+NAMES = {"tooluse": "工具调用的构成（按用途）", "tooltime": "各段时间里的工具调用", "toolsucc": "成功和失败的工具调用构成",
+         "ros": "代码调用用到的 ROS 功能模块", "rosterms": "各功能模块里最常用的名词和库"}
 FOLD = 0.02                          # a group under 2 % of the calls in every row of a chart folds into 其他
 MIN_AGENT = 10                       # toolsucc: an agent enters the same-agent difference with >= 10 successes and >= 10 failures
 OTHER = "_other"
@@ -385,6 +391,74 @@ def fig_toolsucc(ctx, by="mode", **kv):
 
 # ------------------------------------------------------------------------------------------------------- page CSS
 
+# ------------------------------------------------------------------------------------- 4. ROS modules of the code calls
+
+ROS_SCOPE = ("只算运行代码的调用（跑 Python、调机器人接口）：调用本身的代码，加上它运行的、本 trial 自己写的 .py 文件；"
+             "一次调用可归多类，也可一类不归")
+ROS_WHO = "按代码里的名词规则归类（tools/tooluse_ros.py），不是分析认定"
+ROS_DEF = {m: "、".join(dict.fromkeys(t for mm, t, _ in TERMS if mm == m)) for m, _ in MODULES}
+ROS_KEYS = ("unit", "top")
+
+
+def ros_rows(ctx, **kv) -> list[dict]:
+    """tool_rows of the trials whose raw log tools/tooluse_ros.py parsed, each with its row as `ros`."""
+    if _cache.get("ros_ctx") is not ctx:
+        _all(ctx)                                             # (re)fills _cache for ctx first: _all clears it on a new ctx
+        _cache.update(ros_ctx=ctx, ros={r["key"]: r for r in read_csv("tooluse_ros.csv")}, ros_terms=read_csv("tooluse_ros_terms.csv"))
+    ros = _cache["ros"]
+    return [{**r, "ros": ros[r["key"]]} for r in tool_rows(ctx, **{k: v for k, v in kv.items() if k not in ROS_KEYS}) if r["key"] in ros]
+
+
+def fig_ros(ctx, by="agent_mode", unit="trial", **kv):
+    """One heat table per mode (by=agent_mode): rows are agents, columns the ten ROS modules; a cell is the trials whose
+    code calls used the module (unit=trial: k/n trials with a parsed log) or the code calls in it (unit=call)."""
+    rows, min_n = ros_rows(ctx, **kv), int(kv.get("min", 5))
+    blocks = [(t, g) for t, g in _blocks(rows, by, min_n) if g]
+    if not blocks:
+        return ""
+    calls = unit == "call"
+    cols = [(m, zh) for m, zh in MODULES]
+    html, ns = [], []
+    for i, (title, groups) in enumerate(blocks):
+        hrows = []
+        for lab, rs in groups:
+            n = sum(int(r["ros"]["code_calls"]) for r in rs) if calls else len(rs)
+            hrows.append((lab, n, {m: sum(int(r["ros"][m]) if calls else int(r["ros"][m]) > 0 for r in rs) for m, _ in cols}))
+            ns.append((lab, len(rs)))
+        last = i == len(blocks) - 1
+        html.append((f'<p class="rtitle">{C.esc(title)}</p>' if title else "")
+                    + C.heat(hrows, [(m, zh, ROS_DEF[m]) for m, zh in cols] if last else cols, unit="代码调用数" if calls else "trial 数"))
+    read = ("每格 = 用到这一类的代码调用数/这一行的代码调用总数。" if calls else
+            "每格 = 代码调用里用到这一类的 trial 数/这一行有日志的 trial 数。")
+    row = "每张表是一种模式，每行是一个 agent 在这种模式下" if by == "agent_mode" else f"每行是{FG._row(by)}" if by else "表里是"
+    note = (f"{row}{ALL_NOTE}。{ROS_SCOPE}；{ROS_WHO}。" + _few(ns) + "各 agent 跑的评测项不全相同，差别里有任务的份。"
+            "图例下列出每类的名词规则。")
+    return C.howto(read) + f'<div class="chart">{"".join(html)}<p class="note">{C.esc(note)}</p></div>'
+
+
+def fig_rosterms(ctx, top="6", **kv):
+    """Bars per ROS module, then third-party libraries: the trials whose code calls used each term (k/n trials with a
+    parsed log), the top `top` per block."""
+    rows = ros_rows(ctx, **kv)
+    if not rows:
+        return ""
+    keys, n = {r["key"] for r in rows}, len(rows)
+    used, calls = defaultdict(set), Counter()
+    for t in _cache["ros_terms"]:
+        if t["key"] in keys:
+            k = (t["module"] or "lib", t["name"])
+            used[k].add(t["key"])
+            calls[k] += int(t["calls"])
+    blocks = []
+    for m, zh in MODULES + [("lib", "第三方库")]:
+        items = sorted(((name, len(v)) for (mm, name), v in used.items() if mm == m), key=lambda x: (-x[1], x[0]))[:int(top)]
+        blocks.append((zh, [(name, k / n, C.kn(k, n), f"{zh} · {name}：{k}/{n} 个 trial，{calls[(m, name)]} 次代码调用") for name, k in items]))
+    who = kv.get("agent") or "表中各 agent 合计"
+    note = (f"{ALL_NOTE}，{who}" + (f"，{FG.MODE_NAME.get(kv['mode'], kv['mode'])} 模式" if kv.get("mode") else "") + f"。{ROS_SCOPE}；{ROS_WHO}。"
+            "第三方库 = 代码 import 的、既不是 Python 标准库也不是本 trial 自己写的模块；rcb_ 开头的是基准自带的工具。没有命中的类不画。")
+    return C.bars(blocks, note=note, read=f"每条 = 代码调用里用到这个名词的 trial 数/有日志的 trial 数；每类只列前 {int(top)} 个。")
+
+
 def css() -> str:
     """The time strip's ramp tokens (light, then the two dark-theme blocks) and the strip / pair-bar layout."""
     light, dark = "".join(f"{n}:{lo};" for n, lo, _ in TOKENS), "".join(f"{n}:{hi};" for n, _, hi in TOKENS)
@@ -412,4 +486,5 @@ def css() -> str:
 
 def figures(ctx) -> dict:
     return {"tooluse": lambda **kv: fig_tooluse(ctx, **kv), "tooltime": lambda **kv: fig_tooltime(ctx, **kv),
-            "toolsucc": lambda **kv: fig_toolsucc(ctx, **kv)}
+            "toolsucc": lambda **kv: fig_toolsucc(ctx, **kv), "ros": lambda **kv: fig_ros(ctx, **kv),
+            "rosterms": lambda **kv: fig_rosterms(ctx, **kv)}

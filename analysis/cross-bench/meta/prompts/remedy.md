@@ -33,7 +33,7 @@ Harness side:
 Task side:
 - `task-side`: grader, instruction or environment problem (not the agent's)
 
-## Output, one file per trial: `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/annot/remedy/<key>.json`
+## Output, one file per trial: `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/annot/remedy/<key>.json`
 
 ```json
 {"key": "...", "prompt": "remedy-1", "fix": "<code>", "also": ["<code>"], "who": "agent | harness | task",

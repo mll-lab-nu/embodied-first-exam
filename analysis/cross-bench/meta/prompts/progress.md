@@ -48,7 +48,7 @@ the event that could no longer help (0 when it stopped).
 stopped), `agent-stopped` (the agent stopped or gave up without a deliverable), `crash` (the session or the
 simulator broke). `t` = when it happened; `what` = one sentence.
 
-## Output, one file per trial: `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/annot/progress/<key>.json`
+## Output, one file per trial: `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/annot/progress/<key>.json`
 
 ```json
 {"key": "...", "prompt": "progress-2", "fingerprint": "<from trial.json>", "labeler": "<sonnet|opus>",

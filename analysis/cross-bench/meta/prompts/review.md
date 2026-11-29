@@ -10,7 +10,7 @@ do a task. You read prepared digests, never the raw trajectory, and write one JS
 - **deep**: `timeline.md` (everything in order: thoughts, messages, commands, outputs, writes, final code, verifier)
   plus `frames/*.jpg` if present (frames from the graded replay, which show what the robot actually did).
   Read the whole timeline. Look at the frames.
-- Codebook: `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/meta/codebook.json`. Use only its codes, or `other:<short phrase>`.
+- Codebook: `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/meta/codebook.json`. Use only its codes, or `other:<short phrase>`.
 
 ## Mode background
 
@@ -46,7 +46,7 @@ do a task. You read prepared digests, never the raw trajectory, and write one JS
 - Do not speculate about reference solutions or how the task "should" be solved beyond what the trial shows.
 - Do not edit any file other than your review JSON. Do not use the web.
 
-## Output: `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/reviews/<K>.<depth>.json`
+## Output: `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/reviews/<K>.<depth>.json`
 
 Display fields (`headline`, `summary`, `story`, `what`, `notable`, `why`, `best_progress`, `stop_reason`, `wasted`)
 are written in **Chinese** (concise; technical terms and identifiers may stay in English). Codes stay in English.
@@ -75,7 +75,7 @@ are written in **Chinese** (concise; technical terms and identifiers may stay in
 }
 ```
 
-After writing, run `python3 /data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/tools/review.py check <file>` and fix any problem it reports.
+After writing, run `python3 /data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/tools/review.py check <file>` and fix any problem it reports.
 Reply with one line per trial: `K: outcome, primary cause, case score`.
 
 ## Addendum for standard-realtime trials (round 4, 10-16)

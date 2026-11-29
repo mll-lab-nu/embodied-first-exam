@@ -13,6 +13,6 @@ Subtypes:
 - `tool-use`: a held tool or object did not make the intended contact (pushing, scooping, wiping, inserting)
 - `other`: none of the above (say what)
 
-Output one file per trial: `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/annot/grasp/<key>.json`
+Output one file per trial: `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/annot/grasp/<key>.json`
 `{"key": "...", "prompt": "grasp-1", "subtype": "<code>", "also": "<code or empty>", "why": "一句中文：发生了什么（引用分析里的时刻或事实）"}`.
 Never use the word "oracle". Reply with one line: files written and a count per subtype.

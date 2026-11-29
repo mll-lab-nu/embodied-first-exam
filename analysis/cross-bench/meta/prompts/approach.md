@@ -8,7 +8,7 @@ trials that already have a review. You read the review text, not the raw logs.
 `$BATCH`: a JSONL file, one reviewed trial per line, with `key, depth, fingerprint, agent, bench, mode, outcome,
 paradigm` (the reviewer's multi-label codes), `approach` (method summary), `story` (timeline), `decisive`, `notable`,
 `style_notes`. Vocabulary: the `approach` section of
-`/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/meta/codebook.json` (read it first).
+`/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/meta/codebook.json` (read it first).
 
 Modes: in `privileged` the agent has the simulator in its container and hands in a program (`gen.py`) or an action file
 that the grader replays from a fixed start; in `standard` / `standard-realtime` the robot is a service and the agent
@@ -48,5 +48,5 @@ Rules:
 
 ## Output
 
-Write one file per trial: `/data/pingyue/rcb-wt/xbench-analysis/analysis/cross-bench/annot/approach/<key>.json`.
+Write one file per trial: `/data/pingyue/worktrees/rcb/xbench-analysis/analysis/cross-bench/annot/approach/<key>.json`.
 Reply with one line: the number of files written and a count per `loop` value.
