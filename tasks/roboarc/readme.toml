@@ -43,6 +43,7 @@ non-commercial terms apply.
 aloha-2 = "ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie)"
 franka-robotiq-2f85 = "Franka Panda 7-DoF arm with a Robotiq 2F-85 parallel gripper (MuJoCo Menagerie)"
 franka-panda-bimanual = "Two 7-DoF Franka Panda arms, each with the Panda hand (MuJoCo Menagerie)"
+i2rt-yam-bimanual = "Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie)"
 
 # The mode texts are shared by the puzzle families and the IKEA suite; what differs is in each family's `vars`:
 #   privileged_rule  how the replay is judged (puzzles: rcb_topogym.Session.replay + privileged/grade.py strict_goal;
@@ -1104,6 +1105,13 @@ error caused by the agent's actions."""
 vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-hedgehog-in-cage-02-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the cage. The cage and the goal square are in front of the right arm. In the
+  reference the right arm takes the hedgehog ball out of the cage and carries it to the goal square, and the left arm
+  stays at its home pose.
+"""
 vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-hedgehog-in-cage-03-i01"]

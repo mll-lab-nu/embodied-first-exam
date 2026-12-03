@@ -26,7 +26,7 @@ services:
     volumes:
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
     working_dir: /tmp
-    # The frozen instance comes from the image (images/roboarc/assets.json): the entrypoint stages it next to a copy of
+    # The frozen instance comes from the image (images/roboarc/yam/instances/): the entrypoint stages it next to a copy of
     # runtime_binding.json and checks it (images/roboarc/stage_instance.py), then runs the command.
     entrypoint: ["sh", "-c", "python /opt/robotangle/stage_instance.py hedgehog-in-cage-02-i01 /tmp/robotangle-instance --binding /srv/runtime_binding.json && exec \"$$@\"", "stage"]
     command: sh /srv/run.sh
