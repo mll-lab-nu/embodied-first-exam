@@ -1,0 +1,40 @@
+{
+ "added": [
+  "topogym/config/profiles/camera_configs/yam_observation.yaml",
+  "topogym/config/profiles/env_configs/world_tabletop_yam_v1.yaml",
+  "topogym/config/profiles/robot_control_configs/yam.yaml",
+  "topogym/config/profiles/tabletop_yam.yaml",
+  "topogym/robot/yam/__init__.py",
+  "topogym/robot/yam/description.py",
+  "topogym/robot/yam/layout.py"
+ ],
+ "base": {
+  "files": 443,
+  "sha256": "c9171f7932cebdee016b7ee1e8abd9a1afba7563a32364d91dffe85b14a51565"
+ },
+ "changed": {
+  "topogym/config/scene.py": "1563aac5abaf643162d0356d2d43c647f39eab7a0cc69507d08860d684ef492a",
+  "topogym/robot/description.py": "888369f518678d11d954690ae2f4fed97a42a859a74f8bd1e7cb8ac0d396b743",
+  "topogym/simulator/config.py": "97dd9785fafec0c81ebe64a24551d98f2a640446530208e4c1f9eae0accee05a",
+  "topogym/world/mujoco/grasp.py": "4716b9b26a7aef0c50b05aef3b17bb0023b85670c15a3eb8b7a35d9c799d877d",
+  "topogym/world/mujoco/robot.py": "e4808f1d61d60fde40c9def4653b4badea995c77b73d58e9e14168741680ee50"
+ },
+ "overlay": {
+  "topogym/config/profiles/camera_configs/yam_observation.yaml": "1613a783469c00cbbe85cdbbb760758f2248d85e7b5a2cf3d64b7e9eee00a8dc",
+  "topogym/config/profiles/env_configs/world_tabletop_yam_v1.yaml": "139373c53a67214867752f68c8daf95203459ae4933642b31a0ce51dca44f97b",
+  "topogym/config/profiles/robot_control_configs/yam.yaml": "e97df510fe5644ec05d290f8ddbb20a582297d3752f12a405241fcea767a6691",
+  "topogym/config/profiles/tabletop_yam.yaml": "0e42624605678a7e4743a94f04f61e26973928dbb03c3815c3a28184797a3d91",
+  "topogym/config/scene.py": "d22a0c4b9812763c1f564b9db524a4f868f94c9230ffe35ea85fea0af4320797",
+  "topogym/robot/description.py": "48647781cbf06f24a75e80910ea78863973a7880632f00d69f4f578e96331ae1",
+  "topogym/robot/yam/__init__.py": "c6963a3bc7101bc77a891ef50d05cc25e137859c941d615fc6f6b240f0efaee7",
+  "topogym/robot/yam/description.py": "a0614a206d06d5efcdc61b18c1353648187b194b79b2709ff2f72b3c62d462d0",
+  "topogym/robot/yam/layout.py": "8185f6e603aaf568c59ce36b2208f017242aeb240eb5d2ff60d6047284d85de3",
+  "topogym/simulator/config.py": "1c1d815b64396216f7e62fe437627a19ea11e99d3571a577969f9917e87244d7",
+  "topogym/world/mujoco/grasp.py": "4a422b7c5da106516529fdd02d13294fee3b7986e279e3e6dbad5c2de71355be",
+  "topogym/world/mujoco/robot.py": "9453cb3606f527483ff61f3448ac9a5141e94ccb24cdc67d5686dab44e529279"
+ },
+ "result": {
+  "files": 450,
+  "sha256": "11930ae43fb76b45e5e5958e4f22c2fbd9db2b09d7c8d7ae9c9b1e1ff9983bf9"
+ }
+}

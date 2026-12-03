@@ -1,0 +1,137 @@
+# Dual-arm YAM rig: 848 x 480, 30 fps. cam_high / cam_low are the ALOHA rig's fixed cameras (same poses and fields
+# of view); the wrist cameras sit on the Menagerie model's D405 bodies (<side>/wrist_camera), vertical field of view
+# from the Menagerie camera intrinsics (focal 1.93 mm, sensor 3.896 mm x 2.140 mm: 58.008335 deg).
+camera_rig:
+  id: yam_observation
+  focal_m:
+  - 0.00193
+  - 0.00193
+  sensor_m:
+  - 0.003896
+  - 0.00214
+  observation_cameras:
+  - cam_high
+  - cam_low
+  - cam_left_wrist
+  - cam_right_wrist
+  preview_cameras:
+  - cam_high
+  - cam_low
+  - cam_left_wrist
+  - cam_right_wrist
+  record_fps: 30
+cameras:
+  cam_high:
+    label: "high view / cam_high"
+    res:
+    - 848
+    - 480
+    pos:
+    - -0.1356786
+    - -0.42
+    - 1.68
+    lookat:
+    - -0.1
+    - 0.0
+    - 0.97
+    up:
+    - 0.0
+    - 0.0
+    - 1.0
+    fov: 54.0
+    near: 0.01
+    far: 5.0
+  cam_low:
+    label: "low view / cam_low"
+    res:
+    - 848
+    - 480
+    pos:
+    - -0.1356786
+    - -0.62
+    - 1.12
+    lookat:
+    - -0.1
+    - 0.02
+    - 1.0
+    up:
+    - 0.0
+    - 0.0
+    - 1.0
+    fov: 56.0
+    near: 0.01
+    far: 5.0
+  cam_left_wrist:
+    label: "left wrist view / cam_left_wrist"
+    res:
+    - 848
+    - 480
+    pos:
+    - -0.6
+    - 0.3
+    - 1.25
+    lookat:
+    - -0.1
+    - 0.0
+    - 0.95
+    up:
+    - 0.0
+    - 0.0
+    - 1.0
+    fov: 58.008335
+    near: 0.01
+    far: 3.0
+    attach:
+      enabled: true
+      entity: robot
+      link: left/wrist_camera
+      # The Menagerie wrist_camera body is the D405's optical frame: +z along the view axis, +y down.
+      offset_pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      offset_lookat:
+      - 0.0
+      - 0.0
+      - 1.0
+      offset_up:
+      - 0.0
+      - -1.0
+      - 0.0
+  cam_right_wrist:
+    label: "right wrist view / cam_right_wrist"
+    res:
+    - 848
+    - 480
+    pos:
+    - -0.6
+    - -0.3
+    - 1.25
+    lookat:
+    - -0.1
+    - 0.0
+    - 0.95
+    up:
+    - 0.0
+    - 0.0
+    - 1.0
+    fov: 58.008335
+    near: 0.01
+    far: 3.0
+    attach:
+      enabled: true
+      entity: robot
+      link: right/wrist_camera
+      # The Menagerie wrist_camera body is the D405's optical frame: +z along the view axis, +y down.
+      offset_pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      offset_lookat:
+      - 0.0
+      - 0.0
+      - 1.0
+      offset_up:
+      - 0.0
+      - -1.0
+      - 0.0

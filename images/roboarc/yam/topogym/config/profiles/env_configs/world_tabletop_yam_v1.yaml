@@ -1,0 +1,21 @@
+defaults:
+  - world_tabletop_v1
+  - /camera_configs@_here_: yam_observation
+  - _self_
+
+preset:
+  id: topogym_tabletop_yam_v1
+  version: 1.0
+  source: mujoco_menagerie/i2rt_yam@526cc497b73413ecd990200b926be9357c6e6b26
+robot_mount:
+  name: yam
+  mobility: fixed
+  # The mount frame of robots/i2rt_yam/yam_bimanual.xml: origin midway between the two bases on the mounting plane
+  # (= the table top), arms reaching along +x. Default: the base line 0.40 m behind the task origin, yaw 0.
+  # topogym/robot/yam/layout.py MOUNTS replaces x, y and yaw per task (and turns the footprint with the yaw).
+  pos: [-0.40, 0.0, 0.9196429]
+  euler: [0.0, 0.0, 0.0]
+  # Both base housings (0.07 m x 0.20 m each, centres at y = +-0.305) with 5 mm around, in the mount frame.
+  footprint_min: [-0.040, -0.410]
+  footprint_max: [0.040, 0.410]
+  edge_margin: 0.01

@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Generate yam_bimanual.xml from MuJoCo Menagerie's i2rt_yam/yam_linear_4310.xml (unchanged upstream file).
+
+    python make_bimanual.py            # write yam_bimanual.xml next to this script
+    python make_bimanual.py --check    # also compile both files with mujoco and compare every body / geom / site pose
+
+What changes relative to the upstream single arm (nothing else does):
+  * every <frame> is dissolved: its pose is composed (float64) into the pos / quat of the elements it wraps, so the
+    finger and pad bodies are direct children of link_6 / the finger body (TopoGym's SceneBuilder.add_robot walks only
+    direct child <body> elements);
+  * two copies of the arm, element names prefixed "left/" and "right/" (bodies, joints, named geoms, sites, cameras,
+    contact excludes, the finger joint equality). Default classes, materials and meshes are shared;
+  * the two bases stand at y = +BASE_Y (left) and y = -BASE_Y (right), yaw BASE_YAW_DEG, so that at the home-like pose
+    q = (0, 1.047, 1.047, 0, 0, 0) each hand is at +x of its own base. The Menagerie base origin is BASE_Z above the
+    underside of the base housing (its visual mesh reaches z = -0.010), so the bases are lifted by BASE_Z: the mount
+    plane z = 0 of this file is the surface the housings stand on;
+  * no <actuator>, <keyframe>, <option>, <visual>: TopoGym's scene builder makes one PD actuator per controlled joint
+    from the robot description and sets the solver options itself.
+Numbers are written with 17 significant digits; the output is a pure function of the input file (same bytes every run).
+"""
+from __future__ import annotations
+
+import copy
+import sys
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE / "yam_linear_4310.xml"
+TARGET = HERE / "yam_bimanual.xml"
+BASE_Y = 0.305          # half the distance between the two base centres (m); YAMLab station spacing 0.61 m
+BASE_Z = 0.010          # Menagerie base origin above the underside of the base housing (m)
+BASE_YAW_DEG = 0.0      # the Menagerie arm already reaches along +x of its base frame (checked by --check)
+SIDES = (("left", +BASE_Y), ("right", -BASE_Y))
+NAMED = ("body", "joint", "geom", "site", "camera")
+
+
+def fmt(values) -> str:
+    return " ".join(format(float(v), ".17g") for v in values)
+
+
+def quat(node) -> np.ndarray:
+    q = np.array([float(v) for v in node.get("quat", "1 0 0 0").split()])
+    return q / np.linalg.norm(q)
+
+
+def pos(node) -> np.ndarray:
+    return np.array([float(v) for v in node.get("pos", "0 0 0").split()])
+
+
+def qmul(a, b) -> np.ndarray:
+    w1, x1, y1, z1 = a
+    w2, x2, y2, z2 = b
+    return np.array([w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+                     w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2])
+
+
+def qrot(q, v) -> np.ndarray:
+    w, x, y, z = q
+    R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                  [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                  [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+    return R @ v
+
+
+def dissolve_frames(body) -> None:
+    """Replace every <frame> under `body` (recursively) by its children, with the frame pose composed into theirs."""
+    def expand(children, fp, fq):
+        out = []
+        for node in children:
+            if node.tag == "frame":
+                for bad in ("euler", "axisangle", "xyaxes", "zaxis", "childclass"):
+                    if node.get(bad) is not None:
+                        raise ValueError(f"frame attribute {bad} is not handled")
+                out += expand(list(node), fp + qrot(fq, pos(node)), qmul(fq, quat(node)))
+                continue
+            if node.tag in ("geom", "body", "site", "camera") and (np.any(fp) or not np.allclose(fq, [1, 0, 0, 0])):
+                for bad in ("euler", "axisangle", "xyaxes", "zaxis", "fromto"):
+                    if node.get(bad) is not None:
+                        raise ValueError(f"{node.tag} attribute {bad} inside a frame is not handled")
+                node.set("pos", fmt(fp + qrot(fq, pos(node))))
+                node.set("quat", fmt(qmul(fq, quat(node))))
+            elif node.tag in ("inertial", "joint") and (np.any(fp) or not np.allclose(fq, [1, 0, 0, 0])):
+                raise ValueError(f"{node.tag} inside a frame is not handled")
+            if node.tag == "body":
+                dissolve_frames(node)
+            out.append(node)
+        return out
+
+    children = expand(list(body), np.zeros(3), np.array([1., 0., 0., 0.]))
+    for node in list(body):
+        body.remove(node)
+    body.extend(children)
+
+
+def prefixed(tree, side: str):
+    tree = copy.deepcopy(tree)
+    for node in tree.iter():
+        if node.tag in NAMED and node.get("name") is not None:
+            node.set("name", f"{side}/{node.get('name')}")
+        for key in ("body1", "body2", "joint1", "joint2"):
+            if node.tag in ("exclude", "joint") and node.get(key) is not None:
+                node.set(key, f"{side}/{node.get(key)}")
+    return tree
+
+
+def build() -> str:
+    src = ET.parse(SOURCE).getroot()
+    arm = src.find("worldbody/body")
+    if len(src.findall("worldbody/body")) != 1 or len(list(src.find("worldbody"))) != 1:
+        raise ValueError("expected one root body in the source worldbody")
+    dissolve_frames(arm)
+    if arm.find(".//frame") is not None:
+        raise AssertionError("a frame survived")
+    root = ET.Element("mujoco", model="yam_bimanual")
+    root.append(ET.Comment(" Generated by make_bimanual.py from yam_linear_4310.xml (MuJoCo Menagerie i2rt_yam, MIT). Do not edit. "))
+    ET.SubElement(root, "compiler", angle="radian", meshdir="assets")
+    root.append(copy.deepcopy(src.find("default")))
+    asset = copy.deepcopy(src.find("asset"))
+    for mesh in asset.findall("mesh"):
+        mesh.set("name", Path(mesh.get("file")).stem)     # MuJoCo's own default name, written out
+    root.append(asset)
+    world = ET.SubElement(root, "worldbody")
+    contact = ET.SubElement(root, "contact")
+    equality = ET.SubElement(root, "equality")
+    yaw = np.deg2rad(BASE_YAW_DEG)
+    for side, y in SIDES:
+        base = prefixed(arm, side)
+        base.set("pos", fmt([0., y, BASE_Z]))
+        base.set("quat", fmt([np.cos(yaw / 2), 0., 0., np.sin(yaw / 2)]))
+        world.append(base)
+        contact.extend(list(prefixed(src.find("contact"), side)))
+        equality.extend(list(prefixed(src.find("equality"), side)))
+    ET.indent(root, space="  ")
+    return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
+
+
+def check(text: str) -> None:
+    """Both arms of the generated file against the upstream file, compiled by MuJoCo, at 25 random joint vectors."""
+    import mujoco
+    a = mujoco.MjModel.from_xml_path(str(SOURCE))
+    b = mujoco.MjModel.from_xml_string(text, {**{f"assets/{p.name}": p.read_bytes() for p in (HERE / "assets").glob("*.stl")},
+                                              **{f"assets/linear_4310/{p.name}": p.read_bytes()
+                                                 for p in (HERE / "assets/linear_4310").glob("*.stl")}})
+    da, db = mujoco.MjData(a), mujoco.MjData(b)
+    assert b.nq == 2 * a.nq and b.nbody == 2 * (a.nbody - 1) + 1 and b.ngeom == 2 * a.ngeom, (b.nq, b.nbody, b.ngeom)
+    rng = np.random.default_rng(0)
+    worst = dict(body_pos=0., body_rot=0., geom_pos=0., geom_rot=0., site_pos=0.)
+    obj = mujoco.mjtObj
+    yaw = np.deg2rad(BASE_YAW_DEG)
+    Rz = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
+    for trial in range(25):
+        q = a.jnt_range[:, 0] + rng.random(a.njnt) * (a.jnt_range[:, 1] - a.jnt_range[:, 0])
+        if trial == 0:
+            q = np.array([0, 1.047, 1.047, 0, 0, 0, 0, 0.])
+        da.qpos[:] = q
+        mujoco.mj_forward(a, da)
+        for k, (side, y) in enumerate(SIDES):
+            db.qpos[:] = 0
+            for j in range(a.njnt):
+                name = mujoco.mj_id2name(a, obj.mjOBJ_JOINT, j)
+                db.qpos[b.jnt_qposadr[mujoco.mj_name2id(b, obj.mjOBJ_JOINT, f"{side}/{name}")]] = q[a.jnt_qposadr[j]]
+            mujoco.mj_forward(b, db)
+            off = np.array([0., y, BASE_Z])
+            for i in range(1, a.nbody):
+                j = mujoco.mj_name2id(b, obj.mjOBJ_BODY, f"{side}/{mujoco.mj_id2name(a, obj.mjOBJ_BODY, i)}")
+                worst["body_pos"] = max(worst["body_pos"], np.abs(Rz @ da.xpos[i] + off - db.xpos[j]).max())
+                worst["body_rot"] = max(worst["body_rot"], np.abs(Rz @ da.xmat[i].reshape(3, 3) - db.xmat[j].reshape(3, 3)).max())
+                assert abs(a.body_mass[i] - b.body_mass[j]) < 1e-15
+            ga = [g for g in range(a.ngeom)]
+            gb = [g for g in range(b.ngeom) if mujoco.mj_id2name(b, obj.mjOBJ_BODY, b.geom_bodyid[g]).startswith(side + "/")]
+            assert len(ga) == len(gb)
+            for g, h in zip(ga, gb):       # same order: the frames are dissolved in place
+                assert a.geom_type[g] == b.geom_type[h] and np.array_equal(a.geom_size[g], b.geom_size[h])
+                assert a.geom_contype[g] == b.geom_contype[h] and a.geom_condim[g] == b.geom_condim[h]
+                worst["geom_pos"] = max(worst["geom_pos"], np.abs(Rz @ da.geom_xpos[g] + off - db.geom_xpos[h]).max())
+                worst["geom_rot"] = max(worst["geom_rot"], np.abs(Rz @ da.geom_xmat[g].reshape(3, 3) - db.geom_xmat[h].reshape(3, 3)).max())
+            for s in range(a.nsite):
+                t = mujoco.mj_name2id(b, obj.mjOBJ_SITE, f"{side}/{mujoco.mj_id2name(a, obj.mjOBJ_SITE, s)}")
+                worst["site_pos"] = max(worst["site_pos"], np.abs(Rz @ da.site_xpos[s] + off - db.site_xpos[t]).max())
+            if trial == 0:
+                g0 = gb[0]; mid = b.geom_dataid[g0]; v = b.mesh_vert[b.mesh_vertadr[mid]:b.mesh_vertadr[mid] + b.mesh_vertnum[mid]]
+                low = (v @ db.geom_xmat[g0].reshape(3, 3).T + db.geom_xpos[g0])[:, 2].min()
+                print(f"{side}: underside of the base housing at z = {low:.6f} (mount plane 0)")
+                assert abs(low) < 1e-4
+                hand = db.xpos[mujoco.mj_name2id(b, obj.mjOBJ_BODY, f"{side}/link_6")] - off
+                print(f"{side}: link_6 relative to its base at q=(0,1.047,1.047,0,0,0): {np.round(hand, 5).tolist()}")
+                assert hand[0] > 0.1 and abs(hand[1]) < 0.02, "the hand is not at +x of its base"
+    print("max differences vs upstream (m / matrix entries):", {k: float(f"{v:.3g}") for k, v in worst.items()})
+    assert max(worst.values()) < 1e-12
+    assert b.neq == 2 and b.nexclude == 2 * a.nexclude
+    assert np.allclose(np.tile(a.dof_armature, 2), b.dof_armature) and np.allclose(np.tile(a.jnt_range, (2, 1)), b.jnt_range)
+    print("check passed: nq", b.nq, "bodies", b.nbody, "geoms", b.ngeom, "excludes", b.nexclude, "equalities", b.neq)
+
+
+if __name__ == "__main__":
+    text = build()
+    TARGET.write_text(text)
+    print(f"wrote {TARGET} ({len(text)} bytes)")
+    if "--check" in sys.argv[1:]:
+        check(text)
