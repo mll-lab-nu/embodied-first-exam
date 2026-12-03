@@ -301,8 +301,10 @@ class PandaDynamicEnv(BaseEnv):
         for i, (x, y) in enumerate(((-0.45, -0.39), (-0.45, 0.39), (0.60, -0.39), (0.60, 0.39))):
             if self.TABLE:
                 box(self.scene, f"table_leg_{i}", [0.022, 0.022, 0.2375], [x, y, -0.2875], static=True, color=[0.26, 0.29, 0.31, 1])
+        # Each arm base stands on a pedestal from the floor (top at z = -0.525) up to the base's own height.
         for i, setup in enumerate(self.arm_setups):
-            box(self.scene, f"robot_pedestal_{i}", [0.10, 0.10, 0.2625], [setup.base[0], setup.base[1], -0.2625], static=True, color=[0.31, 0.34, 0.36, 1])
+            half = (setup.base[2] + 0.525) / 2
+            box(self.scene, f"robot_pedestal_{i}", [0.10, 0.10, half], [setup.base[0], setup.base[1], setup.base[2] - half], static=True, color=[0.31, 0.34, 0.36, 1])
         self.tool, self.tool_body = self.primary.tool, self.primary.tool_body
         self.build_task()
         for arm in self.arms.values():
