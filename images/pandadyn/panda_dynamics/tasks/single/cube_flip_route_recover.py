@@ -18,11 +18,17 @@ from panda_dynamics.robots.arm import ArmSetup
 # (z 0.140 -> 0.138): with the higher chute friction the cube's front-bottom edge
 # caught on the coplanar chute start edge while being pushed (measured stop at
 # x=0.138 and a joint-7 jolt).
-CHUTE_START = np.array([0.16, 0.0, 0.138])
+# YAM port: the whole fixture set (launch surface, cube, chute, pocket) is
+# 0.025 m lower so the pocket's 5 mm floor rests on the table top and the
+# YAM, whose wrist reaches only ~0.20 m high with the tool vertical, can work
+# above the launch surface. The x/y layout and the chute slope are unchanged.
+Z_SHIFT = -0.025
+LAUNCH_TOP = 0.14 + Z_SHIFT
+CHUTE_START = np.array([0.16, 0.0, 0.138 + Z_SHIFT])
 # v5 (option A): low end moved 2 cm toward the arm (x 0.38 -> 0.36): the blade
 # reaches x <= 0.356-0.37 here, and the cube must be pushed fully past the chute
 # end (centre >= end + 0.022) to lie flat on the pocket floor.
-CHUTE_END = np.array([0.36, 0.0, 0.035])
+CHUTE_END = np.array([0.36, 0.0, 0.035 + Z_SHIFT])
 _run = CHUTE_END - CHUTE_START
 # Upward unit normal of the chute's sliding surface (27.25 deg slope).
 CHUTE_NORMAL = np.array([-_run[2], 0.0, _run[0]]) / np.linalg.norm(_run)
@@ -31,7 +37,12 @@ CHUTE_DOWN = _run / np.linalg.norm(_run)
 # v6: arm base 0.15 m closer (x -0.55 -> -0.40): at -0.55 the chute's low end is
 # at the edge of the side-mounted blade's workspace (~0.2 m/s there); from -0.40
 # the blade can race ahead of the sliding cube (measured peak 0.40-0.44 m/s).
-ARM_BASE = (-0.40, 0.0, 0.0)
+# YAM port: the YAM (TCP reach ~0.50 m low, ~0.36 m at the push height) can
+# not cover launch surface + chute end from behind the scene; it stands on the
+# table beside the route (+y side, away from the overview camera), facing it,
+# so the whole 0.42 m route is a chord 0.2 m from its base.
+ARM_BASE = (-0.08, 0.33, 0.0)
+ARM_YAW = -np.pi / 2
 # Pocket at the chute's low end: floor flush with the chute end, open toward it.
 POCKET_CENTER = np.array([0.41, 0.0])  # floor flush with the (moved) chute end
 POCKET_FLOOR_Z = float(CHUTE_END[2])
@@ -48,8 +59,10 @@ class CubeFlipRouteRecover(PandaDynamicEnv):
     NAMESPACE = "PandaMultiStage"
     TOOL = "pusher"
     MOUNT = (0.12, 0.13, 0.04)
-    TOOL_START = (-0.05, -0.08, 0.179)
-    ARM_SETUPS = (ArmSetup(TOOL, TOOL_START, base=ARM_BASE, mount=MOUNT),)
+    TOOL_START = (-0.03, 0.0, 0.16)
+    ARM_SETUPS = (
+        ArmSetup(TOOL, TOOL_START, base=ARM_BASE, yaw=ARM_YAW, mount=MOUNT),
+    )
     PHASES = (
         "momentum_face_flip",
         "oriented_chute_entry",
@@ -68,7 +81,7 @@ class CubeFlipRouteRecover(PandaDynamicEnv):
             self.scene,
             "cube",
             [h] * 3,
-            [0.035, 0, 0.14 + h],
+            [0.035, 0, LAUNCH_TOP + h],
             mass=self.params["object_mass"],
             mu=0.65,
             restitution=0.3,
@@ -77,7 +90,7 @@ class CubeFlipRouteRecover(PandaDynamicEnv):
             self.scene,
             "launch_surface",
             [0.14, 0.09, 0.02],
-            [0.02, 0, 0.12],
+            [0.02, 0, LAUNCH_TOP - 0.02],
             static=True,
             mu=0.65,
         )
@@ -111,7 +124,7 @@ class CubeFlipRouteRecover(PandaDynamicEnv):
             [
                 0.035 + self.rng.uniform(-jx, jx),
                 self.rng.uniform(-jy, jy),
-                0.14 + self.params["cube_half"] + 0.0005,
+                LAUNCH_TOP + self.params["cube_half"] + 0.0005,
             ],
         )
         self.events.flags.update(

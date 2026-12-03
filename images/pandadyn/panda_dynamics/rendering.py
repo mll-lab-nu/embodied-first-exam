@@ -46,7 +46,7 @@ def annotate(image, env):
     cv2.rectangle(image, (0, 0), (image.shape[1], band), (29, 33, 35), -1)
     lines = [
         f"{env.TASK} | {env.difficulty} seed={env.seed_value} | t={env.time:.3f}s | {env.phase_name}",
-        f"{len(env.arms)} Panda | valid={env.events.valid} accepted={env.events.physical_success and env.events.valid and not env.events.failure_reason} | {env.physics_hz} Hz | 1x | roles: {', '.join(env.arm_role_labels.values())}",
+        f"{len(env.arms)} YAM | valid={env.events.valid} accepted={env.events.physical_success and env.events.valid and not env.events.failure_reason} | {env.physics_hz} Hz | 1x | roles: {', '.join(env.arm_role_labels.values())}",
     ]
     for i, line in enumerate(lines):
         cv2.putText(

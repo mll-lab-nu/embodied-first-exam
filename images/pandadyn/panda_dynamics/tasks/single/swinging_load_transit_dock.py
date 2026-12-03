@@ -5,6 +5,7 @@ from panda_dynamics.base_env import PandaDynamicEnv
 from panda_dynamics.props.primitives import box, container, position, body
 from panda_dynamics.props.free_mechanisms import hanging_carrier
 from panda_dynamics.tasks.predicates import bilateral_grip, supported
+from panda_dynamics.robots.arm import ArmSetup
 
 
 class SwingingLoadTransitDock(PandaDynamicEnv):
@@ -12,6 +13,12 @@ class SwingingLoadTransitDock(PandaDynamicEnv):
     NAMESPACE = "PandaMultiStage"
     TOOL = None
     TOOL_START = (-0.03, -0.14, 0.36)
+    # YAM: with the TCP pointing straight down (the handle is held from
+    # above) the wrist-pitch limit caps the reach at ~0.2 m above the base, so
+    # the arm stands on a 0.28 m riser clamped to the table, 0.30 m behind the
+    # scene centre. Every carrier pose of the task (z 0.20 .. 0.38 m) is then
+    # well inside the TCP-down workspace.
+    ARM_SETUPS = (ArmSetup(None, TOOL_START, base=(-0.30, 0.0, 0.28)),)
     ALLOW_FINGER_CONTACTS = True
     ALLOWED_FINGER_FIXTURES = ("carrier",)
     PHASES = (

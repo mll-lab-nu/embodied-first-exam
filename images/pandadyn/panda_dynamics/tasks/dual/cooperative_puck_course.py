@@ -22,12 +22,17 @@ class CooperativePuckCourse(PandaDynamicEnv):
         ("striker", "preparing_receiver"),
         ("cleared_partner", "goal_striker"),
     )
+    # YAM layout: the bases stand on the table top, facing each other across the
+    # post row, 0.45 m / 0.53 m from it. With the TCP pointing down at paddle
+    # height the YAM reaches ~0.48 m (joint4 limit), so the Panda bases at
+    # (-0.55, -0.22) / (0.74, 0.22) could not cover the course; here every
+    # paddle pose the course needs lies 0.2-0.42 m from its base.
     ARM_SETUPS = (
-        ArmSetup("paddle", (-0.05, -0.18, 0.048), base=(-0.55, -0.22, 0)),
+        ArmSetup("paddle", (-0.075, -0.13, 0.037), base=(-0.45, 0.02, 0)),
         ArmSetup(
             "paddle",
-            (0.28, 0.12, 0.048),
-            base=(0.74, 0.22, 0),
+            (0.33, 0.07, 0.06),
+            base=(0.65, 0.10, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
         ),

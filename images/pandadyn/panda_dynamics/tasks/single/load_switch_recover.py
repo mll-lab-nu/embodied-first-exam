@@ -2,6 +2,7 @@ from ruckig import Synchronization
 import numpy as np
 import sapien
 from panda_dynamics.base_env import PandaDynamicEnv
+from panda_dynamics.robots.arm import ArmSetup
 from panda_dynamics.props.primitives import (
     box,
     container,
@@ -40,6 +41,13 @@ class LoadSwitchRecover(PandaDynamicEnv):
     NAMESPACE = "PandaMultiStage"
     TOOL = None
     TOOL_START = (-0.13, -0.13, 0.20)
+    # YAM base clamped on the table top beside the belt's downstream end (14 mm clear of
+    # the belt tray). With the TCP pointing down the YAM covers r = 0.18-0.34 m at
+    # z = 0.215 and r <= 0.44 m at z = 0.14 from here: belt pick + lift, the cart lane,
+    # the switch handle arc and the -x branch recovery fall inside that envelope (the
+    # +x branch recovery, r ~ 0.43 m, is at its rim).
+    ARM_BASE = (-0.29, 0.06, 0.0)
+    ARM_SETUPS = (ArmSetup(None, TOOL_START, base=ARM_BASE),)
     ALLOW_FINGER_CONTACTS = True
     ALLOWED_FINGER_FIXTURES = ("switch",)
     PHASES = (

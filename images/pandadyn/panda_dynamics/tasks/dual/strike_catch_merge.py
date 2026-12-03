@@ -19,17 +19,27 @@ class StrikeCatchMerge(PandaDynamicEnv):
         ("cleared_striker", "two_ball_catcher"),
         ("cleared_partner", "deliverer"),
     )
+    # YAM layout: both arms stand on the table top (clamped bases). The YAM reaches ~0.6 m and cannot reach over
+    # the lane rig from behind it (where the Panda's left base stood, x = -0.55), so the paddle arm stands at the
+    # front edge of the table beside the lane exits, and the cup arm faces the lanes from +x (Panda: x = 0.74).
+    # The lane rig is 0.06 m lower than the Panda scene.
     ARM_SETUPS = (
         ArmSetup(
             "paddle",
-            (0.10, -0.21, 0.22),
-            base=(-0.55, -0.22, 0),
-            mount=(0.12, -0.14, 0.04),
+            (0.14, -0.17, 0.20),
+            base=(0.05, -0.42, 0),
+            yaw=np.pi / 3,
+            # The paddle hangs below its handle: the 0.14 m bar rises from the paddle's upper edge to the hand, so
+            # the TCP stays ~0.14 m above the paddle, clear of the lanes' exits and of the cup below.
+            mount=(0.12, 0.14, 0.04),
+            # Paddle face normal yawed 34 deg (as on the Panda) and the paddle rolled 60 deg about that normal,
+            # which keeps the YAM's wrist well inside its joint ranges at both strike points.
+            quaternion=(0.8282, 0.4782, 0.1462, 0.2532),
         ),
         ArmSetup(
             "cup",
-            (0.19, 0.17, 0.18),
-            base=(0.74, 0.22, 0),
+            (0.27, -0.12, 0.05),
+            base=(0.46, 0.08, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
         ),
@@ -48,25 +58,23 @@ class StrikeCatchMerge(PandaDynamicEnv):
     )
 
     LANE_X = (-0.22, 0.06)
-    LANE_START_Z = 0.37
-    NOMINAL_LANE_END_Z = 0.28
+    LANE_START_Z = 0.31
+    NOMINAL_LANE_END_Z = 0.22
+    BALL_RADIUS = 0.016
 
     def lane_heights(self, end_z):
-        """Gate origin and resting ball centre heights on a lane whose lower
-        (exit) end is at end_z (upper end fixed). Expressed as offsets from
-        the nominal 0.28 m lane, so nominal heights stay exactly 0.358/0.377 m."""
+        """Gate origin and resting ball centre heights on a lane whose lower (exit) end is at end_z (upper end
+        fixed): the gate origin sits 7.3 mm above the lane floor at x = -0.16 (as in the original rig) and the ball
+        rests on the floor against the closed gate at x = -0.19."""
 
-        def floor(z, x):
+        def floor(x):
             x0, x1 = self.LANE_X
-            return self.LANE_START_Z + (z - self.LANE_START_Z) * (x - x0) / (x1 - x0)
+            return self.LANE_START_Z + (end_z - self.LANE_START_Z) * (x - x0) / (x1 - x0)
 
-        def centre(z, x):
-            slope = np.arctan2(self.LANE_START_Z - z, self.LANE_X[1] - self.LANE_X[0])
-            return floor(z, x - 0.016 * np.sin(slope)) + 0.016 * np.cos(slope)
-
-        nominal = self.NOMINAL_LANE_END_Z
-        gate = 0.358 + (floor(end_z, -0.16) - floor(nominal, -0.16))
-        ball_z = 0.377 + (centre(end_z, -0.19) - centre(nominal, -0.19))
+        slope = np.arctan2(self.LANE_START_Z - end_z, self.LANE_X[1] - self.LANE_X[0])
+        r = self.BALL_RADIUS
+        gate = floor(-0.16) + 0.0073
+        ball_z = floor(-0.19 - r * np.sin(slope)) + r * np.cos(slope)
         return gate, ball_z
 
     def build_task(self):
@@ -77,10 +85,11 @@ class StrikeCatchMerge(PandaDynamicEnv):
         self.lane_end = [self.params["lane_end_z"] + float(r) for r in drop]
         for i, y in enumerate((-0.09, 0.09)):
             name = f"ball{i + 1}"
-            # v6: ball mass now comes from the config (object_mass 0.025 kg, the
-            # value hard-coded here before); radius 0.016 m and restitution 0.1
-            # stay fixed in code (config "radius" is read only by cup_catch).
-            self.objects[name] = ball(self.scene, name, 0.016, self.params["object_mass"], 0.1)
+            # Ball mass comes from the config (object_mass 0.012 kg: a 32 mm hollow
+            # plastic ball; a 25 g ball's impact kicked the YAM's paddle wrist past
+            # the 25 rad/s^2 TCP angular-acceleration limit); radius 0.016 m and
+            # restitution 0.1 stay fixed in code (config "radius" is read only by cup_catch).
+            self.objects[name] = ball(self.scene, name, self.BALL_RADIUS, self.params["object_mass"], 0.1)
             gravity_channel(
                 self.scene,
                 f"lane{i}",
@@ -96,10 +105,11 @@ class StrikeCatchMerge(PandaDynamicEnv):
         # Interior half-widths equal the 0.08 m containment half used by the
         # delivery predicate below (was 0.09 m in x, so a ball resting against
         # either x wall at |local x| = 0.074 m failed the 0.0728 m check).
+        # The basin stands on the table top (its 5 mm floor rests on z = 0) instead of floating at z = 0.08.
         self.basin = container(
             self.scene,
             "basin",
-            [0.20, 0.32, 0.08],
+            [0.30, 0.24, 0.005],
             half=(0.08, 0.08),
             height=0.075,
             static=True,
@@ -119,7 +129,7 @@ class StrikeCatchMerge(PandaDynamicEnv):
             float(self.rng.uniform(-jitter, jitter)) if jitter > 0 else 0.0
         )
         self.events.flags["release_times"] = [first, second]
-        self.events.flags.update(right_catch_position=None, target=[0.22, 0.02, 0.18])
+        self.events.flags.update(right_catch_position=None, target=[0.22, 0.02, 0.12])
 
     def before_physics(self):
         for i, t in enumerate(self.events.flags["release_times"]):

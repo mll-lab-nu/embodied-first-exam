@@ -82,13 +82,18 @@ class ImpactReleaseRelay(PandaDynamicEnv):
     REFERENCE_ACCELERATION = .55
     REFERENCE_JERK = .03
     WRIST_DAMPING = (5.0, 2.0, 0.8)
-    # Layout B: the chute (y=-0.06) and the latch sit near the robot; the cue
-    # deck runs beside the chute on +y; the strike station, the chute exit,
-    # the interception area, the passage and the zone are all within ~0.3 m.
+    # YAM layout: the arm stands on the table at the chute exit's -y side,
+    # within reach of the strike station, the interception area and the zone.
+    # With the paddle hanging below a vertical TCP the YAM's wrist-pitch limit
+    # allows a TCP at most ~0.20 m above its base at ~0.38 m out, so the chute,
+    # the latch and the cue deck are 0.07 m lower than in the Panda scene (the
+    # chute ends 12 mm above the table, its slope 17 instead of 25 deg).
     CHUTE_Y = -0.06
-    CHUTE_TOP = (-0.30, CHUTE_Y, 0.205)
-    CHUTE_END = (0.05, CHUTE_Y, 0.045)
-    LATCH_PIVOT = (-0.185, 0.0, 0.170)
+    CHUTE_TOP = (-0.30, CHUTE_Y, 0.120)
+    CHUTE_END = (0.05, CHUTE_Y, 0.012)
+    # Pivot one ball radius above the chute floor below it, as in the original
+    # (the deck and the cue follow the pivot height as before).
+    LATCH_PIVOT = (-0.185, 0.0, 0.120 - 0.115 * 0.108 / 0.35 + 0.0176)
     LATCH_LENGTH = 0.125
     LATCH_TAIL = 0.13
     LATCH_TAIL_HALF = (0.003, 0.012)
@@ -101,15 +106,22 @@ class ImpactReleaseRelay(PandaDynamicEnv):
     CUE_Y = 0.15
     STRIKE_X = 0.10  # reference station the cue reaches after `preview` s
     # Passage: the original two 0.13 m walls, 0.09 m clear, turned so their
-    # axis follows the redirected payload (-y, 33 deg toward +x).
-    PASSAGE_ENTRY = (0.285, -0.163)
-    PASSAGE_YAW = 0.583
+    # axis follows the redirected payload (-y, 20 deg toward +x: a stationary
+    # deflector sends the ball in at ~0.25 m/s, slow enough for the YAM to turn
+    # its paddle 90 deg within the 2.5 rad/s TCP limit and reach the zone first).
+    PASSAGE_ENTRY = (0.298, -0.233)
+    PASSAGE_YAW = 0.35
     INTERCEPT_X = 0.10  # payload x beyond which a tool contact intercepts it
-    TOOL_START = (0.236, 0.266, 0.197)
-    TOOL_QUAT = (np.cos(0.35 / 2), 0, 0, np.sin(0.35 / 2))
-    MOUNT = (0.12, -0.13, 0.04)
-    # Base 0.10 m nearer than the default so the zone's stop pose is reachable.
-    ARM_SETUPS = (ArmSetup("paddle", TOOL_START, base=(-0.45, 0, 0), mount=MOUNT,
+    TOOL_START = (0.20, 0.15, 0.16)  # above the cue lane; the cue slides under
+    TOOL_QUAT = (np.cos(0.2 / 2), 0, 0, np.sin(0.2 / 2))
+    # Paddle on a 50 mm vertical post below the TCP (between the open fingers),
+    # not on the Panda's 0.18 m side arm: the ball and cue impacts then act near
+    # the joint-6 axis (no wrist jerk past the limits) and the paddle's position
+    # does not swing with its yaw.
+    MOUNT = (0.0, 0.0, 0.05)
+    # Base on the table top beside the chute exit, turned so its base plate runs
+    # along x clear of the chute and the ball's path.
+    ARM_SETUPS = (ArmSetup("paddle", TOOL_START, base=(0.05, -0.15, 0), yaw=np.pi / 2, mount=MOUNT,
                            quaternion=TOOL_QUAT, half=0.05),)
     PHASES = (
         "cue_strike",
@@ -127,7 +139,7 @@ class ImpactReleaseRelay(PandaDynamicEnv):
             self.scene,
             "cue",
             [0.02, 0.02, 0.012],
-            [0.3, self.CUE_Y, 0.1775],
+            [0.3, self.CUE_Y, self.LATCH_PIVOT[2] + 0.0075],
             mass=0.045,
             mu=0.01,
             restitution=0.45,
@@ -150,7 +162,7 @@ class ImpactReleaseRelay(PandaDynamicEnv):
                 mat=material(0.3, 0.05))
         add_box(deck, [(x1 - x0) / 2, 0.003, 0.002], [0, (y1 - y0) / 2 - 0.003, 0.012],
                 mat=material(0.3, 0.05))
-        finish(deck, "cue_lane", [(x0 + x1) / 2, (y0 + y1) / 2, 0.155], static=True)
+        finish(deck, "cue_lane", [(x0 + x1) / 2, (y0 + y1) / 2, self.LATCH_PIVOT[2] - 0.015], static=True)
         gravity_channel(
             self.scene,
             "payload_chute",
@@ -200,19 +212,24 @@ class ImpactReleaseRelay(PandaDynamicEnv):
         set_initial(
             self.objects["cue"],
             [self.STRIKE_X + v * self.params["preview"],
-             self.CUE_Y + self.rng.uniform(-0.006, 0.006), 0.1775],
+             self.CUE_Y + self.rng.uniform(-0.006, 0.006), self.LATCH_PIVOT[2] + 0.0075],
             [-v, 0, 0],
         )
         px, py, pz = self.LATCH_PIVOT
-        set_initial(self.objects["payload"], [px - 0.048, py - 0.06, 0.193])
+        set_initial(self.objects["payload"], [px - 0.048, py - 0.06, self.chute_floor(px - 0.048) + self.params["radius"] + 0.0006])
         self.fixtures["latch"].reset()
         axis, lateral = self.passage_frame()
         # Same placement as the original: 0.085 m beyond the wall ends,
         # 0.005 m off the passage centreline.
         zone = np.array(self.PASSAGE_ENTRY) + 0.215 * axis - 0.005 * lateral
         zone = [float(zone[0]), float(zone[1]), 0.018]
-        self.events.flags.update(zone=zone, target=[px, py - 0.06, 0.17])
+        self.events.flags.update(zone=zone, target=[px, py - 0.06, pz])
         self.events.emit("cue_release", 0.0, object="cue")
+
+    def chute_floor(self, x):
+        """Height of the chute floor (its top surface) at world x."""
+        (x0, _, z0), (x1, _, z1) = self.CHUTE_TOP, self.CHUTE_END
+        return z0 + (x - x0) * (z1 - z0) / (x1 - x0)
 
     def chute_direction(self):
         d = np.subtract(self.CHUTE_END, self.CHUTE_TOP)

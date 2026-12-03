@@ -28,7 +28,7 @@ def unlock_fixture(scene, name, origin):
     The bar is lowered to latch z=0.005: closed, it still sits behind the gate;
     open (q <= -0.01) it is below the plate top and no longer blocks delivery.
     Masses (0.14 kg root, 0.025 kg latch), joint, limits, spring and friction
-    are unchanged.
+    are unchanged. YAM port: the handle moved back on a stem (see below).
     """
     builder = scene.create_articulation_builder()
     root = builder.create_link_builder()
@@ -37,7 +37,13 @@ def unlock_fixture(scene, name, origin):
     add_box(root, [0.045, 0.028, 0.005], [-0.025, 0, -0.005], density=450)
     for y in (-0.034, 0.034):
         add_box(root, [0.068, 0.006, 0.025], [0, y, 0.02], density=450)
-    add_box(root, [0.008, 0.017, 0.014], [-0.083, 0, 0.025], density=450)
+    # YAM port: the handle sits 29 mm further back (x = -0.112) on a stem that
+    # continues the floor plate, and reaches down to the stem (z 0..0.039).
+    # The YAM fingertips are 56 mm wide and up to 17 mm thick and stick out
+    # 17 mm beyond the TCP: gripping the old handle (x = -0.083, 9 mm behind
+    # the side walls) put the front finger into the walls.
+    add_box(root, [0.008, 0.017, 0.0195], [-0.112, 0, 0.0195], density=450)
+    add_box(root, [0.025, 0.008, 0.005], [-0.095, 0, -0.005], density=450)
     # Square socket: 28 mm empty opening, finite 7 mm walls.
     for x, y, hx, hy in (
         (-0.022, 0, 0.008, 0.03),
@@ -86,14 +92,30 @@ from panda_dynamics.tasks.predicates import bilateral_grip, containment
 # above the chute floor plane, and the channel axis within 15 deg of the chute
 # direction (horizontal projection). Any other exit (over a side wall, the top
 # or the back) also fails as outlet_misaligned.
-CHUTE_START = np.array([0.15, 0.13, 0.205])
-CHUTE_END = np.array([0.33, 0.13, 0.08])
+#
+# YAM port: the scene is lowered and drawn in. A YAM with its TCP pointing
+# straight down reaches only tcp z <= ~0.20 m (joint4 limit), and the peg must
+# stay vertical to enter the vertical socket, so the fixture now starts at
+# z = 0.12 m on a 0.11 m post (was 0.26 m on a floating plate), the chute runs
+# from z = 0.062 to 0.045 m into a 28 mm deep basin standing on the table, and
+# the right (peg) arm stands on a 0.15 m riser block. The left arm is clamped
+# to the table top. Fixture, latch, spring, ball and all thresholds of the
+# outlet check are unchanged.
+FIXTURE_START = np.array([-0.06, -0.05, 0.12])
+CHUTE_START = np.array([0.065, 0.05, 0.062])
+CHUTE_END = np.array([0.225, 0.05, 0.045])
+BASIN_CENTER = np.array([0.27, 0.05, 0.005])
+BASIN_HEIGHT = 0.028
+DROP_Z = FIXTURE_START[2] - 0.08
 OUTLET_LOCAL = np.array([0.03, 0.0, 0.0])
 EXIT_X = 0.035
 OUTLET_LATERAL = 0.008
 OUTLET_ALONG = (0.0, 0.06)
 OUTLET_HEIGHT = 0.07
 OUTLET_HEADING_DEG = 15.0
+RIGHT_BASE = (0.36, 0.30, 0.15)
+PEG_MOUNT = (0.12, 0.0, 0.02)
+PEG_QUAT = (np.sqrt(0.5), 0.0, 0.0, -np.sqrt(0.5))
 
 
 class MovingFixtureUnlock(PandaDynamicEnv):
@@ -107,14 +129,18 @@ class MovingFixtureUnlock(PandaDynamicEnv):
         ("outlet_operator", "withdrawing_pin"),
         ("outlet_support", "cleared_pin"),
     )
+    # YAM port: left TCP starts pointing down 30 mm above the handle; the peg
+    # (tool z up, hanging 0.07 m below its frame, 0.12 m beside the TCP) starts
+    # above the place where the socket will be met.
     ARM_SETUPS = (
-        ArmSetup(None, (-0.063, 0, 0.285), base=(-0.55, -0.22, 0)),
+        ArmSetup(None, tuple(FIXTURE_START + [-0.112, 0, 0.065]), base=(-0.40, -0.02, 0)),
         ArmSetup(
             "peg",
-            (0.12, 0.15, 0.40),
-            base=(0.74, 0.22, 0),
+            (0.08, 0.13, 0.30),
+            base=RIGHT_BASE,
             yaw=np.pi,
-            quaternion=(0, 0, 0, 1),
+            mount=PEG_MOUNT,
+            quaternion=PEG_QUAT,
         ),
     )
     ALLOW_FINGER_CONTACTS = True
@@ -131,22 +157,22 @@ class MovingFixtureUnlock(PandaDynamicEnv):
 
     def build_task(self):
         self.fixtures["fixture"] = unlock_fixture(
-            self.scene, "fixture", [0.02, 0, 0.26]
+            self.scene, "fixture", FIXTURE_START.tolist()
         )
         latch = self.fixtures["fixture"]
         latch.kp, latch.kd, latch.force = 35.0, .2, .6
         latch.motion = "spring"
         latch.joint.set_drive_properties(latch.kp,latch.kd,latch.force,mode="force")
         self.objects["fixture"] = self.fixtures["fixture"].articulation.links[0]
-        # v5: the reset stand now spans the loaded fixture's centre of mass
-        # (root+latch+ball COM at local x ~ -0.003 m). The old stand ended at
-        # local x = -0.008, so the fixture tipped nose-down as soon as the hand
-        # loosened (it was only held by the grip, never by its stand).
+        # v5: the reset stand spans the loaded fixture's centre of mass
+        # (root+latch+ball COM at local x ~ -0.003 m). YAM port: the stand is a
+        # post from the table top up to the fixture's floor (top at z = F - 0.01).
+        top = FIXTURE_START[2] - 0.010
         box(
             self.scene,
             "reset_fixture_stand",
-            [0.030, 0.024, 0.003],
-            [0.0, 0, 0.247],
+            [0.030, 0.024, top / 2],
+            [FIXTURE_START[0] + 0.0, FIXTURE_START[1], top / 2],
             static=True,
         )
         # v6: ball size/mass/restitution come from the config (values unchanged:
@@ -167,21 +193,22 @@ class MovingFixtureUnlock(PandaDynamicEnv):
         self.chute_heading = horizontal
         self.chute_lateral = np.array([-horizontal[1], horizontal[0], 0.0])
         self.chute_normal = np.cross(self.chute_axis, self.chute_lateral)
-        # v5: interior x half 0.075 -> 0.065 m. The delivery predicate below
-        # accepts |local x| < 0.0528 m, so a ball resting against the old +x
-        # wall (|local x| = 0.059 m) could never count as delivered.
+        # v5: interior x half 0.065 m (the delivery predicate accepts
+        # |local x| < 0.0528 m). YAM port: the basin stands on the table and is
+        # 28 mm deep (was 40 mm, floating at z = 0.02) so the lowered chute end
+        # still clears its rim.
         self.basin = container(
             self.scene,
             "basin",
-            [0.38, 0.13, 0.02],
+            BASIN_CENTER.tolist(),
             half=(0.065, 0.06),
-            height=0.04,
+            height=BASIN_HEIGHT,
             static=True,
         )
 
     def reset_task(self):
         f = self.fixtures["fixture"]
-        f.raw.pose = sapien.Pose([0.02, 0, 0.26])
+        f.raw.pose = sapien.Pose(FIXTURE_START.tolist())
         f.reset()
         # v5: seeded ball start on the fixture floor (+-6 mm along the channel,
         # +-4 mm across), so seeds give physically distinct instances.
@@ -191,22 +218,25 @@ class MovingFixtureUnlock(PandaDynamicEnv):
         sx, sy = self.params["ball_spread_x"], self.params["ball_spread_y"]
         set_initial(
             self.objects["ball"],
-            [-0.008 + self.rng.uniform(-sx, sx), self.rng.uniform(-sy, sy), 0.277],
+            FIXTURE_START + [-0.008 + self.rng.uniform(-sx, sx), self.rng.uniform(-sy, sy), 0.017],
         )
         left = self.arms["yam-0"]
         q = left.robot.qpos.copy()
-        q[6:] = 0.0175
+        # YAM port: fingers preset 16 mm from the centre each (the handle is
+        # gripped across its 16 mm thickness, as on the Panda).
+        q[6:] = 0.016
         left.robot.set_qpos(q)
         left.servo.reset()
         # Firmer finite-force grip for the cantilevered fixture. Motor force and
         # slew remain unchanged (15 N per finger, 150 N/s). v5: 800 -> 1875 N/m so
         # a fully closed command on the 16 mm handle thickness reaches the 15 N
-        # cap (1875 * 0.008 m) instead of 6.4 N.
+        # cap (1875 * 0.008 m).
         left.servo.kp[6:] = 1875.0
         left.servo.kd[6:] = 8.0
         left.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*6 + [Synchronization.No]*2
         self.events.flags.update(
-            initial_fixture_position=[0.02, 0, 0.26], target=[0.06, 0.065, 0.335]
+            initial_fixture_position=FIXTURE_START.tolist(),
+            target=(FIXTURE_START + [0.04, 0.065, 0.075]).tolist(),
         )
 
     def update_task(self):
@@ -259,12 +289,12 @@ class MovingFixtureUnlock(PandaDynamicEnv):
             if self.contact("ball", "chute") and "outlet_exit" in self.events.flags:
                 self.events.once("released_ball_chute", self.time)
             if self.events.has("released_ball_chute") and self.phase_hold(
-                containment(self, "ball", self.basin, 0.06, 0.04, self.params["radius"]), 0.7
+                containment(self, "ball", self.basin, 0.06, BASIN_HEIGHT, self.params["radius"]), 0.7
             ):
                 self.events.physical_success = True
         if "outlet_exit" not in self.events.flags:
             self.check_outlet_exit(root)
-        if root.entity_pose.p[2] < 0.18:
+        if root.entity_pose.p[2] < DROP_Z:
             self.events.fail("fixture_grasp_drop", self.time)
 
     def check_outlet_exit(self, root):

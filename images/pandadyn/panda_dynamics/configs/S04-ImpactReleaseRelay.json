@@ -11,7 +11,7 @@
     "table_friction": 0.015,
     "tool_friction": 0.3,
     "latch_friction": 0.012,
-    "latch_spring": 0.02
+    "latch_spring": 0.014
   },
   "difficulty": {
     "debug": {

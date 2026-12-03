@@ -91,7 +91,7 @@ class Telemetry:
             self.violations.add("joint_position")
         if np.any(abs(v[:N_ARM]) > lim.VELOCITY * 1.01):
             self.violations.add("measured_joint_speed")
-        if np.any(abs(v[N_ARM:]) > lim.FINGER_SPEED / 2 * 1.02):
+        if np.any(abs(v[N_ARM:]) > lim.FINGER_SPEED * 1.02):  # the finger joint's own limit; the servo plans at half
             self.violations.add("finger_speed")
         if (
             np.linalg.norm(tcp_v) > lim.CART_SPEED * 1.01

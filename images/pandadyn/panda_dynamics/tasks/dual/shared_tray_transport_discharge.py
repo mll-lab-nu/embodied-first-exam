@@ -13,6 +13,21 @@ from panda_dynamics.props.primitives import (
 )
 from panda_dynamics.tasks.predicates import containment, supported
 
+# YAM layout (scaled down from the Panda scene). Both YAM bases are clamped to the table top (z = 0) and face each
+# other across the tray with a small y offset. A level fork means a TCP pointing straight down (fixed mount), and the
+# YAM wrist only reaches low targets that way, so the tray is carried ~0.10 m above the table top instead of 0.225 m.
+TRAY_START = (0.07, -0.02, 0.10)
+# Fork pocket floor (tool origin) sits under the lug's lower face: lug half thickness 0.004 m.
+FORK_DX, FORK_DZ = 0.145, -0.004
+WAYPOINTS = ((0.12, -0.06, 0.13), (0.02, 0.08, 0.13))
+EXIT_XY = (0.07, 0.0)
+# Low basin standing on the table on the tray's -y side: the tray is rolled about its fork axis (x) and the ball
+# rolls over the -y rim, clear of both forks and arms (the YAM wrists cannot pitch a fork pair far enough to tip
+# the tray over its fork end as the Panda did).
+BASIN_P = (0.07, -0.25, 0.005)
+BASIN_HALF = (0.10, 0.10)
+BASIN_HEIGHT = 0.045
+
 
 class SharedTrayTransportDischarge(PandaDynamicEnv):
     TASK = "D04-SharedTrayTransportDischarge"
@@ -30,15 +45,15 @@ class SharedTrayTransportDischarge(PandaDynamicEnv):
     ARM_SETUPS = (
         ArmSetup(
             "support_fork",
-            (-0.075, 0, 0.22),
-            base=(-0.55, -0.22, 0),
+            (TRAY_START[0] - FORK_DX, TRAY_START[1], TRAY_START[2] + FORK_DZ),
+            base=(-0.45, -0.15, 0),
             half=0.035,
             mass=0.12,
         ),
         ArmSetup(
             "support_fork",
-            (0.215, 0, 0.22),
-            base=(0.74, 0.22, 0),
+            (TRAY_START[0] + FORK_DX, TRAY_START[1], TRAY_START[2] + FORK_DZ),
+            base=(0.59, 0.15, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
             half=0.035,
@@ -62,26 +77,27 @@ class SharedTrayTransportDischarge(PandaDynamicEnv):
         container_shapes(builder, (0.10, 0.12), 0.009)
         for sign in (-1, 1):
             add_box(builder, [0.024, 0.030, 0.004], [sign * 0.125, 0, 0], density=500)
-        self.objects["tray"] = finish(builder, "tray", [0.07, 0, 0.225], mass=0.25)
+        self.objects["tray"] = finish(builder, "tray", TRAY_START, mass=0.25)
         self.objects["ball"] = ball(
             self.scene, "ball", self.params["radius"], self.params["object_mass"], 0.05
         )
         self.basin = container(
             self.scene,
             "basin",
-            [0.30, 0.18, 0.08],
-            half=(0.105, 0.10),
-            height=0.08,
+            BASIN_P,
+            half=BASIN_HALF,
+            height=BASIN_HEIGHT,
             static=True,
         )
 
     def reset_task(self):
-        set_initial(self.objects["tray"], [0.07, 0, 0.225])
+        set_initial(self.objects["tray"], TRAY_START)
         set_initial(
-            self.objects["ball"], [0.07 + self.rng.uniform(-0.006, 0.006), 0, 0.244]
+            self.objects["ball"],
+            [TRAY_START[0] + self.rng.uniform(-0.006, 0.006), TRAY_START[1], TRAY_START[2] + 0.019],
         )
         self.events.flags.update(
-            waypoints=[[0.12, -0.04, 0.27], [0.02, 0.08, 0.27]],
+            waypoints=[list(w) for w in WAYPOINTS],
             waypoint_index=0,
             impulse_applied=0.0,
             support_impulses={"left": 0.0, "right": 0.0},
@@ -117,7 +133,7 @@ class SharedTrayTransportDischarge(PandaDynamicEnv):
         )
         if self.phase < 4 and not inside:
             self.events.fail("ball_spill", self.time)
-        if p[2] < 0.17:
+        if p[2] < TRAY_START[2] - 0.055:
             self.events.fail("shared_support_drop", self.time)
         if self.phase == 0:
             self.phase_hold(shared and inside, 0.35)
@@ -140,11 +156,13 @@ class SharedTrayTransportDischarge(PandaDynamicEnv):
                 condition, 0.4, measured_impulse=self.events.flags["impulse_applied"]
             )
         elif self.phase == 3:
-            if shared and np.linalg.norm(p[:2] - [0.12, 0.18]) < 0.04:
+            if shared and np.linalg.norm(p[:2] - np.asarray(EXIT_XY)) < 0.04:
                 self.advance()
         elif self.phase == 4:
             if self.phase_hold(
-                containment(self, "ball", self.basin, 0.10, 0.08, self.params["radius"])
+                containment(
+                    self, "ball", self.basin, BASIN_HALF[0], BASIN_HEIGHT, self.params["radius"]
+                )
                 and not self.contact("ball", "tray"),
                 0.7,
             ):

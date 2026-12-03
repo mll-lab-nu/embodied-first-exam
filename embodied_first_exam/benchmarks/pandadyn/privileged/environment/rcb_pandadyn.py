@@ -361,7 +361,7 @@ class Session:
                 "safety_limits": {"joint_velocity": L.VELOCITY.tolist(), "joint_acceleration": L.ACCELERATION.tolist(),
                                   "joint_jerk": L.JERK.tolist(), "cartesian_speed_m_s": L.CART_SPEED, "cartesian_omega_rad_s": L.CART_OMEGA,
                                   "cartesian_acceleration_m_s2": L.CART_ACCELERATION, "cartesian_alpha_rad_s2": L.CART_ALPHA,
-                                  "finger_speed_m_s": float(L.FINGER_SPEED / 2 * 1.02)}}
+                                  "finger_speed_m_s": float(L.FINGER_SPEED * 1.02)}}
 
     # ------------------------------------------------------------------ cameras
     def _camera(self, camera: str):

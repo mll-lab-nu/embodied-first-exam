@@ -1,6 +1,6 @@
 """Free-root mechanisms: wheels, carrier pendulum, and a contact-operated latch.
 
-These are ordinary articulated payloads, never attached to either Panda.
+These are ordinary articulated payloads, never attached to either arm.
 """
 
 import numpy as np

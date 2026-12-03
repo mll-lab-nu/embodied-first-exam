@@ -1,7 +1,7 @@
 """Native SAPIEN Pinocchio IK with bounded numerical fallback; no scene writes.
 
 The YAM has six joints, so a full TCP pose fixes the arm up to its discrete branches: several seeds (elbow up, wrist
-flipped) are tried and the legal solution nearest to the current configuration wins.
+flipped) are tried and the legal answer nearest to the current configuration wins.
 """
 
 import numpy as np

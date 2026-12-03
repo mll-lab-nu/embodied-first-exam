@@ -17,16 +17,20 @@ class ReciprocalSlidingTransfer(PandaDynamicEnv):
         ("deliverer", "cleared_partner"),
     )
     ARM_SETUPS = (
-        ArmSetup("scoop", (-0.015, -0.04, 0.19), base=(-0.55, -0.22, 0), half=0.08),
+        ArmSetup("scoop", (-0.015, -0.04, 0.12), base=(-0.34, -0.10, 0), half=0.08),
         ArmSetup(
             "scoop",
-            (0.175, -0.04, 0.187),
-            base=(0.74, 0.22, 0),
+            (0.175, -0.04, 0.117),
+            base=(0.53, 0.02, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
             half=0.08,
         ),
     )
+    # YAM layout: both bases clamped on the table top, facing each other along x
+    # (point-symmetric about the hand-over gap); scoops at a height the YAM
+    # reaches with the scoop level.
+    OUTPUT_TOP = 0.065
     PHASES = (
         "left_inertial_slip",
         "right_receive_and_brake",
@@ -45,13 +49,16 @@ class ReciprocalSlidingTransfer(PandaDynamicEnv):
             mass=self.params["object_mass"],
             mu=self.params["friction"],
         )
+        # Output platform: a solid stand resting on the table top (top face at
+        # OUTPUT_TOP), below the scoops' working height.
         self.output = box(
             self.scene,
             "output",
-            [0.10, 0.075, 0.012],
-            [0.18, -0.22, 0.118],
+            [0.10, 0.075, self.OUTPUT_TOP / 2],
+            [0.18, -0.22, self.OUTPUT_TOP / 2],
             static=True,
             mu=0.4,
+            color=[0.55, 0.45, 0.35, 1],
         )
 
     def reset_task(self):

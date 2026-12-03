@@ -6,6 +6,10 @@ from panda_dynamics.props.primitives import ball, container, set_initial, body, 
 from panda_dynamics.tasks.predicates import cup_catch, containment
 
 
+CHANNEL_START = (0.04, 0.0, 0.15)
+BASIN_POSITION = (-0.16, 0.30, 0.08)
+
+
 class MovingRampRelay(PandaDynamicEnv):
     TASK = "D05-MovingRampRelay"
     NAMESPACE = "PandaMultiStage"
@@ -18,15 +22,29 @@ class MovingRampRelay(PandaDynamicEnv):
         ("relocating_receiver", "moving_outlet"),
         ("catcher_deliverer", "channel_support"),
     )
+    # YAM layout (both bases clamped to the worktop, facing each other with a
+    # y offset).  The cup arm stands at x=-0.36; the channel arm stands on a
+    # 0.08 m riser block at x=+0.50 so that it can hold the channel level at
+    # 0.15 m with the TCP pointing down and still tilt / turn it (the wrist
+    # pitch joint4 is near its -97 deg limit for a TCP-down pose at that
+    # height from the worktop).  The channel lies across the table (outlet
+    # toward -y); its side adapter (0.20 m reach) keeps the right hand clear
+    # of the pouring cup.  The raised basin (posts to the worktop) sits on the
+    # cup arm's +y side, away from the channel.
     ARM_SETUPS = (
-        ArmSetup("cup", (-0.04, -0.14, 0.23), base=(-0.55, -0.22, 0)),
+        ArmSetup(
+            "cup",
+            (-0.15, -0.06, 0.07),
+            base=(-0.36, -0.08, 0),
+            quaternion=(0.90631, 0, 0, 0.42262),
+        ),
         ArmSetup(
             "channel",
-            (0.18, 0.10, 0.24),
-            base=(0.74, 0.22, 0),
+            CHANNEL_START,
+            base=(0.50, 0.14, 0.08),
             yaw=np.pi,
-            mount=(0.12, 0.12, 0.04),
-            quaternion=(0, 0, 0, 1),
+            mount=(0.12, 0.20, 0.04),
+            quaternion=(0.70711, 0, 0, -0.70711),
             half=0.14,
             mass=0.25,
         ),
@@ -56,7 +74,7 @@ class MovingRampRelay(PandaDynamicEnv):
         self.basin = container(
             self.scene,
             "basin",
-            [0.04, -0.24, 0.08],
+            list(BASIN_POSITION),
             half=(0.075, 0.075),
             height=0.06,
             static=True,
@@ -83,7 +101,7 @@ class MovingRampRelay(PandaDynamicEnv):
             velocity=velocity,
             angular=spin,
         )
-        self.events.flags.update(first_channel_pose=None, target=[0.18, 0.10, 0.24])
+        self.events.flags.update(first_channel_pose=None, target=list(CHANNEL_START))
 
     def outlet_speed(self, arm):
         """World speed of the channel's outlet end (tool-frame +x tip)."""

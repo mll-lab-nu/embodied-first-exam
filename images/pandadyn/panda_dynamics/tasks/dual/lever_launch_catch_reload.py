@@ -19,17 +19,23 @@ class LeverLaunchCatchReload(PandaDynamicEnv):
         ("striker", "cleared_loader"),
         ("cleared_striker", "cleared_loader"),
     )
+    # YAM layout: the lever, basket, strike pad height and sliding box keep their
+    # original positions; the arms moved in. The mallet arm stands on a 0.10 m
+    # riser block at (-0.22, -0.28) so its TCP can point down at the pad height
+    # (joint4 limits a straight-down TCP to ~0.2 m above the base). The cup arm
+    # stands on the table at (0.48, 0.26), 0.55 m from the basket: it pours with
+    # the hand nearly horizontal (cup tipped 96 deg) and catches beside the pad.
     ARM_SETUPS = (
         ArmSetup(
             "mallet",
-            (0.16, -0.11, 0.28),
-            base=(-0.44, -0.23, 0),
+            (0.16, -0.17, 0.22),
+            base=(-0.22, -0.28, 0.10),
             mount=(0.12, -0.13, 0.075),
         ),
         ArmSetup(
             "cup",
-            (0.12, 0.17, 0.26),
-            base=(0.74, 0.23, 0),
+            (0.14, 0.16, 0.16),
+            base=(0.48, 0.26, 0.0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
         ),
@@ -49,7 +55,7 @@ class LeverLaunchCatchReload(PandaDynamicEnv):
 
     def build_task(self):
         box(self.scene,"launcher_pedestal",[.026,.026,.04],[.12,0,.04],static=True)
-        self.fixtures["lever"] = build_launcher(self.scene, pad_offset=-0.075)
+        self.fixtures["lever"] = build_launcher(self.scene, pad_offset=-0.105)
         f = self.fixtures["lever"]
         # Zero-preload finite passive return spring; no success-triggered kick.
         f.joint.set_drive_properties(0.008, 0.002, 0.12, mode="force")

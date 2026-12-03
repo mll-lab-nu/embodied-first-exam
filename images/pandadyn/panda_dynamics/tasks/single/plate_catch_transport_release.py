@@ -2,6 +2,7 @@ import numpy as np
 from panda_dynamics.base_env import PandaDynamicEnv
 from panda_dynamics.props.primitives import ball, set_initial, position, velocity
 from panda_dynamics.props.fixtures import single_axis
+from panda_dynamics.robots.arm import ArmSetup
 from panda_dynamics.tasks.predicates import ball_on_plate, containment, free_interval
 
 
@@ -11,7 +12,17 @@ class PlateCatchTransportRelease(PandaDynamicEnv):
     TOOL = "plate"
     REFERENCE_ACCELERATION = 0.55
     REFERENCE_JERK = 0.05
-    TOOL_START = (0.01, -0.055, 0.22)
+    # YAM layout: the arm stands on an 80 mm riser block clamped to the table top, 0.25 m behind the table origin.
+    # With the plate held level the YAM's TCP points straight down, which limits the plate to ~0.10-0.15 m above
+    # the base at 0.25-0.45 m reach; the riser lifts that band above the basin rim (z = 0.105).
+    ARM_BASE = (-0.25, 0.0, 0.08)
+    TOOL_START = (0.02, -0.04, 0.20)
+    ARM_SETUPS = (ArmSetup(TOOL, TOOL_START, base=ARM_BASE),)
+    # The ball is thrown in from the far (+x) side on a low arc (apex ~0.35 m) so its flight stays clear of the YAM
+    # wrist, which hangs ~0.12 m behind the plate centre at z ~0.37-0.48 m.
+    BALL_START = (0.21, 0.30)          # x, z of the thrown ball at reset (y is drawn per episode)
+    WAYPOINTS = ((0.02, 0.07, 0.22), (0.15, 0.10, 0.21))
+    BASIN_ORIGIN = (0.17, -0.20, 0.045)
     PHASES = (
         "airborne_plate_catch",
         "recenter",
@@ -36,7 +47,7 @@ class PlateCatchTransportRelease(PandaDynamicEnv):
         self.fixtures["basin"] = single_axis(
             self.scene,
             "basin",
-            [0.29, -0.23, 0.045],
+            list(self.BASIN_ORIGIN),
             speed=self.params["fixture_speed"],
             force=8.0,
         )
@@ -45,16 +56,16 @@ class PlateCatchTransportRelease(PandaDynamicEnv):
         y = self.rng.uniform(-0.04, 0.01)
         set_initial(
             self.objects["ball"],
-            [0.06, y, 0.42],
-            [self.params["incoming_speed"], 0, self.params["incoming_vertical_speed"]],
+            [self.BALL_START[0], y, self.BALL_START[1]],
+            [-self.params["incoming_speed"], 0, self.params["incoming_vertical_speed"]],
         )
         self.fixtures["basin"].reset(
             self.rng.uniform(-0.04, 0.0), self.params["fixture_speed"]
         )
         self.events.flags.update(
-            waypoints=[[0.0, 0.08, 0.27], [0.18, 0.13, 0.25]],
+            waypoints=[list(w) for w in self.WAYPOINTS],
             waypoint_index=0,
-            target=[0.075, y, 0.22],
+            target=[0.11, y, 0.20],
         )
         self.events.emit("release", 0.0, object="ball")
 

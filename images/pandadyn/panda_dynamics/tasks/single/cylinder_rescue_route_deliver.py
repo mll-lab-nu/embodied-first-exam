@@ -1,7 +1,8 @@
 import numpy as np
 from panda_dynamics.base_env import PandaDynamicEnv
+from panda_dynamics.robots.arm import ArmSetup
 from panda_dynamics.props.primitives import box, set_initial, position, velocity, body, material, finish
-from panda_dynamics.props.fixtures import single_axis
+from panda_dynamics.props.fixtures import single_axis, DrivenFixture
 from panda_dynamics.props.mechanisms import gravity_channel, quat_xyz
 from panda_dynamics.tasks.predicates import supported
 
@@ -19,15 +20,51 @@ def rolling_cylinder(scene, mass):
     return finish(b,"cylinder",[0,0,.2],mass=mass)
 
 
+class ShortStrokeFixture(DrivenFixture):
+    """The same driven slider, oscillating with a shorter stroke that fits a YAM workspace
+    (a crank / linear-actuator table with +-AMPLITUDE travel; only the motor target changes)."""
+    AMPLITUDE = 0.08
+
+    def step(self, time, dt):
+        if not self.enabled:
+            return
+        frequency = self.speed / self.AMPLITUDE
+        self.target = self.phase + self.AMPLITUDE * np.sin(frequency * time)
+        velocity_target = self.speed * np.cos(frequency * time)
+        target = self.drive_target()
+        self.joint.set_drive_target(target)
+        self.joint.set_drive_velocity_target(velocity_target)
+        effort = np.clip(
+            self.kp * (target - self.q) + self.kd * (velocity_target - self.v),
+            -self.force,
+            self.force,
+        )
+        self.work += float(effort * self.v * dt)
+
+
+# YAM layout: the arm stands on a 10 cm riser block clamped to the table; all stations lie within ~0.45 m of it.
+ARM_BASE = (-0.30, -0.05, 0.15)
+LANE_Y = 0.05            # source lane centre line (world y)
+LANE_X = (-0.18, 0.02)   # source lane x extent; the cylinder rolls +x and drops off at LANE_X[1]
+LANE_TOP = 0.10
+GUIDE_Y = 0.25
+GUIDE_X = (-0.18, 0.02)  # entry, exit
+GUIDE_Z = 0.15           # entry surface height
+GUIDE_HALF_WIDTH = 0.07  # inner half width: the 60 mm-half receiver fits between the rails
+POCKET = (-0.04, -0.24, 0.09)
+
+
 class CylinderRescueRouteDeliver(PandaDynamicEnv):
     TASK = "S11-CylinderRescueRouteDeliver"
     NAMESPACE = "PandaMultiStage"
     TOOL = "receiver"
-    TOOL_START = (0.21, -0.18, 0.13)
-    REFERENCE_ACCELERATION = .3
-    REFERENCE_JERK = .015
+    TOOL_START = (0.10, 0.0, 0.09)
+    TOOL_QUAT = (1, 0, 0, 0)
+    MOUNT = (0.12, -0.12, 0.08)
+    ARM_SETUPS = (ArmSetup(TOOL, TOOL_START, base=ARM_BASE, mount=MOUNT, quaternion=TOOL_QUAT),)
+    REFERENCE_ACCELERATION = .55
+    REFERENCE_JERK = .05
     WRIST_DAMPING = (5.0, 2.0, 0.8)
-    MOUNT = (0.12, -0.12, 0.04)
     PHASES = (
         "rolling_interception",
         "axial_alignment",
@@ -46,43 +83,46 @@ class CylinderRescueRouteDeliver(PandaDynamicEnv):
         box(
             self.scene,
             "source_lane",
-            [0.18, 0.075, 0.012],
-            [-0.09, -0.07, 0.123],
+            [(LANE_X[1] - LANE_X[0]) / 2, 0.05, 0.008],
+            [(LANE_X[0] + LANE_X[1]) / 2, LANE_Y, LANE_TOP - 0.008],
             static=True,
             mu=0.1,
         )
         gravity_channel(
             self.scene,
             "guide",
-            [-0.08, 0.18, 0.23],
-            [0.24, 0.18, 0.23-self.params["guide_drop"]],
-            width=0.045,
+            [GUIDE_X[0], GUIDE_Y, GUIDE_Z],
+            [GUIDE_X[1], GUIDE_Y, GUIDE_Z - self.params["guide_drop"]],
+            width=GUIDE_HALF_WIDTH,
             mu=0.16,
         )
-        box(self.scene,"guide_entry_backstop",[.008,.05,.035],[-.09,.18,.26],static=True,mu=.16)
-        self.fixtures["pocket"] = single_axis(
+        box(self.scene, "guide_entry_backstop", [.008, GUIDE_HALF_WIDTH + .008, .02],
+            [GUIDE_X[0] - .008, GUIDE_Y, GUIDE_Z + .01], static=True, mu=.16)
+        pocket = single_axis(
             self.scene,
             "pocket",
-            [-0.05, -0.27, 0.07],
+            list(POCKET),
             speed=self.params["fixture_speed"],
             force=8.0,
+            slider_axis="x",
         )
-
-        self.fixtures["pocket"].motion="oscillate"
+        pocket.__class__ = ShortStrokeFixture
+        pocket.motion = "oscillate"
+        self.fixtures["pocket"] = pocket
 
     def reset_task(self):
         v = self.params["incoming_speed"]
         set_initial(
             self.objects["cylinder"],
-            [.09-v*self.params["preview"], -0.07 + self.rng.uniform(-0.004, 0.004), 0.1545],
+            [LANE_X[1] - v * self.params["preview"], LANE_Y + self.rng.uniform(-0.004, 0.004), LANE_TOP + 0.0195],
             [v, 0, 0],
             q=quat_xyz([0, 0, np.pi / 2]),
             angular=[0, v / 0.019, 0],
         )
         self.fixtures["pocket"].reset(
-            self.rng.uniform(-0.02, 0.02), self.params["fixture_speed"]
+            self.rng.uniform(-0.01, 0.01), self.params["fixture_speed"]
         )
-        self.events.flags.update(goal_axis=[0, 1, 0], target=[-0.08, 0.18, 0.23])
+        self.events.flags.update(goal_axis=[0, 1, 0], target=[GUIDE_X[0], GUIDE_Y, GUIDE_Z])
 
     def update_task(self):
         obj = self.objects["cylinder"]
@@ -100,11 +140,11 @@ class CylinderRescueRouteDeliver(PandaDynamicEnv):
         elif self.phase == 1:
             self.phase_hold(held and aligned and self.relative_speed(obj) < 0.06, 0.3)
         elif self.phase == 2:
-            if self.contact("cylinder", "guide") and p[0] < 0.02:
+            if self.contact("cylinder", "guide") and p[0] < GUIDE_X[0] + 0.10:
                 self.events.once("guide_entry", self.time)
             if (
                 self.events.has("guide_entry")
-                and p[0] > 0.24
+                and p[0] > GUIDE_X[1]
                 and not self.contact("cylinder", "tool")
             ):
                 self.advance()

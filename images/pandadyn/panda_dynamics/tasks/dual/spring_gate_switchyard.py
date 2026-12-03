@@ -17,6 +17,14 @@ GATE_OPEN = 0.3  # |q| the held gate must keep while the right arm uses the open
 
 
 class SpringGateSwitchyard(PandaDynamicEnv):
+    """Two I2RT YAMs: the left gripper holds the spring gate, the right paddle plays the puck.
+
+    YAM layout: the left base stands at (-0.22, -0.24) on the table top so the down-pointing gripper reaches the
+    handle over the gate's whole swing (q -0.55 .. +0.62, handle 0.30 .. 0.43 m from the base); the right base
+    stands at (0.62, 0.12), behind the backstop, so the paddle covers x 0.13 .. 0.37 of the yard. Rails and the
+    backstop are 40 mm tall (puck 24 mm) so the open fingers of the paddle hand pass over them.
+    """
+
     TASK = "D07-SpringGateSwitchyard"
     NAMESPACE = "PandaMultiStage"
     LAYOUT = "facing_offset"
@@ -28,11 +36,11 @@ class SpringGateSwitchyard(PandaDynamicEnv):
         ("gate_operator", "preparing_striker"),
     )
     ARM_SETUPS = (
-        ArmSetup(None, (0.04, -0.10, 0.16), base=(-0.55, -0.22, 0)),
+        ArmSetup(None, (0.04, -0.10, 0.16), base=(-0.22, -0.24, 0)),
         ArmSetup(
             "paddle",
             (0.30, -0.08, 0.045),
-            base=(0.74, 0.22, 0),
+            base=(0.62, 0.12, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
         ),
@@ -71,9 +79,9 @@ class SpringGateSwitchyard(PandaDynamicEnv):
             restitution=0.65,
         )
         for name, half, p in (
-            ("far_rail", [0.008, 0.18, 0.03], [-0.12, 0.05, 0.03]),
-            ("upper_rail", [0.20, 0.008, 0.03], [0.08, 0.23, 0.03]),
-            ("lower_rail", [0.20, 0.008, 0.03], [0.08, -0.15, 0.03]),
+            ("far_rail", [0.008, 0.18, 0.02], [-0.12, 0.05, 0.02]),
+            ("upper_rail", [0.20, 0.008, 0.02], [0.08, 0.23, 0.02]),
+            ("lower_rail", [0.20, 0.008, 0.02], [0.08, -0.15, 0.02]),
         ):
             box(
                 self.scene,
@@ -84,7 +92,7 @@ class SpringGateSwitchyard(PandaDynamicEnv):
                 mu=self.params["rail_friction"],
                 restitution=0.75,
             )
-        box(self.scene, "backstop", [0.01, 0.07, 0.03], [0.48, 0.15, 0.03], static=True)
+        box(self.scene, "backstop", [0.01, 0.07, 0.02], [0.48, 0.15, 0.02], static=True)
 
     def reset_task(self):
         self.fixtures["gate"].reset(0, 0)

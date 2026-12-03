@@ -124,6 +124,17 @@ class ConstrainedController:
             )
         }
         result = self.otg.update(self.input, self.output)
+        if result < Result.Working:
+            # Phase synchronisation can fail numerically (a target that differs from the reference by round-off on
+            # some joints and by a real step on others). Recompute that one step with time synchronisation, then
+            # without synchronisation; successful steps are untouched, so replays stay bit-identical.
+            for mode in (Synchronization.Time, Synchronization.No):
+                self.otg.reset()
+                self.input.synchronization = mode
+                result = self.otg.update(self.input, self.output)
+                self.input.synchronization = Synchronization.Phase
+                if result >= Result.Working:
+                    break
         if self.output.new_calculation:
             self.plan_initial = before
             self.plan_steps = 1

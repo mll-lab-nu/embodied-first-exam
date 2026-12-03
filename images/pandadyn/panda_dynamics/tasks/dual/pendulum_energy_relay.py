@@ -19,17 +19,22 @@ class PendulumEnergyRelay(PandaDynamicEnv):
         ("brake", "cleared_driver"),
         ("damping_support", "cleared_partner"),
     )
+    # Two YAMs clamped to the table top, facing each other across the pendulum. With the paddle face vertical the
+    # TCP points down, which limits a YAM to low targets: the pendulum hangs low (ball centre 0.10 m above the table)
+    # and the bases stand 0.36-0.48 m from the ball, so every paddle position of the task stays well inside reach.
     ARM_SETUPS = (
-        ArmSetup("fork", (-0.04, -0.02, 0.21), base=(-0.55, -0.22, 0)),
+        ArmSetup("fork", (-0.04, -0.02, 0.10), base=(-0.36, -0.15, 0)),
         ArmSetup(
             "fork",
-            (0.28, 0.02, 0.21),
-            base=(0.74, 0.22, 0),
+            (0.28, 0.02, 0.10),
+            base=(0.60, 0.15, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
         ),
     )
     ALLOWED_TOOL_FIXTURES = ("pendulum",)
+    # Hinge axis position (world). The ball hangs `length` below it.
+    PIVOT = (0.12, 0.0, 0.32)
     PHASES = (
         "left_excitation",
         "right_braking",
@@ -44,7 +49,7 @@ class PendulumEnergyRelay(PandaDynamicEnv):
 
     def build_task(self):
         f = self.fixtures["pendulum"] = hinged_prop(
-            self.scene, "pendulum", [0.12, 0, 0.43], length=self.params["length"], mass=self.params["object_mass"]
+            self.scene, "pendulum", list(self.PIVOT), length=self.params["length"], mass=self.params["object_mass"]
         )
         # Mechanical energy of the swinging link about its hinge, from the simulated mass properties.
         rb = f.link._objs[0]
@@ -65,7 +70,8 @@ class PendulumEnergyRelay(PandaDynamicEnv):
             self.rng.uniform(-self.params["initial_angle_range"], self.params["initial_angle_range"]),
             self.rng.uniform(-self.params["initial_angular_speed_range"], self.params["initial_angular_speed_range"]),
         )
-        self.events.flags.update(target=[0.12, 0, 0.21])
+        px, py, pz = self.PIVOT
+        self.events.flags.update(target=[px, py, pz - self.params["length"]])
 
     def update_task(self):
         f = self.fixtures["pendulum"]

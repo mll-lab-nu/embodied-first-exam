@@ -6,6 +6,16 @@ from panda_dynamics.props.fixtures import DrivenFixture, single_axis
 from panda_dynamics.props.mechanisms import quat_xyz
 from panda_dynamics.props.supports import pedestal
 from panda_dynamics.tasks.predicates import crossed
+from panda_dynamics.robots.arm import ArmSetup
+
+# YAM port: the arm base is clamped to the table top on the near (-y) side of
+# the source lane, facing +y, so the 0.6 m YAM reaches the source lane, the
+# bridge and the exit lane with a level paddle (the Panda stood at x = -0.55).
+ARM_BASE = (0.10, -0.30, 0.0)
+ARM_YAW = np.pi / 2
+# The incoming puck now runs on the bridge's long-axis line (y = -0.078; the
+# bridge covers y -0.10..0.00 when aligned) so a straight +x push loads it.
+PUCK_Y = -0.078
 
 # v6: the swing gate across the exit lane. Hinge on the lane's north edge; at
 # q = 0 the 0.12 m leaf spans the whole lane (y 0.06..0.18) on the line x = 0.37.
@@ -118,7 +128,12 @@ class MovingBridgePuckRelay(PandaDynamicEnv):
     TOOL = "paddle"
     # v6: the parked paddle hangs 16 mm above the incoming puck's top face, so
     # the incoming puck passes under it unless the arm lowers it in time.
-    TOOL_START = (-0.08, -0.15, 0.10)
+    TOOL_START = (-0.13, PUCK_Y, 0.10)
+    MOUNT = (0.12, 0, 0.04)
+    TOOL_QUAT = (0, 0, 0, 1)
+    ARM_SETUPS = (
+        ArmSetup(TOOL, TOOL_START, base=ARM_BASE, yaw=ARM_YAW, mount=MOUNT, quaternion=TOOL_QUAT, half=0.05),
+    )
     PHASES = (
         "incoming_strike",
         "physical_bridge_transfer",
@@ -136,7 +151,7 @@ class MovingBridgePuckRelay(PandaDynamicEnv):
             self.scene,
             "puck",
             [0.022, 0.022, 0.012],
-            [0.07, -0.13, 0.0465],
+            [0.07, PUCK_Y, 0.0465],
             mass=self.params["object_mass"],
             mu=0.15,
             restitution=0.5,
@@ -149,11 +164,13 @@ class MovingBridgePuckRelay(PandaDynamicEnv):
         # coplanar sharp edges the sliding puck's front face hit the bridge's
         # top edge with a horizontal contact normal and stopped (measured
         # 0.0047 N s at x=0.080, z=0.030). Length, far edge, friction unchanged.
+        # YAM port: the lane is narrowed on its far side (y -0.19 -> -0.13) so
+        # the arm's base pedestal fits beside it; bridge-side edge unchanged.
         box(
             self.scene,
             "source_lane",
-            [0.14, 0.0725, 0.012],
-            [-0.08, -0.1175, 0.022],
+            [0.14, 0.0425, 0.012],
+            [-0.08, -0.0875, 0.022],
             static=True,
             mu=0.025,
         )
@@ -206,7 +223,7 @@ class MovingBridgePuckRelay(PandaDynamicEnv):
         lateral = self.params["incoming_lateral"]
         set_initial(
             self.objects["puck"],
-            [0.06, -0.13 + self.rng.uniform(-lateral, lateral), 0.0465],
+            [0.06, PUCK_Y + self.rng.uniform(-lateral, lateral), 0.0465],
             [-self.params["incoming_speed"], 0, 0],
         )
         spread = self.params["bridge_angle_spread"]

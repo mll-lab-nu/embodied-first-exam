@@ -23,14 +23,18 @@ class SupportedCubeFlipRelay(PandaDynamicEnv):
         ("moving_support", "impulse_pusher"),
         ("oriented_carrier", "cleared_pusher"),
     )
+    # YAM port: the tray works at a floor height of TRAY_Z above the table top (the tray TCP points down
+    # and sits 0.04 m above the tray floor, inside the YAM's down-pointing workspace); both YAM bases are
+    # clamped on the table top, facing each other with a lateral offset.
+    TRAY_Z = 0.08
     ARM_SETUPS = (
         ArmSetup(
-            "tray", (0.04, -0.035, 0.23), base=(-0.55, -0.22, 0), half=0.12, mass=0.22
+            "tray", (0.04, -0.035, TRAY_Z), base=(-0.33, -0.12, 0), half=0.12, mass=0.22
         ),
         ArmSetup(
             "pusher",
-            (0.16, 0.02, 0.268),
-            base=(0.74, 0.22, 0),
+            (0.20, 0.02, TRAY_Z + 0.06),
+            base=(0.50, 0.14, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
         ),
@@ -50,7 +54,7 @@ class SupportedCubeFlipRelay(PandaDynamicEnv):
             self.scene,
             "cube",
             [h] * 3,
-            [0.06, -0.035, 0.23 + h],
+            [0.06, -0.035, self.TRAY_Z + h],
             mass=self.params["object_mass"],
             mu=self.params["cube_friction"],
             restitution=self.params["cube_restitution"],
@@ -75,12 +79,12 @@ class SupportedCubeFlipRelay(PandaDynamicEnv):
             q = (np.cos(yaw / 2), 0, 0, np.sin(yaw / 2))
         set_initial(
             self.objects["cube"],
-            [x, y, 0.23 + p["cube_half"] + 0.0005],
+            [x, y, self.TRAY_Z + p["cube_half"] + 0.0005],
             q=q,
         )
         self.events.flags.update(
-            target=[0.08, 0.015, 0.23],
-            goal=[-0.04, 0.16, 0.25],
+            target=[0.08, 0.015, self.TRAY_Z],
+            goal=[-0.04, 0.16, self.TRAY_Z + 0.02],
             first_cube_position=None,
         )
 

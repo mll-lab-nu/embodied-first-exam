@@ -3,6 +3,7 @@ from panda_dynamics.base_env import PandaDynamicEnv
 from panda_dynamics.props.primitives import box, set_initial, position, velocity
 from panda_dynamics.props.fixtures import single_axis
 from panda_dynamics.tasks.predicates import supported
+from panda_dynamics.robots.arm import ArmSetup
 
 
 class SlidingReceiveAlignDeliver(PandaDynamicEnv):
@@ -10,8 +11,22 @@ class SlidingReceiveAlignDeliver(PandaDynamicEnv):
     NAMESPACE = "PandaMultiStage"
     TOOL = "receiver"
     REFERENCE_ACCELERATION = 0.55
-    TOOL_START = (0.21, -0.18, 0.13)
+    # YAM layout (table-top scale). The arm is clamped on the table behind the
+    # tray's handle side (+y) and faces -y; with the tray flat its TCP points
+    # straight down, so every tray pose stays at TCP z <= 0.17 m and within
+    # 0.21-0.38 m of the base. The feed lane runs along +x at y = 0, the
+    # receiver sled along x at y = -0.16, on the far side of the lane.
+    ARM_BASE = (-0.05, 0.28, 0.0)
+    ARM_YAW = -np.pi / 2
+    TOOL_START = (0.24, -0.06, 0.10)
     MOUNT = (0.12, 0.12, 0.04)
+    ARM_SETUPS = (
+        ArmSetup(TOOL, TOOL_START, base=ARM_BASE, yaw=ARM_YAW, mount=MOUNT, half=0.09),
+    )
+    LANE_TOP = 0.075
+    RECEIVER_Y = -0.16
+    RECEIVER_Z = 0.09
+    WAYPOINTS = [[0.13, -0.05, 0.13], [0.22, -0.12, 0.13]]
     PHASES = (
         "source_to_tray",
         "inertial_staging",
@@ -28,7 +43,7 @@ class SlidingReceiveAlignDeliver(PandaDynamicEnv):
             self.scene,
             "lane",
             [0.18, 0.055, 0.012],
-            [-0.078, 0, 0.123],
+            [-0.078, 0, self.LANE_TOP - 0.012],
             static=True,
             mu=0.015,
         )
@@ -36,15 +51,16 @@ class SlidingReceiveAlignDeliver(PandaDynamicEnv):
             self.scene,
             "block",
             [0.018] * 3,
-            [-0.2, 0, 0.154],
+            [-0.2, 0, self.LANE_TOP + 0.019],
             mass=self.params["object_mass"],
             mu=self.params["friction"],
         )
         self.fixtures["receiver"] = single_axis(
             self.scene,
             "receiver",
-            [self.params["receiver_base_x"], 0.26, 0.13],
+            [self.params["receiver_base_x"], self.RECEIVER_Y, self.RECEIVER_Z],
             shape="platform",
+            platform_half=(0.14, 0.08),
             speed=self.params["fixture_speed"],
             force=8.0,
             slider_axis="x",
@@ -60,7 +76,7 @@ class SlidingReceiveAlignDeliver(PandaDynamicEnv):
         spread = self.params["lateral_spread"]
         set_initial(
             self.objects["block"],
-            [-0.17, self.rng.uniform(-spread, spread), 0.1535],
+            [-0.17, self.rng.uniform(-spread, spread), self.LANE_TOP + 0.0185],
             [self.params["incoming_speed"], 0, 0],
         )
         receiver = self.fixtures["receiver"]
@@ -82,7 +98,7 @@ class SlidingReceiveAlignDeliver(PandaDynamicEnv):
         )
         receiver.phase = offset
         self.events.flags.update(
-            waypoints=[[0.08, 0.13, 0.22], [0.19, 0.20, 0.22]],
+            waypoints=[list(w) for w in self.WAYPOINTS],
             waypoint_index=0,
             staging=[self.params["target_offset"], 0, 0.018],
         )

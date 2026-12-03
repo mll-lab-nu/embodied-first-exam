@@ -13,6 +13,7 @@ from panda_dynamics.props.primitives import (
 from panda_dynamics.props.fixtures import DrivenFixture
 from panda_dynamics.props.mechanisms import quat_xyz
 from panda_dynamics.tasks.predicates import crossed
+from panda_dynamics.robots.arm import ArmSetup
 
 # v6: two physical bank rails; a seeded route designates which one the final
 # shot must bank off. Value: a point on the rail's puck-side face (announced at
@@ -30,6 +31,13 @@ class ClearGateHockey(PandaDynamicEnv):
     NAMESPACE = "PandaMultiStage"
     TOOL = "paddle"
     TOOL_START = (0.03, -0.20, 0.045)
+    # YAM port: the base is clamped on the table top 0.16 m behind the return
+    # rail and 0.08 m toward the bank rail (the Panda stood at (-0.55, 0, 0)).
+    # With the TCP pointing down the YAM reaches the paddle positions of the
+    # unchanged rink (x -0.10..0.25 m, y -0.20..0.12 m, yaw +-60 deg) only
+    # from here; the rink, puck, blocker and parameters are the original ones.
+    ARM_BASE = (-0.30, -0.08, 0.0)
+    ARM_SETUPS = (ArmSetup(TOOL, TOOL_START, base=ARM_BASE, half=0.05),)
     PHASES = (
         "first_strike",
         "clear_blocker",

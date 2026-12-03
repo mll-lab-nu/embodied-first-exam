@@ -3,15 +3,21 @@ import numpy as np
 import sapien
 from panda_dynamics.base_env import PandaDynamicEnv
 from panda_dynamics.props.primitives import (
+    add_box,
     box,
     container,
+    container_shapes,
+    material,
     set_initial,
     position,
     velocity,
     body,
 )
-from panda_dynamics.props.mechanisms import roller_conveyor, coasting_carriage
+from panda_dynamics.props.fixtures import DrivenFixture
+from panda_dynamics.props.mechanisms import roller_conveyor, quat_xyz
+from panda_dynamics.props.supports import pedestal
 from panda_dynamics.tasks.predicates import bilateral_grip
+from panda_dynamics.robots.arm import ArmSetup
 
 FINGER_SIDES = {
     "yam_leftfinger": "left",
@@ -25,12 +31,62 @@ HANDLE_TOLERANCE = 0.002
 # The carriage must be stopped by the handle grip, not by a rail end stop.
 END_STOP_MARGIN = 0.005
 
+# YAM layout (world, table top z = 0). The arm stands on the table at the near
+# edge; the stations sit low and within ~0.42 m of the shoulder axis so that a
+# top-down two-finger grasp reaches all of them (YAM wrist pitch is limited).
+ARM_BASE = (-0.48, 0.0, 0.0)
+CONVEYOR = (-0.26, -0.20, 0.06)  # rollers along y, top at z = 0.074
+CARRIAGE = (-0.04, 0.0, 0.064)  # rail along y, tray floor top at z = 0.064
+RAIL_HALF = 0.30  # free rail travel (end stops at +-0.30 m)
+DOCK = (-0.30, 0.22)
+LIFT_Z = 0.155  # "lifted": the part's centre this high (about 6 cm above its rest)
+SPILL_Z = 0.05  # 14 mm below the part's centre resting in the tray
+
+
+def coasting_carriage(scene, name, origin, half=(0.085, 0.055), mass=0.18):
+    """Passive linear carriage (rail along world y) with its vertical handle on
+    the -x end, facing the arm; no motor force after its initial velocity."""
+    b = scene.create_articulation_builder()
+    root = b.create_link_builder()
+    root.set_name(name + "_base")
+    add_box(root, [0.018, RAIL_HALF + 0.07, 0.012], [0, 0, -0.05], color=[0.25, 0.29, 0.31, 1])
+    for sign in (-1, 1):  # end stop blocks
+        add_box(root, [0.02, 0.008, 0.02], [0, sign * (RAIL_HALF + 0.05), -0.03], color=[0.55, 0.2, 0.15, 1])
+    pedestal(root, origin, top_local=-0.062)
+    moving = b.create_link_builder(root)
+    moving.set_name(name)
+    axis = quat_xyz([0, 0, np.pi / 2])
+    moving.set_joint_properties(
+        "prismatic",
+        [[-RAIL_HALF, RAIL_HALF]],
+        sapien.Pose(q=axis),
+        sapien.Pose(q=axis),
+        friction=0,
+        damping=0,
+    )
+    moving.set_joint_name(name + "_free_rail")
+    container_shapes(moving, half, 0.009, mat=material(0.4))
+    # Running block on the rail (same link): the tray rides on it.
+    add_box(moving, [0.022, 0.04, 0.016], [0, 0, -0.0215], color=[0.3, 0.33, 0.36, 1], density=500)
+    # Thin accessible vertical handle, connected to the actual carriage chassis.
+    add_box(moving, [0.014, 0.018, 0.038], [-(half[0] + 0.025), 0, 0.035], density=500)
+    b.initial_pose = sapien.Pose(origin)
+    art = b.build(name=name + "_fixture", fix_root_link=True)
+    rb = art.links[1]._objs[0]
+    factor = mass / rb.mass
+    rb.inertia *= factor
+    rb.mass = mass
+    result = DrivenFixture(art, art.links[1], speed=0, force=0, kp=0, kd=0)
+    result.enabled = False
+    return result
+
 
 class ConveyorLoadBrakeUnload(PandaDynamicEnv):
     TASK = "S07-ConveyorLoadBrakeUnload"
     NAMESPACE = "PandaMultiStage"
     TOOL = None
-    TOOL_START = (-0.13, -0.11, 0.21)
+    TOOL_START = (-0.26, -0.20, 0.15)
+    ARM_SETUPS = (ArmSetup(None, TOOL_START, base=ARM_BASE),)
     ALLOW_FINGER_CONTACTS = True
     ALLOWED_FINGER_FIXTURES = ("carriage",)
     PHASES = (
@@ -48,13 +104,13 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
 
     def build_task(self):
         self.fixtures["conveyor"] = roller_conveyor(
-            self.scene, "conveyor", [-0.13, -0.10, 0.1], self.params["incoming_speed"]
+            self.scene, "conveyor", list(CONVEYOR), self.params["incoming_speed"]
         )
         self.fixtures["carriage"] = coasting_carriage(
-            self.scene, "carriage", [0.12, 0, 0.11]
+            self.scene, "carriage", list(CARRIAGE)
         )
         # The handle is the tall box of the carriage link (half 0.014 x 0.018 x
-        # 0.038 m at local (0.11, 0, 0.035)); read it from the built geometry.
+        # 0.038 m at local (-0.11, 0, 0.035)); read it from the built geometry.
         shapes = [
             s
             for s in body(self.fixtures["carriage"].link).collision_shapes
@@ -71,14 +127,14 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
             self.scene,
             "part",
             [0.018] * 3,
-            [-0.13, -0.15, 0.133],
+            [CONVEYOR[0], CONVEYOR[1] - 0.05, CONVEYOR[2] + 0.033],
             mass=self.params["object_mass"],
             mu=0.65,
         )
         self.dock = container(
             self.scene,
             "dock",
-            [0.20, -0.23, 0.015],
+            [DOCK[0], DOCK[1], 0.015],
             half=(0.065, 0.06),
             height=0.04,
             static=True,
@@ -96,12 +152,12 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
 
         carriage_start = p["carriage_start"] + spread("carriage_start_spread")
         carriage_speed = p["fixture_speed"] + spread("fixture_speed_spread")
-        part_y = -0.16 + spread("part_start_spread")
-        part_x = -0.13 + spread("part_lateral_spread")
+        part_y = CONVEYOR[1] - 0.06 + spread("part_start_spread")
+        part_x = CONVEYOR[0] + spread("part_lateral_spread")
         self.fixtures["carriage"].reset(carriage_start, carriage_speed)
         set_initial(
             self.objects["part"],
-            [part_x, part_y, 0.133],
+            [part_x, part_y, CONVEYOR[2] + 0.033],
             [0, p["incoming_speed"], 0],
         )
         q = self.robot.qpos.copy()
@@ -150,7 +206,7 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
                 self.events.once(
                     "moving_grip", self.time, speed=float(np.linalg.norm(velocity(obj)))
                 )
-            if grip and p[2] > 0.20 and self.events.has("moving_grip"):
+            if grip and p[2] > LIFT_Z and self.events.has("moving_grip"):
                 self.advance()
         elif self.phase == 1:
             if (
@@ -176,7 +232,7 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
         elif (
             self.phase == 3
             and grip
-            and p[2] > 0.20
+            and p[2] > LIFT_Z
             and not self.contact("part", "carriage")
         ):
             self.advance()
@@ -184,12 +240,12 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
             if self.phase_hold(
                 not grip
                 and self.contact("part", "dock") > 0
-                and np.linalg.norm(p[:2] - [0.20, -0.23]) < 0.04
+                and np.linalg.norm(p[:2] - np.asarray(DOCK)) < 0.04
                 and np.linalg.norm(velocity(obj)) < 0.03,
                 0.5,
             ):
                 self.events.physical_success = True
-        if self.phase in (2, 3) and p[2] < 0.09:
+        if self.phase in (2, 3) and p[2] < SPILL_Z:
             self.events.fail("payload_spill", self.time)
         if self.phase <= 2 and not (
             self.rail_limits[0] + END_STOP_MARGIN

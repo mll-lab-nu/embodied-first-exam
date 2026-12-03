@@ -2,17 +2,47 @@ import numpy as np
 from panda_dynamics.base_env import PandaDynamicEnv
 from panda_dynamics.robots.arm import ArmSetup
 from panda_dynamics.props.primitives import ball, set_initial, position
-from panda_dynamics.props.fixtures import single_axis
+from panda_dynamics.props.fixtures import single_axis, DrivenFixture
 from panda_dynamics.tasks.predicates import cup_catch, free_interval, containment
 
+# YAM layout: both arms stand on 0.20 m risers clamped to the worktop, facing each other.
+BASE_HEIGHT = 0.20
 # Second transfer region (carry target); the throw-back must also start above it.
-SECOND_REGION = np.array([0.13, 0.15, 0.24])
+SECOND_REGION = np.array([0.055, 0.135, 0.22])
+# Height of the left cup's floor at the first catch.
+CATCH_HEIGHT = 0.25
+# Sliding cart: rail origin and stroke (the cart oscillates about the origin along y).
+CART_ORIGIN = (-0.14, -0.36, 0.04)
+CART_AMPLITUDE = 0.10
+
+
+class StrokeSlider(DrivenFixture):
+    """The shared oscillating slider with this task's shorter stroke (same drive law)."""
+
+    amplitude = CART_AMPLITUDE
+
+    def step(self, time, dt):
+        if not self.enabled:
+            return
+        frequency = self.speed / self.amplitude
+        self.target = self.phase + self.amplitude * np.sin(frequency * time)
+        velocity_target = self.speed * np.cos(frequency * time)
+        self.joint.set_drive_target(self.target)
+        self.joint.set_drive_velocity_target(velocity_target)
+        effort = np.clip(
+            self.kp * (self.target - self.q) + self.kd * (velocity_target - self.v),
+            -self.force,
+            self.force,
+        )
+        self.work += float(effort * self.v * dt)
 
 
 class ReciprocalCupRelay(PandaDynamicEnv):
     TASK = "D01-ReciprocalCupRelay"
     NAMESPACE = "PandaMultiStage"
     LAYOUT = "facing_offset"
+    REFERENCE_ACCELERATION = 0.9
+    REFERENCE_JERK = 0.1
     ROLE_LABELS = (
         ("catcher", "preparing_receiver"),
         ("donor", "moving_receiver"),
@@ -22,11 +52,11 @@ class ReciprocalCupRelay(PandaDynamicEnv):
         ("catcher_deliverer", "cleared_partner"),
     )
     ARM_SETUPS = (
-        ArmSetup("cup", (0.02, -0.18, 0.22), base=(-0.55, -0.22, 0)),
+        ArmSetup("cup", (0.02, -0.16, CATCH_HEIGHT), base=(-0.35, -0.12, BASE_HEIGHT)),
         ArmSetup(
             "cup",
-            (0.19, 0.18, 0.22),
-            base=(0.74, 0.22, 0),
+            (0.10, 0.30, 0.16),
+            base=(0.35, 0.30, BASE_HEIGHT),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),
         ),
@@ -52,29 +82,33 @@ class ReciprocalCupRelay(PandaDynamicEnv):
             self.params["object_mass"],
             self.params["restitution"],
         )
-        self.fixtures["cart"] = single_axis(
+        cart = single_axis(
             self.scene,
             "cart",
-            [-0.10, -0.29, 0.05],
+            list(CART_ORIGIN),
             speed=self.params["fixture_speed"],
             force=8.0,
+            slider_axis="x",
         )
+        cart.__class__ = StrokeSlider
+        self.fixtures["cart"] = cart
 
     def reset_task(self):
         t = self.params["preview"]
         speed = self.params["incoming_speed"]
-        y = self.rng.uniform(-0.11, -0.07)
+        y = self.rng.uniform(-0.09, -0.05)
+        z0 = CATCH_HEIGHT + 0.17
         set_initial(
             self.objects["ball"],
-            [0.03 + speed * t, y, 0.39],
+            [0.03 + speed * t, y, z0],
             [
                 -speed,
                 0,
-                (0.22 + 0.028 + self.params["radius"] - 0.39 + 4.905 * t * t) / t,
+                (CATCH_HEIGHT + 0.028 + self.params["radius"] - z0 + 4.905 * t * t) / t,
             ],
         )
         self.events.flags.update(
-            target=[0.03, y, 0.22],
+            target=[0.03, y, CATCH_HEIGHT],
             left_start=self.arms["yam-0"].tool_pose.p.tolist(),
             right_start=self.arms["yam-1"].tool_pose.p.tolist(),
         )
@@ -91,7 +125,7 @@ class ReciprocalCupRelay(PandaDynamicEnv):
         elif self.phase == 1:
             if (
                 free_interval(self, "ball", "first_transfer_air") > 0.045
-                and position(obj)[2] > 0.30
+                and position(obj)[2] > self.params["flight_height"]
             ):
                 self.advance(launch_position=position(obj).tolist())
         elif self.phase == 2:
@@ -132,7 +166,7 @@ class ReciprocalCupRelay(PandaDynamicEnv):
                 )
             if (
                 free_interval(self, "ball", "reverse_transfer_air") > 0.045
-                and position(obj)[2] > 0.31
+                and position(obj)[2] > self.params["return_flight_height"]
             ):
                 release = self.events.flags.get("reverse_release")
                 offset = (
