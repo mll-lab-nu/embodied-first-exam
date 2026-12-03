@@ -135,7 +135,7 @@ class StrikeCatchMerge(PandaDynamicEnv):
                 )
 
     def update_task(self):
-        right = self.arms["panda-1"]
+        right = self.arms["yam-1"]
         if self.phase >= 2 and self.phase < 5:
             local = (right.tool_pose.inv() * body(self.objects["ball1"]).entity_pose).p
             if max(abs(local[:2])) > self.params["tool_half"] or local[2] < -0.01:
@@ -145,7 +145,7 @@ class StrikeCatchMerge(PandaDynamicEnv):
                 self.events.once("first_airborne", self.time)
             if self.contact("ball1", "left_tool") and self.events.has("first_airborne"):
                 self.advance()
-        elif self.phase == 1 and cup_catch(self, "ball1", "panda-1", "first_receive"):
+        elif self.phase == 1 and cup_catch(self, "ball1", "yam-1", "first_receive"):
             self.events.flags["right_catch_position"] = right.tool_pose.p.tolist()
             self.advance()
         elif self.phase == 2:
@@ -162,7 +162,7 @@ class StrikeCatchMerge(PandaDynamicEnv):
                 "second_airborne"
             ):
                 self.advance()
-        elif self.phase == 4 and cup_catch(self, "ball2", "panda-1", "second_receive"):
+        elif self.phase == 4 and cup_catch(self, "ball2", "yam-1", "second_receive"):
             if containment(
                 self, "ball1", right.tool, self.params["tool_half"], 0.055, 0.016
             ):

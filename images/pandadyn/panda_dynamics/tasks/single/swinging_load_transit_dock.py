@@ -62,12 +62,12 @@ class SwingingLoadTransitDock(PandaDynamicEnv):
         f.raw.pose = sapien.Pose(self.TOOL_START)
         f.reset(self.params["initial_angle"] + self.rng.uniform(-0.02, 0.02), 0)
         q = self.robot.qpos.copy()
-        q[7:] = 0.016
+        q[6:] = 0.016
         self.robot.set_qpos(q)
         self.servo.reset()
-        self.servo.kp[7:] = 800.0
-        self.servo.kd[7:] = 8.0
-        self.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*7 + [Synchronization.No]*2
+        self.servo.kp[6:] = 800.0
+        self.servo.kd[6:] = 8.0
+        self.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*6 + [Synchronization.No]*2
         self.events.flags.update(
             waypoints=[[-0.05, 0.04, 0.38], [0.0, 0.15, 0.37]],
             waypoint_index=0,

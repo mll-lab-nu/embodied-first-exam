@@ -1,4 +1,4 @@
-"""Shared single/dual-Panda task infrastructure; no task-name dispatch.
+"""Shared single/dual-arm (I2RT YAM) task infrastructure; no task-name dispatch.
 
 World: right-handed, z up, SI. Quaternions wxyz. Single CPU PhysX scene;
 1000 Hz physics/servo, 100 Hz action requests. Each subclass owns its scene,
@@ -23,13 +23,14 @@ from .telemetry import Telemetry
 from .props.primitives import box, body, position, velocity
 from .robots.constrained_controller import ConstrainedController
 from .robots.kinematics import Kinematics
-from .robots.tooled_panda import TooledPanda
-from .robots.panda_limits import LOWER, UPPER
+from .robots.tooled_yam import TooledYAM
+from .robots.yam_limits import LOWER, UPPER, N_ARM, HOME, FINGER_TRAVEL, APERTURE_MAX
 from .robots.arm import ArmSetup, ArmRuntime
 
 
 class PandaDynamicEnv(BaseEnv):
-    SUPPORTED_ROBOTS = ["panda", ("panda", "panda")]
+    """The benchmark keeps its name (Panda Dynamic Scenes); its arms are I2RT YAMs."""
+    SUPPORTED_ROBOTS = ["yam", ("yam", "yam")]
     ARM_SETUPS = None
     NAMESPACE = "PandaDynamics"
     PHASES = ()
@@ -48,7 +49,7 @@ class PandaDynamicEnv(BaseEnv):
     ALLOWED_FINGER_FIXTURES = ()
     REFERENCE_ACCELERATION = 0.55
     REFERENCE_JERK = 0.05
-    WRIST_DAMPING = (12.0, 10.0, 7.0)
+    WRIST_DAMPING = (2.5, 1.0, 0.4)
 
     def __init__(
         self,
@@ -105,11 +106,11 @@ class PandaDynamicEnv(BaseEnv):
             num_envs=1,
             sim_backend="physx_cpu",
             control_mode="pd_joint_pos",
-            robot_uids="panda" if len(self.arm_setups) == 1 else ("panda", "panda"),
+            robot_uids="yam" if len(self.arm_setups) == 1 else ("yam", "yam"),
         )
         super().__init__(*args, **kwargs)
         self.single_action_space = spaces.Box(
-            np.r_[LOWER, 0].astype(np.float32), np.r_[UPPER, 0.08].astype(np.float32)
+            np.r_[LOWER, 0].astype(np.float32), np.r_[UPPER, APERTURE_MAX].astype(np.float32)
         )
         if len(self.arms) == 2:
             self.single_action_space = spaces.Dict(
@@ -247,7 +248,7 @@ class PandaDynamicEnv(BaseEnv):
                 if setup.tool
                 else None
             )
-            agent = TooledPanda(
+            agent = TooledYAM(
                 self.scene,
                 100,
                 control_mode="pd_joint_pos",
@@ -258,7 +259,7 @@ class PandaDynamicEnv(BaseEnv):
                 tool_spec=spec,
             )
             robot = agent.robot._objs[0]
-            arm = ArmRuntime(f"panda-{i}", role, setup, agent, robot, Kinematics(robot))
+            arm = ArmRuntime(f"yam-{i}", role, setup, agent, robot, Kinematics(robot))
             arm.tool = agent.robot.links_map["tool"] if setup.tool else None
             arm.tool_body = body(arm.tool) if arm.tool is not None else None
             self.arms[arm.uid] = arm
@@ -308,7 +309,7 @@ class PandaDynamicEnv(BaseEnv):
             arm.servo = ConstrainedController(
                 arm.robot, self.dt, self.REFERENCE_ACCELERATION, self.REFERENCE_JERK
             )
-            arm.servo.kd[4:7] = self.WRIST_DAMPING
+            arm.servo.kd[3:N_ARM] = self.WRIST_DAMPING
         self.servo = self.primary.servo
         self.contact_labels = {}
         self.robot_body_roles = {}
@@ -351,7 +352,7 @@ class PandaDynamicEnv(BaseEnv):
             parameters=deepcopy(self.params),
             fixture_initial_phase={n: f.phase for n, f in self.fixtures.items()},
             units="SI; quaternion wxyz; world z up",
-            action="7 absolute joint targets in rad + total aperture in m",
+            action=f"{N_ARM} absolute joint targets in rad + total aperture in m",
             arms={uid: arm.role for uid, arm in self.arms.items()},
             layout=self.LAYOUT,
             phases=self.PHASES,
@@ -365,23 +366,8 @@ class PandaDynamicEnv(BaseEnv):
         self.contacts, self.contact_records, self.previous_contacts = {}, [], set()
         for arm in self.arms.values():
             arm.telemetry = Telemetry(self.dt)
-            arm.robot.set_qpos(
-                np.array(
-                    [
-                        0.0,
-                        0.392699,
-                        0.0,
-                        -1.963495,
-                        0.0,
-                        2.356194,
-                        0.785398,
-                        0.04,
-                        0.04,
-                    ],
-                    dtype=np.float32,
-                )
-            )
-            arm.robot.set_qvel(np.zeros(9, dtype=np.float32))
+            arm.robot.set_qpos(np.r_[HOME, FINGER_TRAVEL, FINGER_TRAVEL].astype(np.float32))
+            arm.robot.set_qvel(np.zeros(N_ARM + 2, dtype=np.float32))
             desired = sapien.Pose(arm.setup.start, arm.setup.quaternion)
             tcp_pose = (
                 desired * arm.mount_pose.inv()
@@ -389,7 +375,7 @@ class PandaDynamicEnv(BaseEnv):
                 else sapien.Pose(arm.setup.start, [0, 1, 0, 0])
             )
             arm.robot.set_qpos(arm.ik.solve(tcp_pose))
-            arm.robot.set_qvel(np.zeros(9, dtype=np.float32))
+            arm.robot.set_qvel(np.zeros(N_ARM + 2, dtype=np.float32))
             arm.servo.reset()
             arm.initial_tool_position = arm.tool_pose.p.copy()
         self.telemetry = self.primary.telemetry
@@ -448,7 +434,7 @@ class PandaDynamicEnv(BaseEnv):
         return self.events.has(f"contact:{min(name1, name2)}:{max(name1, name2)}")
 
     def _step_action(self, action):
-        actions = action if len(self.arms) > 1 else {"panda-0": action}
+        actions = action if len(self.arms) > 1 else {"yam-0": action}
         if actions is not None and set(actions) != set(self.arms):
             raise ValueError(f"Action keys must be {list(self.arms)}")
         recorded = {}
@@ -456,11 +442,11 @@ class PandaDynamicEnv(BaseEnv):
             if actions is not None and actions[uid] is not None:
                 arm.servo.set_action(np.asarray(actions[uid], dtype=float))
             recorded[uid] = np.r_[
-                arm.servo.input.target_position[:7],
-                sum(arm.servo.input.target_position[7:]),
+                arm.servo.input.target_position[:N_ARM],
+                sum(arm.servo.input.target_position[N_ARM:]),
             ].tolist()
         self.action_history.append(
-            recorded if len(self.arms) > 1 else recorded["panda-0"]
+            recorded if len(self.arms) > 1 else recorded["yam-0"]
         )
         for _ in range(self.physics_hz // 100):
             # Both finite-effort motor commands are set BEFORE this shared world step.
@@ -775,7 +761,7 @@ class PandaDynamicEnv(BaseEnv):
             self.fixtures[n].restore(s)
 
     def target_action(
-        self, xyz, quaternion=(1, 0, 0, 0), aperture=0.08, initial=None, arm="panda-0"
+        self, xyz, quaternion=(1, 0, 0, 0), aperture=0.08, initial=None, arm="yam-0"
     ):
         arm = self.arms[arm]
         pose = sapien.Pose(xyz, quaternion)
@@ -785,11 +771,11 @@ class PandaDynamicEnv(BaseEnv):
             else sapien.Pose(xyz, quaternion)
         )
         q = arm.ik.solve(tcp, initial=initial)
-        return np.r_[q[:7], aperture]
+        return np.r_[q[:N_ARM], aperture]
 
     def parked_action(self):
         actions = {uid: arm.parked_action() for uid, arm in self.arms.items()}
-        return actions if len(actions) > 1 else actions["panda-0"]
+        return actions if len(actions) > 1 else actions["yam-0"]
 
     def telemetry_arrays(self):
         if len(self.arms) == 1:

@@ -1,4 +1,4 @@
-"""CPU PhysX torque servo with Ruckig references at every physics substep.
+"""CPU PhysX torque servo (one I2RT YAM arm + its two gripper fingers) with Ruckig references at every physics substep.
 
 All native drives are disabled. Gravity remains enabled on EVERY robot link.
 Explicit qf contains PD + gravity/coriolis + inverse-dynamics feedforward, then
@@ -9,7 +9,11 @@ No state velocity clipping, mass changes, or kinematic robot motion is used.
 from __future__ import annotations
 import numpy as np
 from ruckig import Ruckig, InputParameter, OutputParameter, Result, Synchronization
-from .panda_limits import (
+from .yam_limits import (
+    N_ARM,
+    TCP_LINK,
+    FINGER_TRAVEL,
+    FINGER_SPEED,
     LOWER,
     UPPER,
     VELOCITY,
@@ -29,21 +33,24 @@ class ConstrainedController:
         self.dt = dt
         self.pin = robot.create_pinocchio_model()
         self.tcp_index = next(
-            i for i, l in enumerate(robot.links) if l.entity.name == "panda_hand_tcp"
+            i for i, l in enumerate(robot.links) if l.entity.name == TCP_LINK
         )
-        self.otg = Ruckig(9, dt)
-        self.input = InputParameter(9)
+        self.n = N_ARM + 2
+        self.otg = Ruckig(self.n, dt)
+        self.input = InputParameter(self.n)
         self.input.synchronization = Synchronization.Phase
-        self.output = OutputParameter(9)
-        self.input.max_velocity = np.r_[VELOCITY * 0.65, 0.025, 0.025].tolist()
+        self.output = OutputParameter(self.n)
+        self.input.max_velocity = np.r_[VELOCITY * 0.65, FINGER_SPEED / 2, FINGER_SPEED / 2].tolist()
         self.input.max_acceleration = np.r_[
             ACCELERATION * acceleration_fraction, 0.1, 0.1
         ].tolist()
         self.input.max_jerk = np.r_[JERK * jerk_fraction, 2.0, 2.0].tolist()
         self.effort_limit = np.r_[TORQUE, FINGER_FORCE, FINGER_FORCE]
         self.rate_limit = np.r_[TORQUE_RATE, 150.0, 150.0]
-        self.kp = np.array([500, 600, 500, 500, 180, 160, 100, 300, 300])
-        self.kd = np.array([45, 48, 35, 32, 12, 10, 7, 12, 12])
+        # PD around the inverse-dynamics feedforward: about 40 rad/s on joints 1-3 and 50 rad/s on the light wrist
+        # joints 4-6 (each joint's own reflected inertia with a typical tool), critically damped.
+        self.kp = np.array([350.0, 450.0, 350.0, 60.0, 25.0, 10.0, 300.0, 300.0])
+        self.kd = np.array([18.0, 22.0, 18.0, 2.5, 1.0, 0.4, 12.0, 12.0])
         self.disable_native_drives()
         self.reset()
 
@@ -53,26 +60,26 @@ class ConstrainedController:
         for j in self.robot.active_joints:
             j.set_drive_properties(0.0, 0.0, 0.0, mode="force")
             j.set_friction(0.0)
-        for j, lo, hi in zip(self.robot.active_joints[:7], LOWER, UPPER):
+        for j, lo, hi in zip(self.robot.active_joints[:N_ARM], LOWER, UPPER):
             j.set_limits([[float(lo), float(hi)]])
 
     def reset(self):
         self.disable_native_drives()
         q = self.robot.qpos.astype(float)
         self.input.current_position = q.tolist()
-        self.input.current_velocity = [0.0] * 9
-        self.input.current_acceleration = [0.0] * 9
+        self.input.current_velocity = [0.0] * self.n
+        self.input.current_acceleration = [0.0] * self.n
         self.input.target_position = q.tolist()
-        self.input.target_velocity = [0.0] * 9
-        self.input.target_acceleration = [0.0] * 9
+        self.input.target_velocity = [0.0] * self.n
+        self.input.target_acceleration = [0.0] * self.n
         self.torque = np.clip(
             self.robot.compute_passive_force(), -self.effort_limit, self.effort_limit
         )
         self.previous_torque = self.torque.copy()
         self.reference = q.copy()
-        self.reference_velocity = np.zeros(9)
-        self.reference_acceleration = np.zeros(9)
-        self.reference_jerk = np.zeros(9)
+        self.reference_velocity = np.zeros(self.n)
+        self.reference_acceleration = np.zeros(self.n)
+        self.reference_jerk = np.zeros(self.n)
         self.saturation_count = 0
         self.plan_initial = None
         self.plan_steps = 0
@@ -87,20 +94,21 @@ class ConstrainedController:
 
     def set_action(self, action: np.ndarray):
         action = np.asarray(action, dtype=float).reshape(-1)
-        if action.shape != (8,) or not np.isfinite(action).all():
+        if action.shape != (N_ARM + 1,) or not np.isfinite(action).all():
             raise ValueError(
-                "Action must be finite [7 joint targets in rad, total aperture in m]."
+                f"Action must be finite [{N_ARM} joint targets in rad, total aperture in m]."
             )
+        aperture = 2 * FINGER_TRAVEL
         if (
-            np.any(action[:7] < LOWER - 1e-7)
-            or np.any(action[:7] > UPPER + 1e-7)
-            or not -1e-8 <= action[7] <= 0.08000001
+            np.any(action[:N_ARM] < LOWER - 1e-7)
+            or np.any(action[:N_ARM] > UPPER + 1e-7)
+            or not -1e-8 <= action[N_ARM] <= aperture + 1e-8
         ):
-            raise ValueError("Joint target or aperture outside the Panda action space.")
+            raise ValueError("Joint target or aperture outside the YAM action space.")
         self.input.target_position = np.r_[
-            np.clip(action[:7], LOWER, UPPER),
-            np.clip(action[7], 0, 0.08) / 2,
-            np.clip(action[7], 0, 0.08) / 2,
+            np.clip(action[:N_ARM], LOWER, UPPER),
+            np.clip(action[N_ARM], 0, aperture) / 2,
+            np.clip(action[N_ARM], 0, aperture) / 2,
         ].tolist()
 
     def step(self):

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 import numpy as np
-from .robots import panda_limits as lim
+from .robots import yam_limits as lim
+from .robots.yam_limits import N_ARM
 from .props.primitives import body
 
 
@@ -19,7 +20,7 @@ class Telemetry:
         servo = arm.servo
         q, v = arm.robot.qpos.copy(), arm.robot.qvel.copy()
         a = (
-            np.zeros(9)
+            np.zeros(N_ARM + 2)
             if self.previous_velocity is None
             else (v - self.previous_velocity) / self.dt
         )
@@ -86,11 +87,11 @@ class Telemetry:
         self.rows.append(row)
         if not all(np.isfinite(value).all() for value in row.values()):
             self.violations.add("nonfinite_physics")
-        if np.any(q[:7] < lim.LOWER - 0.002) or np.any(q[:7] > lim.UPPER + 0.002):
+        if np.any(q[:N_ARM] < lim.LOWER - 0.002) or np.any(q[:N_ARM] > lim.UPPER + 0.002):
             self.violations.add("joint_position")
-        if np.any(abs(v[:7]) > lim.VELOCITY * 1.01):
+        if np.any(abs(v[:N_ARM]) > lim.VELOCITY * 1.01):
             self.violations.add("measured_joint_speed")
-        if np.any(abs(v[7:]) > 0.051):
+        if np.any(abs(v[N_ARM:]) > lim.FINGER_SPEED / 2 * 1.02):
             self.violations.add("finger_speed")
         if (
             np.linalg.norm(tcp_v) > lim.CART_SPEED * 1.01
@@ -102,20 +103,20 @@ class Telemetry:
             or np.linalg.norm(servo.reference_tcp_omega) > lim.CART_OMEGA * 1.01
         ):
             self.violations.add("reference_cartesian_speed")
-        if np.any(abs(servo.torque[:7]) > lim.TORQUE + 1e-4) or np.any(
-            abs(row["torque_rate"][:7]) > lim.TORQUE_RATE + 0.1
+        if np.any(abs(servo.torque[:N_ARM]) > lim.TORQUE + 1e-4) or np.any(
+            abs(row["torque_rate"][:N_ARM]) > lim.TORQUE_RATE + 0.1
         ):
             self.violations.add("actuator_limit")
         if (
-            np.any(abs(servo.reference_velocity[:7]) > lim.VELOCITY + 1e-4)
-            or np.any(abs(servo.reference_acceleration[:7]) > lim.ACCELERATION + 1e-3)
-            or np.any(abs(servo.reference_jerk[:7]) > lim.JERK + 1.0)
+            np.any(abs(servo.reference_velocity[:N_ARM]) > lim.VELOCITY + 1e-4)
+            or np.any(abs(servo.reference_acceleration[:N_ARM]) > lim.ACCELERATION + 1e-3)
+            or np.any(abs(servo.reference_jerk[:N_ARM]) > lim.JERK + 1.0)
         ):
             self.violations.add("reference_limit")
         n = round(0.020 / self.dt)
         if len(self.rows) > n:
             window_a = (v - self.rows[-n - 1]["v"]) / (n * self.dt)
-            if np.any(abs(window_a[:7]) > lim.ACCELERATION * 1.05):
+            if np.any(abs(window_a[:N_ARM]) > lim.ACCELERATION * 1.05):
                 self.violations.add("measured_joint_acceleration_20ms")
             window_tcp_a = (tcp_v - self.rows[-n - 1]["tcp_v"]) / (n * self.dt)
             window_alpha = (row["tcp_w"] - self.rows[-n - 1]["tcp_w"]) / (n * self.dt)
@@ -139,7 +140,7 @@ class Telemetry:
             jerk = (v - 2 * self.rows[-n - 1]["v"] + self.rows[-2 * n - 1]["v"]) / (
                 n * self.dt
             ) ** 2
-            if np.any(abs(jerk[:7]) > lim.JERK * 1.05):
+            if np.any(abs(jerk[:N_ARM]) > lim.JERK * 1.05):
                 self.violations.add("measured_joint_jerk_20ms")
 
     def arrays(self):

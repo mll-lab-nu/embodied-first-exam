@@ -102,8 +102,8 @@ class LoadSwitchRecover(PandaDynamicEnv):
 
     def reset_task(self):
         # Separate hand timing from arm tracking, with the same rate/effort limits.
-        self.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*7 + [Synchronization.No]*2
-        self.servo.kd[7:] = 8.0
+        self.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*6 + [Synchronization.No]*2
+        self.servo.kd[6:] = 8.0
         # v5: declared seeded instance variation:
         # receiver phase = cart start along its entry rail and incoming lateral
         # offset of the part on the roller belt (+-4 mm). v6: the cart start
@@ -148,7 +148,7 @@ class LoadSwitchRecover(PandaDynamicEnv):
         ):
             self.advance()
         elif self.phase == 2:
-            finger_contact = sum(self.contact("switch", "panda_" + side + suffix)
+            finger_contact = sum(self.contact("switch", "yam_" + side + suffix)
                                  for side in ("left", "right")
                                  for suffix in ("finger", "finger_pad"))
             if finger_contact > 1e-7:

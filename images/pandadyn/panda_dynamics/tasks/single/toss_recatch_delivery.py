@@ -66,7 +66,7 @@ class TossRecatchDelivery(PandaDynamicEnv):
         self.events.emit("release", 0.0, object="ball")
 
     def update_task(self):
-        if self.phase == 0 and cup_catch(self, "ball", "panda-0", "first"):
+        if self.phase == 0 and cup_catch(self, "ball", "yam-0", "first"):
             self.advance()
         elif (
             self.phase == 1
@@ -126,7 +126,7 @@ class TossRecatchDelivery(PandaDynamicEnv):
                     self.advance(clearance=clearance)
         elif self.phase == 3:
             if (
-                cup_catch(self, "ball", "panda-0", "recatch")
+                cup_catch(self, "ball", "yam-0", "recatch")
                 and np.linalg.norm(
                     self.tool_pose.p[:2]
                     - np.array(self.events.flags["release_cup_position"])[:2]

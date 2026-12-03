@@ -10,7 +10,7 @@ class PendulumEnergyRelay(PandaDynamicEnv):
     NAMESPACE = "PandaMultiStage"
     REFERENCE_ACCELERATION = 0.55
     REFERENCE_JERK = 0.05
-    WRIST_DAMPING = (24.0, 20.0, 14.0)
+    WRIST_DAMPING = (5.0, 2.0, 0.8)
     LAYOUT = "facing_offset"
     ROLE_LABELS = (
         ("exciter", "preparing_brake"),
@@ -75,7 +75,7 @@ class PendulumEnergyRelay(PandaDynamicEnv):
         if self.phase == 0:
             if (
                 left
-                and np.linalg.norm(self.arms["panda-0"].tool_body.linear_velocity)
+                and np.linalg.norm(self.arms["yam-0"].tool_body.linear_velocity)
                 > 0.03
             ):
                 self.events.once("left_active_contact", self.time, impulse=left)
@@ -121,7 +121,7 @@ class PendulumEnergyRelay(PandaDynamicEnv):
         elif self.phase == 2:
             if (
                 right
-                and np.linalg.norm(self.arms["panda-1"].tool_body.linear_velocity)
+                and np.linalg.norm(self.arms["yam-1"].tool_body.linear_velocity)
                 > 0.03
             ):
                 self.events.once("right_active_return", self.time, impulse=right)

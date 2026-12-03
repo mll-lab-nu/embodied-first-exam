@@ -72,7 +72,7 @@ def cup_catch(env, name, uid, key, hold=0.18):
     )
 
 
-def ball_on_plate(env, name, uid="panda-0", margin=0.025):
+def ball_on_plate(env, name, uid="yam-0", margin=0.025):
     arm = env.arms[uid]
     radius = env.params.get("radius", 0.018)
     local = (arm.tool_pose.inv() * body(env.objects[name]).entity_pose).p
@@ -84,12 +84,12 @@ def ball_on_plate(env, name, uid="panda-0", margin=0.025):
     )
 
 
-def bilateral_grip(env, name, uid="panda-0"):
+def bilateral_grip(env, name, uid="yam-0"):
     arm = env.arms[uid]
     prefix = "" if len(env.arms) == 1 else arm.role + "/"
     return all(
         sum(
-            env.contact(name, prefix + "panda_" + side + suffix)
+            env.contact(name, prefix + "yam_" + side + suffix)
             for suffix in ("finger", "finger_pad")
         )
         > 1e-7

@@ -286,7 +286,7 @@ class MovingBankRelay(PandaDynamicEnv):
             and "bank_time" in flags
             and approach >= REBOUND_SPEED
         ):
-            arm = self.arms["panda-0"]
+            arm = self.arms["yam-0"]
             flags["first_board_pose"] = np.r_[arm.tool_pose.p, arm.tool_pose.q].tolist()
             flags.pop("route_time", None)
             self.advance(
@@ -299,7 +299,7 @@ class MovingBankRelay(PandaDynamicEnv):
             and approach >= REBOUND_SPEED
         ):
             first = np.array(flags["first_board_pose"])
-            arm = self.arms["panda-0"]
+            arm = self.arms["yam-0"]
             if np.linalg.norm(arm.tool_pose.p - first[:3]) > MIN_BOARD_SHIFT and abs(
                 np.dot(arm.tool_pose.q, first[3:])
             ) < np.cos(MIN_BOARD_TURN / 2):

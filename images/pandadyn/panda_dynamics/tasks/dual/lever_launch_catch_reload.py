@@ -36,7 +36,7 @@ class LeverLaunchCatchReload(PandaDynamicEnv):
     )
     ALLOWED_TOOL_FIXTURES = ("lever", "lever_pad")
     CART_STROKE = 0.20  # amplitude of DrivenFixture's "oscillate" law
-    WRIST_DAMPING = (24.0, 20.0, 14.0)
+    WRIST_DAMPING = (5.0, 2.0, 0.8)
     PHASES = (
         "physical_loading",
         "first_launch",
@@ -96,7 +96,7 @@ class LeverLaunchCatchReload(PandaDynamicEnv):
         self.events.flags["cart_clock_shift"] = phase / omega
         set_initial(
             self.objects["ball"],
-            self.arms["panda-1"].tool_pose.p + [0, 0, self.params["radius"] + 0.0005],
+            self.arms["yam-1"].tool_pose.p + [0, 0, self.params["radius"] + 0.0005],
         )
         self.events.flags.update(robot_work=0.0, launch_count=0, target=[0, 0, 0.142])
 
@@ -109,12 +109,12 @@ class LeverLaunchCatchReload(PandaDynamicEnv):
 
     def update_task(self):
         f = self.fixtures["lever"]
-        right = self.arms["panda-1"]
+        right = self.arms["yam-1"]
         impulse = self.contact("left_tool", "lever_pad") + self.contact(
             "left_tool", "lever"
         )
         self.events.flags["robot_work"] += impulse * max(
-            0.0, -self.arms["panda-0"].tool_body.linear_velocity[2]
+            0.0, -self.arms["yam-0"].tool_body.linear_velocity[2]
         )
         if self.phase in (0, 3):
             local=(body(f.link).entity_pose.inv()*body(self.objects['ball']).entity_pose).p
@@ -143,7 +143,7 @@ class LeverLaunchCatchReload(PandaDynamicEnv):
                 self.events.flags["launch_count"] += 1
                 self.advance(lever_velocity=f.v)
         elif self.phase == 2 and cup_catch(
-            self, "ball", "panda-1", "intermediate_receive"
+            self, "ball", "yam-1", "intermediate_receive"
         ):
             self.advance()
         elif self.phase == 5:

@@ -26,7 +26,7 @@ class CylinderRescueRouteDeliver(PandaDynamicEnv):
     TOOL_START = (0.21, -0.18, 0.13)
     REFERENCE_ACCELERATION = .3
     REFERENCE_JERK = .015
-    WRIST_DAMPING = (24.,20.,14.)
+    WRIST_DAMPING = (5.0, 2.0, 0.8)
     MOUNT = (0.12, -0.12, 0.04)
     PHASES = (
         "rolling_interception",

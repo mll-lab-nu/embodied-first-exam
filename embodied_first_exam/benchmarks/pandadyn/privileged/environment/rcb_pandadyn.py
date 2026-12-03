@@ -1,6 +1,6 @@
 """
-rcb_pandadyn.py — task-local tooling for Panda Dynamic Scenes (25 multi-stage dynamic tasks for one or two stock Franka
-Panda arms on ManiSkill 3.0.1 / SAPIEN 3.0.3, CPU PhysX at 1000 Hz; the environment package is /opt/pandadyn/panda_dynamics
+rcb_pandadyn.py — task-local tooling for Panda Dynamic Scenes (25 multi-stage dynamic tasks for one or two I2RT YAM
+arms (6 joints, linear two-finger gripper) on ManiSkill 3.0.1 / SAPIEN 3.0.3, CPU PhysX at 1000 Hz; the environment package is /opt/pandadyn/panda_dynamics
 in the image): frozen task instance, privileged state, action recording, fresh-process replay. Same shape as the other
 benchmarks' rcb_<bench>.py, so agents and verifiers share one mental model.
 
@@ -13,12 +13,12 @@ instance   : one task (e.g. S02-PlateCatchTransportRelease) with its resolved ph
              simulated time and the task's phase / verdict flags. On load the rebuilt start is compared with the instance's
              `initial_sha` (`instance_matches`).
 trajectory : the (T, D) actions handed to the environment, one row per control step (100 Hz: 10 physics steps of 1 ms),
-             D = 8 per arm (16 for the two-arm tasks: panda-0 = left, then panda-1 = right): 7 absolute joint-position
-             targets (rad, panda_joint1..7) + the total gripper aperture target (m, 0 = closed .. 0.08 = open). Each arm's
-             torque servo turns its latest target into a jerk-limited reference (Ruckig, at most 65 % of the Panda's joint
+             D = 7 per arm (14 for the two-arm tasks: yam-0 = left, then yam-1 = right): 6 absolute joint-position
+             targets (rad, YAM joint1..6) + the total gripper aperture target (m, 0 = closed .. 0.0939 = open). Each arm's
+             torque servo turns its latest target into a jerk-limited reference (Ruckig, at most 65 % of the YAM's joint
              speed limits, 55 % (or the task's own fraction) of its acceleration and 5 % of its jerk limits) and tracks it
-             with PD + inverse dynamics under the Panda's torque and torque-rate limits. Out-of-range values are clipped
-             to the joint limits (and the aperture to [0, 0.08]) before they are executed and recorded. Physics is CPU
+             with PD + inverse dynamics under the YAM motors' torque and torque-rate limits. Out-of-range values are clipped
+             to the joint limits (and the aperture to [0, 0.0939]) before they are executed and recorded. Physics is CPU
              PhysX with enhanced determinism: a run and a fresh-process replay of the same rows end in the same state.
 success    : the task's own event ledger: every phase of the task completed in order (each phase has its own physical
              predicate), with no safety-limit violation and no failure event. The episode ends at the first control step
@@ -65,8 +65,9 @@ import numpy as np
 CONTROL_HZ = 100                     # one action per 10 ms
 PHYSICS_HZ = 1000                    # 10 physics steps per action
 MAX_ROWS = 4500                      # the environment's own episode cap (its registration's max_episode_steps)
-ARM_DIM = 8                          # 7 joint targets (rad) + total aperture (m)
-APERTURE_MAX = 0.08
+ARM_DIM = 7                          # 6 joint targets (rad) + total aperture (m)
+N_ARM = ARM_DIM - 1
+APERTURE_MAX = 0.0939                # linear_4310 gripper: 2 x 0.04695 m finger travel
 CAMERAS = {"overview": "overview", "closeup": "event"}      # our name -> the environment's human-render camera
 CAM_W, CAM_H = 640, 480
 # Interaction log (privileged mode): every Session appends one line per session start / reset / replay / exit with the
@@ -99,7 +100,7 @@ def load_instance(instance: str | Path | dict) -> dict:
 
 
 def _limits():
-    from panda_dynamics.robots import panda_limits as L
+    from panda_dynamics.robots import yam_limits as L
     return L
 
 
@@ -157,22 +158,22 @@ class Session:
         return len(self.u.action_history)
 
     def clip(self, row) -> tuple[np.ndarray, int]:
-        """The row the servo executes: joint targets clipped to the joint limits, the aperture to [0, 0.08]."""
+        """The row the servo executes: joint targets clipped to the joint limits, the aperture to [0, APERTURE_MAX]."""
         L = _limits()
         a = np.asarray(row, dtype=np.float64).reshape(-1).copy()
         if a.size != self.dim:
-            raise ValueError(f"an action row has {self.dim} values ({len(self.arm_ids)} arm(s) x 8), got {a.size}")
+            raise ValueError(f"an action row has {self.dim} values ({len(self.arm_ids)} arm(s) x {ARM_DIM}), got {a.size}")
         if not np.all(np.isfinite(a)):
             raise ValueError("an action row contains NaN/inf")
         n = 0
         for i in range(len(self.arm_ids)):
-            s = slice(ARM_DIM * i, ARM_DIM * i + 7)
+            s = slice(ARM_DIM * i, ARM_DIM * i + N_ARM)
             c = np.clip(a[s], L.LOWER, L.UPPER); n += int(np.sum(c != a[s])); a[s] = c
-            g = float(np.clip(a[ARM_DIM * i + 7], 0.0, APERTURE_MAX)); n += int(g != a[ARM_DIM * i + 7]); a[ARM_DIM * i + 7] = g
+            g = float(np.clip(a[ARM_DIM * i + N_ARM], 0.0, APERTURE_MAX)); n += int(g != a[ARM_DIM * i + N_ARM]); a[ARM_DIM * i + N_ARM] = g
         return a, n
 
     def step(self, row) -> bool:
-        """One control step (10 ms of simulated time, 10 physics steps). `row`: D values (8 per arm, panda-0 first).
+        """One control step (10 ms of simulated time, 10 physics steps). `row`: D values (7 per arm, yam-0 first).
         Returns True when the episode is over (success or failure); a step after that executes nothing."""
         if self.done:
             return True
@@ -193,7 +194,7 @@ class Session:
 
     def hold_action(self) -> np.ndarray:
         """A row that commands every arm to stay where it is now (its measured joints and aperture)."""
-        return np.concatenate([np.r_[_np(arm.robot.qpos)[:7], float(np.sum(_np(arm.robot.qpos)[7:9]))] for arm in self.u.arms.values()])
+        return np.concatenate([np.r_[_np(arm.robot.qpos)[:N_ARM], float(np.sum(_np(arm.robot.qpos)[N_ARM:N_ARM + 2]))] for arm in self.u.arms.values()])
 
     def success(self) -> bool:
         ev = self.u.events
@@ -294,40 +295,40 @@ class Session:
         return dict(self.u.params)
 
     # ------------------------------------------------------------------ robot (proprioception, kinematics)
-    def tcp_pose(self, uid: str = "panda-0") -> np.ndarray:
+    def tcp_pose(self, uid: str = "yam-0") -> np.ndarray:
         arm = self.u.arms[uid]
         p = arm.agent.tcp._objs[0].entity_pose
         return np.r_[_np(p.p), _np(p.q)]
 
-    def tool_pose(self, uid: str = "panda-0") -> np.ndarray:
+    def tool_pose(self, uid: str = "yam-0") -> np.ndarray:
         p = self.u.arms[uid].tool_pose
         return np.r_[_np(p.p), _np(p.q)]
 
     def proprio(self) -> dict[str, dict]:
-        """Per arm: measured joints (7 rad + 2 fingers m), velocities, hand TCP and tool poses (world, wxyz), the servo's
-        commanded torques (N m), its current target row (8) and the measured aperture (m)."""
+        """Per arm: measured joints (6 rad + 2 fingers m), velocities, hand TCP and tool poses (world, wxyz), the servo's
+        commanded torques (N m), its current target row (7) and the measured aperture (m)."""
         out = {}
         for uid, arm in self.u.arms.items():
             q = _np(arm.robot.qpos).astype(np.float64); v = _np(arm.robot.qvel).astype(np.float64); sv = arm.servo
             tgt = np.asarray(sv.input.target_position, dtype=np.float64)
-            out[uid] = {"q": q[:9].tolist(), "qd": v[:9].tolist(), "tcp_pose": self.tcp_pose(uid).tolist(),
-                        "tool_pose": self.tool_pose(uid).tolist(), "torque": np.asarray(sv.torque, dtype=np.float64)[:7].tolist(),
-                        "target": np.r_[tgt[:7], tgt[7] + tgt[8]].tolist(), "aperture": float(q[7] + q[8])}
+            out[uid] = {"q": q[:N_ARM + 2].tolist(), "qd": v[:N_ARM + 2].tolist(), "tcp_pose": self.tcp_pose(uid).tolist(),
+                        "tool_pose": self.tool_pose(uid).tolist(), "torque": np.asarray(sv.torque, dtype=np.float64)[:N_ARM].tolist(),
+                        "target": np.r_[tgt[:N_ARM], tgt[N_ARM] + tgt[N_ARM + 1]].tolist(), "aperture": float(q[N_ARM] + q[N_ARM + 1])}
         return out
 
-    def base_pose(self, uid: str = "panda-0") -> np.ndarray:
+    def base_pose(self, uid: str = "yam-0") -> np.ndarray:
         p = self.u.arms[uid].robot.pose
         return np.r_[_np(p.p), _np(p.q)]
 
-    def fk(self, q7, uid: str = "panda-0") -> dict[str, list]:
-        """Stateless forward kinematics: world poses (x y z qw qx qy qz) of the hand TCP and the tool for joint angles q7."""
+    def fk(self, q6, uid: str = "yam-0") -> dict[str, list]:
+        """Stateless forward kinematics: world poses (x y z qw qx qy qz) of the hand TCP and the tool for joint angles q6 (YAM joint1..6)."""
         import sapien
         arm = self.u.arms[uid]; pin = self._pin[uid]; links = self._links[uid]
-        q = np.r_[np.asarray(q7, dtype=np.float64).reshape(7), 0.04, 0.04]
+        q = np.r_[np.asarray(q6, dtype=np.float64).reshape(N_ARM), 0.04, 0.04]
         pin.compute_forward_kinematics(q)
         base = arm.robot.pose
         out = {}
-        for name, link in (("tcp", "panda_hand_tcp"), ("tool", "tool"), ("hand", "panda_hand")):
+        for name, link in (("tcp", "yam_tcp"), ("tool", "tool"), ("hand", "gripper")):
             if link in links:
                 p = base * pin.get_link_pose(links[link])
                 out[name] = np.r_[_np(p.p), _np(p.q)].tolist()
@@ -335,32 +336,32 @@ class Session:
             out["tool"] = out["tcp"]
         return out
 
-    def ik(self, pose7, uid: str = "panda-0", frame: str = "tcp", seed=None) -> np.ndarray:
-        """Joint angles (7) that put the hand TCP (frame="tcp") or the tool (frame="tool") at a world pose
+    def ik(self, pose7, uid: str = "yam-0", frame: str = "tcp", seed=None) -> np.ndarray:
+        """Joint angles (6) that put the hand TCP (frame="tcp") or the tool (frame="tool") at a world pose
         (x y z qw qx qy qz); raises ValueError when unreachable within the joint limits. Stateless."""
         import sapien
         arm = self.u.arms[uid]
         target = sapien.Pose(np.asarray(pose7[:3], dtype=np.float64), np.asarray(pose7[3:7], dtype=np.float64))
         if frame == "tool" and arm.tool is not None:
             target = target * arm.mount_pose.inv()
-        q0 = _np(arm.robot.qpos).astype(np.float64) if seed is None else np.r_[np.asarray(seed, dtype=np.float64).reshape(7), 0.04, 0.04]
-        return np.asarray(arm.ik.solve(target, initial=q0), dtype=np.float64)[:7]
+        q0 = _np(arm.robot.qpos).astype(np.float64) if seed is None else np.r_[np.asarray(seed, dtype=np.float64).reshape(N_ARM), 0.04, 0.04]
+        return np.asarray(arm.ik.solve(target, initial=q0), dtype=np.float64)[:N_ARM]
 
     def robot_spec(self) -> dict[str, Any]:
         L = _limits()
         sv = self.u.primary.servo
         return {"arms": {uid: {"role": arm.role, "base_pose": self.base_pose(uid).tolist(), "tool": arm.setup.tool,
-                               "tool_mount": {"parent": "panda_hand_tcp", "pose": [*arm.setup.mount, 0, 1, 0, 0]} if arm.setup.tool else None}
+                               "tool_mount": {"parent": "yam_tcp", "pose": [*arm.setup.mount, 0, 1, 0, 0]} if arm.setup.tool else None}
                          for uid, arm in self.u.arms.items()},
                 "joint_lower": L.LOWER.tolist(), "joint_upper": L.UPPER.tolist(), "aperture_range_m": [0.0, APERTURE_MAX],
-                "servo": {"max_joint_velocity": list(sv.input.max_velocity)[:7], "max_joint_acceleration": list(sv.input.max_acceleration)[:7],
-                          "max_joint_jerk": list(sv.input.max_jerk)[:7], "finger_max_velocity_m_s": float(sv.input.max_velocity[7]),
+                "servo": {"max_joint_velocity": list(sv.input.max_velocity)[:N_ARM], "max_joint_acceleration": list(sv.input.max_acceleration)[:N_ARM],
+                          "max_joint_jerk": list(sv.input.max_jerk)[:N_ARM], "finger_max_velocity_m_s": float(sv.input.max_velocity[N_ARM]),
                           "torque_limit_nm": L.TORQUE.tolist(), "torque_rate_limit_nm_s": L.TORQUE_RATE.tolist(),
                           "finger_force_limit_n": float(L.FINGER_FORCE), "kp": sv.kp.tolist(), "kd": sv.kd.tolist()},
                 "safety_limits": {"joint_velocity": L.VELOCITY.tolist(), "joint_acceleration": L.ACCELERATION.tolist(),
                                   "joint_jerk": L.JERK.tolist(), "cartesian_speed_m_s": L.CART_SPEED, "cartesian_omega_rad_s": L.CART_OMEGA,
                                   "cartesian_acceleration_m_s2": L.CART_ACCELERATION, "cartesian_alpha_rad_s2": L.CART_ALPHA,
-                                  "finger_speed_m_s": 0.051}}
+                                  "finger_speed_m_s": float(L.FINGER_SPEED / 2 * 1.02)}}
 
     # ------------------------------------------------------------------ cameras
     def _camera(self, camera: str):

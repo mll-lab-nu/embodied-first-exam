@@ -75,8 +75,8 @@ class ReciprocalCupRelay(PandaDynamicEnv):
         )
         self.events.flags.update(
             target=[0.03, y, 0.22],
-            left_start=self.arms["panda-0"].tool_pose.p.tolist(),
-            right_start=self.arms["panda-1"].tool_pose.p.tolist(),
+            left_start=self.arms["yam-0"].tool_pose.p.tolist(),
+            right_start=self.arms["yam-1"].tool_pose.p.tolist(),
         )
         self.fixtures["cart"].reset(
             self.rng.uniform(-0.02, 0.02), self.params["fixture_speed"]
@@ -86,7 +86,7 @@ class ReciprocalCupRelay(PandaDynamicEnv):
     def update_task(self):
         left, right = self.arms.values()
         obj = self.objects["ball"]
-        if self.phase == 0 and cup_catch(self, "ball", "panda-0", "initial"):
+        if self.phase == 0 and cup_catch(self, "ball", "yam-0", "initial"):
             self.advance()
         elif self.phase == 1:
             if (
@@ -95,7 +95,7 @@ class ReciprocalCupRelay(PandaDynamicEnv):
             ):
                 self.advance(launch_position=position(obj).tolist())
         elif self.phase == 2:
-            caught = cup_catch(self, "ball", "panda-1", "right_receive")
+            caught = cup_catch(self, "ball", "yam-1", "right_receive")
             flags = self.events.flags
             if self.events.has("right_receive:entry") and "right_entry_speed" not in flags:
                 # Receiver motion at the instant the ball enters the right cup.
@@ -145,7 +145,7 @@ class ReciprocalCupRelay(PandaDynamicEnv):
                 else:
                     self.advance(release_position=release, release_offset=offset)
         elif self.phase == 5:
-            if cup_catch(self, "ball", "panda-0", "left_receive"):
+            if cup_catch(self, "ball", "yam-0", "left_receive"):
                 self.events.once("reverse_catch", self.time)
             cart = self.fixtures["cart"]
             if self.events.has("reverse_catch") and self.events.hold(

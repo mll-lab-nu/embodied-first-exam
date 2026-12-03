@@ -78,7 +78,7 @@ class MovingRampRelay(PandaDynamicEnv):
             spin = np.cross([0.0, 0.0, 1.0], velocity) / self.params["radius"]
         set_initial(
             self.objects["ball"],
-            self.arms["panda-0"].tool_pose.p
+            self.arms["yam-0"].tool_pose.p
             + [offset[0], offset[1], self.params["radius"] + 0.0005],
             velocity=velocity,
             angular=spin,
@@ -94,7 +94,7 @@ class MovingRampRelay(PandaDynamicEnv):
         return float(np.linalg.norm(v))
 
     def update_task(self):
-        right = self.arms["panda-1"]
+        right = self.arms["yam-1"]
         local = (right.tool_pose.inv() * body(self.objects["ball"]).entity_pose).p
         if self.phase in (0, 3):
             if (
@@ -122,10 +122,10 @@ class MovingRampRelay(PandaDynamicEnv):
                     self.events.fail("static_outlet_exit", self.time)
                     return
                 self.advance(outlet_pose=right.tool_pose.p.tolist(), outlet_speed=speed)
-        elif self.phase == 2 and cup_catch(self, "ball", "panda-0", "route1_receive"):
+        elif self.phase == 2 and cup_catch(self, "ball", "yam-0", "route1_receive"):
             self.advance()
         elif self.phase == 5:
-            if cup_catch(self, "ball", "panda-0", "route2_receive"):
+            if cup_catch(self, "ball", "yam-0", "route2_receive"):
                 self.events.once("second_received", self.time)
             if self.events.has("second_received") and self.phase_hold(
                 containment(

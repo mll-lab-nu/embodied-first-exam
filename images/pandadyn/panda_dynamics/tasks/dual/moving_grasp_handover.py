@@ -81,11 +81,11 @@ class MovingGraspHandover(PandaDynamicEnv):
         self.events.flags["slot_clock_shift"] = phase / (speed / self.SLOT_AMPLITUDE)
         for arm in self.arms.values():
             q = arm.robot.qpos.copy()
-            q[7:] = 0.024
+            q[6:] = 0.024
             arm.robot.set_qpos(q)
             arm.servo.reset()
             # The real hand closes while the arm continues tracking the belt.
-            arm.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*7 + [Synchronization.No]*2
+            arm.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*6 + [Synchronization.No]*2
         self.events.flags.update(
             target=[0.09, 0.05, 0.24], grip_overlap_s=0.0, receiver_only_s=0.0,
             overlap_min_speed=None, release_contact_speed=None, release_min_speed=None,
@@ -103,8 +103,8 @@ class MovingGraspHandover(PandaDynamicEnv):
         obj = self.objects["part"]
         p = position(obj)
         speed = float(np.linalg.norm(velocity(obj)))
-        left = bilateral_grip(self, "part", "panda-0")
-        right = bilateral_grip(self, "part", "panda-1")
+        left = bilateral_grip(self, "part", "yam-0")
+        right = bilateral_grip(self, "part", "yam-1")
         moving = speed > self.params["handover_speed"]
         flags = self.events.flags
         if self.phase == 0:
@@ -125,7 +125,7 @@ class MovingGraspHandover(PandaDynamicEnv):
                 flags["overlap_min_speed"] = min(speed, flags["overlap_min_speed"]) if held else speed
             self.phase_hold(overlap, 0.08, overlap_min_speed=flags.get("overlap_min_speed"))
         elif self.phase == 3:
-            donor_contacts = sum(self.contact("part", "left/panda_" + side + suffix)
+            donor_contacts = sum(self.contact("part", "left/yam_" + side + suffix)
                                  for side in ("left", "right") for suffix in ("finger", "finger_pad"))
             if donor_contacts >= 1e-8:
                 # Part speed at the donor's latest finger contact: the release itself must happen in motion.
@@ -133,7 +133,7 @@ class MovingGraspHandover(PandaDynamicEnv):
             released = (
                 right
                 and donor_contacts < 1e-8
-                and sum(self.arms["panda-0"].robot.qpos[7:]) > 0.065
+                and sum(self.arms["yam-0"].robot.qpos[6:]) > 0.065
                 and flags.get("release_contact_speed") is not None
                 and flags["release_contact_speed"] > self.params["handover_speed"]
                 and moving
@@ -148,7 +148,7 @@ class MovingGraspHandover(PandaDynamicEnv):
                 self.events.hold("phase_hold:3", False, self.time, 0.12)
         elif self.phase == 4:
             slot = self.fixtures["slot"]
-            receiver_contacts = sum(self.contact("part", "right/panda_" + side + suffix)
+            receiver_contacts = sum(self.contact("part", "right/yam_" + side + suffix)
                                     for side in ("left", "right") for suffix in ("finger", "finger_pad"))
             if receiver_contacts >= 1e-8:
                 # Slot speed at the receiver's latest finger contact: the part is let go into a moving slot.

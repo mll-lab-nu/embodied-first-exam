@@ -14,10 +14,10 @@ from panda_dynamics.props.mechanisms import roller_conveyor, coasting_carriage
 from panda_dynamics.tasks.predicates import bilateral_grip
 
 FINGER_SIDES = {
-    "panda_leftfinger": "left",
-    "panda_leftfinger_pad": "left",
-    "panda_rightfinger": "right",
-    "panda_rightfinger_pad": "right",
+    "yam_leftfinger": "left",
+    "yam_leftfinger_pad": "left",
+    "yam_rightfinger": "right",
+    "yam_rightfinger_pad": "right",
 }
 # Contact points may sit up to this far outside the handle box (solver
 # separation/penetration); the 6 mm gap to the tray end wall stays excluded.
@@ -87,7 +87,7 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
     def reset_task(self):
         p = self.params
         # Separate hand timing from arm tracking, with the same rate/effort limits.
-        self.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*7 + [Synchronization.No]*2
+        self.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*6 + [Synchronization.No]*2
         self.fixtures["conveyor"].reset()
         # Seeded draws in fixed order; a zero spread draws nothing (nominal keeps
         # the single carriage draw it has always made).
@@ -105,7 +105,7 @@ class ConveyorLoadBrakeUnload(PandaDynamicEnv):
             [0, p["incoming_speed"], 0],
         )
         q = self.robot.qpos.copy()
-        q[7:] = 0.024
+        q[6:] = 0.024
         self.robot.set_qpos(q)
         self.servo.reset()
         self._step_records = []

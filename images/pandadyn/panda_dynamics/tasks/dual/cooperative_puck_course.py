@@ -15,7 +15,7 @@ class CooperativePuckCourse(PandaDynamicEnv):
     # measured FER velocity/acceleration/jerk/torque limits are still enforced.
     REFERENCE_ACCELERATION = .55
     REFERENCE_JERK = .05
-    WRIST_DAMPING = (24.,20.,14.)
+    WRIST_DAMPING = (5.0, 2.0, 0.8)
     ROLE_LABELS = (
         ("striker", "preparing_receiver"),
         ("preparing_receiver", "striker"),
@@ -118,7 +118,7 @@ class CooperativePuckCourse(PandaDynamicEnv):
         stage = self.phase
         name = ("left_tool", "right_tool", "left_tool", "right_tool")[min(stage, 3)]
         key = f"strike_{stage}"
-        arm = self.arms["panda-0" if stage % 2 == 0 else "panda-1"]
+        arm = self.arms["yam-0" if stage % 2 == 0 else "yam-1"]
         volley = stage == 0 and P["volley_speed"] > 0
         if (
             self.contact("puck", name)

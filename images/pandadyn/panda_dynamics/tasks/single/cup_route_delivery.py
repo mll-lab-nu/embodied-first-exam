@@ -89,7 +89,7 @@ class CupRouteDelivery(PandaDynamicEnv):
         f = self.events.flags
         route = f["route_index"]
         p = position(self.objects["ball"])
-        if self.phase == 0 and cup_catch(self, "ball", "panda-0", "first"):
+        if self.phase == 0 and cup_catch(self, "ball", "yam-0", "first"):
             self.advance(object="ball")
         elif self.phase == 1:
             if self.contact("ball", f"route_{1 - route}"):
@@ -109,7 +109,7 @@ class CupRouteDelivery(PandaDynamicEnv):
                 self.events.fail("caught_before_required_rebound", self.time)
             if self.contact("ball", f"rebound_{route}") and p[1] < -.12 and p[2] > self.params["rebound_height"]-.005:
                 self.advance(impulse=self.contact("ball", f"rebound_{route}"))
-        elif self.phase == 3 and cup_catch(self, "ball", "panda-0", "second"):
+        elif self.phase == 3 and cup_catch(self, "ball", "yam-0", "second"):
             self.advance(object="ball")
         elif self.phase == 4:
             cart = self.fixtures["cart"]

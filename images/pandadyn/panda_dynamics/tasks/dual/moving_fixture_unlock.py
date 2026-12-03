@@ -193,18 +193,18 @@ class MovingFixtureUnlock(PandaDynamicEnv):
             self.objects["ball"],
             [-0.008 + self.rng.uniform(-sx, sx), self.rng.uniform(-sy, sy), 0.277],
         )
-        left = self.arms["panda-0"]
+        left = self.arms["yam-0"]
         q = left.robot.qpos.copy()
-        q[7:] = 0.0175
+        q[6:] = 0.0175
         left.robot.set_qpos(q)
         left.servo.reset()
         # Firmer finite-force grip for the cantilevered fixture. Motor force and
         # slew remain unchanged (15 N per finger, 150 N/s). v5: 800 -> 1875 N/m so
         # a fully closed command on the 16 mm handle thickness reaches the 15 N
         # cap (1875 * 0.008 m) instead of 6.4 N.
-        left.servo.kp[7:] = 1875.0
-        left.servo.kd[7:] = 8.0
-        left.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*7 + [Synchronization.No]*2
+        left.servo.kp[6:] = 1875.0
+        left.servo.kd[6:] = 8.0
+        left.servo.input.per_dof_synchronization = [Synchronization.TimeIfNecessary]*6 + [Synchronization.No]*2
         self.events.flags.update(
             initial_fixture_position=[0.02, 0, 0.26], target=[0.06, 0.065, 0.335]
         )
@@ -212,12 +212,12 @@ class MovingFixtureUnlock(PandaDynamicEnv):
     def update_task(self):
         root = body(self.objects["fixture"])
         f = self.fixtures["fixture"]
-        right = self.arms["panda-1"]
+        right = self.arms["yam-1"]
         pin_tip = (right.tool_pose * sapien.Pose([0, 0, -0.07])).p
         local = (root.entity_pose.inv() * sapien.Pose(pin_tip)).p
         depth = 0.09 - local[2]
         aligned = np.linalg.norm(local[:2] - [0.020, 0.065]) < 0.005
-        grip = bilateral_grip(self, "fixture", "panda-0")
+        grip = bilateral_grip(self, "fixture", "yam-0")
         if self.phase == 0:
             if (
                 grip

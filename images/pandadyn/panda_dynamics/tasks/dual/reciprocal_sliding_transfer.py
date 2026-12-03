@@ -62,7 +62,7 @@ class ReciprocalSlidingTransfer(PandaDynamicEnv):
         local = [0.040, self.rng.uniform(-lateral, lateral), 0.0185]
         if along > 0:
             local[0] += self.rng.uniform(-along, along)
-        set_initial(self.objects["block"], self.arms["panda-0"].tool_pose.p + local)
+        set_initial(self.objects["block"], self.arms["yam-0"].tool_pose.p + local)
         self.events.flags.update(
             start_local=local, right_receive_pose=None, max_unsupported_interval=0.0
         )

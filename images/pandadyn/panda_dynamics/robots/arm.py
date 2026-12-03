@@ -1,8 +1,9 @@
-"""One stock Panda's existing controller, model and tool in a shared scene."""
+"""One I2RT YAM arm's controller, model and tool in a shared scene."""
 
 from dataclasses import dataclass
 import numpy as np
 import sapien
+from .yam_limits import N_ARM
 
 
 @dataclass
@@ -46,4 +47,4 @@ class ArmRuntime:
         return "tool" if self.role == "single" else f"{self.role}_tool"
 
     def parked_action(self):
-        return np.r_[self.robot.qpos[:7], sum(self.robot.qpos[7:])]
+        return np.r_[self.robot.qpos[:N_ARM], sum(self.robot.qpos[N_ARM:])]

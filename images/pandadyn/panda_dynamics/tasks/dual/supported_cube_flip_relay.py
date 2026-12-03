@@ -96,7 +96,7 @@ class SupportedCubeFlipRelay(PandaDynamicEnv):
         flags = self.events.flags
         if flags.get(key + ":support_judged"):
             return
-        speed = float(np.linalg.norm(self.arms["panda-0"].tool_body.linear_velocity))
+        speed = float(np.linalg.norm(self.arms["yam-0"].tool_body.linear_velocity))
         if self.contact("cube", "right_tool") > 0:
             last = flags.get(key + ":push_last_contact")
             if last is None or self.time - last > 0.02:
@@ -123,7 +123,7 @@ class SupportedCubeFlipRelay(PandaDynamicEnv):
             self.events.fail("static_support_flip", self.time)
 
     def update_task(self):
-        left = self.arms["panda-0"]
+        left = self.arms["yam-0"]
         obj = self.objects["cube"]
         local = (left.tool_pose.inv() * body(obj).entity_pose).p
         retained = max(abs(local[:2])) < 0.115 and local[2] > -0.01

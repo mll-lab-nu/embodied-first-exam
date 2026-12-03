@@ -6,7 +6,7 @@ tasks/pandadyn/README.md "Interface").
 
 The simulator-specific half only: `PandaDyn` implements rcb_service.Sim (the contract documented in rcb_service.py) for
 one frozen instance, on the benchmark's own tooling rcb_pandadyn.Session (ManiSkill 3.0.1 / SAPIEN 3.0.3, CPU PhysX at
-1000 Hz, one or two Franka Pandas behind their Ruckig + torque servos). The two modes share the scene, the action, the
+1000 Hz, one or two I2RT YAM arms behind their Ruckig + torque servos). The two modes share the scene, the action, the
 cameras, the proprioception, the success rule, the reset and the trajectory, and differ only in the clock: in standard
 mode the world is frozen between the agent's calls; in realtime mode rcb_realtime.py's clock runs on top of the same
 service layer, which does not serve the shared layer's additions (`/kinematics`, per-frame camera poses, depth modes). The
@@ -15,7 +15,7 @@ unchanged copies of the shared sources (ci_checks/check-tooling-identity.sh).
 
 What the agent gets: the two static cameras (RGB, z-depth on request) with their calibration, the robot's own
 proprioception (joints, fingers, hand TCP and tool poses, velocities, apertures, motor torques, the targets in force), the
-`joint_position` action (per arm 7 absolute joint targets + the total aperture, clipped to the limits) and POST /reset
+`joint_position` action (per arm 6 absolute joint targets + the total aperture, clipped to the limits) and POST /reset
 within the task's budget (RCB_RESET_BUDGET). Nothing about objects or fixtures leaves this process.
 
 The verdict is the live episode's (tasks/pandadyn/README.md "Grading"): the task's own check as the graded episode ended
@@ -56,7 +56,7 @@ import rcb_pandadyn as M  # noqa: E402
 M.SESSION_LOG = ""           # the sidecar's Session is not the agent's interaction log
 from rcb_service import main  # noqa: E402
 
-JOINTS = [f"joint{i}" for i in range(1, 8)]
+JOINTS = [f"joint{i}" for i in range(1, 7)]   # the I2RT YAM's six arm joints
 MOUNT = {"overview": "static, looking at the whole workspace from the front right, above the table",
          "closeup": "static, closer to the task's working area"}
 
@@ -95,10 +95,10 @@ class PandaDyn:
 
     # ------------------------------------------------------------------ the rcb_service.Sim contract
     def spec(self) -> dict:
-        na, nq = len(self.arms), 9 * len(self.arms)
+        na, nq = len(self.arms), 8 * len(self.arms)
         return {
             "simulator": "maniskill (Panda Dynamic Scenes on ManiSkill 3.0.1 / SAPIEN 3.0.3, CPU PhysX at 1000 Hz)",
-            "robot": "franka-panda" if na == 1 else "franka-panda-bimanual",
+            "robot": "i2rt-yam" if na == 1 else "i2rt-yam-bimanual",
             "task_text": self.texts["task_text"],
             "episode": (("an episode ends at your POST /finish, at the first control step where the task has failed (a "
                          "failure event, a forbidden contact, a safety-limit violation, an object out of bounds), at the "
@@ -109,8 +109,8 @@ class PandaDyn:
             "action_types": {"joint_position": {
                 "dim": self.raw_dim, "layout": self.layout,
                 "lower": self.lim[:, 0].round(4).tolist(), "upper": self.lim[:, 1].round(4).tolist(),
-                "units": "rad for <arm>_joint1..7 (absolute targets); <arm>_aperture: the total gripper opening target in "
-                         "metres (0 = closed .. 0.08 = open)",
+                "units": "rad for <arm>_joint1..6 (absolute targets); <arm>_aperture: the total gripper opening target in "
+                         "metres (0 = closed .. 0.0939 = open)",
                 "semantics": "the environment's own action, one row per 10 ms control step: each arm's servo turns its "
                              "latest targets into a jerk-limited reference motion (Ruckig, joints synchronised) within its "
                              "speed, acceleration and jerk limits (robot_spec.servo) and tracks it with torque control; rows "
@@ -120,15 +120,15 @@ class PandaDyn:
                             "extrinsic_cv": self.cam_info[c]["extrinsic_cv"], "cam2world_gl": self.cam_info[c]["cam2world_gl"],
                             "depth_range_m": self.cam_info[c]["depth_range_m"]} for c in self.cameras},
             "proprio_groups": {
-                "joint_pos": [0, nq, "measured joint positions per arm (panda-0 first): joint1..7 (rad), finger_left, "
+                "joint_pos": [0, nq, "measured joint positions per arm (yam-0 first): joint1..6 (rad), finger_left, "
                                      "finger_right (m)"],
                 "tcp_pose": [nq, 7 * na, "measured hand TCP pose per arm, x y z (m) + quaternion wxyz, world frame"],
                 "joint_vel": [nq + 7 * na, nq, "measured joint velocities, the joints of joint_pos"],
-                "gripper_opening": [2 * nq + 7 * na, na, "measured aperture per arm (m): 0 closed .. 0.08 open"],
-                "joint_effort": [2 * nq + 8 * na, 7 * na, "the servo's commanded motor torques per arm, joint1..7 (N m)"],
-                "tool_pose": [2 * nq + 15 * na, 7 * na, "each arm's task tool frame (the hand TCP without a tool), x y z + "
+                "gripper_opening": [2 * nq + 7 * na, na, "measured aperture per arm (m): 0 closed .. 0.0939 open"],
+                "joint_effort": [2 * nq + 8 * na, 6 * na, "the servo's commanded motor torques per arm, joint1..6 (N m)"],
+                "tool_pose": [2 * nq + 14 * na, 7 * na, "each arm's task tool frame (the hand TCP without a tool), x y z + "
                                                         "wxyz, world frame"],
-                "target": [2 * nq + 22 * na, 8 * na, "each arm's targets in force (joint1..7, aperture)"]},
+                "target": [2 * nq + 21 * na, 7 * na, "each arm's targets in force (joint1..6, aperture)"]},
             "static": {"arms": {a: {"role": self.rs["arms"][a]["role"], "tool": self.rs["arms"][a]["tool"]} for a in self.arms}},
             "world": {"frame": "the scene's world frame: z up, the table top is the plane z = 0; the arm bases are in "
                                "robot_spec.arms", "up": "+z", "units": {"length": "m", "angle": "rad", "time": "s"},

@@ -81,7 +81,7 @@ class ImpactReleaseRelay(PandaDynamicEnv):
     # measured 20 ms joint-3 acceleration limit.
     REFERENCE_ACCELERATION = .55
     REFERENCE_JERK = .03
-    WRIST_DAMPING = (24.,20.,14.)
+    WRIST_DAMPING = (5.0, 2.0, 0.8)
     # Layout B: the chute (y=-0.06) and the latch sit near the robot; the cue
     # deck runs beside the chute on +y; the strike station, the chute exit,
     # the interception area, the passage and the zone are all within ~0.3 m.

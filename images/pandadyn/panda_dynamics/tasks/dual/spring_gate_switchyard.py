@@ -120,7 +120,7 @@ class SpringGateSwitchyard(PandaDynamicEnv):
                 (
                     s
                     for s in impulse
-                    if other in (f"left/panda_{s}finger", f"left/panda_{s}finger_pad")
+                    if other in (f"left/yam_{s}finger", f"left/yam_{s}finger_pad")
                 ),
                 None,
             )
@@ -143,7 +143,7 @@ class SpringGateSwitchyard(PandaDynamicEnv):
 
     def gate_held(self, condition):
         """Bilateral grip on the handle plus a gate-angle condition."""
-        if not condition or not bilateral_grip(self, "gate", "panda-0"):
+        if not condition or not bilateral_grip(self, "gate", "yam-0"):
             return False, None
         gripped, metrics = self.handle_grip()
         return gripped, metrics
