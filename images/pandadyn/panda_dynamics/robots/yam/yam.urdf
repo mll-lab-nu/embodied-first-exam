@@ -11,8 +11,8 @@
       <geometry>
         <mesh filename="meshes/visual/base.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.317647_0.121569_0.498039_0.000000_0.000000">
-        <color rgba="0.317647 0.121569 0.498039 1" />
+      <material name="yam_641">
+        <color rgba="0.12 0.12 0.13 1" />
       </material>
     </visual>
     <collision>
@@ -39,8 +39,8 @@
       <geometry>
         <mesh filename="meshes/visual/gripper.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.109804_0.286275_0.011765_0.000000_0.000000">
-        <color rgba="0.109804 0.286275 0.0117647 1" />
+      <material name="yam_731">
+        <color rgba="0.08 0.08 0.09 1" />
       </material>
     </visual>
     <collision>
@@ -199,8 +199,8 @@
       <geometry>
         <mesh filename="meshes/visual/link1.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.725490_0.450980_0.317647_0.000000_0.000000">
-        <color rgba="0.72549 0.45098 0.317647 1" />
+      <material name="yam_38">
+        <color rgba="0.20 0.20 0.22 1" />
       </material>
     </visual>
     <collision>
@@ -275,8 +275,8 @@
       <geometry>
         <mesh filename="meshes/visual/link2.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.000000_0.400000_0.600000_0.000000_0.000000">
-        <color rgba="0 0.4 0.6 1" />
+      <material name="yam_300">
+        <color rgba="0.10 0.10 0.11 1" />
       </material>
     </visual>
     <collision>
@@ -315,8 +315,8 @@
       <geometry>
         <mesh filename="meshes/visual/link3.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.552941_0.580392_0.203922_0.000000_0.000000">
-        <color rgba="0.552941 0.580392 0.203922 1" />
+      <material name="yam_96">
+        <color rgba="0.16 0.16 0.17 1" />
       </material>
     </visual>
     <collision>
@@ -385,8 +385,8 @@
       <geometry>
         <mesh filename="meshes/visual/link4.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.545098_0.525490_0.419608_0.000000_0.000000">
-        <color rgba="0.545098 0.52549 0.419608 1" />
+      <material name="yam_204">
+        <color rgba="0.20 0.20 0.22 1" />
       </material>
     </visual>
     <collision>
@@ -467,8 +467,8 @@
       <geometry>
         <mesh filename="meshes/visual/link5.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.827451_0.623529_0.784314_0.000000_0.000000">
-        <color rgba="0.827451 0.623529 0.784314 1" />
+      <material name="yam_303">
+        <color rgba="0.10 0.10 0.11 1" />
       </material>
     </visual>
     <collision>
@@ -525,8 +525,8 @@
       <geometry>
         <mesh filename="meshes/visual/yam_leftfinger.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.596078_0.788235_0.921569_0.000000_0.000000">
-        <color rgba="0.596078 0.788235 0.921569 1" />
+      <material name="yam_574">
+        <color rgba="0.62 0.64 0.67 1" />
       </material>
     </visual>
     <collision>
@@ -685,8 +685,8 @@
       <geometry>
         <mesh filename="meshes/visual/yam_rightfinger.stl" scale="1 1 1" />
       </geometry>
-      <material name="0.596078_0.788235_0.921569_0.000000_0.000000">
-        <color rgba="0.596078 0.788235 0.921569 1" />
+      <material name="yam_574">
+        <color rgba="0.62 0.64 0.67 1" />
       </material>
     </visual>
     <collision>
