@@ -25,9 +25,9 @@
   "derived": {
     "generator": "make_bimanual.py",
     "sha256": {
-      "make_bimanual.py": "5a3699f70641e858f8a2399bc289130c41197c5643a1d45dff3455e5b2955f9c",
-      "yam_bimanual.xml": "bfa90ae63fb85c0c9f5eca97af4d04aa3a42e852e7b4c4d82cefa34e786a473a",
-      "README.md": "a7bd3071b26cce72c69001e384d7de29cf52454cb73ac9aef0641cf337bc3aae"
+      "make_bimanual.py": "4133a7caabb3bc6f89216f4c34a72aa441b7c13d524077f59461e373cb7abf83",
+      "yam_bimanual.xml": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+      "README.md": "1c47483be5da790aacc8549c9d716199b7d1cf6e735f023ac44f537a20c925e4"
     }
   }
 }

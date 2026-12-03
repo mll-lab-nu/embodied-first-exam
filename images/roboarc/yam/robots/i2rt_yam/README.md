@@ -24,12 +24,18 @@ Source: MuJoCo Menagerie, `i2rt_yam/` at commit 526cc497b73413ecd990200b926be935
    (0, +0.305, 0.010), right base at (0, -0.305, 0.010), yaw 0. The 10 mm lift: the Menagerie base origin is 10 mm above
    the underside of the base housing. At q = (0, 1.047, 1.047, 0, 0, 0) each hand is 0.242 m in front of (+x) and
    0.393 m above its base origin.
-4. No `<actuator>`, `<keyframe>`, `<option>`, `<visual>`: TopoGym makes one PD actuator per controlled joint from
+4. Each finger's two `pad_edge` boxes (the bevelled ends of its gripping face, coplanar with the pad box) are moved
+   from the finger body into its pad body, pose unchanged, with `mass="0"` so the pad body keeps its mass. Reason:
+   TopoGym's assisted grasp asks for a contact of BOTH pad bodies with the same part, and a thin part pinched slightly
+   askew touches the two edge boxes only (seen on the hedgehog spike). Contact pairs that change: an edge box no longer
+   collides with the other finger's frame (excluded like the pad), and meets the other finger's pad box.
+5. No `<actuator>`, `<keyframe>`, `<option>`, `<visual>`: TopoGym makes one PD actuator per controlled joint from
    `topogym/robot/yam/description.py` and sets the solver options from the task family's profile.
 
 Numbers are written with 17 significant digits and the output is a pure function of the input (two runs give the same
 bytes). `--check` compiles both files with MuJoCo and compares every body, geom and site pose of both arms with the
 upstream arm at 25 joint vectors (largest difference 2.2e-16 m), plus masses, joint ranges, armatures, excludes.
 
-Unchanged from upstream: kinematics, inertias, joint ranges, joint armature and frictionloss, collision primitives,
+Unchanged from upstream: kinematics, inertias, joint ranges, joint armature and frictionloss, collision primitives
+(shapes and poses; only the pad edge boxes changed body, step 4),
 contact classes (pads: condim 6, friction 1, priority 1), contact excludes, the finger coupling, the wrist D405 body.
