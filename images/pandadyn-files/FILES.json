@@ -1,9 +1,9 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:pandadyn-files-0.8.0@sha256:4ef22683df701991d883767a61bc30c2aee31bab58da90ffd47db9a97f15161e",
+ "image": "ghcr.io/mll-lab-nu/efe:pandadyn-files-0.9.0@sha256:7f1df4168af9a30212b13ec2a9f0d711f1dbc1d704a4506acaa8d9845df85468",
  "source": "embodied_first_exam/benchmarks/pandadyn",
  "files": {
-  "privileged/environment/rcb_pandadyn.py": "f83cce79129ea89572f89ee174b1f09d2af4c5a465f631c1346db799aa228e78",
+  "privileged/environment/rcb_pandadyn.py": "7cd86b925140fc4e4ab3a29f3baf32d97e8575f902b634145e5e02c097e88cd0",
   "privileged/tests/grade.py": "3e2c4ef4470d4d72e29a63291acb484ae8e3e0c237fb974daf597705d937acae",
-  "sim/server.py": "a565af0afe1cbbe432afc27c1849803639ce7cf2fcedc732efa3e32085f93170"
+  "sim/server.py": "6a377f654c1282ea7f1374619e99fd2cfc9020afb07077af2c5010d7e2394940"
  }
 }

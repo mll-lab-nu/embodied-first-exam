@@ -16,9 +16,9 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "single"
+  "yam-0": "single"
  },
- "action_dim": 8,
+ "action_dim": 7,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -28,5 +28,5 @@
   "selected_branch",
   "payload_recovery"
  ],
- "initial_sha": "0a283238d57e539784e8d91a46692ec2e016de76fb41f6b58def8a36c223ab0e"
+ "initial_sha": "b82608266bdd484cc98994efe02c90556ee06e399ba3aae0e6daa928d2449a02"
 }

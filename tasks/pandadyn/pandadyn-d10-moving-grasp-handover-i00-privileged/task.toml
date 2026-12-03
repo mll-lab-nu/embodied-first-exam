@@ -3,13 +3,13 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/pandadyn-d10-moving-grasp-handover-i00-privileged"
-description = "Panda Dynamic Scenes D10 Moving grasp handover (two Franka Pandas, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Grasp the part with the left gripper while it rides the conveyor, lift it about a hand's length and carry it, still moving, through the presentation point. Hand it to the right gripper while it keeps moving, then lay it into the sliding slot and let go while the slot is moving. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
+description = "Panda Dynamic Scenes D10 Moving grasp handover (two I2RT YAM arms, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Grasp the part with the left gripper while it rides the conveyor, lift it a few centimetres and carry it, still moving, through the presentation point. Hand it to the right gripper while it keeps moving, then lay it into the sliding slot and let go while the slot is moving. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"           # Panda Dynamic Scenes on ManiSkill 3.0.1 / SAPIEN 3.0.3 (CPU PhysX at 1000 Hz, enhanced determinism)
-robot = "franka-panda-bimanual"
+robot = "i2rt-yam-bimanual"
 family = "d10_moving_grasp_handover"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"

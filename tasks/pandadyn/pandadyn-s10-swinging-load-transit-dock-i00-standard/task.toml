@@ -17,13 +17,13 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 
 [task]
 name = "embodied-first-exam/pandadyn-s10-swinging-load-transit-dock-i00-standard"
-description = "STANDARD MODE (robot as a service, eai-standard/3.0): Panda Dynamic Scenes S10 Swinging load transit and dock (one Franka Panda) on the same frozen instance as the privileged task. Task: Grip the carrier's bar and damp the swinging pendulum. Carry it through the two waypoints without touching the obstacle block, stop at the second and damp the swing again, then lower it slowly until the pendulum's ball rests in the dock, still holding the bar. The agent only gets a client: get_obs (RGB, depth + proprioception), submit (joint_position chunks at 100 Hz) and reset; between calls the world is frozen. 3 resets (the benchmark's budget in both standard modes), only the last episode graded; no privileged state; the sim service records every executed control step and grades the last episode as it ran live (no replay)."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "single-arm", "dynamic-manipulation", "standard-mode", "trajectory"]
+description = "STANDARD MODE (robot as a service, eai-standard/3.0): Panda Dynamic Scenes S10 Swinging load transit and dock (one I2RT YAM arm) on the same frozen instance as the privileged task. Task: Grip the carrier's bar and damp the swinging pendulum. Carry it through the two waypoints without touching the obstacle block, stop at the second and damp the swing again, then lower it slowly until the pendulum's ball rests in the dock, still holding the bar. The agent only gets a client: get_obs (RGB, depth + proprioception), submit (joint_position chunks at 100 Hz) and reset; between calls the world is frozen. 3 resets (the benchmark's budget in both standard modes), only the last episode graded; no privileged state; the sim service records every executed control step and grades the last episode as it ran live (no replay)."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "single-arm", "dynamic-manipulation", "standard-mode", "trajectory"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"
-robot = "franka-panda"
+robot = "i2rt-yam"
 family = "s10_swinging_load_transit_dock"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"

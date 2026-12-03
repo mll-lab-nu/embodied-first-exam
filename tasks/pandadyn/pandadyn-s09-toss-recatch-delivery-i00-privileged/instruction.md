@@ -16,10 +16,10 @@ has failed; the task also fails at once when:
 - an object leaves the workspace (falls well below the table top or flies far away);
 - a robot part touches what it may not: only the cup may touch anything, and only the ball;
 - an arm touches itself, a robot part touches the table or the floor, or a contact presses deep into anything;
-- an arm goes beyond the Franka Panda's own safety limits (Robot Interface, Safety).
+- an arm goes beyond the YAM's own safety limits (Robot Interface, Safety).
 
 Deliverable: `/app/output/trajectory.npz`, written with `Session.save_trajectory(...)`. It holds `task` and `actions`;
-`actions` is a (T, 8) float array of at most 4,500 rows, one per control step. Anything else (another shape, NaN, more
+`actions` is a (T, 7) float array of at most 4,500 rows, one per control step. Anything else (another shape, NaN, more
 rows, a file that is not such an npz) scores 0. It is replayed open-loop from the fixed start and scores 1 if the task
 succeeds in the replay, else 0. Keep the script that produced it at `/app/output/gen.py`. Save a valid one early and
 overwrite it when you have a better one.
@@ -28,10 +28,10 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-One simulated Franka Panda arm (7 joints, its standard hand, and the task's tool where it has one) on a table (ManiSkill
-3 / SAPIEN, rigid-body physics at 1000 Hz). The scene is one fixed instance: everything starts the same way after every
-reset. Things move by themselves from the first control step on: the scene does not wait for the robot. You have the
-full simulator to develop with; you hand in a trajectory of robot actions.
+One simulated I2RT YAM arm (6 joints, its linear two-finger gripper, and the task's tool where it has one) on a table
+(ManiSkill 3 / SAPIEN, rigid-body physics at 1000 Hz). The scene is one fixed instance: everything starts the same way
+after every reset. Things move by themselves from the first control step on: the scene does not wait for the robot. You
+have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `rcb_pandadyn`, already installed (run `python` from any directory):
@@ -39,17 +39,17 @@ full simulator to develop with; you hand in a trajectory of robot actions.
 from rcb_pandadyn import Session
 s = Session(instance="/app/instance.json")   # ~5-15 s: builds the scene and resets it to the frozen instance
 s.reset()                          # back to the frozen initial state (exact; as often as you like)
-s.step(row)                        # one control step (10 ms = 10 physics steps): row = 8 values; True once the episode is over
+s.step(row)                        # one control step (10 ms = 10 physics steps): row = 7 values; True once the episode is over
 s.hold_action()                    # a row that commands every arm to stay where it is
 s.status()                         # {'success', 'done', 'end_reason', 'phase', 'phase_name', 'phases', 'sim_time_s', 'control_steps', 'events', 'state_sha', ...}
 s.state()                          # privileged: every object's pose (xyz + quaternion wxyz) and velocities, fixtures, tool poses, phase, announced goals
 s.objects(); s.fixtures(); s.params()                # object poses / velocities, fixture joint positions / velocities, the instance's parameters
-s.proprio()                        # per arm: joints q (9) and qd (9), hand TCP and tool poses, motor torques, current target row, aperture
+s.proprio()                        # per arm: joints q (8) and qd (8), hand TCP and tool poses, motor torques, current target row, aperture
 s.snapshot(); s.restore(snap)      # exact save / restore of the whole episode (a restore replays its rows: it takes a moment)
-s.actions()                        # (T, 8) rows executed since the last reset: the trajectory of this episode
+s.actions()                        # (T, 7) rows executed since the last reset: the trajectory of this episode
 s.replay(actions)                  # reset, run the rows open-loop until the episode ends, return status (+ executed_rows)
 s.save_trajectory(actions, "/app/output/trajectory.npz")
-s.fk(q7, "panda-0"); s.ik(pose7, "panda-0", frame="tool")   # stateless kinematics: hand TCP / tool world poses <-> 7 joint angles
+s.fk(q6, "yam-0"); s.ik(pose7, "yam-0", frame="tool")   # stateless kinematics: hand TCP / tool world poses <-> 6 joint angles
 s.robot_spec()                     # arm bases, tools and mounts, joint limits, servo limits and gains, safety limits
 s.render_frame("overview")         # RGB uint8 (480, 640, 3) of "overview" (the whole workspace) or "closeup" (the working area)
 s.camera_info()                    # per camera: intrinsic_cv, extrinsic_cv (world -> camera, OpenCV axes), cam2world_gl
@@ -64,16 +64,16 @@ to build. The environment's source is in `/opt/pandadyn/panda_dynamics`. Check a
 asked for and never moves anything. Do not call `s.close()` before writing every output.
 
 ### Actions
-- Action row (8 values per control step): `[joint1..7, aperture]`. Each arm has 8 values: its 7 absolute joint-position
-  targets (rad, `panda_joint1..7`) and its total gripper aperture target (m, 0 = closed .. 0.08 = open). Each finger
-  moves at most 0.025 m/s. Values outside the joint limits (`s.robot_spec()`) are clipped to them before they are
-  executed, and the trajectory records the clipped row.
+- Action row (7 values per control step): `[joint1..6, aperture]`. Each arm has 7 values: its 6 absolute joint-position
+  targets (rad, `joint1..6`) and its total gripper aperture target (m, 0 = closed .. 0.0939 = open). Each finger moves
+  at most 0.05 m/s. Values outside the joint limits (`s.robot_spec()`) are clipped to them before they are executed, and
+  the trajectory records the clipped row.
 - The servo: every control step, each arm's latest target is turned into a smooth reference motion by a jerk-limited
-  trajectory generator (Ruckig, the joints synchronised to arrive together) within 65 % (speed), 90 % (acceleration) and
-  2 % (jerk) of the Panda's joint speed, acceleration and jerk limits, and the arm tracks that reference with torque
-  control (PD + inverse dynamics, the Panda's torque and torque-rate limits). A new target replans from the current
-  reference motion, so a target far away is reached smoothly, not in one step. `s.robot_spec()["servo"]` has the exact
-  limits and gains.
+  trajectory generator (Ruckig, the joints synchronised to arrive together) within 65 % (speed), 100 % (acceleration)
+  and 10 % (jerk) of the YAM's joint speed, acceleration and jerk limits, and the arm tracks that reference with torque
+  control (PD + inverse dynamics, within the YAM motors' torque and torque-rate limits). A new target replans from the
+  current reference motion, so a target far away is reached smoothly, not in one step. `s.robot_spec()["servo"]` has the
+  exact limits and gains.
 - Control runs at 100 Hz (10 ms per row), physics at 1000 Hz. A simulated episode ends at the latest at the task's
   horizon (25 s, 2500 rows).
 
@@ -85,29 +85,30 @@ asked for and never moves anything. Do not call `s.close()` before writing every
   state.
 
 ### Arms and tools
-One Panda, base at (-0.55, 0, 0) facing +x (yaw 0). Its hand carries a shallow square 'toss cup': 0.12 m x 0.12 m
-inside, walls 15 mm high and 5 mm thick, floor 5 mm thick. The wall on the tool frame's +x side is missing, giving a
-permanently open pouring lip. The tool frame is the centre of the floor's top surface, z up out of the cup, x towards
-the open side. A fixed adapter bar connects the closed -x wall to the hand; in the tool frame the hand's TCP is at
-(-0.12, 0, +0.04), so the cup hangs 12 cm ahead of and 4 cm below the TCP. At the start the cup is level (identity
-orientation; open side facing world +x), centre at (0.03, -0.15, 0.22). The tool's adapter runs between the gripper's
-fingertips. If you close the gripper to less than about 12 mm of aperture, the fingers touch the adapter, and the
-episode ends as a collision with its own tool. The gripper starts fully open, at 0.08 m.
+One YAM, base at (-0.40, 0, 0.19) (raised 0.19 m above the table top), facing +x (yaw 0). Its gripper carries a shallow
+square 'toss cup': 0.12 m x 0.12 m inside, walls 15 mm high and 5 mm thick, floor 5 mm thick. The wall on the tool
+frame's +x side is missing, giving a permanently open pouring lip. The tool frame is the centre of the floor's top
+surface, z up out of the cup, x towards the open side. A fixed adapter bar connects the closed -x wall to the gripper;
+in the tool frame the YAM TCP (`yam_tcp`, between the fingertips, 0.130 m beyond the flange; the fingers close along its
+y axis) is at (-0.24, 0, +0.04), so the cup hangs 24 cm ahead of and 4 cm below the TCP. At the start the cup is level
+(identity orientation; open side facing world +x), centre at (0.02, 0.06, 0.20). The tool's adapter runs between the
+gripper's fingertips. If you close the gripper to less than about 12 mm of aperture, the fingers touch the adapter, and
+the episode ends as a collision with its own tool. The gripper starts fully open, at 0.0939 m.
 
 ### Safety
-The task fails when an arm goes beyond the Franka Panda's own safety limits. These limits cover joint positions, joint
-and finger speeds, the hand's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the
-torques change. The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured,
-whatever was commanded (a catch or a strike moves the arm too). The servo's own reference motion must also stay within
-the same speed, acceleration and jerk limits.
+The task fails when an arm goes beyond the YAM's own safety limits. These limits cover joint positions, joint and finger
+speeds, the TCP's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the torques change.
+The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured, whatever was commanded
+(a catch or a strike moves the arm too). The servo's own reference motion must also stay within the same speed,
+acceleration and jerk limits.
 
 ### Goal points
-- The launch point is not marked: it is at (0.30, -0.10, 0.30) in the world frame, for the cup's tool frame, which must
-  come within a few centimetres of it.
+- The launch point is not marked: it is at (0.083, 0.178, 0.088) in the world frame, for the cup's tool frame, which
+  must come within a few centimetres of it.
 
 ## Others
 - State labels (`s.objects()`, `s.fixtures()`): `ball` is the ball; `cart` (in `s.fixtures()`) the sliding box.
-- The ball is already in flight when the episode starts and comes down within about a second.
+- The ball is already in flight when the episode starts and comes down within about half a second.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

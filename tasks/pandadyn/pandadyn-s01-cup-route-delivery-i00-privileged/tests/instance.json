@@ -5,7 +5,7 @@
  "seed": 0,
  "parameters": {
   "horizon": 25.0,
-  "object_mass": 0.035,
+  "object_mass": 0.02,
   "tool_mass": 0.2,
   "tool_half": 0.07,
   "radius": 0.018,
@@ -16,15 +16,15 @@
   "table_friction": 0.08,
   "tool_friction": 0.3,
   "tool_height": 0.028,
-  "track_height": 0.34,
-  "rebound_height": 0.26,
+  "track_height": 0.32,
+  "rebound_height": 0.24,
   "track_drop": 0.001
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "single"
+  "yam-0": "single"
  },
- "action_dim": 8,
+ "action_dim": 7,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -34,5 +34,5 @@
   "downstream_catch",
   "moving_cart_delivery"
  ],
- "initial_sha": "b411c3326c4fe10d0f163a7cf3355c3c40fbc9def2d8f8f7d51f9695457c1e9e"
+ "initial_sha": "6a4d52e0fd9858c9d778b811a2ede75c02899bd2771805389ac73abd65a01dee"
 }

@@ -3,13 +3,13 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/pandadyn-d07-spring-gate-switchyard-i00-privileged"
-description = "Panda Dynamic Scenes D07 Spring gate switchyard (two Franka Pandas, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Hold the gate by its handle with the left gripper, swing it open toward the right arm and keep holding it open. Hit the puck deep into the pen with the right paddle; while it runs round, swing the gate over the other way, toward the left arm, so that it stands open that way when the puck hits the side rail on the left arm's left. Then intercept the puck with the right paddle and send it across the goal line in front of the middle of the backstop. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
+description = "Panda Dynamic Scenes D07 Spring gate switchyard (two I2RT YAM arms, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Hold the gate by its handle with the left gripper, swing it open toward the right arm and keep holding it open. Hit the puck deep into the pen with the right paddle; while it runs round, swing the gate over the other way, toward the left arm, so that it stands open that way when the puck hits the side rail on the left arm's left. Then intercept the puck with the right paddle and send it across the goal line in front of the middle of the backstop. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"           # Panda Dynamic Scenes on ManiSkill 3.0.1 / SAPIEN 3.0.3 (CPU PhysX at 1000 Hz, enhanced determinism)
-robot = "franka-panda-bimanual"
+robot = "i2rt-yam-bimanual"
 family = "d07_spring_gate_switchyard"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"

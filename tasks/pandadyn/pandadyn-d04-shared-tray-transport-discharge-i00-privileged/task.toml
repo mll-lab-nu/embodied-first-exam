@@ -3,17 +3,17 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/pandadyn-d04-shared-tray-transport-discharge-i00-privileged"
-description = "Panda Dynamic Scenes D04 Shared tray transport and discharge (two Franka Pandas, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Hold the tray with the ball in it between the two forks and carry it through the two waypoints. When the ball gets pushed, bring it back to rest in the middle of the tray; then bring the tray to the exit position beside the basin and tip the ball into the basin. Frozen scene instance i00 (nominal parameters, seed 1); graded by the task's own staged success check in two fresh-process replays."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
+description = "Panda Dynamic Scenes D04 Shared tray transport and discharge (two I2RT YAM arms, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Hold the tray with the ball in it between the two forks and carry it through the two waypoints. When the ball gets pushed, bring it back to rest in the middle of the tray; then bring the tray to the exit position beside the basin and tip the ball into the basin. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"           # Panda Dynamic Scenes on ManiSkill 3.0.1 / SAPIEN 3.0.3 (CPU PhysX at 1000 Hz, enhanced determinism)
-robot = "franka-panda-bimanual"
+robot = "i2rt-yam-bimanual"
 family = "d04_shared_tray_transport_discharge"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
-instance_seed = 1
+instance_seed = 0
 expert_time_estimate_hours = 3.0
 
 [verifier]

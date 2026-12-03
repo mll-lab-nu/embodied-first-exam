@@ -9,18 +9,18 @@
   "tool_mass": 0.2,
   "tool_half": 0.11,
   "radius": 0.018,
-  "incoming_speed": 0.08,
+  "incoming_speed": 0.35,
   "fixture_speed": 0.04,
   "restitution": 0.1,
   "table_friction": 0.08,
   "tool_friction": 0.3,
-  "incoming_vertical_speed": 1.8
+  "incoming_vertical_speed": 1.0
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "single"
+  "yam-0": "single"
  },
- "action_dim": 8,
+ "action_dim": 7,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -30,5 +30,5 @@
   "rolling_recovery",
   "moving_basin_release"
  ],
- "initial_sha": "7e652620c9b1c253d037df719b5406ebbefc597bf80d8258632b009b788af1ff"
+ "initial_sha": "70ea4cb48cbe266ea5170c6f28a1f0eabe49ab52104872dbdfc45d96d72c9c29"
 }

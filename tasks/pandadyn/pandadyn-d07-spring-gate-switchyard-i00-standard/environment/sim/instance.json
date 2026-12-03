@@ -17,10 +17,10 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "left",
-  "panda-1": "right"
+  "yam-0": "left",
+  "yam-1": "right"
  },
- "action_dim": 16,
+ "action_dim": 14,
  "control_hz": 100,
  "horizon_s": 35.0,
  "phases": [
@@ -30,5 +30,5 @@
   "return_interception",
   "final_gate_shot"
  ],
- "initial_sha": "09f02cb9cf2b17792cefa8e0994c923c47d9d3f2f527acebaab5886e7ad5230f"
+ "initial_sha": "9face3ebecbde2f6a08943be2f989d518862b43b854917178eaa487a67ab3ef2"
 }

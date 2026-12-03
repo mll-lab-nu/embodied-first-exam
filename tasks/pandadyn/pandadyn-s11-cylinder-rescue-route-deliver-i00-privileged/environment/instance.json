@@ -7,19 +7,19 @@
   "horizon": 25.0,
   "object_mass": 0.035,
   "tool_mass": 0.2,
-  "tool_half": 0.07,
-  "preview": 0.9,
-  "incoming_speed": 0.35,
+  "tool_half": 0.055,
+  "preview": 0.6,
+  "incoming_speed": 0.3,
   "fixture_speed": 0.04,
   "table_friction": 0.08,
   "tool_friction": 0.3,
-  "guide_drop": 0.005
+  "guide_drop": 0.004
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "single"
+  "yam-0": "single"
  },
- "action_dim": 8,
+ "action_dim": 7,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -29,5 +29,5 @@
   "exit_reception",
   "oriented_moving_delivery"
  ],
- "initial_sha": "eec08812e42872ecea36cfbe7f6676047b1e34b2f53253c74c0ce3599f80e4f8"
+ "initial_sha": "f174ef400f6873b34294bc3dc9f760e8d95e3d7df8dbe7d88a7727fcc69d34b1"
 }

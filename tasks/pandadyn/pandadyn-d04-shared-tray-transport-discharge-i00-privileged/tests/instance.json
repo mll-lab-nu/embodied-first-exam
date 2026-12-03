@@ -2,7 +2,7 @@
  "task": "D04-SharedTrayTransportDischarge",
  "env_id": "PandaMultiStage/D04-SharedTrayTransportDischarge-v0",
  "difficulty": "nominal",
- "seed": 1,
+ "seed": 0,
  "parameters": {
   "horizon": 25.0,
   "object_mass": 0.035,
@@ -15,10 +15,10 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "left",
-  "panda-1": "right"
+  "yam-0": "left",
+  "yam-1": "right"
  },
- "action_dim": 16,
+ "action_dim": 14,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -28,5 +28,5 @@
   "exit_alignment",
   "natural_discharge"
  ],
- "initial_sha": "6c202dbdc4b8f2a690d195c50253c659e32e5ff3a5c42757f49cfe7b74627096"
+ "initial_sha": "337861c4119d5a95c3c2a4c35a91d535d81c310c68d5386d772586b039d1aca5"
 }

@@ -15,7 +15,7 @@ it stays done even if a failure ends the episode afterwards. The task fails, and
 - an object leaves the workspace (falls well below the table top or flies far away);
 - a robot part touches what it may not: only the plate may touch anything, and only the ball;
 - an arm touches itself, a robot part touches the table or the floor, or a contact presses deep into anything;
-- an arm goes beyond the Franka Panda's own safety limits (Robot Interface, Safety).
+- an arm goes beyond the YAM's own safety limits (Robot Interface, Safety).
 
 When you are done, send `/finish` to end the episode and get it graded.
 
@@ -30,10 +30,11 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-One simulated Franka Panda arm (7 joints, its standard hand, and the task's tool where it has one) on a table (ManiSkill
-3 / SAPIEN, rigid-body physics at 1000 Hz). The robot runs as a service you reach through its client or its MCP tools,
-as if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 2: the world runs at 1/S of
-real speed, one control step (10 ms of robot time) every 20 ms of wall-clock time (`spec()["timing"]["slowdown"]`).
+One simulated I2RT YAM arm (6 joints, its linear two-finger gripper, and the task's tool where it has one) on a table
+(ManiSkill 3 / SAPIEN, rigid-body physics at 1000 Hz). The robot runs as a service you reach through its client or its
+MCP tools, as if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 2: the world runs
+at 1/S of real speed, one control step (10 ms of robot time) every 20 ms of wall-clock time
+(`spec()["timing"]["slowdown"]`).
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -46,7 +47,7 @@ reference.
 | `r = Robot()` | connects and waits until the scene is ready |
 | `r.spec()` | the robot's facts: the action layout and limits, `control_dt` (0.01 s), `timing`, the cameras and their calibration, `proprio_layout` / `proprio_groups`, `robot_spec` (bases, servo and safety limits), `budget` |
 | `r.status()` | `calls`, `rows`, `control_steps`, `done`, `reason`, `elapsed_s`, `running`, `planned_steps`, `lag_s`, and `episode`, `resets_left`, `control_steps_total` (all episodes) |
-| `r.submit("joint_position", A, dt=0.01, interpolate="linear", at=None, cameras=None)` | plans `A`, rows of 8 targets `dt` seconds apart (a chunk covers at most 10 s), from step `at`; answers at once; the first one starts the episode's clock |
+| `r.submit("joint_position", A, dt=0.01, interpolate="linear", at=None, cameras=None)` | plans `A`, rows of 7 targets `dt` seconds apart (a chunk covers at most 10 s), from step `at`; answers at once; the first one starts the episode's clock |
 | `r.get_obs(cameras=None, last_s=0, include_depth=False, video="frames")` | the robot now, or with `last_s=n` what the cameras recorded over the last n seconds; it never waits |
 | `r.reset(cameras=None, include_depth=False)` | a new episode from the frozen starting state, paused (at most 3 in all); returns the start's frames |
 
@@ -69,7 +70,7 @@ from rcb_client import Robot
 import numpy as np
 r = Robot()
 q0 = np.asarray(r.get_obs(cameras=[]).meta["proprio"]["now"])          # the robot at the frozen start (no time passes)
-rows = ...                                                             # (T, 8) targets, one per control step
+rows = ...                                                             # (T, 7) targets, one per control step
 res = r.submit("joint_position", rows, dt=0.01, interpolate="hold", at=0, cameras=[])   # starts the clock
 while not r.status()["done"]:
     ...                                                                # plan the next chunk (at=...) or stream rows
@@ -87,17 +88,17 @@ while not r.status()["done"]:
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- `joint_position` (8 per row): `[joint1..7, aperture]`. Each arm has 8 values: its 7 absolute joint-position targets
-  (rad, `panda_joint1..7`) and its total gripper aperture target (m, 0 = closed .. 0.08 = open). Each finger moves at
-  most 0.025 m/s. Rows are `dt` apart (a multiple of the 0.01 s control period). `interpolate` is `"linear"` (the
-  default: a straight line from the targets in force) or `"hold"`. A chunk may cover at most 10 s. Out-of-limit values
-  are clipped and listed in `meta["clipped"]`; the limits are in `spec()["action_types"]["joint_position"]`. The service
-  executes the rows as sent.
+- `joint_position` (7 per row): `[joint1..6, aperture]`. Each arm has 7 values: its 6 absolute joint-position targets
+  (rad, `joint1..6`) and its total gripper aperture target (m, 0 = closed .. 0.0939 = open). Each finger moves at most
+  0.05 m/s. Rows are `dt` apart (a multiple of the 0.01 s control period). `interpolate` is `"linear"` (the default: a
+  straight line from the targets in force) or `"hold"`. A chunk may cover at most 10 s. Out-of-limit values are clipped
+  and listed in `meta["clipped"]`; the limits are in `spec()["action_types"]["joint_position"]`. The service executes
+  the rows as sent.
 - The servo: every control step, a jerk-limited trajectory generator (Ruckig) turns each arm's latest target into a
-  smooth reference motion, with the joints synchronised to arrive together. That motion stays within 65 % of the Panda's
-  joint speed limits, 55 % of its acceleration limits and 5 % of its jerk limits. The arm tracks that reference with
-  torque control (PD + inverse dynamics, within the Panda's torque and torque-rate limits). A new target replans from
-  the current reference motion, so a target far away is reached smoothly, not in one step.
+  smooth reference motion, with the joints synchronised to arrive together. That motion stays within 65 % (speed), 55 %
+  (acceleration) and 5 % (jerk) of the YAM's joint speed, acceleration and jerk limits, and the arm tracks that
+  reference with torque control (PD + inverse dynamics, within the YAM motors' torque and torque-rate limits). A new
+  target replans from the current reference motion, so a target far away is reached smoothly, not in one step.
   `spec()["robot_spec"]["servo"]` has the exact limits and gains.
 - Control runs at 100 Hz (10 ms per row), physics at 1000 Hz.
 
@@ -106,9 +107,9 @@ while not r.status()["done"]:
   robot spec (`arms`).
 - Cameras (640×480 RGB, static): `overview` (the whole workspace) and `closeup` (the task's working area), with their
   calibration in `spec()["cameras"]` (`intrinsic_cv`, `extrinsic_cv`, `cam2world_gl`); z-depth on request.
-- The proprio columns are named in `spec()["proprio_groups"]`: `joint_pos` (per arm joint1..7, finger_left,
+- The proprio columns are named in `spec()["proprio_groups"]`: `joint_pos` (per arm joint1..6, finger_left,
   finger_right), `tcp_pose` (the hand TCP, between the fingertips), `joint_vel`, `gripper_opening`, `joint_effort`
-  (motor torques), `tool_pose` (the task tool's frame), `target` (the targets in force). The arms are listed panda-0
+  (motor torques), `tool_pose` (the task tool's frame), `target` (the targets in force). The arms are listed yam-0
   first.
 
 ### Time and streaming
@@ -138,11 +139,12 @@ while not r.status()["done"]:
   this; `r.status()` shows `running` and `lag_s`.
 
 ### Arms and tools
-One Panda, base at (-0.55, 0, 0) facing +x. Its hand carries a rigid square plate with no rim, 0.22 m x 0.22 m at this
-instance, 8 mm thick, mounted under the hand by a fixed adapter; the tool frame is the centre of the plate's top surface
-(z up out of the plate). At the start the plate is level, its centre at (0.01, -0.055, 0.22). The tool's adapter runs
-between the gripper's fingertips. If you close the gripper to less than about 12 mm of aperture, the fingers touch the
-adapter, and the episode ends as a collision with its own tool. The gripper starts fully open, at 0.08 m.
+One YAM, base at (-0.25, 0, 0.08) facing +x: it stands on an 80 mm riser block on the table top. Its hand carries a
+rigid square plate with no rim, 0.22 m x 0.22 m at this instance, 8 mm thick, mounted under the hand by a fixed adapter;
+the tool frame is the centre of the plate's top surface (z up out of the plate). At the start the plate is level, its
+centre at (0.02, -0.04, 0.20). The tool's adapter runs between the gripper's fingertips. If you close the gripper to
+less than about 12 mm of aperture, the fingers touch the adapter, and the episode ends as a collision with its own tool.
+The gripper starts fully open, at 0.0939 m.
 
 ### Episode clock
 The scene is dynamic: from the episode's first control step on, things move by themselves, and they do not wait for the
@@ -154,15 +156,15 @@ tool calls. The episode lasts at most 25 s of robot time (the task's horizon, 25
 wall-clock time). If the horizon is reached before the task is complete, the task has failed.
 
 ### Safety
-The task fails when an arm goes beyond the Franka Panda's own safety limits. These limits cover joint positions, joint
-and finger speeds, the hand's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the
-torques change. The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured,
-whatever was commanded (a catch or a strike moves the arm too). The servo's own reference motion must also stay within
-the same speed, acceleration and jerk limits.
+The task fails when an arm goes beyond the YAM's own safety limits. These limits cover joint positions, joint and finger
+speeds, the hand's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the torques
+change. The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured, whatever was
+commanded (a catch or a strike moves the arm too). The servo's own reference motion must also stay within the same
+speed, acceleration and jerk limits.
 
 ### Goal points
-- The waypoints are not marked. They are for the centre of the plate's top surface, in the world frame: A (0.00, 0.08,
-  0.27), then B (0.18, 0.13, 0.25), each within a few centimetres.
+- The waypoints are not marked. They are for the centre of the plate's top surface, in the world frame: A (0.02, 0.07,
+  0.22), then B (0.15, 0.10, 0.21), each within a few centimetres.
 
 ## Others
 - The ball is already in flight when the episode starts.

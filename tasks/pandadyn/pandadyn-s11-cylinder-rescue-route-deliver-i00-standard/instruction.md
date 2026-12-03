@@ -17,7 +17,7 @@ it stays done even if a failure ends the episode afterwards. The task fails, and
 - an object leaves the workspace (falls well below the table top or flies far away);
 - a robot part touches what it may not: only the tray may touch anything, and only the cylinder;
 - an arm touches itself, a robot part touches the table or the floor, or a contact presses deep into anything;
-- an arm goes beyond the Franka Panda's own safety limits (Robot Interface, Safety).
+- an arm goes beyond the YAM's own safety limits (Robot Interface, Safety).
 
 When you are done, send `/finish` to end the episode and get it graded.
 
@@ -32,9 +32,9 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-One simulated Franka Panda arm (7 joints, its standard hand, and the task's tool where it has one) on a table (ManiSkill
-3 / SAPIEN, rigid-body physics at 1000 Hz). The robot runs as a service you reach through its client or its MCP tools,
-as if it were real hardware.
+One simulated I2RT YAM arm (6 joints, its linear two-finger gripper, and the task's tool where it has one) on a table
+(ManiSkill 3 / SAPIEN, rigid-body physics at 1000 Hz). The robot runs as a service you reach through its client or its
+MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -74,7 +74,7 @@ import numpy as np
 r = Robot()
 obs = r.get_obs(cameras="overview")                                    # the robot at the frozen start (no time passes)
 q0 = np.asarray(obs.meta["proprio"]["now"])
-rows = ...                                                             # (T, 8) targets, one per control step
+rows = ...                                                             # (T, 7) targets, one per control step
 res = r.submit("joint_position", rows, dt=0.01, interpolate="hold", cameras="closeup", video="frames", video_fps=25)
 res.frames["closeup"], res.proprio, res.meta["done"], res.meta["reason"]
 if res.meta["done"]:
@@ -93,18 +93,18 @@ if res.meta["done"]:
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- `joint_position` (8 per row): `[joint1..7, aperture]`. Each arm has 8 values: its 7 absolute joint-position targets
-  (rad, `panda_joint1..7`) and its total gripper aperture target (m, 0 = closed .. 0.08 = open). Each finger moves at
-  most 0.025 m/s. Rows are `dt` apart (a multiple of the 0.01 s control period). `interpolate` is `"linear"` (the
-  default: a straight line from the targets in force) or `"hold"`. A chunk may cover at most 10 s. Out-of-limit values
-  are clipped and listed in `meta["clipped"]`; the limits are in `spec()["action_types"]["joint_position"]`. The service
-  executes the rows as sent.
+- `joint_position` (7 per row): `[joint1..6, aperture]`. Each arm has 7 values: its 6 absolute joint-position targets
+  (rad, `joint1..6`) and its total gripper aperture target (m, 0 = closed .. 0.0939 = open). Each finger moves at most
+  0.05 m/s. Rows are `dt` apart (a multiple of the 0.01 s control period). `interpolate` is `"linear"` (the default: a
+  straight line from the targets in force) or `"hold"`. A chunk may cover at most 10 s. Out-of-limit values are clipped
+  and listed in `meta["clipped"]`; the limits are in `spec()["action_types"]["joint_position"]`. The service executes
+  the rows as sent.
 - The servo: every control step, each arm's latest target is turned into a smooth reference motion by a jerk-limited
-  trajectory generator (Ruckig, the joints synchronised to arrive together) within 65 % (speed), 30 % (acceleration) and
-  2 % (jerk) of the Panda's joint speed, acceleration and jerk limits, and the arm tracks that reference with torque
-  control (PD + inverse dynamics, the Panda's torque and torque-rate limits). A new target replans from the current
-  reference motion, so a target far away is reached smoothly, not in one step. `spec()["robot_spec"]["servo"]` has the
-  exact limits and gains.
+  trajectory generator (Ruckig, the joints synchronised to arrive together) within 65 % (speed), 55 % (acceleration) and
+  5 % (jerk) of the YAM's joint speed, acceleration and jerk limits, and the arm tracks that reference with torque
+  control (PD + inverse dynamics, within the YAM motors' torque and torque-rate limits). A new target replans from the
+  current reference motion, so a target far away is reached smoothly, not in one step. `spec()["robot_spec"]["servo"]`
+  has the exact limits and gains.
 - Control runs at 100 Hz (10 ms per row), physics at 1000 Hz.
 
 ### Observations
@@ -112,20 +112,22 @@ if res.meta["done"]:
   robot spec (`arms`).
 - Cameras (640×480 RGB, static): `overview` (the whole workspace) and `closeup` (the task's working area), with their
   calibration in `spec()["cameras"]` (`intrinsic_cv`, `extrinsic_cv`, `cam2world_gl`); z-depth on request.
-- The proprio columns are named in `spec()["proprio_groups"]`: `joint_pos` (per arm joint1..7, finger_left,
+- The proprio columns are named in `spec()["proprio_groups"]`: `joint_pos` (per arm joint1..6, finger_left,
   finger_right), `tcp_pose` (the hand TCP, between the fingertips), `joint_vel`, `gripper_opening`, `joint_effort`
-  (motor torques), `tool_pose` (the task tool's frame), `target` (the targets in force). The arms are listed panda-0
+  (motor torques), `tool_pose` (the task tool's frame), `target` (the targets in force). The arms are listed yam-0
   first.
 
 ### Arms and tools
-One Panda, base at (-0.55, 0, 0) facing +x (yaw 0). Its hand carries a 'receiver': a square tray 0.14 m x 0.14 m inside,
-walls 30 mm high and 5 mm thick, floor 5 mm thick. The wall on the tool frame's -x side is missing (open side). The tool
-frame is the centre of the floor's top surface, z up out of the tray. The tray is side-mounted: an L-shaped adapter bar
-runs from the hand to the top of the tray's -y wall. In the tool frame the hand's TCP is at (-0.12, -0.12, +0.04), so
-the tray sits 12 cm ahead of, 12 cm to the side of and 4 cm below the TCP. At the start the tray is level (identity
-orientation; open side facing world -x), centre at (0.21, -0.18, 0.13). The tool's adapter runs between the gripper's
-fingertips. If you close the gripper to less than about 12 mm of aperture, the fingers touch the adapter, and the
-episode ends as a collision with its own tool. The gripper starts fully open, at 0.08 m.
+One YAM, base at (-0.30, -0.05, 0.15) facing +x (yaw 0): it stands on a pedestal, its base 0.15 m above the table top.
+Its gripper carries a 'receiver': a square tray 0.11 m x 0.11 m inside, walls 30 mm high and 5 mm thick, floor 5 mm
+thick. The wall on the tool frame's -x side is missing (open side). The tool frame is the centre of the floor's top
+surface, z up out of the tray. The tray is side-mounted: a short riser drops from the gripper to an L-shaped adapter
+bar, which runs to the top of the tray's -y wall. In the tool frame the YAM TCP (`yam_tcp`, between the fingertips,
+0.130 m beyond the flange; the fingers close along its y axis) is at (-0.12, -0.12, +0.08), so the tray sits 12 cm ahead
+of, 12 cm to the side of and 8 cm below the TCP. At the start the tray is level (identity orientation; open side facing
+world -x), centre at (0.10, 0.0, 0.09). The tool's adapter runs between the gripper's fingertips. If you close the
+gripper to less than about 12 mm of aperture, the fingers touch the adapter, and the episode ends as a collision with
+its own tool. The gripper starts fully open, at 0.0939 m.
 
 ### Episode clock
 The scene is dynamic: from the episode's first control step on, things move by themselves, and they do not wait for the
@@ -136,16 +138,17 @@ The episode lasts at most 25 s of robot time (the task's horizon, 2500 control s
 the task is complete, the task has failed.
 
 ### Safety
-The task fails when an arm goes beyond the Franka Panda's own safety limits. These limits cover joint positions, joint
-and finger speeds, the hand's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the
-torques change. The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured,
-whatever was commanded (a catch or a strike moves the arm too). The servo's own reference motion must also stay within
-the same speed, acceleration and jerk limits.
+The task fails when an arm goes beyond the YAM's own safety limits. These limits cover joint positions, joint and finger
+speeds, the hand's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the torques
+change. The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured, whatever was
+commanded (a catch or a strike moves the arm too). The servo's own reference motion must also stay within the same
+speed, acceleration and jerk limits.
 
 ## Others
-- The cylinder is already rolling when the episode starts and leaves the lane within about a second.
-- The pocket stays pressed against the lane for a long stretch before it moves back; it moves fast enough for the
-  delivery only for a short while after it comes free, before its next turning point.
+- The cylinder is already rolling when the episode starts and leaves the lane about 0.6 s later.
+- The pocket slides back and forth along world x by itself, starting near the middle of its stroke and moving toward
+  +x; it slows down and reverses at each end, and it moves fast enough for the delivery except near its turning
+  points.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including waiting for the service.

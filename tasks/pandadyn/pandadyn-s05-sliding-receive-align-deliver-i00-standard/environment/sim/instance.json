@@ -23,9 +23,9 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "single"
+  "yam-0": "single"
  },
- "action_dim": 8,
+ "action_dim": 7,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -35,5 +35,5 @@
   "match_receiver",
   "support_transfer"
  ],
- "initial_sha": "3e8c593a279d91761562c5a7bbcf3ba7b67b01cb4ef95a73aeae5a7ba7d6caff"
+ "initial_sha": "788adbeec02d8fdf98a0f36c5d100cd354a74a71776dd038f760c0f405977251"
 }

@@ -3,13 +3,13 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/pandadyn-s11-cylinder-rescue-route-deliver-i00-privileged"
-description = "Panda Dynamic Scenes S11 Cylinder rescue, guide route and oriented delivery (one Franka Panda, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Catch the rolling cylinder in the tray as it comes off the lane and settle it lying left to right. Put it into the guide channel near its entry, let it run out past the far end by itself, catch it again in the tray, and lay it, still left to right, into the sliding pocket while the pocket is moving. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "single-arm", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
+description = "Panda Dynamic Scenes S11 Cylinder rescue, guide route and oriented delivery (one I2RT YAM arm, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Catch the rolling cylinder in the tray as it comes off the lane and settle it lying left to right. Put it into the guide channel near its entry, let it run out past the far end by itself, catch it again in the tray, and lay it, still left to right, into the sliding pocket while the pocket is moving. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "single-arm", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"           # Panda Dynamic Scenes on ManiSkill 3.0.1 / SAPIEN 3.0.3 (CPU PhysX at 1000 Hz, enhanced determinism)
-robot = "franka-panda"
+robot = "i2rt-yam"
 family = "s11_cylinder_rescue_route_deliver"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"

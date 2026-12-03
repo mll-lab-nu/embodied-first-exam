@@ -20,10 +20,10 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "left",
-  "panda-1": "right"
+  "yam-0": "left",
+  "yam-1": "right"
  },
- "action_dim": 16,
+ "action_dim": 14,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -34,5 +34,5 @@
   "second_launch",
   "moving_receptacle_retention"
  ],
- "initial_sha": "7c84dee30e4f1c202cef27767f188622b5078a2c03cb4da90954233d9b008761"
+ "initial_sha": "75b53e84ed2c791f589eeb67f2573353bc4ac22fbfe84d5a744fb7790a3572b7"
 }

@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `pandadyn-s04-impact-release-relay-i00-realtime` |
 | Benchmark | [Panda Dynamic Scenes](https://www.embodied-first-exam.ai/suite/pandadyn/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Franka Emika Panda (FER), one 7-joint arm with its standard two-finger hand |
+| Robot | I2RT YAM, one 6-joint arm with its linear two-finger gripper |
 | Mode | realtime, slowdown 2 |
 | Instance | `s04_impact_release_relay`, seed 0 |
 | Time limit | 1 h |
@@ -17,7 +17,7 @@ zone beyond the passage.
 
 ## Success criteria
 The paddle is the arm's tool. The cue is the sliding block; the ball (radius 18 mm) rests behind the latch gate at the
-top of the chute. The latch turns about a pivot at (-0.185, 0, 0.17); q is its angle.
+top of the chute. The latch turns about a pivot at (-0.185, 0, 0.102); q is its angle.
 
 Phases, in order:
 1. `cue_strike`: the paddle touches the cue.
@@ -28,10 +28,10 @@ Phases, in order:
 3. `payload_interception`: after the ball has touched the chute in this phase, the paddle touches the ball while its
    centre is at x > 0.10 m.
 4. `passage_redirection`: the ball, not touching the paddle, is more than 0.105 m into the passage between the two
-   walls and within 45 mm of the passage's centre line, measured from the passage entry (0.285, -0.163) along the
-   direction (0.551, -0.835).
+   walls and within 45 mm of the passage's centre line, measured from the passage entry (0.298, -0.233) along the
+   direction (0.343, -0.939).
 5. `payload_braking`: after the paddle has touched the ball in this phase, the ball's centre is within 50 mm of the
-   target (0.399, -0.345) horizontally, the ball moves slower than 0.035 m/s and touches the table, for 0.5 s.
+   target (0.367, -0.437) horizontally, the ball moves slower than 0.035 m/s and touches the table, for 0.5 s.
 
 Task failure: the paddle touching the latch at any time.
 Allowed contacts: the paddle may touch the cue and the ball; no other robot part may touch anything.
@@ -46,11 +46,12 @@ Failures shared by every task (each ends the episode at once, in any phase):
   touching each other (a finger touching the arm's own tool counts); any robot part, tool included, touching anything
   the allowed contacts above do not list (the table, the floor and the arm pedestals included); any contact in the
   scene that penetrates deeper than 4 mm;
-- a violation of the Franka Panda's safety limits by an arm, checked at every physics step: a joint more than 0.002 rad
-  beyond its position limits; measured joint speeds above 101 % of the limits (2.175 rad/s for joints 1-4, 2.61 rad/s
-  for joints 5-7); a finger faster than 0.051 m/s; the hand's TCP faster than 1.01 x 1.7 m/s or 1.01 x 2.5 rad/s,
-  measured or in the servo's reference motion; a motor torque above 87 N m (joints 1-4) or 12 N m (joints 5-7), or one
-  changing faster than 1000 N m/s; reference joint speeds, accelerations or jerks above the Panda's limits; measured
+- a violation of the I2RT YAM's safety limits by an arm, checked at every physics step: a joint more than 0.002 rad
+  beyond its position limits; measured joint speeds above 101 % of the limits (5.555 rad/s for joints 1-3, 12.625 rad/s
+  for joints 4-6); a finger faster than 0.102 m/s; the TCP faster than 1.01 x 1.7 m/s or 1.01 x 2.5 rad/s, measured or
+  in the servo's reference motion; a motor torque above 28 N m (joints 1-3) or 10 N m (joints 4-6), or one changing
+  faster than 600 N m/s (joints 1-3) or 300 N m/s (joints 4-6); reference joint speeds, accelerations or jerks above the
+  YAM's limits; measured
   joint accelerations or jerks, or measured or reference TCP accelerations (13 m/s², 25 rad/s²), averaged over 20 ms,
   above 105 % of the limits;
 - an object leaving the workspace (its centre below z = -0.2 m or more than 1.8 m from the world origin horizontally),
@@ -83,6 +84,6 @@ Caps per container.
 
 ## License
 Panda Dynamic Scenes is an original suite of Embodied First Exam. Its environment package (`images/pandadyn/panda_dynamics/`) is released
-with this repository under the repository's MIT License. The simulation stack in the image: ManiSkill 3 and its Franka
-Panda model (Apache License 2.0), SAPIEN (MIT), Ruckig community version (MIT), PyTorch (BSD 3-Clause). No
-non-commercial terms apply.
+with this repository under the repository's MIT License. The simulation stack in the image: ManiSkill 3 (Apache License
+2.0), the I2RT YAM arm model (`robots/yam/`, built from I2RT's URDF and meshes, MIT), SAPIEN (MIT), Ruckig community
+version (MIT), PyTorch (BSD 3-Clause). No non-commercial terms apply.

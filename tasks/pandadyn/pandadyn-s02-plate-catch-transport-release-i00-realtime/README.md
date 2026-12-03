@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `pandadyn-s02-plate-catch-transport-release-i00-realtime` |
 | Benchmark | [Panda Dynamic Scenes](https://www.embodied-first-exam.ai/suite/pandadyn/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Franka Emika Panda (FER), one 7-joint arm with its standard two-finger hand |
+| Robot | I2RT YAM, one 6-joint arm with its linear two-finger gripper |
 | Mode | realtime, slowdown 2 |
 | Instance | `s02_plate_catch_transport_release`, seed 0 |
 | Time limit | 1 h |
@@ -24,8 +24,8 @@ Phases, in order:
    some moment of this phase.
 2. `recenter`: the ball is on the plate within 35 mm of its centre horizontally (plate frame), moving at less than
    0.08 m/s relative to the plate, for 0.3 s.
-3. `turning_transport`: with the ball on the plate, the plate's origin comes within 25 mm of waypoint A (0.0, 0.08,
-   0.27), and later within 25 mm of waypoint B (0.18, 0.13, 0.25).
+3. `turning_transport`: with the ball on the plate, the plate's origin comes within 25 mm of waypoint A (0.02, 0.07,
+   0.22), and later within 25 mm of waypoint B (0.15, 0.10, 0.21).
 4. `rolling_recovery`: as phase 2 with a relative speed below 0.04 m/s, for 0.4 s.
 5. `moving_basin_release`: the ball is contained in the basin (inner half-width 0.075 m, wall height 0.06 m), does not
    touch the plate, and the basin slides at more than 0.02 m/s, for 0.7 s.
@@ -49,11 +49,12 @@ Failures shared by every task (each ends the episode at once, in any phase):
   touching each other (a finger touching the arm's own tool counts); any robot part, tool included, touching anything
   the allowed contacts above do not list (the table, the floor and the arm pedestals included); any contact in the
   scene that penetrates deeper than 4 mm;
-- a violation of the Franka Panda's safety limits by an arm, checked at every physics step: a joint more than 0.002 rad
-  beyond its position limits; measured joint speeds above 101 % of the limits (2.175 rad/s for joints 1-4, 2.61 rad/s
-  for joints 5-7); a finger faster than 0.051 m/s; the hand's TCP faster than 1.01 x 1.7 m/s or 1.01 x 2.5 rad/s,
-  measured or in the servo's reference motion; a motor torque above 87 N m (joints 1-4) or 12 N m (joints 5-7), or one
-  changing faster than 1000 N m/s; reference joint speeds, accelerations or jerks above the Panda's limits; measured
+- a violation of the I2RT YAM's safety limits by an arm, checked at every physics step: a joint more than 0.002 rad
+  beyond its position limits; measured joint speeds above 101 % of the limits (5.555 rad/s for joints 1-3, 12.625 rad/s
+  for joints 4-6); a finger faster than 0.102 m/s; the TCP faster than 1.01 x 1.7 m/s or 1.01 x 2.5 rad/s, measured or
+  in the servo's reference motion; a motor torque above 28 N m (joints 1-3) or 10 N m (joints 4-6), or one changing
+  faster than 600 N m/s (joints 1-3) or 300 N m/s (joints 4-6); reference joint speeds, accelerations or jerks above the
+  YAM's limits; measured
   joint accelerations or jerks, or measured or reference TCP accelerations (13 m/s², 25 rad/s²), averaged over 20 ms,
   above 105 % of the limits;
 - an object leaving the workspace (its centre below z = -0.2 m or more than 1.8 m from the world origin horizontally),
@@ -86,6 +87,6 @@ Caps per container.
 
 ## License
 Panda Dynamic Scenes is an original suite of Embodied First Exam. Its environment package (`images/pandadyn/panda_dynamics/`) is released
-with this repository under the repository's MIT License. The simulation stack in the image: ManiSkill 3 and its Franka
-Panda model (Apache License 2.0), SAPIEN (MIT), Ruckig community version (MIT), PyTorch (BSD 3-Clause). No
-non-commercial terms apply.
+with this repository under the repository's MIT License. The simulation stack in the image: ManiSkill 3 (Apache License
+2.0), the I2RT YAM arm model (`robots/yam/`, built from I2RT's URDF and meshes, MIT), SAPIEN (MIT), Ruckig community
+version (MIT), PyTorch (BSD 3-Clause). No non-commercial terms apply.

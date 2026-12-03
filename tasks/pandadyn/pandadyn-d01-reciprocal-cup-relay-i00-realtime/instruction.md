@@ -1,26 +1,26 @@
 # Panda Dynamic Scenes · Reciprocal two-cup air relay (D01) (realtime)
 
 ## Task
-Catch the falling ball in the left cup and throw it high through the air to the right cup, which must be moving as it
-catches it. Carry it with the right cup to the second transfer point and throw it back from there; catch it again in the
-left cup and drop it into the sliding cart while the cart is moving.
+Catch the falling ball in the left cup and send it flying freely through the air to the right cup, which must be moving
+as it catches it. Carry it with the right cup to the second transfer point and send it back through the air from there;
+catch it again in the left cup and drop it into the sliding cart while the cart is moving.
 
 ## Goal
-Success: the left cup catches the falling ball and throws it in a high arc, well above the cups, to the right cup, which
-is moving, away from where it started, as the ball drops into it; the right cup carries the ball to the second transfer
-point and throws it back from there in a high arc; the left cup catches it again and drops it into the cart, where it
-settles, clear of the cup, and rides along while the cart moves. A catch means the ball drops into the cup from above
-after flying free and stays there.
+Success: the left cup catches the falling ball and sends it to the right cup in free flight, touching nothing, its
+centre more than 0.16 m above the table top; the right cup is moving, away from where it started, as the ball drops into
+it; the right cup carries the ball to the second transfer point and sends it back from there in free flight in the same
+way; the left cup catches it again and drops it into the cart, where it settles, clear of the cup, and rides along while
+the cart moves. A catch means the ball drops into the cup from above after flying free and stays there.
 
 The steps count only in this order. Once a step is done, it stays done. The task is done when its last step is done, and
 it stays done even if a failure ends the episode afterwards. The task fails, and the episode ends at once, when:
 - the right cup catches the ball while (nearly) standing still;
-- the throw back does not leave from the second transfer point;
+- the ball's flight back does not start from the second transfer point;
 - an object leaves the workspace (falls well below the table top or flies far away);
 - a robot part touches what it may not: each cup may touch only the ball, no other robot part may touch anything, and
   the two arms must never touch each other;
 - an arm touches itself, a robot part touches the table or the floor, or a contact presses deep into anything;
-- an arm goes beyond the Franka Panda's own safety limits (Robot Interface, Safety).
+- an arm goes beyond the YAM's own safety limits (Robot Interface, Safety).
 
 When you are done, send `/finish` to end the episode and get it graded.
 
@@ -35,11 +35,11 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-Two simulated Franka Panda arms on a table (ManiSkill 3 / SAPIEN, rigid-body physics at 1000 Hz). `panda-0` is on the
-left and `panda-1` on the right; each has its standard hand and the task's tool where it has one. The robot runs as a
-service you reach through its client or its MCP tools, as if it were real hardware, on a clock that does not stop while
-you think. Slowdown: S = 3: the world runs at 1/S of real speed, one control step (10 ms of robot time) every 30 ms of
-wall-clock time (`spec()["timing"]["slowdown"]`).
+Two simulated I2RT YAM arms (6 joints each, each with its linear two-finger gripper and the task's tool where it has
+one) on a table (ManiSkill 3 / SAPIEN, rigid-body physics at 1000 Hz). `yam-0` is on the left and `yam-1` on the right.
+The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware, on a clock that
+does not stop while you think. Slowdown: S = 3: the world runs at 1/S of real speed, one control step (10 ms of robot
+time) every 30 ms of wall-clock time (`spec()["timing"]["slowdown"]`).
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -52,7 +52,7 @@ reference.
 | `r = Robot()` | connects and waits until the scene is ready |
 | `r.spec()` | the robot's facts: the action layout and limits, `control_dt` (0.01 s), `timing`, the cameras and their calibration, `proprio_layout` / `proprio_groups`, `robot_spec` (bases, servo and safety limits), `budget` |
 | `r.status()` | `calls`, `rows`, `control_steps`, `done`, `reason`, `elapsed_s`, `running`, `planned_steps`, `lag_s`, and `episode`, `resets_left`, `control_steps_total` (all episodes) |
-| `r.submit("joint_position", A, dt=0.01, interpolate="linear", at=None, cameras=None)` | plans `A`, rows of 16 targets `dt` seconds apart (a chunk covers at most 10 s), from step `at`; answers at once; the first one starts the episode's clock |
+| `r.submit("joint_position", A, dt=0.01, interpolate="linear", at=None, cameras=None)` | plans `A`, rows of 14 targets `dt` seconds apart (a chunk covers at most 10 s), from step `at`; answers at once; the first one starts the episode's clock |
 | `r.get_obs(cameras=None, last_s=0, include_depth=False, video="frames")` | the robot now, or with `last_s=n` what the cameras recorded over the last n seconds; it never waits |
 | `r.reset(cameras=None, include_depth=False)` | a new episode from the frozen starting state, paused (at most 3 in all); returns the start's frames |
 
@@ -75,7 +75,7 @@ from rcb_client import Robot
 import numpy as np
 r = Robot()
 q0 = np.asarray(r.get_obs(cameras=[]).meta["proprio"]["now"])          # the robot at the frozen start (no time passes)
-rows = ...                                                             # (T, 16) targets, one per control step
+rows = ...                                                             # (T, 14) targets, one per control step
 res = r.submit("joint_position", rows, dt=0.01, interpolate="hold", at=0, cameras=[])   # starts the clock
 while not r.status()["done"]:
     ...                                                                # plan the next chunk (at=...) or stream rows
@@ -93,17 +93,17 @@ while not r.status()["done"]:
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- `joint_position` (16 per row): `[panda-0 joint1..7, panda-0 aperture, panda-1 joint1..7, panda-1 aperture]`. Each arm
-  has 8 values: its 7 absolute joint-position targets (rad, `panda_joint1..7`) and its total gripper aperture target (m,
-  0 = closed .. 0.08 = open). Each finger moves at most 0.025 m/s. Rows are `dt` apart (a multiple of the 0.01 s control
-  period). `interpolate` is `"linear"` (the default: a straight line from the targets in force) or `"hold"`. A chunk may
-  cover at most 10 s. Out-of-limit values are clipped and listed in `meta["clipped"]`; the limits are in
+- `joint_position` (14 per row): `[yam-0 joint1..6, yam-0 aperture, yam-1 joint1..6, yam-1 aperture]`. Each arm has 7
+  values: its 6 absolute joint-position targets (rad, `joint1..6`) and its total gripper aperture target (m, 0 = closed
+  .. 0.0939 = open). Each finger moves at most 0.05 m/s. Rows are `dt` apart (a multiple of the 0.01 s control period).
+  `interpolate` is `"linear"` (the default: a straight line from the targets in force) or `"hold"`. A chunk may cover at
+  most 10 s. Out-of-limit values are clipped and listed in `meta["clipped"]`; the limits are in
   `spec()["action_types"]["joint_position"]`. The service executes the rows as sent.
 - The servo: every control step, a jerk-limited trajectory generator (Ruckig) turns each arm's latest target into a
-  smooth reference motion, with the joints synchronised to arrive together. That motion stays within 65 % of the Panda's
-  joint speed limits, 55 % of its acceleration limits and 5 % of its jerk limits. The arm tracks that reference with
-  torque control (PD + inverse dynamics, within the Panda's torque and torque-rate limits). A new target replans from
-  the current reference motion, so a target far away is reached smoothly, not in one step.
+  smooth reference motion, with the joints synchronised to arrive together. That motion stays within 65 % (speed), 90 %
+  (acceleration) and 10 % (jerk) of the YAM's joint speed, acceleration and jerk limits, and the arm tracks that
+  reference with torque control (PD + inverse dynamics, within the YAM motors' torque and torque-rate limits). A new
+  target replans from the current reference motion, so a target far away is reached smoothly, not in one step.
   `spec()["robot_spec"]["servo"]` has the exact limits and gains.
 - Control runs at 100 Hz (10 ms per row), physics at 1000 Hz.
 
@@ -112,9 +112,9 @@ while not r.status()["done"]:
   robot spec (`arms`).
 - Cameras (640×480 RGB, static): `overview` (the whole workspace) and `closeup` (the task's working area), with their
   calibration in `spec()["cameras"]` (`intrinsic_cv`, `extrinsic_cv`, `cam2world_gl`); z-depth on request.
-- The proprio columns are named in `spec()["proprio_groups"]`: `joint_pos` (per arm joint1..7, finger_left,
+- The proprio columns are named in `spec()["proprio_groups"]`: `joint_pos` (per arm joint1..6, finger_left,
   finger_right), `tcp_pose` (the hand TCP, between the fingertips), `joint_vel`, `gripper_opening`, `joint_effort`
-  (motor torques), `tool_pose` (the task tool's frame), `target` (the targets in force). The arms are listed panda-0
+  (motor torques), `tool_pose` (the task tool's frame), `target` (the targets in force). The arms are listed yam-0
   first.
 
 ### Time and streaming
@@ -144,15 +144,16 @@ while not r.status()["done"]:
   this; `r.status()` shows `running` and `lag_s`.
 
 ### Arms and tools
-Two Pandas. panda-0 (left): base at (-0.55, -0.22, 0), yaw 0 (facing +x). panda-1 (right): base at (0.74, 0.22, 0), yaw
-pi (facing -x). Each hand carries a closed square cup: 0.12 m x 0.12 m inside, walls 28 mm high and 5 mm thick, floor 5
-mm thick. The tool frame is the centre of the floor's top surface, z up out of the cup. A fixed adapter bar joins the
-cup's -x wall (tool frame) to the hand; in the tool frame the hand's TCP is at (-0.12, 0, +0.04). At the start the left
-cup is level with identity orientation, centre at (0.02, -0.18, 0.22). The right cup is level and turned 180 deg about z
-(orientation wxyz (0, 0, 0, 1), so its adapter side faces +x, towards its own base), centre at (0.19, 0.18, 0.22). On
-both arms the tool's adapter runs between the fingertips. If you close a gripper to less than about 12 mm of aperture,
-its fingers touch the adapter, and the episode ends as a collision with its own tool. Both grippers start fully open, at
-0.08 m.
+Two YAMs. yam-0 (left): base at (-0.35, -0.12, 0.20), yaw 0 (facing +x). yam-1 (right): base at (0.35, 0.30, 0.20), yaw
+pi (facing -x). Each base stands on a 0.20 m riser on the table. Each gripper carries a closed square cup: 0.12 m x 0.12
+m inside, walls 28 mm high and 5 mm thick, floor 5 mm thick. The tool frame is the centre of the floor's top surface, z
+up out of the cup. A fixed adapter bar joins the cup's -x wall (tool frame) to the gripper; in the tool frame the YAM
+TCP (`yam_tcp`, between the fingertips, 0.130 m beyond the flange; the fingers close along its y axis) is at (-0.12, 0,
++0.04). At the start the left cup is level with identity orientation, centre at (0.02, -0.16, 0.25). The right cup is
+level and turned 180 deg about z (orientation wxyz (0, 0, 0, 1), so its adapter side faces +x, towards its own base),
+centre at (0.10, 0.30, 0.16). On both arms the tool's adapter runs between the fingertips. If you close a gripper to
+less than about 12 mm of aperture, its fingers touch the adapter, and the episode ends as a collision with its own tool.
+Both grippers start fully open, at 0.0939 m.
 
 ### Episode clock
 The scene is dynamic: from the episode's first control step on, things move by themselves, and they do not wait for the
@@ -160,20 +161,20 @@ robot. Time does not stop: an episode starts paused, on the frozen starting stat
 joints. Its clock starts at your first `submit` and from then on the simulator runs one control step (10 ms of robot
 time) every 30 ms of wall-clock time, whether or not you send anything, until the episode ends. Between your commands
 each arm executes what you planned, then holds its last targets; nothing pauses for you, not your thinking, not your
-tool calls. The episode lasts at most 25 s of robot time (the task's horizon, 2500 control steps, about 75 s of
+tool calls. The episode lasts at most 30 s of robot time (the task's horizon, 3000 control steps, about 90 s of
 wall-clock time). If the horizon is reached before the task is complete, the task has failed.
 
 ### Safety
-The task fails when an arm goes beyond the Franka Panda's own safety limits. These limits cover joint positions, joint
-and finger speeds, the hand's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the
-torques change. The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured,
-whatever was commanded (a catch or a strike moves the arm too). The servo's own reference motion must also stay within
-the same speed, acceleration and jerk limits.
+The task fails when an arm goes beyond the YAM's own safety limits. These limits cover joint positions, joint and finger
+speeds, the hand's speed and acceleration, joint accelerations and jerks, motor torques, and how fast the torques
+change. The numbers are in the robot spec's `safety_limits`. The limits apply to the motion as measured, whatever was
+commanded (a catch or a strike moves the arm too). The servo's own reference motion must also stay within the same
+speed, acceleration and jerk limits.
 
 ### Goal points
-- The second transfer point is not marked: it is at (0.13, 0.15, 0.24) in the world frame, for the right cup's tool
-  frame. The cup must get within a few centimetres of it, and the throw back must leave from within a few centimetres of
-  it across the table.
+- The second transfer point is not marked: it is at (0.055, 0.135, 0.22) in the world frame, for the right cup's tool
+  frame. The cup must get within a few centimetres of it, and the flight back must start from within a few centimetres
+  of it across the table.
 
 ## Others
 - The ball is already in flight when the episode starts and comes down within about a second.

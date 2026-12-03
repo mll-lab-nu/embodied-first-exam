@@ -19,10 +19,10 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "left",
-  "panda-1": "right"
+  "yam-0": "left",
+  "yam-1": "right"
  },
- "action_dim": 16,
+ "action_dim": 14,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -32,5 +32,5 @@
   "donor_release",
   "receiver_slot_delivery"
  ],
- "initial_sha": "3bb10643ceecda477777fee083f6d6f7e463b1a17a76ebe4860af8786f76b81c"
+ "initial_sha": "bdad75184bd4737f8a4a85cd37f404a4b75dc440392eadf5b1a3c45177b5dab8"
 }

@@ -3,13 +3,13 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/pandadyn-d03-cooperative-puck-course-i00-privileged"
-description = "Panda Dynamic Scenes D03 Cooperative puck course (two Franka Pandas, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Hit the sliding puck with the paddles in turn, left, right, left, right: first through the end gap of the row of posts away from the side rail, then back through the end gap next to the side rail, then through the middle gap, and with the last hit across the goal line in front of the middle of the backstop. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
+description = "Panda Dynamic Scenes D03 Cooperative puck course (two I2RT YAM arms, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Hit the sliding puck with the paddles in turn, left, right, left, right: first through the end gap of the row of posts away from the side rail, then back through the end gap next to the side rail, then through the middle gap, and with the last hit across the goal line in front of the middle of the backstop. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "bimanual", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"           # Panda Dynamic Scenes on ManiSkill 3.0.1 / SAPIEN 3.0.3 (CPU PhysX at 1000 Hz, enhanced determinism)
-robot = "franka-panda-bimanual"
+robot = "i2rt-yam-bimanual"
 family = "d03_cooperative_puck_course"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"

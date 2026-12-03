@@ -18,9 +18,9 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "single"
+  "yam-0": "single"
  },
- "action_dim": 8,
+ "action_dim": 7,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -30,5 +30,5 @@
   "payload_regrasp",
   "dock_deposit"
  ],
- "initial_sha": "143b42d5a40897e6f9dc769b65899c35dff8450310a7595bb501a3c2ed6c0ee6"
+ "initial_sha": "c0954a8d82f862c1549cdbb03d4e7465d11b8398c4605b455a1e9a0d3ced1716"
 }

@@ -14,13 +14,13 @@
   "table_friction": 0.015,
   "tool_friction": 0.3,
   "latch_friction": 0.012,
-  "latch_spring": 0.02
+  "latch_spring": 0.014
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "single"
+  "yam-0": "single"
  },
- "action_dim": 8,
+ "action_dim": 7,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -30,5 +30,5 @@
   "passage_redirection",
   "payload_braking"
  ],
- "initial_sha": "83eae09aec3383b65f3c3abc3b39b842b4c1dbca5b1c4d48a24209e858f3e584"
+ "initial_sha": "4b2f51245995aede690120989922006b11ce1a9bcae2e9da58c27156453b5d14"
 }

@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `pandadyn-d13-supported-cube-flip-relay-i00-standard` |
 | Benchmark | [Panda Dynamic Scenes](https://www.embodied-first-exam.ai/suite/pandadyn/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Two Franka Emika Panda (FER) arms, each with 7 joints and its standard two-finger hand |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear two-finger gripper |
 | Mode | standard |
 | Instance | `d13_supported_cube_flip_relay`, seed 0 |
 | Time limit | 1 h |
@@ -16,7 +16,7 @@ push of the pusher, so that the face toward the right arm ends up on top. Move i
 once more the same way so that its original bottom face ends up on top, and bring it to the output point.
 
 ## Success criteria
-The tray is panda-0's tool, its frame's origin at the centre of its floor; the pusher is panda-1's tool. The cube (44
+The tray is yam-0's tool, its frame's origin at the centre of its floor; the pusher is yam-1's tool. The cube (44
 mm) is on the tray when it touched the tray within the last 25 ms. Its faces are named by the cube's own axes at the
 start: +x faces the right arm, -z is the bottom face.
 
@@ -29,13 +29,13 @@ fails the task. From the first pusher contact of a push (after a gap of more tha
 the tray must move at 0.08 m/s or faster throughout; otherwise the task fails.
 
 Phases, in order:
-1. `support_presentation`: the cube is on the tray and the tray's frame is within 25 mm of (0.08, 0.015, 0.23).
+1. `support_presentation`: the cube is on the tray and the tray's frame is within 25 mm of (0.08, 0.015, 0.08).
 2. `first_inertial_flip`: a flip about the cube's z axis to the +x face, with the cube on the tray, held for 0.25 s.
 3. `second_contact_geometry`: the cube is on the tray, more than 25 mm from where it was when phase 2 completed, and
    does not touch the pusher.
 4. `second_inertial_flip`: a flip about the cube's x axis to the -z face, with the cube on the tray, held for 0.25 s.
 5. `oriented_output`: the cube is on the tray with its -z face up within 0.18 rad, the tray's frame within 25 mm of
-   (-0.04, 0.16, 0.25), and the cube moves at less than 0.04 m/s relative to the tray, for 0.5 s.
+   (-0.04, 0.16, 0.10), and the cube moves at less than 0.04 m/s relative to the tray, for 0.5 s.
 
 Task failures: the flip rules above; the cube's centre 0.115 m or more from the tray's centre in x or y, or 10 mm or
 more below the tray floor (tray frame), at any time.
@@ -51,17 +51,18 @@ Failures shared by every task (each ends the episode at once, in any phase):
   touching each other (a finger touching the arm's own tool counts); any robot part, tool included, touching anything
   the allowed contacts above do not list (the table, the floor and the arm pedestals included); any contact in the
   scene that penetrates deeper than 4 mm;
-- a violation of the Franka Panda's safety limits by an arm, checked at every physics step: a joint more than 0.002 rad
-  beyond its position limits; measured joint speeds above 101 % of the limits (2.175 rad/s for joints 1-4, 2.61 rad/s
-  for joints 5-7); a finger faster than 0.051 m/s; the hand's TCP faster than 1.01 x 1.7 m/s or 1.01 x 2.5 rad/s,
-  measured or in the servo's reference motion; a motor torque above 87 N m (joints 1-4) or 12 N m (joints 5-7), or one
-  changing faster than 1000 N m/s; reference joint speeds, accelerations or jerks above the Panda's limits; measured
+- a violation of the I2RT YAM's safety limits by an arm, checked at every physics step: a joint more than 0.002 rad
+  beyond its position limits; measured joint speeds above 101 % of the limits (5.555 rad/s for joints 1-3, 12.625 rad/s
+  for joints 4-6); a finger faster than 0.102 m/s; the TCP faster than 1.01 x 1.7 m/s or 1.01 x 2.5 rad/s, measured or
+  in the servo's reference motion; a motor torque above 28 N m (joints 1-3) or 10 N m (joints 4-6), or one changing
+  faster than 600 N m/s (joints 1-3) or 300 N m/s (joints 4-6); reference joint speeds, accelerations or jerks above the
+  YAM's limits; measured
   joint accelerations or jerks, or measured or reference TCP accelerations (13 m/s², 25 rad/s²), averaged over 20 ms,
   above 105 % of the limits;
 - an object leaving the workspace (its centre below z = -0.2 m or more than 1.8 m from the world origin horizontally),
   or a non-finite object position.
 
-Graded: the live episode, judged by the simulator service as it runs; nothing is replayed. Each row the agent sends (8
+Graded: the live episode, judged by the simulator service as it runs; nothing is replayed. Each row the agent sends (7
 values per arm, clipped to the limits) runs as one 10 ms control step; between the agent's calls the world is frozen.
 The task is judged as an event: once the last phase is complete at some control step with no failure recorded by then,
 the episode is a success, even if a failure above ends it afterwards; a failure before that scores 0. Completing the
@@ -86,6 +87,6 @@ Caps per container.
 
 ## License
 Panda Dynamic Scenes is an original suite of Embodied First Exam. Its environment package (`images/pandadyn/panda_dynamics/`) is released
-with this repository under the repository's MIT License. The simulation stack in the image: ManiSkill 3 and its Franka
-Panda model (Apache License 2.0), SAPIEN (MIT), Ruckig community version (MIT), PyTorch (BSD 3-Clause). No
-non-commercial terms apply.
+with this repository under the repository's MIT License. The simulation stack in the image: ManiSkill 3 (Apache License
+2.0), the I2RT YAM arm model (`robots/yam/`, built from I2RT's URDF and meshes, MIT), SAPIEN (MIT), Ruckig community
+version (MIT), PyTorch (BSD 3-Clause). No non-commercial terms apply.

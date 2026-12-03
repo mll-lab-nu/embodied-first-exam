@@ -17,13 +17,13 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 
 [task]
 name = "embodied-first-exam/pandadyn-s04-impact-release-relay-i00-standard"
-description = "STANDARD MODE (robot as a service, eai-standard/3.0): Panda Dynamic Scenes S04 Impact release, interception and passage relay (one Franka Panda) on the same frozen instance as the privileged task. Task: Strike the sliding block with the paddle so that it hits the gate's latch and releases the ball on the chute. Once the ball has left the chute, hit it through the passage between the two walls, then touch it again and stop it in the target zone beyond the passage. The agent only gets a client: get_obs (RGB, depth + proprioception), submit (joint_position chunks at 100 Hz) and reset; between calls the world is frozen. 3 resets (the benchmark's budget in both standard modes), only the last episode graded; no privileged state; the sim service records every executed control step and grades the last episode as it ran live (no replay)."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "single-arm", "dynamic-manipulation", "standard-mode", "trajectory"]
+description = "STANDARD MODE (robot as a service, eai-standard/3.0): Panda Dynamic Scenes S04 Impact release, interception and passage relay (one I2RT YAM arm) on the same frozen instance as the privileged task. Task: Strike the sliding block with the paddle so that it hits the gate's latch and releases the ball on the chute. Once the ball has left the chute, hit it through the passage between the two walls, then touch it again and stop it in the target zone beyond the passage. The agent only gets a client: get_obs (RGB, depth + proprioception), submit (joint_position chunks at 100 Hz) and reset; between calls the world is frozen. 3 resets (the benchmark's budget in both standard modes), only the last episode graded; no privileged state; the sim service records every executed control step and grades the last episode as it ran live (no replay)."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "single-arm", "dynamic-manipulation", "standard-mode", "trajectory"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"
-robot = "franka-panda"
+robot = "i2rt-yam"
 family = "s04_impact_release_relay"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"

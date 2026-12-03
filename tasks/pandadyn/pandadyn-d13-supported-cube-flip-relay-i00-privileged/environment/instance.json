@@ -23,10 +23,10 @@
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "left",
-  "panda-1": "right"
+  "yam-0": "left",
+  "yam-1": "right"
  },
- "action_dim": 16,
+ "action_dim": 14,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -36,5 +36,5 @@
   "second_inertial_flip",
   "oriented_output"
  ],
- "initial_sha": "b4bcb558a86920752584d51f5301f62aa45cf2c27b439caa138fbcec0882ea4a"
+ "initial_sha": "2a64a4cab879b2378032e2eefc2f82e2308c62901865bca9566b8633b327dab0"
 }

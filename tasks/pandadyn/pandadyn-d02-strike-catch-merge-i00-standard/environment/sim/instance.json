@@ -5,7 +5,7 @@
  "seed": 0,
  "parameters": {
   "horizon": 25.0,
-  "object_mass": 0.025,
+  "object_mass": 0.012,
   "tool_mass": 0.2,
   "tool_half": 0.07,
   "radius": 0.016,
@@ -15,15 +15,15 @@
   "first_release_jitter": 0.0,
   "second_release": 3.8,
   "second_release_jitter": 0.12,
-  "lane_end_z": 0.28,
+  "lane_end_z": 0.22,
   "lane_end_jitter": 0.0
  },
  "physics_hz": 1000,
  "arms": {
-  "panda-0": "left",
-  "panda-1": "right"
+  "yam-0": "left",
+  "yam-1": "right"
  },
- "action_dim": 16,
+ "action_dim": 14,
  "control_hz": 100,
  "horizon_s": 25.0,
  "phases": [
@@ -34,5 +34,5 @@
   "second_catch",
   "both_delivery"
  ],
- "initial_sha": "5af2753df0137ee52211fd0e2ca70996cfd77c6717d06b1e5719d2029b974306"
+ "initial_sha": "9bae1bca735f0960164570dee658de8d21e4b9cdacdeafc5095629b8584ead0f"
 }

@@ -3,13 +3,13 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/pandadyn-s10-swinging-load-transit-dock-i00-privileged"
-description = "Panda Dynamic Scenes S10 Swinging load transit and dock (one Franka Panda, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Grip the carrier's bar and damp the swinging pendulum. Carry it through the two waypoints without touching the obstacle block, stop at the second and damp the swing again, then lower it slowly until the pendulum's ball rests in the dock, still holding the bar. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
-keywords = ["robotics", "pandadyn", "maniskill", "sapien", "franka-panda", "single-arm", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
+description = "Panda Dynamic Scenes S10 Swinging load transit and dock (one I2RT YAM arm, ManiSkill 3 / SAPIEN, CPU PhysX at 1000 Hz): produce one replayable trajectory of 100 Hz joint-target actions. Task: Grip the carrier's bar and damp the swinging pendulum. Carry it through the two waypoints without touching the obstacle block, stop at the second and damp the swing again, then lower it slowly until the pendulum's ball rests in the dock, still holding the bar. Frozen scene instance i00 (nominal parameters, seed 0); graded by the task's own staged success check in two fresh-process replays."
+keywords = ["robotics", "pandadyn", "maniskill", "sapien", "i2rt-yam", "single-arm", "dynamic-manipulation", "code-as-policy", "trajectory", "privileged"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "maniskill"           # Panda Dynamic Scenes on ManiSkill 3.0.1 / SAPIEN 3.0.3 (CPU PhysX at 1000 Hz, enhanced determinism)
-robot = "franka-panda"
+robot = "i2rt-yam"
 family = "s10_swinging_load_transit_dock"
 dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
