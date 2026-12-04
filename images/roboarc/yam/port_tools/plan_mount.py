@@ -31,7 +31,18 @@ N = len(tr["t"])
 rng = np.random.default_rng(0)
 tb = mujoco.mj_name2id(K.m, mujoco.mjtObj.mjOBJ_BODY, "table"); tg = int(K.m.body_geomadr[tb])
 tc, th = K.m.body_pos[tb][:2] + K.m.geom_pos[tg][:2], K.m.geom_size[tg][:2]
-table_lo, table_hi = tc - th + a.edge, tc + th - a.edge
+table_lo, table_hi = tc - th + a.edge, tc + th - a.edge     # only read on a scene built before the station
+# The YAMLab station (K.station): table, arm bases and cameras move as one with the mount. A mount is a candidate only if
+# the whole puzzle then lies on the station's table top (station_fit.py: object boxes and rope / cloth points, 1 cm margin).
+import station_fit
+_inst = json.load(open(a.instance))
+_mount0 = _inst["simulator"].get("robot_mount") or [float(K.mount0[0][0]), float(K.mount0[0][1]), float(np.rad2deg(2. * np.arctan2(K.mount0[1][3], K.mount0[1][0])))]
+_table, _ = station_fit.table_of(_inst)
+_points = station_fit.scene_points(_inst.get("objects"), _inst.get("soft_state"))
+
+
+def puzzle_on_table(x, y, yaw_deg):
+    return station_fit.check(_points, (x, y, yaw_deg), _table)["fits"]
 W = {sa: np.flatnonzero(Y.working_rows(tr, sa, a.lead)) for sa in src_arms}
 KEY = {sa: sorted(set(W[sa][np.linspace(0, len(W[sa]) - 1, 8).astype(int)].tolist())) for sa in src_arms}
 FULL = {sa: sorted(set(W[sa][::a.stride].tolist()) | {int(W[sa][-1])}) for sa in src_arms}
@@ -82,6 +93,8 @@ CAMS = {}
 for _n, _c in s.camera_info().items():
     if (_c.get("mount") or {}).get("type") == "static":
         CAMS[_n] = np.asarray(_c["cam2world_gl"], float)[:3, 3]
+# On the station the fixed camera stands on the station: its place in the station frame, carried along with every mount.
+CAMS_STATION = {k: station_fit.to_station(v[:2], _mount0)[0] for k, v in CAMS.items()} if K.station else {}
 TARGETS = {k: b.mean(0) for k, b in OBJ.items()}
 
 
@@ -89,9 +102,10 @@ def view_clearance(ctr, yaw_deg):
     """Smallest horizontal distance from a base to a sight line fixed camera -> object centre (the arm above a base
     blocks what passes over it). Large = the fixed cameras see the scene past the arms."""
     c, sn = np.cos(np.deg2rad(yaw_deg)), np.sin(np.deg2rad(yaw_deg)); l = np.array([-sn, c]); best = 9.
+    cams = {k: ctr + v[0] * np.array([c, sn]) + v[1] * l for k, v in CAMS_STATION.items()} if K.station else {k: v[:2] for k, v in CAMS.items()}
     for side in (0.305, -0.305):
         b = ctr + side * l
-        for cp in CAMS.values():
+        for cp in cams.values():
             for tp in TARGETS.values():
                 d = tp[:2] - cp[:2]; u = np.clip(((b - cp[:2]) @ d) / (d @ d), 0., 1.)
                 best = min(best, float(np.linalg.norm(cp[:2] + u * d - b)))
@@ -123,7 +137,10 @@ for yaw in [float(v) for v in a.yaw.split(",")]:
     c, sn = np.cos(np.deg2rad(yaw)), np.sin(np.deg2rad(yaw)); l = np.array([-sn, c])
     for x, y in itertools.product(xs, ys):
         ctr = np.array([x, y]); bases = {"left": ctr + 0.305 * l, "right": ctr - 0.305 * l}
-        if any((b < table_lo).any() or (b > table_hi).any() for b in bases.values()):
+        if K.station:
+            if not puzzle_on_table(x, y, yaw):
+                continue
+        elif any((b < table_lo).any() or (b > table_hi).any() for b in bases.values()):
             continue
         for assign in assigns:
             if any(np.linalg.norm(pts[sa] - bases[ya], axis=1).max() > a.reach or np.linalg.norm(pts[sa] - bases[ya], axis=1).min() < 0.06
