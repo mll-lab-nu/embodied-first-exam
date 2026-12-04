@@ -84,10 +84,11 @@ s.render_video(actions, "/app/output/check.mp4")   # replays from the frozen sta
   all of this has held for 0.02 s: both fingers touch the same part inside its grasp region, the tool frame is within
   11.9304 cm of it, and the penetration is at most 2 mm. The part then follows the gripper rigidly. Any command that
   opens the gripper by more than 0.2 % of its travel releases the part. A hold is lost if the fingers open more than 15
-  %, the part drifts 1 cm / 0.15 rad from its held pose, or the hold has to push or pull its part with more than 30 N
-  averaged over 20 ms. The gripper must then open before it can take hold again. That force is reached when, for
-  example, two held parts that hook into each other are pulled apart, or a held part is pressed into another object. Two
-  grippers never hold the same part. Objects that are not graspable parts are grasped physically (by friction).
+  %, the part drifts 1 cm / 0.15 rad from its held pose, the hold has to push or pull its part with more than 30 N
+  averaged over 20 ms, or no finger has touched the part for 0.2 s. The gripper must then open before it can take hold
+  again. That force is reached when, for example, two held parts that hook into each other are pulled apart, or a held
+  part is pressed into another object. Two grippers never hold the same part. Objects that are not graspable parts are
+  grasped physically (by friction).
 - Grasp regions (one sphere per graspable part): hedgehog_ball: radius 89.3 mm, enclosing the whole part. Both finger
   contacts must lie inside the part's sphere; a part touched elsewhere is grasped physically. Each region's centre (in
   its link's frame) is in `/app/instance.json` under `simulator.grasp_assist.targets`.

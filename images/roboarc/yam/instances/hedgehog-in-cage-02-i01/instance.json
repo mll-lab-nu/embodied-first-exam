@@ -1,14 +1,14 @@
 {
  "task": "hedgehog_in_cage",
  "topogym_task": "hedgehog_in_cage",
- "variation_id": "hedgehog_in_cage_easier",
+ "variation_id": "easier",
  "seed": 0,
  "eval_index": null,
  "text": "Separate and place the whole hedgehog ball, including every spike inside the green dashed goal region. Keep all cage components on the puzzle/system side.\n\n## Success requirements\n\n- Put every part of the whole hedgehog ball, including every spike inside the fixed goal volume, leaving at least 1 mm inside its horizontal border. The centre alone is insufficient; no tip, spike, ring segment or cord segment may remain outside.\n- Keep the target above the tabletop (contact tolerance 1 mm below the surface) and within the goal volume's height. It need not touch the table. The goal volume extends 233.629 mm above the tabletop.\n- Keep all cage components, and every other remaining puzzle component, entirely on the system side of the fixed separator. Moving the whole puzzle into the goal is not completion.\n- Keep each target rigid part's linear speed at most 1 mm/s and angular speed at most 0.02 rad/s. Holding the target with the gripper is allowed; release is not required.\n- Keep all final conditions satisfied together for at least 2 s of simulation time. If any final condition stops holding, the confirmation interval starts again. A brief qualifying pose is not enough; let the simulation advance through the full interval.\n\n## Task failure conditions\n\n- A task piece falling more than 100 mm below the tabletop ends the episode in failure. Contact penetration never ends the episode by itself: a success with a task contact deeper than 3 mm, or deeper than 2 mm for at least 0.25 s, is held for review instead of credited automatically (a finger contact with a held movable piece: 4 mm, or 2 mm for 0.25 s; holding requires both fingers of the same hand to contact the same piece, or an active assisted grasp by that hand). A task contact deeper than 10 mm ends the episode as a simulator breakdown.",
  "simulator": {
   "task_id": "hedgehog_in_cage",
   "robot_id": "yam",
-  "variation_id": "hedgehog_in_cage_easier",
+  "variation_id": "easier",
   "task_parameters": {},
   "compute_backend": "cpu",
   "precision": "64",
@@ -1000,7 +1000,7 @@
  "physics_engine": "mujoco",
  "mujoco_version": "3.14.0",
  "topogym_source": {
-  "sha256": "11930ae43fb76b45e5e5958e4f22c2fbd9db2b09d7c8d7ae9c9b1e1ff9983bf9",
+  "sha256": "6539cf188c90dd7c95ab2fdbc2dcfbdbdfdbfee24fba61f55952e8971be6fda8",
   "files": 450
  },
  "resolved_variation_id": "hedgehog_in_cage_easier",
