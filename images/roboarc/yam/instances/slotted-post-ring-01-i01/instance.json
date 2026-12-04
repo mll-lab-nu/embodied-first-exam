@@ -1,0 +1,240 @@
+{
+ "task": "slotted_post_ring",
+ "topogym_task": "slotted_post_ring",
+ "variation_id": "slotted_post_ring_very_easy",
+ "seed": 0,
+ "eval_index": null,
+ "text": "Separate and place the entire removable metal ring inside the green dashed goal region. Keep the post, cord, beads and end discs on the puzzle/system side.\n\n## Success requirements\n\n- Put every part of the entire removable metal ring inside the fixed goal volume, leaving at least 1 mm inside its horizontal border. The centre alone is insufficient; no tip, spike, ring segment or cord segment may remain outside.\n- Keep the target above the tabletop (contact tolerance 1 mm below the surface) and within the goal volume's height. It need not touch the table. The goal volume extends 230.257 mm above the tabletop.\n- Keep the post, cord, beads and end discs, and every other remaining puzzle component, entirely on the system side of the fixed separator. Moving the whole puzzle into the goal is not completion.\n- Keep each target rigid part's linear speed at most 1 mm/s and angular speed at most 0.02 rad/s. Holding the target with the gripper is allowed; release is not required.\n- Keep all final conditions satisfied together for at least 0.5 s of simulation time. If any final condition stops holding, the confirmation interval starts again. A brief qualifying pose is not enough; let the simulation advance through the full interval.",
+ "simulator": {
+  "task_id": "slotted_post_ring",
+  "robot_id": "yam",
+  "variation_id": "slotted_post_ring_very_easy",
+  "task_parameters": {},
+  "compute_backend": "cpu",
+  "precision": "64",
+  "physics_dt_s": 0.0025,
+  "solver_substeps": 4,
+  "terminal_contract_version": 1,
+  "control_decimation": 10,
+  "max_physics_steps": null,
+  "history_storage": "segment",
+  "reset_physics_steps": 0,
+  "rigid_options": {},
+  "ipc_options": {},
+  "ipc_settled_state": null,
+  "enable_rgb": true,
+  "enable_depth": true,
+  "observation_mode": "JOINT",
+  "control_mode": "JOINT_ABS",
+  "enable_privileged": true,
+  "seed": 0,
+  "render_backend": "nyx",
+  "asset_root": null,
+  "work_dir": null,
+  "grasp_assist": {
+   "model": "contact_weld_v1",
+   "targets": [
+    {
+     "entity": "slotted_chain",
+     "link": "ring",
+     "center_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.07900000000000001
+    }
+   ],
+   "stable_time_s": 0.02,
+   "max_tcp_distance_m": 0.09,
+   "max_penetration_m": 0.002,
+   "max_translation_error_m": 0.01,
+   "max_rotation_error_rad": 0.15,
+   "max_finger_opening_fraction": 0.15,
+   "intent_deadband": 0.002,
+   "initial_intent": "open"
+  },
+  "physics_engine": "mujoco",
+  "mujoco_scene": "instance_assets/mujoco",
+  "mujoco_birth": null,
+  "mujoco_settled_state": "instance_assets/mujoco_settled.npz",
+  "mujoco_profile": null,
+  "robot_mount": [
+   0.36,
+   -0.002,
+   180.0
+  ]
+ },
+ "state_sha": "39fbe53d60a208da",
+ "action_dim": 14,
+ "action_layout": [
+  "left/joint1",
+  "left/joint2",
+  "left/joint3",
+  "left/joint4",
+  "left/joint5",
+  "left/joint6",
+  "left_native_gripper",
+  "right/joint1",
+  "right/joint2",
+  "right/joint3",
+  "right/joint4",
+  "right/joint5",
+  "right/joint6",
+  "right_native_gripper"
+ ],
+ "gripper_space": "native",
+ "control_hz": 40.0,
+ "backend": "cuda",
+ "reset_joint_targets": [
+  -0.0,
+  1.047,
+  1.047,
+  0.0,
+  0.0,
+  -0.0,
+  0.04695,
+  -0.0,
+  1.047,
+  1.047,
+  0.0,
+  0.0,
+  -0.0,
+  0.04695
+ ],
+ "objects": {
+  "goal_region": {
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "orientation_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds": [
+    [
+     -0.25681,
+     0.169,
+     0.91984
+    ],
+    [
+     -0.01455,
+     0.41126,
+     0.92004
+    ]
+   ],
+   "size": [
+    0.24226,
+    0.24226,
+    0.0002
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": true
+  },
+  "slotted_chain": {
+   "position": [
+    -0.02,
+    0.04,
+    0.91964
+   ],
+   "orientation_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds": [
+    [
+     -0.16686,
+     -0.33864,
+     0.91514
+    ],
+    [
+     0.14092,
+     0.135,
+     1.23164
+    ]
+   ],
+   "size": [
+    0.30778,
+    0.47364,
+    0.3165
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  }
+ },
+ "instance_contract_version": 2,
+ "soft_state": {},
+ "asset_identity": {
+  "goal_region.obj": "87f319c50d3b2f5e22319ab0c3b294bf0b11d5c509ea4e0a05e151fe06a8406d",
+  "scene_preset.json": "f1d81766d4e7ebf0a01b4a9538434da32e8452eb1ad9782d95c0f21976d7a826",
+  "slotted_chain.xml": "9bc61fbf9ac421e1b862165a0c3815196ecc6597a85ddc7865797382f07fbac4"
+ },
+ "physics_engine": "mujoco",
+ "mujoco_version": "3.14.0",
+ "topogym_source": {
+  "sha256": "11930ae43fb76b45e5e5958e4f22c2fbd9db2b09d7c8d7ae9c9b1e1ff9983bf9",
+  "files": 450
+ },
+ "resolved_variation_id": "slotted_post_ring_very_easy",
+ "scene_variation": null,
+ "effective_task_parameters": {
+  "geometry": {
+   "ring_major_radius_m": 0.064,
+   "ring_tube_radius_m": 0.01,
+   "slot_width_m": 0.028,
+   "disc_radius_m": 0.055
+  },
+  "stable_duration_s": 0.5,
+  "cord_finish": "hemp",
+  "cord_model": "fem",
+  "center_xy_m": [
+   -0.02,
+   0.04
+  ],
+  "scene_preset_id": "lab_tasks_v1",
+  "cord_route": "under_ring"
+ },
+ "public_goal": {
+  "schema_version": 1,
+  "task_id": "slotted_post_ring",
+  "variation_id": "slotted_post_ring_very_easy",
+  "seed": 0,
+  "terminal_revision": "placement_region_v2_default_success",
+  "summary": "Separate and place the entire removable metal ring inside the green dashed goal region. Keep the post, cord, beads and end discs on the puzzle/system side.",
+  "stable_duration_s": 0.5,
+  "success_conditions": [
+   "Put every part of the entire removable metal ring inside the fixed goal volume, leaving at least 1 mm inside its horizontal border. The centre alone is insufficient; no tip, spike, ring segment or cord segment may remain outside.",
+   "Keep the target above the tabletop (contact tolerance 1 mm below the surface) and within the goal volume's height. It need not touch the table. The goal volume extends 230.257 mm above the tabletop.",
+   "Keep the post, cord, beads and end discs, and every other remaining puzzle component, entirely on the system side of the fixed separator. Moving the whole puzzle into the goal is not completion.",
+   "Keep each target rigid part's linear speed at most 1 mm/s and angular speed at most 0.02 rad/s. Holding the target with the gripper is allowed; release is not required."
+  ],
+  "failure_conditions": []
+ },
+ "evaluable_for_task_success": true,
+ "success_rule": "task-native success (goal_complete True; frozen parameters; terminal revision placement_region_v2_default_success)",
+ "mujoco_settled_ticks": 28000
+}

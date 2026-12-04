@@ -1,0 +1,848 @@
+<mujoco model="robotangle">
+  <compiler angle="radian" autolimits="true" balanceinertia="false" inertiafromgeom="auto" boundmass="0" boundinertia="0" />
+  <option timestep="0.00062500000000000001" gravity="0 0 -9.8100000000000005" integrator="implicitfast" solver="Newton" iterations="100" ls_iterations="50" tolerance="1e-08" cone="elliptic" impratio="10" ccd_iterations="500" ccd_tolerance="1e-10" />
+  <size memory="256M" />
+  <default>
+    <default class="yam">
+      <position inheritrange="1" />
+      <joint frictionloss="0.1" axis="0 0 1" />
+      <default class="dm4340">
+        <joint armature="0.032" />
+        <position kp="80" kv="5" forcerange="-28 28" />
+      </default>
+      <default class="dm4310">
+        <joint armature="0.0018" />
+        <position kp="10" kv="1.5" forcerange="-10 10" />
+      </default>
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" density="0" group="2" material="black" />
+      </default>
+      <default class="collision">
+        <geom group="3" type="capsule" />
+        <default class="finger_body_collision">
+          <geom type="box" rgba="0.381493 0.492734 0.780446 1" />
+        </default>
+        <default class="finger_collision">
+          <geom type="box" condim="6" friction="1 5e-3 5e-4" solref=".01 1" priority="1" rgba="0.381493 0.492734 0.780446 1" />
+        </default>
+      </default>
+      <default class="finger">
+        <joint type="slide" axis="0 0 -1" range="-0.005 0.0475" armature="0.1" frictionloss="0.1" />
+        <position ctrlrange="-0.005 0.0475" kp="2000" kv="150" forcerange="-100 100" inheritrange="0" />
+      </default>
+    </default>
+    <default class="slotted_chain">
+      <geom friction=".3 .001 .00001" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" condim="3" contype="3" conaffinity="3" density="600.0" group="3" />
+    </default>
+  </default>
+  <asset>
+    <material name="black" rgba="0.25 0.25 0.25 1" />
+    <material name="white" rgba="0.9 0.9 0.9 1" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2.stl" name="model2" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__2.stl" name="model2__2" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__3.stl" name="model2__3" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__4.stl" name="model2__4" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__5.stl" name="model2__5" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__6.stl" name="model2__6" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__7.stl" name="model2__7" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__8.stl" name="model2__8" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__9.stl" name="model2__9" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__10.stl" name="model2__10" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__11.stl" name="model2__11" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/gripper.stl" name="gripper" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/tip_left.stl" name="tip_left" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/tip_right.stl" name="tip_right" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/d405_wrist_linear_4310.stl" name="d405_wrist_linear_4310" />
+    <mesh name="slotted_chain_disc_b6a8509bed44e34b" file="meshes/slotted_chain_disc_b6a8509bed44e34b.obj" />
+    <mesh name="goal_region_d919155765218bc0" file="meshes/goal_region_d919155765218bc0.obj" />
+  </asset>
+  <worldbody>
+    <body name="ground">
+      <geom name="ground" type="plane" size="0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" solmix="0" />
+    </body>
+    <body name="table" pos="-0.13567860000000001 0 0.45982145000000002">
+      <geom name="table" type="box" size="0.75 0.69999999999999996 0.45982145000000002" rgba="0.78000000000000003 0.80000000000000004 0.81999999999999995 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" solmix="0" />
+    </body>
+    <body name="robot" pos="0.35999999999999999 -0.002 0.91964290000000004" quat="6.123233995736766e-17 0 0 1">
+      <body name="left/arm" childclass="yam" pos="0 0.30499999999999999 0.01" quat="1 0 0 0" gravcomp="1">
+        <geom class="visual" pos="0 0 -0.0006" quat="1 0 0 1" mesh="model2" />
+        <geom class="collision" size="0.033 0.01" pos="0.0 0.0 0.026" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+        <body name="left/link_1" pos="0 0 0.0631" quat="1 0 0 1" gravcomp="1">
+          <inertial pos="-0.00192861 -0.00795735 0.0208176" quat="0.297851 0.642634 0.360045 0.607185" mass="0.12415" diaginertia="0.000180751 0.000145532 5.89179e-05" />
+          <joint name="left/joint1" range="-2.61799 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+          <geom class="visual" pos="5.26159e-07 2.34355e-07 -0.0632" quat="1 0 0 0" mesh="model2__2" />
+          <body name="left/link_2" pos="2.5e-05 -0.02 0.0409" quat="1 1 1 1" gravcomp="1">
+            <inertial pos="0.132008 2.10599e-06 0.000293073" quat="1 1 1 1" mass="1.24434" diaginertia="0.0121902 0.0121318 0.000683304" />
+            <joint name="left/joint2" range="0 3.66519" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__3" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__4" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__5" material="white" />
+            <geom class="collision" size="0.032 0.11" pos="0.13 0 0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.02" pos="0 0.0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.025" pos="0.265 0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <body name="left/link_3" pos="0.264 0 0" quat="0 1 0 0" gravcomp="1">
+              <inertial pos="-0.121816 -0.054846 -0.000111108" quat="1 1 1 1" mass="0.853698" diaginertia="0.00699732 0.00696112 0.000788244" />
+              <joint name="left/joint3" range="0 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__6" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__7" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__8" material="white" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__9" />
+              <geom class="collision" size="0.034 0.12" pos="-0.14 -0.06 0.0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <geom class="collision" size="0.034 0.015" pos="-0.24 -0.06 0.0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <body name="left/link_4" pos="-0.245 -0.06 0" quat="1 0 0 0" gravcomp="1">
+                <inertial pos="-0.0769778 -0.0527104 0.000154878" quat="0.667 0.667 -0.236 -0.236" mass="0.463511" diaginertia="0.000791532 0.000744733 0.000282116" />
+                <joint name="left/joint4" range="-1.69297 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                <geom class="visual" pos="0.00100023 0.164101 2.44738e-05" quat="1 1 1 -1" mesh="model2__10" />
+                <geom class="collision" size="0.03 0.015" pos="-0.073 -0.06 0.0" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                <body name="left/link_5" pos="-0.074 -0.0395 2.5e-05" quat="1 -1 1 1" gravcomp="1">
+                  <inertial pos="3.64861e-05 0.00025665 0.0353526" quat="1 0 0 0" mass="0.350962" diaginertia="0.000197802 0.0001775 0.000147402" />
+                  <joint name="left/joint5" range="-1.5708 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                  <geom class="visual" pos="0 -0.0749971 0.203601" quat="1.32679e-06 1 0 0" mesh="model2__11" />
+                  <geom class="collision" size="0.030 0.015" pos="0 0.025 0.0395" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                  <body name="left/link_6" pos="0 0.0353 0.0395" quat="1 -1 0 0" gravcomp="1">
+                    <inertial pos="-0.000249374 3.57092e-05 0.0293138" quat="-0.529232 -0.466094 0.478578 0.523107" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <joint name="left/joint6" range="-2.0944 2.0944" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                    <geom class="collision" size="0.030 0.005" pos="0 0.0 0.03" quat="1 0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <site name="left/tcp_site" pos="0 0 0" quat="1 0 0 -1" size="0.005" rgba="1 0 0 1" group="4" />
+                    <site name="left/grasp_site" pos="0 0 0.1347" quat="1 0 0 -1" size="0.005" rgba="0 1 0 1" group="4" />
+                    <geom class="visual" pos="0.046399499999999996 0.013999999999999986 -0.073099999999999971" mesh="gripper" quat="0 0.70710678118654746 -0.70710678118654746 0" />
+                    <geom name="left/gripper_housing" class="collision" type="box" pos="0 0 0.053999999999999979" size="0.0325 0.051 0.0095" quat="0 0.70710678118654746 -0.70710678118654746 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <body name="left/left_finger" pos="-0.045061900000000002 0.023898100000000002 0.054559899999999981" quat="0 0.70710678118371906 2.8284271247347448e-06 -0.70710678118371906" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="left/left_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="tip_left" />
+                      <geom name="left/left_rail_base" class="finger_body_collision" pos="-0.0066401047993224077 9.8161200380794678e-05 -0.02156189520067758" size="0.01 0.0247 0.0102" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_rail_lip" class="finger_body_collision" pos="-0.0022401559993576112 0.012898178800175998 -0.021561844000642386" size="0.0028 0.0247 0.0058" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_carriage" class="finger_body_collision" pos="-0.01404015759955201 0.013298276000169603 -0.057661842400447985" size="0.0232 0.0104 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_base_plate" class="finger_body_collision" pos="-0.019840199999506404 0.023898253200000004 -0.057761800000493586" size="0.0335 0.0101 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_base_web" class="finger_body_collision" pos="-0.026640199999412008 0.023898206000000005 -0.052761800000587986" size="0.0215 0.0053 0.0038" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_top" class="finger_body_collision" pos="-0.048140273199213622 0.042198106799707202 -0.049461726800786379" quat="0.37980982980513689 0.41485153799307711 0.59644251858026331 0.57262467344483492" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_tip_bevel_top" class="finger_body_collision" pos="-0.069440238799052034 0.033598025999844808 -0.050561761200947977" quat="-0.53643478847317261 0.62289237909671102 -0.46069259716901062 0.33467167895215372" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_top_back" class="finger_body_collision" pos="-0.039840283999344021 0.044898171999664012 -0.057461716000655985" quat="-0.49664871327069388 0.64407740143983616 -0.50332616172902267 0.29183408210865663" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_bot" class="finger_body_collision" pos="-0.048140126799213624 0.0055981068002928028 -0.049461873200786377" quat="0.57262076842627951 0.59644314966326206 0.41485240451719463 0.37981377970390562" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_tip_bevel_bot" class="finger_body_collision" pos="-0.069440161199052025 0.014198026000155205 -0.050561838800947979" quat="-0.33467566745634142 0.46069375004444019 -0.62289268205550996 0.53643095820835751" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_bot_back" class="finger_body_collision" pos="-0.039840115999344013 0.002898172000336003 -0.05746188400065598" quat="-0.29183808200348721 0.50332757069424672 -0.64407737471973714 0.49664496961681343" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="left/left_pad" gravcomp="1" pos="0.054559799999999999 0.0238985 -0.045061799999999999" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999">
+                        <geom name="left/left_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/left_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000231 -0.0016999999999999828 -0.13400000000000006" quat="0.98236175366464984 -5.5511151231257827e-17 0.18699033380609223 5.5511151231257827e-17" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/left_pad_edge_b" class="finger_body_collision" pos="-0.0077999999999999788 -0.0016999999999999815 -0.13400000000000006" quat="0.98236175366464984 2.7755575615628914e-17 -0.18699033380609226 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="left/right_finger" pos="0.045061900000000002 -0.023898100000000002 0.054559899999999981" quat="-0.50000106065946848 0.49999893933828143 -0.49999893933828143 0.50000106065946848" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="left/right_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="tip_right" />
+                      <geom name="left/right_rail_base" class="finger_body_collision" pos="-9.8099999999996801e-05 -0.0066402002973534116 -0.021561840350498192" size="0.01 0.0247 0.0102" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_rail_lip" class="finger_body_collision" pos="-0.012898099999999999 -0.0022402002973930177 -0.021561859018124636" size="0.0028 0.0247 0.0058" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_carriage" class="finger_body_collision" pos="-0.013298099999999998 -0.014040353456676508 -0.057661808954619725" size="0.0232 0.0104 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_base_plate" class="finger_body_collision" pos="-0.023898099999999999 -0.019840353880888548 -0.057761784347293052" size="0.0335 0.0101 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_base_web" class="finger_body_collision" pos="-0.023898099999999999 -0.026640332667615479 -0.05276175549736991" size="0.0215 0.0053 0.0038" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_top" class="finger_body_collision" pos="-0.042198100000000002 -0.048140318666702153 -0.049461664280588562" quat="-0.13633817870504275 -0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_tip_bevel_top" class="finger_body_collision" pos="-0.033598099999999999 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 0.11469196257842987 -0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_top_back" class="finger_body_collision" pos="-0.044898099999999996 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 0.099525341252428623 -0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_bot" class="finger_body_collision" pos="-0.0055980999999999982 -0.048140318666702153 -0.049461664280588562" quat="0.13633817870504275 0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_tip_bevel_bot" class="finger_body_collision" pos="-0.014198099999999998 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 -0.11469196257842987 0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_bot_back" class="finger_body_collision" pos="-0.0028980999999999972 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 -0.099525341252428623 0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="left/right_pad" gravcomp="1" pos="-0.023898099999999999 0.054559700000000003 -0.045062100000000001" quat="0 0 0.70710828118555302 0.70710528118436011">
+                        <geom name="left/right_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/right_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/right_pad_edge_b" class="finger_body_collision" pos="-0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 -0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="left/wrist_camera" pos="0 0.070435 0.077006" quat="0 0 0.216440 -0.976296" gravcomp="1">
+                      <inertial pos="0.0015 0.0067 -0.0195" quat="0.104 0.4652 -0.2063 0.8546" mass="0.1087" diaginertia="6.605e-05 4.486e-05 3.812e-05" />
+                      <geom class="visual" mesh="d405_wrist_linear_4310" />
+                      <geom name="left/d405" class="collision" type="box" pos="0.009 0 -0.0115" size="0.021 0.021 0.0115" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_base" class="collision" type="box" pos="-0.0003 0.0417 -0.0191" quat="0.3799 0.5964 0.5964 -0.3799" size="0.003 0.027 0.017" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_arm" class="collision" type="box" pos="0.0017 0.0078 -0.0254" quat="0.5 0.5 0.5 -0.5" size="0.0025 0.0265 0.018" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_clamp" class="collision" type="box" pos="0.001 -0.0002 -0.029" quat="0.5 0.5 0.5 -0.5" size="0.006 0.0281 0.0099" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <camera name="left/wrist_cam" quat="0 1 0 0" focal="1.93e-3 1.93e-3" resolution="1280 720" sensorsize="3896e-6 2140e-6" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right/arm" childclass="yam" pos="0 -0.30499999999999999 0.01" quat="1 0 0 0" gravcomp="1">
+        <geom class="visual" pos="0 0 -0.0006" quat="1 0 0 1" mesh="model2" />
+        <geom class="collision" size="0.033 0.01" pos="0.0 0.0 0.026" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+        <body name="right/link_1" pos="0 0 0.0631" quat="1 0 0 1" gravcomp="1">
+          <inertial pos="-0.00192861 -0.00795735 0.0208176" quat="0.297851 0.642634 0.360045 0.607185" mass="0.12415" diaginertia="0.000180751 0.000145532 5.89179e-05" />
+          <joint name="right/joint1" range="-2.61799 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+          <geom class="visual" pos="5.26159e-07 2.34355e-07 -0.0632" quat="1 0 0 0" mesh="model2__2" />
+          <body name="right/link_2" pos="2.5e-05 -0.02 0.0409" quat="1 1 1 1" gravcomp="1">
+            <inertial pos="0.132008 2.10599e-06 0.000293073" quat="1 1 1 1" mass="1.24434" diaginertia="0.0121902 0.0121318 0.000683304" />
+            <joint name="right/joint2" range="0 3.66519" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__3" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__4" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__5" material="white" />
+            <geom class="collision" size="0.032 0.11" pos="0.13 0 0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.02" pos="0 0.0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.025" pos="0.265 0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <body name="right/link_3" pos="0.264 0 0" quat="0 1 0 0" gravcomp="1">
+              <inertial pos="-0.121816 -0.054846 -0.000111108" quat="1 1 1 1" mass="0.853698" diaginertia="0.00699732 0.00696112 0.000788244" />
+              <joint name="right/joint3" range="0 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__6" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__7" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__8" material="white" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__9" />
+              <geom class="collision" size="0.034 0.12" pos="-0.14 -0.06 0.0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <geom class="collision" size="0.034 0.015" pos="-0.24 -0.06 0.0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <body name="right/link_4" pos="-0.245 -0.06 0" quat="1 0 0 0" gravcomp="1">
+                <inertial pos="-0.0769778 -0.0527104 0.000154878" quat="0.667 0.667 -0.236 -0.236" mass="0.463511" diaginertia="0.000791532 0.000744733 0.000282116" />
+                <joint name="right/joint4" range="-1.69297 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                <geom class="visual" pos="0.00100023 0.164101 2.44738e-05" quat="1 1 1 -1" mesh="model2__10" />
+                <geom class="collision" size="0.03 0.015" pos="-0.073 -0.06 0.0" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                <body name="right/link_5" pos="-0.074 -0.0395 2.5e-05" quat="1 -1 1 1" gravcomp="1">
+                  <inertial pos="3.64861e-05 0.00025665 0.0353526" quat="1 0 0 0" mass="0.350962" diaginertia="0.000197802 0.0001775 0.000147402" />
+                  <joint name="right/joint5" range="-1.5708 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                  <geom class="visual" pos="0 -0.0749971 0.203601" quat="1.32679e-06 1 0 0" mesh="model2__11" />
+                  <geom class="collision" size="0.030 0.015" pos="0 0.025 0.0395" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                  <body name="right/link_6" pos="0 0.0353 0.0395" quat="1 -1 0 0" gravcomp="1">
+                    <inertial pos="-0.000249374 3.57092e-05 0.0293138" quat="-0.529232 -0.466094 0.478578 0.523107" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <joint name="right/joint6" range="-2.0944 2.0944" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                    <geom class="collision" size="0.030 0.005" pos="0 0.0 0.03" quat="1 0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <site name="right/tcp_site" pos="0 0 0" quat="1 0 0 -1" size="0.005" rgba="1 0 0 1" group="4" />
+                    <site name="right/grasp_site" pos="0 0 0.1347" quat="1 0 0 -1" size="0.005" rgba="0 1 0 1" group="4" />
+                    <geom class="visual" pos="0.046399499999999996 0.013999999999999986 -0.073099999999999971" mesh="gripper" quat="0 0.70710678118654746 -0.70710678118654746 0" />
+                    <geom name="right/gripper_housing" class="collision" type="box" pos="0 0 0.053999999999999979" size="0.0325 0.051 0.0095" quat="0 0.70710678118654746 -0.70710678118654746 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <body name="right/left_finger" pos="-0.045061900000000002 0.023898100000000002 0.054559899999999981" quat="0 0.70710678118371906 2.8284271247347448e-06 -0.70710678118371906" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="right/left_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="tip_left" />
+                      <geom name="right/left_rail_base" class="finger_body_collision" pos="-0.0066401047993224077 9.8161200380794678e-05 -0.02156189520067758" size="0.01 0.0247 0.0102" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_rail_lip" class="finger_body_collision" pos="-0.0022401559993576112 0.012898178800175998 -0.021561844000642386" size="0.0028 0.0247 0.0058" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_carriage" class="finger_body_collision" pos="-0.01404015759955201 0.013298276000169603 -0.057661842400447985" size="0.0232 0.0104 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_base_plate" class="finger_body_collision" pos="-0.019840199999506404 0.023898253200000004 -0.057761800000493586" size="0.0335 0.0101 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_base_web" class="finger_body_collision" pos="-0.026640199999412008 0.023898206000000005 -0.052761800000587986" size="0.0215 0.0053 0.0038" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_top" class="finger_body_collision" pos="-0.048140273199213622 0.042198106799707202 -0.049461726800786379" quat="0.37980982980513689 0.41485153799307711 0.59644251858026331 0.57262467344483492" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_tip_bevel_top" class="finger_body_collision" pos="-0.069440238799052034 0.033598025999844808 -0.050561761200947977" quat="-0.53643478847317261 0.62289237909671102 -0.46069259716901062 0.33467167895215372" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_top_back" class="finger_body_collision" pos="-0.039840283999344021 0.044898171999664012 -0.057461716000655985" quat="-0.49664871327069388 0.64407740143983616 -0.50332616172902267 0.29183408210865663" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_bot" class="finger_body_collision" pos="-0.048140126799213624 0.0055981068002928028 -0.049461873200786377" quat="0.57262076842627951 0.59644314966326206 0.41485240451719463 0.37981377970390562" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_tip_bevel_bot" class="finger_body_collision" pos="-0.069440161199052025 0.014198026000155205 -0.050561838800947979" quat="-0.33467566745634142 0.46069375004444019 -0.62289268205550996 0.53643095820835751" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_bot_back" class="finger_body_collision" pos="-0.039840115999344013 0.002898172000336003 -0.05746188400065598" quat="-0.29183808200348721 0.50332757069424672 -0.64407737471973714 0.49664496961681343" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="right/left_pad" gravcomp="1" pos="0.054559799999999999 0.0238985 -0.045061799999999999" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999">
+                        <geom name="right/left_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/left_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000231 -0.0016999999999999828 -0.13400000000000006" quat="0.98236175366464984 -5.5511151231257827e-17 0.18699033380609223 5.5511151231257827e-17" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/left_pad_edge_b" class="finger_body_collision" pos="-0.0077999999999999788 -0.0016999999999999815 -0.13400000000000006" quat="0.98236175366464984 2.7755575615628914e-17 -0.18699033380609226 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="right/right_finger" pos="0.045061900000000002 -0.023898100000000002 0.054559899999999981" quat="-0.50000106065946848 0.49999893933828143 -0.49999893933828143 0.50000106065946848" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="right/right_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="tip_right" />
+                      <geom name="right/right_rail_base" class="finger_body_collision" pos="-9.8099999999996801e-05 -0.0066402002973534116 -0.021561840350498192" size="0.01 0.0247 0.0102" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_rail_lip" class="finger_body_collision" pos="-0.012898099999999999 -0.0022402002973930177 -0.021561859018124636" size="0.0028 0.0247 0.0058" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_carriage" class="finger_body_collision" pos="-0.013298099999999998 -0.014040353456676508 -0.057661808954619725" size="0.0232 0.0104 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_base_plate" class="finger_body_collision" pos="-0.023898099999999999 -0.019840353880888548 -0.057761784347293052" size="0.0335 0.0101 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_base_web" class="finger_body_collision" pos="-0.023898099999999999 -0.026640332667615479 -0.05276175549736991" size="0.0215 0.0053 0.0038" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_top" class="finger_body_collision" pos="-0.042198100000000002 -0.048140318666702153 -0.049461664280588562" quat="-0.13633817870504275 -0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_tip_bevel_top" class="finger_body_collision" pos="-0.033598099999999999 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 0.11469196257842987 -0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_top_back" class="finger_body_collision" pos="-0.044898099999999996 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 0.099525341252428623 -0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_bot" class="finger_body_collision" pos="-0.0055980999999999982 -0.048140318666702153 -0.049461664280588562" quat="0.13633817870504275 0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_tip_bevel_bot" class="finger_body_collision" pos="-0.014198099999999998 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 -0.11469196257842987 0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_bot_back" class="finger_body_collision" pos="-0.0028980999999999972 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 -0.099525341252428623 0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="right/right_pad" gravcomp="1" pos="-0.023898099999999999 0.054559700000000003 -0.045062100000000001" quat="0 0 0.70710828118555302 0.70710528118436011">
+                        <geom name="right/right_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/right_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/right_pad_edge_b" class="finger_body_collision" pos="-0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 -0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="right/wrist_camera" pos="0 0.070435 0.077006" quat="0 0 0.216440 -0.976296" gravcomp="1">
+                      <inertial pos="0.0015 0.0067 -0.0195" quat="0.104 0.4652 -0.2063 0.8546" mass="0.1087" diaginertia="6.605e-05 4.486e-05 3.812e-05" />
+                      <geom class="visual" mesh="d405_wrist_linear_4310" />
+                      <geom name="right/d405" class="collision" type="box" pos="0.009 0 -0.0115" size="0.021 0.021 0.0115" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_base" class="collision" type="box" pos="-0.0003 0.0417 -0.0191" quat="0.3799 0.5964 0.5964 -0.3799" size="0.003 0.027 0.017" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_arm" class="collision" type="box" pos="0.0017 0.0078 -0.0254" quat="0.5 0.5 0.5 -0.5" size="0.0025 0.0265 0.018" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_clamp" class="collision" type="box" pos="0.001 -0.0002 -0.029" quat="0.5 0.5 0.5 -0.5" size="0.006 0.0281 0.0099" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <camera name="right/wrist_cam" quat="0 1 0 0" focal="1.93e-3 1.93e-3" resolution="1280 720" sensorsize="3896e-6 2140e-6" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="slotted_chain::world" pos="-0.02 0.040000000000000001 0.91964290000000004" quat="1 0 0 0" childclass="slotted_chain">
+      <geom name="slotted_chain::base" type="box" pos="0 0 0.011" size="0.13 0.095 0.011" rgba=".75 .6 .4 1" contype="196610" conaffinity="262141" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+      <geom name="slotted_chain::rail_left" type="box" pos="-0.025 0 0.167" size="0.011 0.014 0.145" rgba=".75 .6 .4 1" contype="196610" conaffinity="262141" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+      <geom name="slotted_chain::rail_right" type="box" pos="0.025 0 0.167" size="0.011 0.014 0.145" rgba=".75 .6 .4 1" contype="196610" conaffinity="262141" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+      <geom name="slotted_chain::sill" type="box" pos="0 0 0.047" size="0.014 0.014 0.025" rgba=".75 .6 .4 1" contype="196610" conaffinity="262141" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+      <geom name="slotted_chain::bridge" type="box" pos="0 0 0.294" size="0.014 0.014 0.018" rgba=".75 .6 .4 1" contype="196610" conaffinity="262141" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+    </body>
+    <body name="slotted_chain::ring" pos="-0.02 0.040000000000000001 0.96314290000000002" quat="1 0 0 0" childclass="slotted_chain">
+      <freejoint name="slotted_chain::ring" />
+      <inertial pos="0 0 0" mass="0.07579856180036627" diaginertia="0.000159972865 0.000159972865 0.000316155801" />
+      <geom name="slotted_chain::ring_0" type="capsule" fromto="0.064 0 0 0.0627702579 0.0124857806 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_1" type="capsule" fromto="0.0627702579 0.0124857806 0 0.0591282901 0.0244917397 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_2" type="capsule" fromto="0.0591282901 0.0244917397 0 0.0532140552 0.0355564949 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_3" type="capsule" fromto="0.0532140552 0.0355564949 0 0.045254834 0.045254834 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_4" type="capsule" fromto="0.045254834 0.045254834 0 0.0355564949 0.0532140552 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_5" type="capsule" fromto="0.0355564949 0.0532140552 0 0.0244917397 0.0591282901 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_6" type="capsule" fromto="0.0244917397 0.0591282901 0 0.0124857806 0.0627702579 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_7" type="capsule" fromto="0.0124857806 0.0627702579 0 3.91886976e-18 0.064 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_8" type="capsule" fromto="3.91886976e-18 0.064 0 -0.0124857806 0.0627702579 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_9" type="capsule" fromto="-0.0124857806 0.0627702579 0 -0.0244917397 0.0591282901 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_10" type="capsule" fromto="-0.0244917397 0.0591282901 0 -0.0355564949 0.0532140552 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_11" type="capsule" fromto="-0.0355564949 0.0532140552 0 -0.045254834 0.045254834 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_12" type="capsule" fromto="-0.045254834 0.045254834 0 -0.0532140552 0.0355564949 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_13" type="capsule" fromto="-0.0532140552 0.0355564949 0 -0.0591282901 0.0244917397 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_14" type="capsule" fromto="-0.0591282901 0.0244917397 0 -0.0627702579 0.0124857806 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_15" type="capsule" fromto="-0.0627702579 0.0124857806 0 -0.064 7.83773951e-18 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_16" type="capsule" fromto="-0.064 7.83773951e-18 0 -0.0627702579 -0.0124857806 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_17" type="capsule" fromto="-0.0627702579 -0.0124857806 0 -0.0591282901 -0.0244917397 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_18" type="capsule" fromto="-0.0591282901 -0.0244917397 0 -0.0532140552 -0.0355564949 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_19" type="capsule" fromto="-0.0532140552 -0.0355564949 0 -0.045254834 -0.045254834 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_20" type="capsule" fromto="-0.045254834 -0.045254834 0 -0.0355564949 -0.0532140552 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_21" type="capsule" fromto="-0.0355564949 -0.0532140552 0 -0.0244917397 -0.0591282901 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_22" type="capsule" fromto="-0.0244917397 -0.0591282901 0 -0.0124857806 -0.0627702579 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_23" type="capsule" fromto="-0.0124857806 -0.0627702579 0 -1.17566093e-17 -0.064 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_24" type="capsule" fromto="-1.17566093e-17 -0.064 0 0.0124857806 -0.0627702579 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_25" type="capsule" fromto="0.0124857806 -0.0627702579 0 0.0244917397 -0.0591282901 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_26" type="capsule" fromto="0.0244917397 -0.0591282901 0 0.0355564949 -0.0532140552 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_27" type="capsule" fromto="0.0355564949 -0.0532140552 0 0.045254834 -0.045254834 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_28" type="capsule" fromto="0.045254834 -0.045254834 0 0.0532140552 -0.0355564949 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_29" type="capsule" fromto="0.0532140552 -0.0355564949 0 0.0591282901 -0.0244917397 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_30" type="capsule" fromto="0.0591282901 -0.0244917397 0 0.0627702579 -0.0124857806 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+      <geom name="slotted_chain::ring_31" type="capsule" fromto="0.0627702579 -0.0124857806 0 0.064 -1.5675479e-17 0" size="0.01" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+    </body>
+    <body name="slotted_chain::bead_left" pos="-0.090000000000000011 -0.19699999999999998 0.9401429" quat="0.70710678111209913 -0.63245553210026451 0.31622776605013225 0" childclass="slotted_chain">
+      <freejoint name="slotted_chain::bead_left" />
+      <geom name="slotted_chain::bead_left" type="sphere" size="0.0195" mass="0.017166968523295665" contype="131074" conaffinity="196605" rgba=".9 .8 .6 .6" />
+      <geom name="slotted_chain::bead_left_bore0" type="capsule" fromto="0.012 0 0 0.0110865544 0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore1" type="capsule" fromto="0.0110865544 0.00459220119 0 0.00848528137 0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore2" type="capsule" fromto="0.00848528137 0.00848528137 0 0.00459220119 0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore3" type="capsule" fromto="0.00459220119 0.0110865544 0 7.34788079e-19 0.012 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore4" type="capsule" fromto="7.34788079e-19 0.012 0 -0.00459220119 0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore5" type="capsule" fromto="-0.00459220119 0.0110865544 0 -0.00848528137 0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore6" type="capsule" fromto="-0.00848528137 0.00848528137 0 -0.0110865544 0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore7" type="capsule" fromto="-0.0110865544 0.00459220119 0 -0.012 1.46957616e-18 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore8" type="capsule" fromto="-0.012 1.46957616e-18 0 -0.0110865544 -0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore9" type="capsule" fromto="-0.0110865544 -0.00459220119 0 -0.00848528137 -0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore10" type="capsule" fromto="-0.00848528137 -0.00848528137 0 -0.00459220119 -0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore11" type="capsule" fromto="-0.00459220119 -0.0110865544 0 -2.20436424e-18 -0.012 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore12" type="capsule" fromto="-2.20436424e-18 -0.012 0 0.00459220119 -0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore13" type="capsule" fromto="0.00459220119 -0.0110865544 0 0.00848528137 -0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore14" type="capsule" fromto="0.00848528137 -0.00848528137 0 0.0110865544 -0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_left_bore15" type="capsule" fromto="0.0110865544 -0.00459220119 0 0.012 -2.93915232e-18 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+    </body>
+    <body name="slotted_chain::bead_right" pos="0.057999999999999996 -0.183 0.9401429" quat="0.70710678111209913 0.63245553210026451 0.31622776605013225 0" childclass="slotted_chain">
+      <freejoint name="slotted_chain::bead_right" />
+      <geom name="slotted_chain::bead_right" type="sphere" size="0.0195" mass="0.017166968523295665" contype="131074" conaffinity="196605" rgba=".9 .8 .6 .6" />
+      <geom name="slotted_chain::bead_right_bore0" type="capsule" fromto="0.012 0 0 0.0110865544 0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore1" type="capsule" fromto="0.0110865544 0.00459220119 0 0.00848528137 0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore2" type="capsule" fromto="0.00848528137 0.00848528137 0 0.00459220119 0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore3" type="capsule" fromto="0.00459220119 0.0110865544 0 7.34788079e-19 0.012 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore4" type="capsule" fromto="7.34788079e-19 0.012 0 -0.00459220119 0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore5" type="capsule" fromto="-0.00459220119 0.0110865544 0 -0.00848528137 0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore6" type="capsule" fromto="-0.00848528137 0.00848528137 0 -0.0110865544 0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore7" type="capsule" fromto="-0.0110865544 0.00459220119 0 -0.012 1.46957616e-18 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore8" type="capsule" fromto="-0.012 1.46957616e-18 0 -0.0110865544 -0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore9" type="capsule" fromto="-0.0110865544 -0.00459220119 0 -0.00848528137 -0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore10" type="capsule" fromto="-0.00848528137 -0.00848528137 0 -0.00459220119 -0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore11" type="capsule" fromto="-0.00459220119 -0.0110865544 0 -2.20436424e-18 -0.012 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore12" type="capsule" fromto="-2.20436424e-18 -0.012 0 0.00459220119 -0.0110865544 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore13" type="capsule" fromto="0.00459220119 -0.0110865544 0 0.00848528137 -0.00848528137 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore14" type="capsule" fromto="0.00848528137 -0.00848528137 0 0.0110865544 -0.00459220119 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+      <geom name="slotted_chain::bead_right_bore15" type="capsule" fromto="0.0110865544 -0.00459220119 0 0.012 -2.93915232e-18 0" size="0.0075" contype="65538" conaffinity="131069" mass="0" rgba=".9 .8 .6 1" />
+    </body>
+    <body name="slotted_chain::link_044" pos="-0.0036233082000000014 0.087354390400000009 0.94675368609999999" quat="0.87144150705626955 0 -0.034278934402213426 0.48930016803159448" childclass="slotted_chain">
+      <freejoint name="slotted_chain::root" />
+      <geom name="slotted_chain::cord_044" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+      <body name="slotted_chain::link_045" pos="0.0104213739 0 0" quat="0.997114956 -0.0126319439 -0.0173974342 -0.0727978505">
+        <joint name="slotted_chain::bend_045" type="ball" damping="0.0002" armature="1e-05" />
+        <geom name="slotted_chain::cord_045" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+        <body name="slotted_chain::link_046" pos="0.0104213739 0 0" quat="0.992145041 0.0128003062 0.0425981667 -0.116917777">
+          <joint name="slotted_chain::bend_046" type="ball" damping="0.0002" armature="1e-05" />
+          <geom name="slotted_chain::cord_046" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+          <body name="slotted_chain::link_047" pos="0.0104213739 0 0" quat="0.995269584 0.00248313831 0.0108713989 -0.0965095931">
+            <joint name="slotted_chain::bend_047" type="ball" damping="0.0002" armature="1e-05" />
+            <geom name="slotted_chain::cord_047" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+            <body name="slotted_chain::link_048" pos="0.0104213739 0 0" quat="0.99488579 3.73500747e-17 1.63521926e-16 -0.101006266">
+              <joint name="slotted_chain::bend_048" type="ball" damping="0.0002" armature="1e-05" />
+              <geom name="slotted_chain::cord_048" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+              <body name="slotted_chain::link_049" pos="0.0104213739 0 0" quat="0.985997288 -1.30998723e-17 -3.32923837e-16 -0.16676135">
+                <joint name="slotted_chain::bend_049" type="ball" damping="0.0002" armature="1e-05" />
+                <geom name="slotted_chain::cord_049" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                <body name="slotted_chain::link_050" pos="0.0104213739 0 0" quat="0.97576127 -3.59908168e-17 -1.14873179e-17 -0.21883771">
+                  <joint name="slotted_chain::bend_050" type="ball" damping="0.0002" armature="1e-05" />
+                  <geom name="slotted_chain::cord_050" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                  <body name="slotted_chain::link_051" pos="0.0104213739 0 0" quat="0.990716604 -1.14665447e-16 3.33288064e-16 -0.135943407">
+                    <joint name="slotted_chain::bend_051" type="ball" damping="0.0002" armature="1e-05" />
+                    <geom name="slotted_chain::cord_051" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                    <body name="slotted_chain::link_052" pos="0.0104213739 0 0" quat="0.997963038 8.10792581e-17 -1.61615003e-16 -0.0637947809">
+                      <joint name="slotted_chain::bend_052" type="ball" damping="0.0002" armature="1e-05" />
+                      <geom name="slotted_chain::cord_052" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247566" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                      <body name="slotted_chain::link_053" pos="0.0104213739 0 0" quat="0.999000079 0 0 -0.0447084182">
+                        <joint name="slotted_chain::bend_053" type="ball" damping="0.0002" armature="1e-05" />
+                        <geom name="slotted_chain::cord_053" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                        <body name="slotted_chain::link_054" pos="0.0104213739 0 0" quat="0.998739379 0 0 -0.0501961353">
+                          <joint name="slotted_chain::bend_054" type="ball" damping="0.0002" armature="1e-05" />
+                          <geom name="slotted_chain::cord_054" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                          <body name="slotted_chain::link_055" pos="0.0104213739 0 0" quat="0.997097422 0 0 -0.0761362642">
+                            <joint name="slotted_chain::bend_055" type="ball" damping="0.0002" armature="1e-05" />
+                            <geom name="slotted_chain::cord_055" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                            <body name="slotted_chain::link_056" pos="0.0104213739 0 0" quat="0.99780909 1.29554465e-16 -1.75413748e-16 -0.0661590491">
+                              <joint name="slotted_chain::bend_056" type="ball" damping="0.0002" armature="1e-05" />
+                              <geom name="slotted_chain::cord_056" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                              <body name="slotted_chain::link_057" pos="0.0104213739 0 0" quat="0.999214375 -2.93245526e-16 3.33119571e-16 -0.0396312053">
+                                <joint name="slotted_chain::bend_057" type="ball" damping="0.0002" armature="1e-05" />
+                                <geom name="slotted_chain::cord_057" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                <body name="slotted_chain::link_058" pos="0.0104213739 0 0" quat="0.999960688 1.54070236e-16 -1.6509859e-16 -0.00886695149">
+                                  <joint name="slotted_chain::bend_058" type="ball" damping="0.0002" armature="1e-05" />
+                                  <geom name="slotted_chain::cord_058" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                  <body name="slotted_chain::link_059" pos="0.0104213739 0 0" quat="0.999966137 -0.000784243174 0.000840379332 0.00814887766">
+                                    <joint name="slotted_chain::bend_059" type="ball" damping="0.0002" armature="1e-05" />
+                                    <geom name="slotted_chain::cord_059" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                    <body name="slotted_chain::link_060" pos="0.0104213739 0 0" quat="0.999945177 -0.00410609596 0.0044870151 -0.00852351002">
+                                      <joint name="slotted_chain::bend_060" type="ball" damping="0.0002" armature="1e-05" />
+                                      <geom name="slotted_chain::cord_060" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                      <body name="slotted_chain::link_061" pos="0.0104213739 0 0" quat="0.999892391 -0.00205567906 0.00235303703 -0.0143333073">
+                                        <joint name="slotted_chain::bend_061" type="ball" damping="0.0002" armature="1e-05" />
+                                        <geom name="slotted_chain::cord_061" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                        <body name="slotted_chain::link_062" pos="0.0104213739 0 0" quat="0.999955859 0.00192731474 -0.00187077464 -0.00900363735">
+                                          <joint name="slotted_chain::bend_062" type="ball" damping="0.0002" armature="1e-05" />
+                                          <geom name="slotted_chain::cord_062" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                          <body name="slotted_chain::link_063" pos="0.0104213739 0 0" quat="0.999951275 0.00593369999 -0.00600750831 -0.00511356781">
+                                            <joint name="slotted_chain::bend_063" type="ball" damping="0.0002" armature="1e-05" />
+                                            <geom name="slotted_chain::cord_063" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                            <body name="slotted_chain::link_064" pos="0.0104213739 0 0" quat="0.999868637 0.0113933995 -0.0115246145 -0.00028838334">
+                                              <joint name="slotted_chain::bend_064" type="ball" damping="0.0002" armature="1e-05" />
+                                              <geom name="slotted_chain::cord_064" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                              <body name="slotted_chain::link_065" pos="0.0104213739 0 0" quat="0.999672985 0.016914122 -0.016878642 0.00910748616">
+                                                <joint name="slotted_chain::bend_065" type="ball" damping="0.0002" armature="1e-05" />
+                                                <geom name="slotted_chain::cord_065" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                <body name="slotted_chain::link_066" pos="0.0104213739 0 0" quat="0.999493333 0.0198972496 -0.0195874067 0.0152810216">
+                                                  <joint name="slotted_chain::bend_066" type="ball" damping="0.0002" armature="1e-05" />
+                                                  <geom name="slotted_chain::cord_066" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475665" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                  <body name="slotted_chain::link_067" pos="0.0104213739 0 0" quat="0.999882328 0.0105462115 -0.0110955893 0.000997752967">
+                                                    <joint name="slotted_chain::bend_067" type="ball" damping="0.0002" armature="1e-05" />
+                                                    <geom name="slotted_chain::cord_067" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247566" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                    <body name="slotted_chain::link_068" pos="0.0104213739 0 0" quat="0.999823751 -0.00391613932 0.00191835872 -0.0182606371">
+                                                      <joint name="slotted_chain::bend_068" type="ball" damping="0.0002" armature="1e-05" />
+                                                      <geom name="slotted_chain::cord_068" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                      <body name="slotted_chain::link_069" pos="0.0104213739 0 0" quat="0.999103212 -0.017052671 0.0133042395 -0.0364002025">
+                                                        <joint name="slotted_chain::bend_069" type="ball" damping="0.0002" armature="1e-05" />
+                                                        <geom name="slotted_chain::cord_069" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                        <body name="slotted_chain::link_070" pos="0.0104213739 0 0" quat="0.99565554 -0.0424917888 0.0343916297 -0.0753771194">
+                                                          <joint name="slotted_chain::bend_070" type="ball" damping="0.0002" armature="1e-05" />
+                                                          <geom name="slotted_chain::cord_070" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475627" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                          <body name="slotted_chain::link_071" pos="0.0104213739 0 0" quat="0.988001519 -0.066386677 0.0536772296 -0.128703393">
+                                                            <joint name="slotted_chain::bend_071" type="ball" damping="0.0002" armature="1e-05" />
+                                                            <geom name="slotted_chain::cord_071" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                            <body name="slotted_chain::link_072" pos="0.0104213739 0 0" quat="0.99363819 -0.060725418 0.0457599974 -0.0830758286">
+                                                              <joint name="slotted_chain::bend_072" type="ball" damping="0.0002" armature="1e-05" />
+                                                              <geom name="slotted_chain::cord_072" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                              <body name="slotted_chain::link_073" pos="0.0104213739 0 0" quat="0.997616878 -0.0471700406 0.0311085557 -0.0395955832">
+                                                                <joint name="slotted_chain::bend_073" type="ball" damping="0.0002" armature="1e-05" />
+                                                                <geom name="slotted_chain::cord_073" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                <body name="slotted_chain::link_074" pos="0.0104213739 0 0" quat="0.999497929 -0.0265883431 0.0144527441 -0.00938443276">
+                                                                  <joint name="slotted_chain::bend_074" type="ball" damping="0.0002" armature="1e-05" />
+                                                                  <geom name="slotted_chain::cord_074" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                  <body name="slotted_chain::link_075" pos="0.0104213739 0 0" quat="0.999902269 -0.00501178792 -0.00129076563 0.0129872461">
+                                                                    <joint name="slotted_chain::bend_075" type="ball" damping="0.0002" armature="1e-05" />
+                                                                    <geom name="slotted_chain::cord_075" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247567" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                    <body name="slotted_chain::link_076" pos="0.0104213739 0 0" quat="0.998883719 0.0149562807 -0.0183305109 0.0408854311">
+                                                                      <joint name="slotted_chain::bend_076" type="ball" damping="0.0002" armature="1e-05" />
+                                                                      <geom name="slotted_chain::cord_076" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                      <body name="slotted_chain::link_077" pos="0.0104213739 0 0" quat="0.991053086 0.0447670303 -0.0527350316 0.114143374">
+                                                                        <joint name="slotted_chain::bend_077" type="ball" damping="0.0002" armature="1e-05" />
+                                                                        <geom name="slotted_chain::cord_077" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247562" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                        <body name="slotted_chain::link_078" pos="0.0104213739 0 0" quat="0.975173078 0.0529874565 -0.0753743826 0.20136658">
+                                                                          <joint name="slotted_chain::bend_078" type="ball" damping="0.0002" armature="1e-05" />
+                                                                          <geom name="slotted_chain::cord_078" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247561" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                          <body name="slotted_chain::link_079" pos="0.0104213739 0 0" quat="0.980498263 0.0332721956 -0.0534152478 0.186179828">
+                                                                            <joint name="slotted_chain::bend_079" type="ball" damping="0.0002" armature="1e-05" />
+                                                                            <geom name="slotted_chain::cord_079" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                            <body name="slotted_chain::link_080" pos="0.0104213739 0 0" quat="0.999612601 0.00412188068 -0.00666934291 0.0267053797">
+                                                                              <joint name="slotted_chain::bend_080" type="ball" damping="0.0002" armature="1e-05" />
+                                                                              <geom name="slotted_chain::cord_080" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475665" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                              <body name="slotted_chain::link_081" pos="0.0104213739 0 0" quat="1 1.96603522e-07 -3.18111181e-07 1.28244853e-06">
+                                                                                <joint name="slotted_chain::bend_081" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                <geom name="slotted_chain::cord_081" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                <body name="slotted_chain::link_082" pos="0.0104213739 0 0" quat="1 0 0 0">
+                                                                                  <joint name="slotted_chain::bend_082" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                  <geom name="slotted_chain::cord_082" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                  <body name="slotted_chain::link_083" pos="0.0104213739 0 0" quat="0.999999991 -6.92841796e-05 0.000112104157 -3.34145449e-05">
+                                                                                    <joint name="slotted_chain::bend_083" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                    <geom name="slotted_chain::cord_083" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                    <body name="slotted_chain::link_084" pos="0.0104213739 0 0" quat="0.99991432 -0.00668066193 0.0108095182 -0.00314266691">
+                                                                                      <joint name="slotted_chain::bend_084" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                      <geom name="slotted_chain::cord_084" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247569" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                      <body name="slotted_chain::link_085" pos="0.0104213739 0 0" quat="0.999311659 -0.0190421521 0.0307899151 -0.00809846729">
+                                                                                        <joint name="slotted_chain::bend_085" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                        <geom name="slotted_chain::cord_085" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                        <body name="slotted_chain::link_086" pos="0.0104213739 0 0" quat="0.999803266 -0.0102577467 0.0165377602 -0.00383533934">
+                                                                                          <joint name="slotted_chain::bend_086" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                          <geom name="slotted_chain::cord_086" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247559" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                          <body name="slotted_chain::link_087" pos="0.0104213739 0 0" quat="1 -9.71445147e-17 8.32667268e-17 5.55111512e-16">
+                                                                                            <joint name="slotted_chain::bend_087" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                            <geom name="slotted_chain::cord_087" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475605" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                            <body name="slotted_chain::disc_right" pos="0.0505292367 -0.0173651314 -0.00773379265" quat="0.84062047 0 -0.0684564213 0.537281066">
+                                                                                              <joint name="slotted_chain::disc_right_ball" pos="0 0.043 0.011" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                              <geom name="slotted_chain::disc_right" type="mesh" mesh="slotted_chain_disc_b6a8509bed44e34b" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+                                                                                            </body>
+                                                                                          </body>
+                                                                                        </body>
+                                                                                      </body>
+                                                                                    </body>
+                                                                                  </body>
+                                                                                </body>
+                                                                              </body>
+                                                                            </body>
+                                                                          </body>
+                                                                        </body>
+                                                                      </body>
+                                                                    </body>
+                                                                  </body>
+                                                                </body>
+                                                              </body>
+                                                            </body>
+                                                          </body>
+                                                        </body>
+                                                      </body>
+                                                    </body>
+                                                  </body>
+                                                </body>
+                                              </body>
+                                            </body>
+                                          </body>
+                                        </body>
+                                      </body>
+                                    </body>
+                                  </body>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="slotted_chain::link_043" pos="0 0 0" quat="0.0619936812 -0.18892021 -0.270474354 -0.941971104">
+        <joint name="slotted_chain::bend_043" type="ball" damping="0.0002" armature="1e-05" />
+        <geom name="slotted_chain::cord_043" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+        <body name="slotted_chain::link_042" pos="0.0104213739 0 0" quat="0.867844216 0.405267546 -0.157494749 0.240416385">
+          <joint name="slotted_chain::bend_042" type="ball" damping="0.0002" armature="1e-05" />
+          <geom name="slotted_chain::cord_042" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+          <body name="slotted_chain::link_041" pos="0.0104213739 0 0" quat="0.976104172 0.161916056 0.0133224072 0.144313373">
+            <joint name="slotted_chain::bend_041" type="ball" damping="0.0002" armature="1e-05" />
+            <geom name="slotted_chain::cord_041" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+            <body name="slotted_chain::link_040" pos="0.0104213739 0 0" quat="0.997893942 0.0481666489 0.00477284266 0.0431841887">
+              <joint name="slotted_chain::bend_040" type="ball" damping="0.0002" armature="1e-05" />
+              <geom name="slotted_chain::cord_040" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+              <body name="slotted_chain::link_039" pos="0.0104213739 0 0" quat="0.995986826 0.0678281145 -0.00494297181 0.0581820889">
+                <joint name="slotted_chain::bend_039" type="ball" damping="0.0002" armature="1e-05" />
+                <geom name="slotted_chain::cord_039" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                <body name="slotted_chain::link_038" pos="0.0104213739 0 0" quat="0.995237368 0.0720383422 0.0150990838 0.0639146085">
+                  <joint name="slotted_chain::bend_038" type="ball" damping="0.0002" armature="1e-05" />
+                  <geom name="slotted_chain::cord_038" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                  <body name="slotted_chain::link_037" pos="0.0104213739 0 0" quat="0.996077715 -0.0654104267 0.0107115275 -0.0586167626">
+                    <joint name="slotted_chain::bend_037" type="ball" damping="0.0002" armature="1e-05" />
+                    <geom name="slotted_chain::cord_037" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                    <body name="slotted_chain::link_036" pos="0.0104213739 0 0" quat="0.909586813 -0.299406318 0.121010049 -0.261465591">
+                      <joint name="slotted_chain::bend_036" type="ball" damping="0.0002" armature="1e-05" />
+                      <geom name="slotted_chain::cord_036" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                      <body name="slotted_chain::link_035" pos="0.0104213739 0 0" quat="0.914516962 -0.283827936 0.255185347 -0.134092759">
+                        <joint name="slotted_chain::bend_035" type="ball" damping="0.0002" armature="1e-05" />
+                        <geom name="slotted_chain::cord_035" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                        <body name="slotted_chain::link_034" pos="0.0104213739 0 0" quat="0.985655939 -0.117876562 0.12029107 -0.0108417658">
+                          <joint name="slotted_chain::bend_034" type="ball" damping="0.0002" armature="1e-05" />
+                          <geom name="slotted_chain::cord_034" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                          <body name="slotted_chain::link_033" pos="0.0104213739 0 0" quat="0.994352127 -0.0740442205 0.0760346996 0.000159210474">
+                            <joint name="slotted_chain::bend_033" type="ball" damping="0.0002" armature="1e-05" />
+                            <geom name="slotted_chain::cord_033" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                            <body name="slotted_chain::link_032" pos="0.0104213739 0 0" quat="0.988993053 -0.103405571 0.105373509 0.00982099401">
+                              <joint name="slotted_chain::bend_032" type="ball" damping="0.0002" armature="1e-05" />
+                              <geom name="slotted_chain::cord_032" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                              <body name="slotted_chain::link_031" pos="0.0104213739 0 0" quat="0.894162197 -0.312748432 0.280739405 0.154427235">
+                                <joint name="slotted_chain::bend_031" type="ball" damping="0.0002" armature="1e-05" />
+                                <geom name="slotted_chain::cord_031" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                <body name="slotted_chain::link_030" pos="0.0104213739 0 0" quat="0.91847238 -0.286155628 0.103009338 0.252809256">
+                                  <joint name="slotted_chain::bend_030" type="ball" damping="0.0002" armature="1e-05" />
+                                  <geom name="slotted_chain::cord_030" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                  <body name="slotted_chain::link_029" pos="0.0104213739 0 0" quat="0.997272398 -0.0545349481 0.00866839756 0.0489751133">
+                                    <joint name="slotted_chain::bend_029" type="ball" damping="0.0002" armature="1e-05" />
+                                    <geom name="slotted_chain::cord_029" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247566" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                    <body name="slotted_chain::link_028" pos="0.0104213739 0 0" quat="0.994485479 0.0773667709 0.0171288087 -0.0686994852">
+                                      <joint name="slotted_chain::bend_028" type="ball" damping="0.0002" armature="1e-05" />
+                                      <geom name="slotted_chain::cord_028" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                      <body name="slotted_chain::link_027" pos="0.0104213739 0 0" quat="0.996735347 0.0611984937 -0.00186436761 -0.0526299975">
+                                        <joint name="slotted_chain::bend_027" type="ball" damping="0.0002" armature="1e-05" />
+                                        <geom name="slotted_chain::cord_027" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                        <body name="slotted_chain::link_026" pos="0.0104213739 0 0" quat="0.998766204 0.0368266224 0.00478392627 -0.0329694401">
+                                          <joint name="slotted_chain::bend_026" type="ball" damping="0.0002" armature="1e-05" />
+                                          <geom name="slotted_chain::cord_026" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                          <body name="slotted_chain::link_025" pos="0.0104213739 0 0" quat="0.964160877 0.201849185 -0.00362227498 -0.172155712">
+                                            <joint name="slotted_chain::bend_025" type="ball" damping="0.0002" armature="1e-05" />
+                                            <geom name="slotted_chain::cord_025" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                            <body name="slotted_chain::link_024" pos="0.0104213739 0 0" quat="0.8407509 0.440655813 -0.200685051 -0.242251708">
+                                              <joint name="slotted_chain::bend_024" type="ball" damping="0.0002" armature="1e-05" />
+                                              <geom name="slotted_chain::cord_024" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247564" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                              <body name="slotted_chain::link_023" pos="0.0104213739 0 0" quat="0.948698107 0.270729614 -0.162675657 -0.0146290007">
+                                                <joint name="slotted_chain::bend_023" type="ball" damping="0.0002" armature="1e-05" />
+                                                <geom name="slotted_chain::cord_023" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                <body name="slotted_chain::link_022" pos="0.0104213739 0 0" quat="0.999117794 -0.0293803637 0.0195467849 0.0227673153">
+                                                  <joint name="slotted_chain::bend_022" type="ball" damping="0.0002" armature="1e-05" />
+                                                  <geom name="slotted_chain::cord_022" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475643" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                  <body name="slotted_chain::link_021" pos="0.0104213739 0 0" quat="0.999389648 -0.021428981 0.0145892683 0.0234154423">
+                                                    <joint name="slotted_chain::bend_021" type="ball" damping="0.0002" armature="1e-05" />
+                                                    <geom name="slotted_chain::cord_021" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                    <body name="slotted_chain::link_020" pos="0.0104213739 0 0" quat="0.999791684 0.00593626798 -0.00356673807 0.019199701">
+                                                      <joint name="slotted_chain::bend_020" type="ball" damping="0.0002" armature="1e-05" />
+                                                      <geom name="slotted_chain::cord_020" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                      <body name="slotted_chain::link_019" pos="0.0104213739 0 0" quat="0.999795176 0.00844729289 -0.00533916306 0.0175994783">
+                                                        <joint name="slotted_chain::bend_019" type="ball" damping="0.0002" armature="1e-05" />
+                                                        <geom name="slotted_chain::cord_019" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                        <body name="slotted_chain::link_018" pos="0.0104213739 0 0" quat="0.999592998 0.0186186042 -0.0126120315 0.0175534249">
+                                                          <joint name="slotted_chain::bend_018" type="ball" damping="0.0002" armature="1e-05" />
+                                                          <geom name="slotted_chain::cord_018" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                          <body name="slotted_chain::link_017" pos="0.0104213739 0 0" quat="0.999333704 0.0248333737 -0.0170111004 0.0206415561">
+                                                            <joint name="slotted_chain::bend_017" type="ball" damping="0.0002" armature="1e-05" />
+                                                            <geom name="slotted_chain::cord_017" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247565" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                            <body name="slotted_chain::link_016" pos="0.0104213739 0 0" quat="0.999833617 0.00646421561 -0.00320343312 0.0167538277">
+                                                              <joint name="slotted_chain::bend_016" type="ball" damping="0.0002" armature="1e-05" />
+                                                              <geom name="slotted_chain::cord_016" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                              <body name="slotted_chain::link_015" pos="0.0104213739 0 0" quat="0.99969728 -0.0166997917 0.0146414033 0.0105874666">
+                                                                <joint name="slotted_chain::bend_015" type="ball" damping="0.0002" armature="1e-05" />
+                                                                <geom name="slotted_chain::cord_015" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                <body name="slotted_chain::link_014" pos="0.0104213739 0 0" quat="0.998935538 -0.035276148 0.0293382126 0.0047595954">
+                                                                  <joint name="slotted_chain::bend_014" type="ball" damping="0.0002" armature="1e-05" />
+                                                                  <geom name="slotted_chain::cord_014" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475616" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                  <body name="slotted_chain::link_013" pos="0.0104213739 0 0" quat="0.996961423 -0.0584435233 0.0488651412 0.0162626745">
+                                                                    <joint name="slotted_chain::bend_013" type="ball" damping="0.0002" armature="1e-05" />
+                                                                    <geom name="slotted_chain::cord_013" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475616" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                    <body name="slotted_chain::link_012" pos="0.0104213739 0 0" quat="0.99394217 -0.0733653159 0.058823228 0.0568886721">
+                                                                      <joint name="slotted_chain::bend_012" type="ball" damping="0.0002" armature="1e-05" />
+                                                                      <geom name="slotted_chain::cord_012" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                      <body name="slotted_chain::link_011" pos="0.0104213739 0 0" quat="0.998683407 -0.0339252971 0.0269677458 0.0274457274">
+                                                                        <joint name="slotted_chain::bend_011" type="ball" damping="0.0002" armature="1e-05" />
+                                                                        <geom name="slotted_chain::cord_011" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247563" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                        <body name="slotted_chain::link_010" pos="0.0104213739 0 0" quat="0.999863182 -0.0115414137 0.0118423305 -0.000415735991">
+                                                                          <joint name="slotted_chain::bend_010" type="ball" damping="0.0002" armature="1e-05" />
+                                                                          <geom name="slotted_chain::cord_010" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475654" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                          <body name="slotted_chain::link_009" pos="0.0104213739 0 0" quat="0.999152474 0.0145005493 -0.00328695994 -0.0383831174">
+                                                                            <joint name="slotted_chain::bend_009" type="ball" damping="0.0002" armature="1e-05" />
+                                                                            <geom name="slotted_chain::cord_009" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247568" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                            <body name="slotted_chain::link_008" pos="0.0104213739 0 0" quat="0.995874499 0.047292364 -0.024614622 -0.0734270776">
+                                                                              <joint name="slotted_chain::bend_008" type="ball" damping="0.0002" armature="1e-05" />
+                                                                              <geom name="slotted_chain::cord_008" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475627" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                              <body name="slotted_chain::link_007" pos="0.0104213739 0 0" quat="0.991331949 0.0819134605 -0.0494235347 -0.0900470193">
+                                                                                <joint name="slotted_chain::bend_007" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                <geom name="slotted_chain::cord_007" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475627" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                <body name="slotted_chain::link_006" pos="0.0104213739 0 0" quat="0.998504233 0.0379042164 -0.023421353 -0.0316860591">
+                                                                                  <joint name="slotted_chain::bend_006" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                  <geom name="slotted_chain::cord_006" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247567" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                  <body name="slotted_chain::link_005" pos="0.0104213739 0 0" quat="0.999998588 0.0012003044 -0.000741828913 -0.000912938332">
+                                                                                    <joint name="slotted_chain::bend_005" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                    <geom name="slotted_chain::cord_005" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                    <body name="slotted_chain::link_004" pos="0.0104213739 0 0" quat="1 0 0 0">
+                                                                                      <joint name="slotted_chain::bend_004" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                      <geom name="slotted_chain::cord_004" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                      <body name="slotted_chain::link_003" pos="0.0104213739 0 0" quat="1 0 0 0">
+                                                                                        <joint name="slotted_chain::bend_003" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                        <geom name="slotted_chain::cord_003" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                        <body name="slotted_chain::link_002" pos="0.0104213739 0 0" quat="0.999877954 -0.0132893767 0.00821328648 0.000109162781">
+                                                                                          <joint name="slotted_chain::bend_002" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                          <geom name="slotted_chain::cord_002" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475676" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                          <body name="slotted_chain::link_001" pos="0.0104213739 0 0" quat="0.996055151 -0.075408595 0.0465288475 0.00476921877">
+                                                                                            <joint name="slotted_chain::bend_001" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                            <geom name="slotted_chain::cord_001" fromto="0 0 0 0.0104213739 0 0" mass="0.0002606899537247559" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                            <body name="slotted_chain::link_000" pos="0.0104213739 0 0" quat="0.998773945 -0.0420158532 0.0255482225 0.00570635336">
+                                                                                              <joint name="slotted_chain::bend_000" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                              <geom name="slotted_chain::cord_000" fromto="0 0 0 0.0104213739 0 0" mass="0.00026068995372475687" type="capsule" size="0.0035" contype="65538" conaffinity="131069" rgba=".95 .78 .3 1" />
+                                                                                              <body name="slotted_chain::disc_left" pos="0.0501540991 0.0197753245 0.000497078303" quat="0.528520847 0 -0.152933017 0.835031261">
+                                                                                                <joint name="slotted_chain::disc_left_ball" pos="0 0.043 0.011" type="ball" damping="0.0002" armature="1e-05" />
+                                                                                                <geom name="slotted_chain::disc_left" type="mesh" mesh="slotted_chain_disc_b6a8509bed44e34b" rgba=".45 .2 .1 1" contype="196610" conaffinity="262141" />
+                                                                                              </body>
+                                                                                            </body>
+                                                                                          </body>
+                                                                                        </body>
+                                                                                      </body>
+                                                                                    </body>
+                                                                                  </body>
+                                                                                </body>
+                                                                              </body>
+                                                                            </body>
+                                                                          </body>
+                                                                        </body>
+                                                                      </body>
+                                                                    </body>
+                                                                  </body>
+                                                                </body>
+                                                              </body>
+                                                            </body>
+                                                          </body>
+                                                        </body>
+                                                      </body>
+                                                    </body>
+                                                  </body>
+                                                </body>
+                                              </body>
+                                            </body>
+                                          </body>
+                                        </body>
+                                      </body>
+                                    </body>
+                                  </body>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="goal_region" pos="0 0 0" quat="1 0 0 0">
+      <geom type="mesh" mesh="goal_region_d919155765218bc0" contype="0" conaffinity="0" group="2" />
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="left/arm" body2="left/link_1" />
+    <exclude body1="left/link_6" body2="left/left_finger" />
+    <exclude body1="left/link_6" body2="left/right_finger" />
+    <exclude body1="left/link_6" body2="left/wrist_camera" />
+    <exclude body1="left/left_finger" body2="left/right_finger" />
+    <exclude body1="left/left_finger" body2="left/right_pad" />
+    <exclude body1="left/right_finger" body2="left/left_pad" />
+    <exclude body1="right/arm" body2="right/link_1" />
+    <exclude body1="right/link_6" body2="right/left_finger" />
+    <exclude body1="right/link_6" body2="right/right_finger" />
+    <exclude body1="right/link_6" body2="right/wrist_camera" />
+    <exclude body1="right/left_finger" body2="right/right_finger" />
+    <exclude body1="right/left_finger" body2="right/right_pad" />
+    <exclude body1="right/right_finger" body2="right/left_pad" />
+    <exclude body1="slotted_chain::link_044" body2="slotted_chain::link_045" />
+    <exclude body1="slotted_chain::link_045" body2="slotted_chain::link_046" />
+    <exclude body1="slotted_chain::link_046" body2="slotted_chain::link_047" />
+    <exclude body1="slotted_chain::link_047" body2="slotted_chain::link_048" />
+    <exclude body1="slotted_chain::link_048" body2="slotted_chain::link_049" />
+    <exclude body1="slotted_chain::link_049" body2="slotted_chain::link_050" />
+    <exclude body1="slotted_chain::link_050" body2="slotted_chain::link_051" />
+    <exclude body1="slotted_chain::link_051" body2="slotted_chain::link_052" />
+    <exclude body1="slotted_chain::link_052" body2="slotted_chain::link_053" />
+    <exclude body1="slotted_chain::link_053" body2="slotted_chain::link_054" />
+    <exclude body1="slotted_chain::link_054" body2="slotted_chain::link_055" />
+    <exclude body1="slotted_chain::link_055" body2="slotted_chain::link_056" />
+    <exclude body1="slotted_chain::link_056" body2="slotted_chain::link_057" />
+    <exclude body1="slotted_chain::link_057" body2="slotted_chain::link_058" />
+    <exclude body1="slotted_chain::link_058" body2="slotted_chain::link_059" />
+    <exclude body1="slotted_chain::link_059" body2="slotted_chain::link_060" />
+    <exclude body1="slotted_chain::link_060" body2="slotted_chain::link_061" />
+    <exclude body1="slotted_chain::link_061" body2="slotted_chain::link_062" />
+    <exclude body1="slotted_chain::link_062" body2="slotted_chain::link_063" />
+    <exclude body1="slotted_chain::link_063" body2="slotted_chain::link_064" />
+    <exclude body1="slotted_chain::link_064" body2="slotted_chain::link_065" />
+    <exclude body1="slotted_chain::link_065" body2="slotted_chain::link_066" />
+    <exclude body1="slotted_chain::link_066" body2="slotted_chain::link_067" />
+    <exclude body1="slotted_chain::link_067" body2="slotted_chain::link_068" />
+    <exclude body1="slotted_chain::link_068" body2="slotted_chain::link_069" />
+    <exclude body1="slotted_chain::link_069" body2="slotted_chain::link_070" />
+    <exclude body1="slotted_chain::link_070" body2="slotted_chain::link_071" />
+    <exclude body1="slotted_chain::link_071" body2="slotted_chain::link_072" />
+    <exclude body1="slotted_chain::link_072" body2="slotted_chain::link_073" />
+    <exclude body1="slotted_chain::link_073" body2="slotted_chain::link_074" />
+    <exclude body1="slotted_chain::link_074" body2="slotted_chain::link_075" />
+    <exclude body1="slotted_chain::link_075" body2="slotted_chain::link_076" />
+    <exclude body1="slotted_chain::link_076" body2="slotted_chain::link_077" />
+    <exclude body1="slotted_chain::link_077" body2="slotted_chain::link_078" />
+    <exclude body1="slotted_chain::link_078" body2="slotted_chain::link_079" />
+    <exclude body1="slotted_chain::link_079" body2="slotted_chain::link_080" />
+    <exclude body1="slotted_chain::link_080" body2="slotted_chain::link_081" />
+    <exclude body1="slotted_chain::link_081" body2="slotted_chain::link_082" />
+    <exclude body1="slotted_chain::link_082" body2="slotted_chain::link_083" />
+    <exclude body1="slotted_chain::link_083" body2="slotted_chain::link_084" />
+    <exclude body1="slotted_chain::link_084" body2="slotted_chain::link_085" />
+    <exclude body1="slotted_chain::link_085" body2="slotted_chain::link_086" />
+    <exclude body1="slotted_chain::link_086" body2="slotted_chain::link_087" />
+    <exclude body1="slotted_chain::link_087" body2="slotted_chain::disc_right" />
+    <exclude body1="slotted_chain::link_044" body2="slotted_chain::link_043" />
+    <exclude body1="slotted_chain::link_043" body2="slotted_chain::link_042" />
+    <exclude body1="slotted_chain::link_042" body2="slotted_chain::link_041" />
+    <exclude body1="slotted_chain::link_041" body2="slotted_chain::link_040" />
+    <exclude body1="slotted_chain::link_040" body2="slotted_chain::link_039" />
+    <exclude body1="slotted_chain::link_039" body2="slotted_chain::link_038" />
+    <exclude body1="slotted_chain::link_038" body2="slotted_chain::link_037" />
+    <exclude body1="slotted_chain::link_037" body2="slotted_chain::link_036" />
+    <exclude body1="slotted_chain::link_036" body2="slotted_chain::link_035" />
+    <exclude body1="slotted_chain::link_035" body2="slotted_chain::link_034" />
+    <exclude body1="slotted_chain::link_034" body2="slotted_chain::link_033" />
+    <exclude body1="slotted_chain::link_033" body2="slotted_chain::link_032" />
+    <exclude body1="slotted_chain::link_032" body2="slotted_chain::link_031" />
+    <exclude body1="slotted_chain::link_031" body2="slotted_chain::link_030" />
+    <exclude body1="slotted_chain::link_030" body2="slotted_chain::link_029" />
+    <exclude body1="slotted_chain::link_029" body2="slotted_chain::link_028" />
+    <exclude body1="slotted_chain::link_028" body2="slotted_chain::link_027" />
+    <exclude body1="slotted_chain::link_027" body2="slotted_chain::link_026" />
+    <exclude body1="slotted_chain::link_026" body2="slotted_chain::link_025" />
+    <exclude body1="slotted_chain::link_025" body2="slotted_chain::link_024" />
+    <exclude body1="slotted_chain::link_024" body2="slotted_chain::link_023" />
+    <exclude body1="slotted_chain::link_023" body2="slotted_chain::link_022" />
+    <exclude body1="slotted_chain::link_022" body2="slotted_chain::link_021" />
+    <exclude body1="slotted_chain::link_021" body2="slotted_chain::link_020" />
+    <exclude body1="slotted_chain::link_020" body2="slotted_chain::link_019" />
+    <exclude body1="slotted_chain::link_019" body2="slotted_chain::link_018" />
+    <exclude body1="slotted_chain::link_018" body2="slotted_chain::link_017" />
+    <exclude body1="slotted_chain::link_017" body2="slotted_chain::link_016" />
+    <exclude body1="slotted_chain::link_016" body2="slotted_chain::link_015" />
+    <exclude body1="slotted_chain::link_015" body2="slotted_chain::link_014" />
+    <exclude body1="slotted_chain::link_014" body2="slotted_chain::link_013" />
+    <exclude body1="slotted_chain::link_013" body2="slotted_chain::link_012" />
+    <exclude body1="slotted_chain::link_012" body2="slotted_chain::link_011" />
+    <exclude body1="slotted_chain::link_011" body2="slotted_chain::link_010" />
+    <exclude body1="slotted_chain::link_010" body2="slotted_chain::link_009" />
+    <exclude body1="slotted_chain::link_009" body2="slotted_chain::link_008" />
+    <exclude body1="slotted_chain::link_008" body2="slotted_chain::link_007" />
+    <exclude body1="slotted_chain::link_007" body2="slotted_chain::link_006" />
+    <exclude body1="slotted_chain::link_006" body2="slotted_chain::link_005" />
+    <exclude body1="slotted_chain::link_005" body2="slotted_chain::link_004" />
+    <exclude body1="slotted_chain::link_004" body2="slotted_chain::link_003" />
+    <exclude body1="slotted_chain::link_003" body2="slotted_chain::link_002" />
+    <exclude body1="slotted_chain::link_002" body2="slotted_chain::link_001" />
+    <exclude body1="slotted_chain::link_001" body2="slotted_chain::link_000" />
+    <exclude body1="slotted_chain::link_000" body2="slotted_chain::disc_left" />
+    <exclude body1="slotted_chain::disc_left" body2="slotted_chain::link_001" />
+    <exclude body1="slotted_chain::disc_left" body2="slotted_chain::link_002" />
+    <exclude body1="slotted_chain::disc_right" body2="slotted_chain::link_085" />
+    <exclude body1="slotted_chain::disc_right" body2="slotted_chain::link_086" />
+  </contact>
+  <equality>
+    <joint joint1="left/left_finger" joint2="left/right_finger" polycoef="0 1 0 0 0" solref="0.00125 2" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+    <joint joint1="right/left_finger" joint2="right/right_finger" polycoef="0 1 0 0 0" solref="0.00125 2" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+    <weld name="grasp/left/slotted_chain/ring" body1="left/link_6" body2="slotted_chain::ring" active="false" solref="0.00125 1" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+    <weld name="grasp/right/slotted_chain/ring" body1="right/link_6" body2="slotted_chain::ring" active="false" solref="0.00125 1" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+  </equality>
+  <actuator>
+    <general name="left/drive/joint1" joint="left/joint1" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="-2.6179899999999998 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint2" joint="left/joint2" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.6651899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint3" joint="left/joint3" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint4" joint="left/joint4" gaintype="fixed" gainprm="40" biastype="affine" biasprm="0 -40 -1.5" ctrllimited="true" ctrlrange="-1.6929700000000001 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/joint5" joint="left/joint5" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/joint6" joint="left/joint6" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-2.0943999999999998 2.0943999999999998" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/left_finger" joint="left/left_finger" gaintype="fixed" gainprm="2000" biastype="affine" biasprm="0 -2000 -150" ctrllimited="true" ctrlrange="0 0.046949999999999999" forcelimited="true" forcerange="-30 30" />
+    <general name="right/drive/joint1" joint="right/joint1" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="-2.6179899999999998 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint2" joint="right/joint2" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.6651899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint3" joint="right/joint3" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint4" joint="right/joint4" gaintype="fixed" gainprm="40" biastype="affine" biasprm="0 -40 -1.5" ctrllimited="true" ctrlrange="-1.6929700000000001 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/joint5" joint="right/joint5" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/joint6" joint="right/joint6" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-2.0943999999999998 2.0943999999999998" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/left_finger" joint="right/left_finger" gaintype="fixed" gainprm="2000" biastype="affine" biasprm="0 -2000 -150" ctrllimited="true" ctrlrange="0 0.046949999999999999" forcelimited="true" forcerange="-30 30" />
+  </actuator>
+</mujoco>
