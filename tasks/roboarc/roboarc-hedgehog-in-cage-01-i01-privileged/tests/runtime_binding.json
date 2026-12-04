@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "instance_sha256": "cf661f67497aefc0f30acb1cb3eaf8a0872d2a86313dddb69dee83ab2d146d35",
+  "instance_sha256": "2b832ce6e264771eb5882ac4911984e67e6af1758a1ec2c11099a72f88db4565",
   "asset_files": {
     "instance_assets/mujoco/meshes/goal_region_0dcea23b72044bf2.obj": "0dcea23b72044bf2f07f94fbb353249afa94403353806242c5ba7ba72b7ecfd3",
     "instance_assets/mujoco/meshes/hedgehog_ball_hedgehog_prism_2dab86eb8673cacf.obj": "2dab86eb8673cacf208b288d9c94c1fb17a72fd70d71e82281a1f75ea262c77e",
@@ -502,13 +502,13 @@
     "instance_assets/mujoco/meshes/hedgehog_cage_cage_prism_fd7e9dbca1e3053f.obj": "fd7e9dbca1e3053fd6766df0fdfc1f9d28bb76b23dc3158b748ff27891101b93",
     "instance_assets/mujoco/meshes/hedgehog_cage_cage_prism_fd8f2620ebf97e71.obj": "fd8f2620ebf97e71a39b46272ba9332748533a6274b5319c275f80df8a06d020",
     "instance_assets/mujoco/meshes/hedgehog_cage_cage_prism_fe6bba0d093efc00.obj": "fe6bba0d093efc00ab4ae7952ba7611517958d83c16d1eeeca6a9be9826db86b",
-    "instance_assets/mujoco/scene.json": "6cc1248927801cb7222da38f42255ab71e6306ec5a5a91d187193e0d538f7af3",
-    "instance_assets/mujoco/scene.xml": "8bb0d372f9f76002cc17108fa534acdcd95a5238e29860e06b9474cf70ebaa67"
+    "instance_assets/mujoco/scene.json": "2f743e97e50c55ff1f72c2b7e505c1518022dd741d05c80616740255325bdda7",
+    "instance_assets/mujoco/scene.xml": "6dc160e0f28b0a28f955451dc5365fe28fb25bdc9e90d47f61c8f0bcd3bbe2f1"
   },
   "tooling_sha256": "d8692e15964ac9f4c536d52b1c86d0418a4f4e37ec94f98e5d91d0b4ad0dd766",
   "creation_source": {
-    "sha256": "d601866b4c91c858aa4e249b5bf5145b8fe3263b2885048a86016e34c314c208",
-    "files": 444
+    "sha256": "6539cf188c90dd7c95ab2fdbc2dcfbdbdfdbfee24fba61f55952e8971be6fda8",
+    "files": 450
   },
   "runtime": {
     "dependencies": {
@@ -523,14 +523,14 @@
     },
     "python": "3.11.15",
     "source": {
-      "sha256": "c9171f7932cebdee016b7ee1e8abd9a1afba7563a32364d91dffe85b14a51565",
-      "files": 443
+      "sha256": "6539cf188c90dd7c95ab2fdbc2dcfbdbdfdbfee24fba61f55952e8971be6fda8",
+      "files": 450
     },
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
-    "reference": "eai-roboarc:0.2.0-noinst",
-    "id": "sha256:9d0bd3a6996a9f2ce79759e331e6775a9263e7f1fcc17b52ec543aaed055e6c4",
+    "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-0.1.0",
+    "id": "sha256:b9af37662660b035a3afa722091d048c98fd718f94739fbaff3351e902304b59",
     "repo_digests": []
   },
   "uipc_builds": {
