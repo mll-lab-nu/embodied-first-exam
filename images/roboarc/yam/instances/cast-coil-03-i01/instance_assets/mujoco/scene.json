@@ -1,0 +1,529 @@
+{
+ "entities": {
+  "coil_gold": {
+   "collision": true,
+   "free_joint": "coil_gold::root",
+   "joints": [],
+   "kind": "rigid",
+   "links": [
+    {
+     "body": "coil_gold::coil_gold",
+     "name": "coil_gold",
+     "parent": null
+    }
+   ],
+   "root": "coil_gold::coil_gold"
+  },
+  "coil_silver": {
+   "collision": true,
+   "free_joint": "coil_silver::root",
+   "joints": [],
+   "kind": "rigid",
+   "links": [
+    {
+     "body": "coil_silver::coil_silver",
+     "name": "coil_silver",
+     "parent": null
+    }
+   ],
+   "root": "coil_silver::coil_silver"
+  },
+  "ground": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ground",
+     "name": "ground",
+     "parent": null
+    }
+   ],
+   "root": "ground"
+  },
+  "robot": {
+   "collision": true,
+   "free_joint": null,
+   "home": {
+    "left": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ],
+    "right": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ]
+   },
+   "joints": [
+    {
+     "mj": "left/joint1",
+     "name": "left/joint1"
+    },
+    {
+     "mj": "left/joint2",
+     "name": "left/joint2"
+    },
+    {
+     "mj": "left/joint3",
+     "name": "left/joint3"
+    },
+    {
+     "mj": "left/joint4",
+     "name": "left/joint4"
+    },
+    {
+     "mj": "left/joint5",
+     "name": "left/joint5"
+    },
+    {
+     "mj": "left/joint6",
+     "name": "left/joint6"
+    },
+    {
+     "mj": "left/left_finger",
+     "name": "left/left_finger"
+    },
+    {
+     "mj": "left/right_finger",
+     "name": "left/right_finger"
+    },
+    {
+     "mj": "right/joint1",
+     "name": "right/joint1"
+    },
+    {
+     "mj": "right/joint2",
+     "name": "right/joint2"
+    },
+    {
+     "mj": "right/joint3",
+     "name": "right/joint3"
+    },
+    {
+     "mj": "right/joint4",
+     "name": "right/joint4"
+    },
+    {
+     "mj": "right/joint5",
+     "name": "right/joint5"
+    },
+    {
+     "mj": "right/joint6",
+     "name": "right/joint6"
+    },
+    {
+     "mj": "right/left_finger",
+     "name": "right/left_finger"
+    },
+    {
+     "mj": "right/right_finger",
+     "name": "right/right_finger"
+    }
+   ],
+   "kind": "robot",
+   "links": [
+    {
+     "body": "robot",
+     "name": "robot",
+     "parent": null
+    },
+    {
+     "body": "left/arm",
+     "name": "left/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "right/arm",
+     "name": "right/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "left/link_1",
+     "name": "left/link_1",
+     "parent": "left/arm"
+    },
+    {
+     "body": "left/link_2",
+     "name": "left/link_2",
+     "parent": "left/link_1"
+    },
+    {
+     "body": "left/link_3",
+     "name": "left/link_3",
+     "parent": "left/link_2"
+    },
+    {
+     "body": "left/link_4",
+     "name": "left/link_4",
+     "parent": "left/link_3"
+    },
+    {
+     "body": "left/link_5",
+     "name": "left/link_5",
+     "parent": "left/link_4"
+    },
+    {
+     "body": "left/link_6",
+     "name": "left/link_6",
+     "parent": "left/link_5"
+    },
+    {
+     "body": "left/left_finger",
+     "name": "left/left_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/right_finger",
+     "name": "left/right_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/wrist_camera",
+     "name": "left/wrist_camera",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/left_pad",
+     "name": "left/left_pad",
+     "parent": "left/left_finger"
+    },
+    {
+     "body": "left/right_pad",
+     "name": "left/right_pad",
+     "parent": "left/right_finger"
+    },
+    {
+     "body": "right/link_1",
+     "name": "right/link_1",
+     "parent": "right/arm"
+    },
+    {
+     "body": "right/link_2",
+     "name": "right/link_2",
+     "parent": "right/link_1"
+    },
+    {
+     "body": "right/link_3",
+     "name": "right/link_3",
+     "parent": "right/link_2"
+    },
+    {
+     "body": "right/link_4",
+     "name": "right/link_4",
+     "parent": "right/link_3"
+    },
+    {
+     "body": "right/link_5",
+     "name": "right/link_5",
+     "parent": "right/link_4"
+    },
+    {
+     "body": "right/link_6",
+     "name": "right/link_6",
+     "parent": "right/link_5"
+    },
+    {
+     "body": "right/left_finger",
+     "name": "right/left_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/right_finger",
+     "name": "right/right_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/wrist_camera",
+     "name": "right/wrist_camera",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/left_pad",
+     "name": "right/left_pad",
+     "parent": "right/left_finger"
+    },
+    {
+     "body": "right/right_pad",
+     "name": "right/right_pad",
+     "parent": "right/right_finger"
+    }
+   ],
+   "root": "robot"
+  },
+  "table": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "table",
+     "name": "table",
+     "parent": null
+    }
+   ],
+   "root": "table"
+  }
+ },
+ "files": {
+  "scene.xml": "ae6905f216bd38574a7ff8f0f512f371271713fb5fbe99d3b077edc47a3305fe"
+ },
+ "format": "robotangle-mujoco-scene/1",
+ "hulls": [],
+ "mujoco_version": "3.14.0",
+ "profile": {
+  "coacd": null,
+  "collision": {
+   "ccd_iterations": 500,
+   "ccd_tolerance": 1e-10
+  },
+  "contact": {
+   "condim": 3,
+   "friction": 0.3,
+   "margin": 0.0,
+   "rolling_friction": 0.0001,
+   "solimp": [
+    0.9,
+    0.99,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    2.0
+   ],
+   "table_friction": 1.0,
+   "torsional_friction": 0.005
+  },
+  "memory": "256M",
+  "name": "coil_legacy_v3",
+  "robot": {
+   "armature": 0.1,
+   "coupling": {
+    "solimp": [
+     0.9,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.00125,
+     2.0
+    ]
+   },
+   "maxhullvert": 64,
+   "self_contact": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "solver": {
+   "cone": "elliptic",
+   "impratio": 10.0,
+   "integrator": "implicitfast",
+   "iterations": 100,
+   "ls_iterations": 50,
+   "solver": "Newton",
+   "tolerance": 1e-08
+  },
+  "weld": {
+   "solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    1.0
+   ]
+  }
+ },
+ "robot": {
+  "actuators": [
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "left/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "left",
+    "joint": "left/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "left/drive/left_finger"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "right/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "right",
+    "joint": "right/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "right/drive/left_finger"
+   }
+  ],
+  "mount_body": "robot",
+  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_xml": "yam_bimanual.xml"
+ },
+ "welds": [
+  {
+   "body": "coil_gold::coil_gold",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/coil_gold/coil_gold",
+   "target": [
+    "coil_gold",
+    "coil_gold"
+   ]
+  },
+  {
+   "body": "coil_silver::coil_silver",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/coil_silver/coil_silver",
+   "target": [
+    "coil_silver",
+    "coil_silver"
+   ]
+  },
+  {
+   "body": "coil_gold::coil_gold",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/coil_gold/coil_gold",
+   "target": [
+    "coil_gold",
+    "coil_gold"
+   ]
+  },
+  {
+   "body": "coil_silver::coil_silver",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/coil_silver/coil_silver",
+   "target": [
+    "coil_silver",
+    "coil_silver"
+   ]
+  }
+ ],
+ "xml": "scene.xml"
+}

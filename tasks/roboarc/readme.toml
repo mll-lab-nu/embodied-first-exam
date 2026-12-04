@@ -568,12 +568,39 @@ others = """
 vars = { max_rows = "200,000" }   # roboarc-cast-coil-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-cast-coil-03-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the two pieces. The pieces stand between the two arms' forward lines, the gold
+  piece nearer the left arm and the silver piece nearer the right arm. In the reference the left arm takes the gold
+  piece by its top bar with a level tool, the fingers closing above and below the bar, and the right arm takes the
+  silver piece from its outer side with the tool tilted down. The two arms lift the pieces, work them together above the
+  table and set the cube down, then both arms let go and move back.
+"""
 vars = { max_rows = "200,000" }   # roboarc-cast-coil-03-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-cast-coil-04-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the two pieces. The pieces stand between the two arms' forward lines, the gold
+  piece nearer the left arm and the silver piece nearer the right arm. In the reference the left arm takes the gold
+  piece by its top bar with a level tool, the fingers closing above and below the bar, and the right arm takes the
+  silver piece from its outer side with the tool tilted down. The two arms lift the pieces, work them together above the
+  table and set the cube down, then both arms let go and move back.
+"""
 vars = { max_rows = "200,000" }   # roboarc-cast-coil-04-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-cast-coil-05-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the two pieces. The pieces stand between the two arms' forward lines, the gold
+  piece nearer the left arm and the silver piece nearer the right arm. In the reference the left arm takes the gold
+  piece by its top bar with a level tool, the fingers closing above and below the bar, and the right arm takes the
+  silver piece from its outer side with the tool tilted down. The two arms lift the pieces, work them together above the
+  table and set the cube down, then both arms let go and move back.
+"""
 vars = { max_rows = "200,000" }   # roboarc-cast-coil-05-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-cast-coil-06-i01"]
