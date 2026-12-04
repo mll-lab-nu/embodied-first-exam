@@ -23,6 +23,8 @@ src = Path(sys.argv.pop(1)).resolve()
 released = json.loads((src / "instance.json").read_text())
 tooling._install_frozen_assets(src, released.get("asset_identity") or {})
 rc = tooling.main()
+if not rc and hasattr(make_instance, "record_station"):
+    make_instance.record_station(sys.argv[1:])     # the puzzle's place on the YAMLab table, as ../make_instance.py records it
 frozen = src / "instance_assets" / "frozen_assets"
 if "--out" in sys.argv and frozen.is_dir():
     out = Path(sys.argv[sys.argv.index("--out") + 1]).resolve()
