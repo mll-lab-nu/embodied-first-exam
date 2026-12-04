@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-cast-coil-02-i01-standard` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | standard |
 | Instance | `cast_coil`, seed 0 |
 | Time limit | 3 h |
@@ -77,6 +77,14 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `sim`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the two pieces. The silver piece is in front of the left arm and the gold piece
+  is in front of the right arm. In the reference the left arm takes the silver piece and the right arm takes the gold
+  piece, each from its own outer side with the tool tilted down, and the two arms fit the pieces together above the
+  table and set the cube down.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
