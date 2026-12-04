@@ -310,8 +310,9 @@ def instruction_rules(rw: Rewriter, r: Robot, mode: str, old_arms: list[str]) ->
         lost = re.search(r"no finger has touched the part for ([\d.]+) s", r.grasp_rules)
         # the source sentence ends either way: with the finger-contact clause (Panda, a YAM base ported since
         # WELD_CONTACT_LOST_S has a yam entry) or without it (ALOHA, the first YAM base)
-        old = (r",(?: or)? the hold has to push or pull its part with more than [\d.]+ N averaged over [\d.]+ ms"
-               r"(?:, or no finger has touched the part for [\d.]+ s)?\.")
+        # (\s+ everywhere: the sentence is matched however it is wrapped)
+        old = (r",(?:\s+or)?\s+the\s+hold\s+has\s+to\s+push\s+or\s+pull\s+its\s+part\s+with\s+more\s+than\s+[\d.]+\s+N\s+averaged"
+               r"\s+over\s+[\d.]+\s+ms(?:,\s+or\s+no\s+finger\s+has\s+touched\s+the\s+part\s+for\s+[\d.]+\s+s)?\.")
         if slip and lost:
             new = f", the hold has to push or pull its part with more than {slip.group(1)} N averaged over {slip.group(2)} ms, or no finger has touched the part for {lost.group(1)} s."
         elif slip:
