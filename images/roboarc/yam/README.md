@@ -21,9 +21,15 @@ RoboARC task keeps `efe:roboarc-<images/roboarc/VERSION>`.
 - Gripper: one finger's travel, 0 (closed) to 0.04695 m (open); the other finger follows.
 - Joint ranges, torque limits (28 N m on joints 1 to 3, 10 N m on joints 4 to 6) and speed limits are the I2RT YAM's,
   the same values as the YAM of `images/pandadyn/`.
-- The arm pair's place on the table is part of each frozen instance (`simulator.robot_mount`).
+- The station is YAMLab's and never changes: its table, the two arm base poses, and its three cameras (`top` on the
+  gate above the bases, `left_wrist` and `right_wrist` on each arm's last link, 640 x 480). The hardware facts are
+  copied from YAMLab into `topogym/config/profiles/env_configs/world_tabletop_yam_v1.yaml` (`station`).
+- What a frozen instance chooses is where the task's puzzle lies on that table and how it is turned
+  (`simulator.robot_mount`: the station frame in task coordinates; the task scene itself never moves). The instance
+  also records the same placement as seen from the table (`yamlab_station`, written by `make_instance.py`).
+  `port_tools/fit_check.py` says whether the whole puzzle stays on the table top.
 
-New files: `robot/yam/` (description, mount layout), `config/profiles/tabletop_yam.yaml`,
+New files: `robot/yam/` (description, mount layout, the station), `config/profiles/tabletop_yam.yaml`,
 `config/profiles/robot_control_configs/yam.yaml`, `config/profiles/env_configs/world_tabletop_yam_v1.yaml`,
 `config/profiles/camera_configs/yam_observation.yaml`. Changed files, each only by an added `yam` case:
 `robot/description.py`, `simulator/config.py`, `config/scene.py`, `world/mujoco/robot.py`, `world/mujoco/grasp.py`.
@@ -31,6 +37,9 @@ New files: `robot/yam/` (description, mount layout), `config/profiles/tabletop_y
 covers) as convex cover meshes that contain them. Mesh, sphere and box geoms are read as before.
 `world/initial_state.py`: the identity of a declared frozen start state (the cloth families) also takes robot `yam` (it
 hashes `robots/i2rt_yam`). The ALOHA case is read as before.
+`world/mujoco/scene.py`: for robot `yam` the static body `table` is the station (table top, the cabinet under the arm
+bases, the camera gate) at the instance's mount. `world/mujoco/world.py`: for robot `yam` the box the renderer draws as
+"the table" is put out of sight, because the table that is seen is the station's (visual boxes in the robot's MJCF).
 The ALOHA and Panda code paths are the base image's.
 
 ## Build and check (from the repository root)
