@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-hedgehog-in-cage-03-i01-privileged` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | Franka Panda 7-DoF arm with a Robotiq 2F-85 parallel gripper (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | privileged |
 | Instance | `hedgehog_in_cage`, seed 0 |
 | Time limit | 3 h |
@@ -81,6 +81,13 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `main`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The cage stands on the
+  table in front of the right arm, and the goal square lies beside it, in front of the left arm. In the reference the
+  left arm takes the hedgehog ball out of the cage and carries it to the goal square, and the right arm stays at its
+  home pose.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
