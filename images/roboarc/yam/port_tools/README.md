@@ -69,3 +69,24 @@ is turned (`simulator.robot_mount`). The whole puzzle has to stay on the table t
   names of what leaves the table, by how much and from which row.
 - `instance_gate.py` runs the start check on every YAM instance. Run `fit_check.py` with the reference before the port.
 - `yamkin.py` moves the table with the arm pair when a tool tries another mount (`Kin.set_mount`).
+
+## Shipping a base on the station (every lane the same way)
+
+For a new base, or for a base that was ported before the station existed and keeps its placement:
+
+1. Make the instance in the station image with the mount of the base (`../make_instance.py`, rope and cloth:
+   `make_instance_frozen.py`). Both write the `yamlab_station` record.
+2. `python instance_gate.py <released instance.json> <YAM instance.json>`: same puzzle, and the start state on the table.
+3. Replay the reference twice in fresh processes (`rcb_topogym.py replay ... --strict`; rope and cloth through
+   `make_instance_frozen.py <instance dir> replay ...`): success both times, one final state hash.
+4. `python fit_check.py <YAM instance.json> --family <family> --traj <trajectory.npz> --every 5 --out fit.json`:
+   exit 0 means the whole puzzle stays on the table top on every checked row and at the end. A base that leaves the
+   table gets another placement (`plan_mount.py` only offers placements that fit at the start) and a new reference.
+5. A reference recorded before the station names the old instance state: write it again with the new instance's
+   `state_sha` as `instance_sha` (same rows), then run `../port_task_dir.py`. It writes the three station cameras
+   into the texts and reports any other camera name that is left; rewrite such a sentence by hand for `top`.
+6. Rebuild the image with the instance, grade the task twice as its `tests/` do, run the repository checks, look at
+   the frames of all three cameras (the top view must show the puzzle and the goal).
+
+Regression of every ported base after an overlay change: re-make each instance with its own mount in the new image,
+replay its committed reference, and compare success and hashes with the recorded ones; then steps 2 and 4 on each.
