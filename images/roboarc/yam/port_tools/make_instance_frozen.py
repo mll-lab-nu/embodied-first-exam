@@ -33,4 +33,6 @@ if "--out" in sys.argv and frozen.is_dir():
                 raise SystemExit(f"{p.name}: the new instance was not built from the released frozen asset")
             (out.parent / "instance_assets" / "frozen_assets").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p, out.parent / "instance_assets" / "frozen_assets" / p.name)
+if not rc:
+    make_instance.record_station(sys.argv[1:])     # the puzzle placement on the YAMLab table (yamlab_station), as ../make_instance.py
 sys.exit(rc)
