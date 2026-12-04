@@ -159,11 +159,12 @@ def _tool_rot():
     same faces of the part, where the source's own direction does not fit the YAM's reach. Default: none."""
     import os
     v = os.environ.get("QN_TOOL_ROT", "")
-    if not v:
-        return np.eye(3)
-    ax, deg = v.split(":"); k = "xyz".index(ax); c, s_ = np.cos(np.deg2rad(float(deg))), np.sin(np.deg2rad(float(deg)))
-    i, j = [(1, 2), (2, 0), (0, 1)][k]
-    M = np.eye(3); M[i, i] = c; M[j, j] = c; M[i, j] = -s_; M[j, i] = s_
+    M = np.eye(3)
+    for part in [x for x in v.split(",") if x]:          # "x:-30,y:10": turns applied in this order, each about the already turned hand's axis
+        ax, deg = part.split(":"); k = "xyz".index(ax); c, s_ = np.cos(np.deg2rad(float(deg))), np.sin(np.deg2rad(float(deg)))
+        i, j = [(1, 2), (2, 0), (0, 1)][k]
+        T = np.eye(3); T[i, i] = c; T[j, j] = c; T[i, j] = -s_; T[j, i] = s_
+        M = M @ T
     return M
 
 
