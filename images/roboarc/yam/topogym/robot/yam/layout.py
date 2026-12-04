@@ -1,9 +1,10 @@
-"""Where the YAM arm pair stands, per task: the task scene never moves, the robot mount does.
+"""Where the YAMLab station (the arm pair with its table and cameras, topogym/robot/yam/station.py) stands, per task: the
+task scene never moves, the mount does. Placing the station under the puzzle = placing the puzzle on the station's table.
 
 MOUNTS maps (task_id, variation_id), or a task_id for every variation of a family, to (x, y, yaw_deg): the mount frame's
-origin on the table top in world / task coordinates (the task origin is (0, 0)) and its yaw about +z. The mount frame
-is the frame of robots/i2rt_yam/yam_bimanual.xml: origin midway between the two bases on the mounting plane, both arms
-reaching along its +x, the left base at +y. A variation entry wins over its family's entry; no entry: the default mount
+origin in world / task coordinates (the task origin is (0, 0)) and its yaw about +z. The mount frame is the station
+frame of robots/i2rt_yam/yam_bimanual.xml: origin midway between the two bases on the plane of the station's table top,
+both arms reaching along its +x, the left base at +y. A variation entry wins over its family's entry; no entry: the default mount
 of config/profiles/env_configs/world_tabletop_yam_v1.yaml (x -0.40, y 0, yaw 0). An instance that carries its own mount
 (SimulatorConfig.robot_mount, frozen in instance.json) uses that one instead of this table.
 """
@@ -51,7 +52,6 @@ def apply(scene, config) -> None:
     with open_dict(robot):
         # topogym.assets.robot.robot_asset returns this path as it is (the file is complete: nothing is assembled).
         robot.frozen_asset = str(path)
-    _fixed_cameras_of_the_family(scene, config)
     found = getattr(config, "robot_mount", None)       # the instance's own mount wins over the table
     if found is None:
         found = mount_for(str(config.task_id), str(config.variation_id))
@@ -62,32 +62,7 @@ def apply(scene, config) -> None:
         mount.pos = [x, y, float(mount.pos[2])]
         mount.euler = [0.0, 0.0, yaw]
         mount.footprint_min, mount.footprint_max = low, high
-
-
-def _fixed_cameras_of_the_family(scene, config) -> None:
-    """The fixed cameras stay the task family's own: a family built for the Panda keeps the Panda rig's fixed views
-    (agentview, front_oblique, with the family's camera profile if it has one), which frame its scene and goal; a family
-    built for the ALOHA keeps cam_high / cam_low (this rig's default). The two wrist cameras are the YAM's in both."""
-    from omegaconf import OmegaConf, open_dict
-    from topogym.config.registry import task_registration
-    if task_registration(config.task_id).default_robot != "panda_robotiq":
-        return
-    from topogym.config.scene import _TASK_CAMERA_PROFILES
-    root = Path(__file__).resolve().parents[2] / "config" / "profiles" / "camera_configs"
-    panda = OmegaConf.load(root / "panda_robotiq_observation.yaml")
-    profile = _TASK_CAMERA_PROFILES.get(config.task_id)
-    if profile is not None:
-        panda = OmegaConf.merge(panda, OmegaConf.load(root / f"{profile}.yaml"))
-    fixed = [name for name in panda.camera_rig.observation_cameras
-             if not bool(OmegaConf.select(panda.cameras[name], "attach.enabled", default=False))]
-    wrists = [name for name in scene.env.camera_rig.observation_cameras
-              if bool(OmegaConf.select(scene.env.cameras[name], "attach.enabled", default=False))]
-    with open_dict(scene.env):
-        for name in fixed:
-            scene.env.cameras[name] = panda.cameras[name]
-        scene.env.camera_rig.observation_cameras = fixed + wrists
-        scene.env.camera_rig.preview_cameras = fixed + wrists
-        primary = scene.env.cameras[fixed[0]]
-        scene.env.viewer.camera_pos = primary.pos
-        scene.env.viewer.camera_lookat = primary.lookat
-        scene.env.viewer.camera_fov = primary.fov
+    # The station's table, cabinet, gate and three cameras, where the mount puts them (every family: the cameras are
+    # the station's, never the task family's own rig).
+    from topogym.robot.yam.station import apply as apply_station
+    apply_station(scene)

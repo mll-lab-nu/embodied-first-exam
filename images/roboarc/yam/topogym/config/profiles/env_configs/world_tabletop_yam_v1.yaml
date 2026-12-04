@@ -5,17 +5,66 @@ defaults:
 
 preset:
   id: topogym_tabletop_yam_v1
-  version: 1.0
+  version: 2.0   # 1.0 -> 2.0: the YAMLab station (table, base heights, cameras) replaces the RoboARC table and rig
   source: mujoco_menagerie/i2rt_yam@526cc497b73413ecd990200b926be9357c6e6b26
 robot_mount:
   name: yam
   mobility: fixed
-  # The mount frame of robots/i2rt_yam/yam_bimanual.xml: origin midway between the two bases on the mounting plane
-  # (= the table top), arms reaching along +x. Default: the base line 0.40 m behind the task origin, yaw 0.
-  # topogym/robot/yam/layout.py MOUNTS replaces x, y and yaw per task (and turns the footprint with the yaw).
+  # The mount frame = the station frame of robots/i2rt_yam/yam_bimanual.xml: origin midway between the two arm bases,
+  # on the plane of the station's table top, arms reaching along +x, the left base at +y. pos / euler say where the
+  # whole station (arms, table, cabinet, gate, cameras) stands relative to the task scene: z is the task's table
+  # surface, so the station's table top is the surface the task's parts lie on. Default: the base line 0.40 m behind
+  # the task origin, yaw 0. An instance's own mount (SimulatorConfig.robot_mount) or topogym/robot/yam/layout.py
+  # MOUNTS replaces x, y and yaw (and turns the footprint with the yaw).
   pos: [-0.40, 0.0, 0.9196429]
   euler: [0.0, 0.0, 0.0]
-  # Both base housings (0.07 m x 0.20 m each, centres at y = +-0.305) with 5 mm around, in the mount frame.
+  # Both base housings (0.07 m x 0.20 m each, centres at y = +-0.305) with 5 mm around, in the mount frame. The
+  # placement families keep a goal region clear of it, as they did before the station.
   footprint_min: [-0.040, -0.410]
   footprint_max: [0.040, 0.410]
   edge_margin: 0.01
+
+# The YAMLab station: hardware facts of the real workstation, in YAMLab's own world frame (x forward, y left, z up,
+# metres), copied from YAMLab (github.com/ARISE-Initiative/yamlab @ ec0455d2) and never tuned here.
+#   arms, table, cameras: yamlab/configs/robot/yam.yaml (measured on the workstation)
+#   cabinet, gate:        yamlab/robot/yam/workstation/workstation.usd, its collision boxes (the block the two arm bases
+#                         are bolted on, and the frame that carries the top camera)
+# topogym/robot/yam/station.py turns them into the station frame and places them with the mount.
+station:
+  arms:
+    left: [0.2525, 0.305, 0.76]
+    right: [0.2525, -0.305, 0.76]
+  table:
+    top_z: 0.7517
+    x: [0.2995, 1.0015]
+    y: [-0.55, 0.55]
+    color: [0.83, 0.84, 0.82]
+  cabinet:
+    top_z: 0.75
+    x: [-0.2975, 0.2975]
+    y: [-0.65, 0.65]
+    color: [0.30, 0.31, 0.33]
+  gate:
+    # two posts and the bar across them: x half width, post y centres and half width, z range of the posts, bar height
+    x: [-0.015, 0.015]
+    post_y: [0.56, 0.59]
+    post_z: [0.75, 1.65]
+    bar_y: [-0.59, 0.59]
+    bar_z: [1.65, 1.68]
+    color: [0.72, 0.73, 0.75]
+  cameras:
+    intrinsic_resolution: [640, 480]
+    top:
+      position: [0.08600512146949768, -0.008999999612569809, 1.7043205499649048]
+      quaternion_opengl: [0.68301, 0.18301, -0.18301, -0.68301]
+      intrinsics: {fx: 392.195617675781, fy: 391.722351074219, cx: 318.389434814453, cy: 237.876312255859}
+    left_wrist:
+      link: left/link_6
+      position: [-0.0004, 0.069638, 0.073063]
+      quaternion_opengl: [-0.003227, 0.002817, 0.975619, 0.219430]
+      intrinsics: {fx: 390.666, fy: 390.162, cx: 317.526, cy: 236.146}
+    right_wrist:
+      link: right/link_6
+      position: [0.0, 0.069638, 0.072]
+      quaternion_opengl: [-0.003227, 0.002817, 0.975619, 0.219430]
+      intrinsics: {fx: 390.666, fy: 390.162, cx: 317.526, cy: 236.146}
