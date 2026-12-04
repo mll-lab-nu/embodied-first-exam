@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-blanket-flatten-01-i01-privileged` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | privileged |
 | Instance | `blanket_flatten`, seed 0 |
 | Time limit | 3 h |
