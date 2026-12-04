@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "instance_sha256": "32e0f556d1c222926e9c0f81107835dd4486bdcfcc52a41173bd7f8ea6dc23e2",
+  "instance_sha256": "3f784532ad82986304e31c767a000dcc0379981bd6a461c3d4e5ad0e978aca3c",
   "asset_files": {
-    "instance_assets/mujoco/scene.json": "3facc356315f8c33caea832a38d456f08198f084b72e5af6ac632460d63a1777",
-    "instance_assets/mujoco/scene.xml": "00841534bc1136843683f919bbd7fb6a00061a261a05e7bbd842fe1320eac092"
+    "instance_assets/mujoco/scene.json": "0a1983a2664812e516928b8ab25f75d3dd072fe9cd15c37835ffbdd429e6b165",
+    "instance_assets/mujoco/scene.xml": "1932d2b68be4a7c929ad7a66d610d1cbc784592d909d7683dd5291135041ef29"
   },
   "tooling_sha256": "d8692e15964ac9f4c536d52b1c86d0418a4f4e37ec94f98e5d91d0b4ad0dd766",
   "creation_source": {
-    "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
-    "files": 450
+    "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+    "files": 451
   },
   "runtime": {
     "dependencies": {
@@ -23,14 +23,14 @@
     },
     "python": "3.11.15",
     "source": {
-      "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
-      "files": 450
+      "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+      "files": 451
     },
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
     "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-0.1.0",
-    "id": "sha256:2ac01461b5bc0f38f3b660b2cd004bb82c710ff9c22b133118b8763ffa1f2e4c",
+    "id": "sha256:fa107ceabc388d942ce3b9de4c0f6b8f24aaa54bd3d4823a94a4165028bf083d",
     "repo_digests": []
   },
   "uipc_builds": {
