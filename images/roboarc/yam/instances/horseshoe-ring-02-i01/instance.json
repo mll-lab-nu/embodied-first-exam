@@ -505,7 +505,7 @@
  "physics_engine": "mujoco",
  "mujoco_version": "3.14.0",
  "topogym_source": {
-  "sha256": "6539cf188c90dd7c95ab2fdbc2dcfbdbdfdbfee24fba61f55952e8971be6fda8",
+  "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
   "files": 450
  },
  "resolved_variation_id": "horseshoe_ring_easier",
