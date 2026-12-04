@@ -66,11 +66,11 @@ All on the station, each with a frozen instance in `instances/`:
 |---|---|
 | `blanket_flatten` | 01 |
 | `cast_coil` | 01, 02, 03, 04, 05 |
-| `fiber_bundling` | 01 |
-| `hedgehog_in_cage` | 01, 02, 04 |
+| `fiber_bundling` | 01, 02 |
+| `hedgehog_in_cage` | 01, 02, 03, 04 |
 | `horseshoe_ring` | 02 |
 | `knot_untying` | 01, 02, 03 |
-| `lock_picking` | 01 |
+| `lock_picking` | 01, 02 |
 | `slotted_post_ring` | 01, 02 |
 
 ## Build and check (from the repository root)
