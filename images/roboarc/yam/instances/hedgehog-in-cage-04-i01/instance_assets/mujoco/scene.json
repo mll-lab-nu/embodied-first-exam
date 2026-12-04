@@ -169,6 +169,11 @@
      "parent": null
     },
     {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
      "body": "left/arm",
      "name": "left/arm",
      "parent": "robot"
@@ -745,7 +750,7 @@
   "meshes/hedgehog_cage_cage_0_part_fea5a51ef1100493.obj": "fea5a51ef11004931d9e20923fb149227d9700ea66e2b047a2a1e03b2a87d642",
   "meshes/hedgehog_cage_cage_0_part_fef8a2c8a7b09ce9.obj": "fef8a2c8a7b09ce980d8f02f7114d36584bb67f4715ff3651c8f076102f18b80",
   "meshes/hedgehog_cage_cage_0_part_ffbd9dc0f02a93e8.obj": "ffbd9dc0f02a93e87aa3054e2f95c88d758841ef70a40014638f834080df3b13",
-  "scene.xml": "6d895093027cc9ae9e8685467db4a95a1f7a9ba01645b2bd9673ea644800c09b"
+  "scene.xml": "ad3d28f8a9e636f70b11eeff5daea070f7546c5f60eb4de48baeef1447abb6ab"
  },
  "format": "robotangle-mujoco-scene/1",
  "hulls": [
@@ -956,7 +961,7 @@
    }
   ],
   "mount_body": "robot",
-  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
   "source_xml": "yam_bimanual.xml"
  },
  "welds": [
