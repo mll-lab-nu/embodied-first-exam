@@ -211,7 +211,7 @@
  "physics_engine": "mujoco",
  "mujoco_version": "3.14.0",
  "topogym_source": {
-  "sha256": "11930ae43fb76b45e5e5958e4f22c2fbd9db2b09d7c8d7ae9c9b1e1ff9983bf9",
+  "sha256": "6539cf188c90dd7c95ab2fdbc2dcfbdbdfdbfee24fba61f55952e8971be6fda8",
   "files": 450
  },
  "resolved_variation_id": "cast_coil_easy",
