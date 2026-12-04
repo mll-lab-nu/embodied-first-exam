@@ -870,6 +870,12 @@ Failures:
 vars = { max_rows = "167,000" }   # roboarc-fiber-bundling-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-fiber-bundling-03-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The cable lies across
+  the table in front of the two arms, and its rest and the ring are in front of the left arm. In the reference the left
+  arm takes the cable end from its rest and threads it through the ring, and the right arm stays at its home pose.
+"""
 success = """
 Success needs all of these:
 - Pass every fiber tip first, then successive material points through to its root. The actual crossing history must be
