@@ -53,11 +53,11 @@ r.fk(q)["poses"]["left_tcp"]                   # forward kinematics of the 12 ar
 r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q", "error"}; moves nothing
 ```
 
-- One control step takes about 0.0142 s of wall clock here. A request returns when all of its steps have run, or
-  earlier. If a call has run for 900 s (`spec["max_call_wall_s"]`), the service stops it at the next control step and
-  returns what it executed. Then `res.stopped` is `"max_call_wall_s"`, `res.meta["executed_rows"]` (for a hold,
+- One control step takes about 0.019 s of wall clock here. A request returns when all of its steps have run, or earlier.
+  If a call has run for 900 s (`spec["max_call_wall_s"]`), the service stops it at the next control step and returns
+  what it executed. Then `res.stopped` is `"max_call_wall_s"`, `res.meta["executed_rows"]` (for a hold,
   `res.meta["duration_s"]`) says how far it got, and the robot holds its last target. Check `res.stopped` before you
-  send the next rows. A `submit` of the maximum 10 s chunk, or a 10 s `hold(s)`, takes about 6 s here and fits (with a
+  send the next rows. A `submit` of the maximum 10 s chunk, or a 10 s `hold(s)`, takes about 8 s here and fits (with a
   2x margin).
 - The client waits longer than that (1800 s for `submit`, 1020 s for `get_obs`), so a client timeout or a connection
   error means the connection or the service failed, not that the call is still on its way. Do NOT send the request again
@@ -131,10 +131,11 @@ r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q",
   coil_silver) once all of this has held for 0.02 s: both fingers touch the same part inside its grasp region, the tool
   frame is within 6 cm of it, and the penetration is at most 2 mm. The part then follows the gripper rigidly. Any
   command that opens the gripper by more than 0.2 % of its travel releases the part. A hold is lost if the fingers open
-  more than 15 %, the part drifts 1 cm / 0.15 rad from its held pose, or the hold has to push or pull its part with more
-  than 30 N averaged over 20 ms. The gripper must then open before it can take hold again. That force is reached when,
-  for example, two held parts that hook into each other are pulled apart, or a held part is pressed into another object.
-  Two grippers never hold the same part. Objects that are not graspable parts are grasped physically (by friction).
+  more than 15 %, the part drifts 1 cm / 0.15 rad from its held pose, the hold has to push or pull its part with more
+  than 30 N averaged over 20 ms, or no finger has touched the part for 0.2 s. The gripper must then open before it can
+  take hold again. That force is reached when, for example, two held parts that hook into each other are pulled apart,
+  or a held part is pressed into another object. Two grippers never hold the same part. Objects that are not graspable
+  parts are grasped physically (by friction).
 - Grasp regions (one sphere per graspable part): coil_gold: radius 25 mm; coil_silver: radius 25 mm. Both finger
   contacts must lie inside the part's sphere; a part touched elsewhere is grasped physically.
 
