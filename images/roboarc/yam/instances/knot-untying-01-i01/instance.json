@@ -50,11 +50,11 @@
   "mujoco_profile": null,
   "robot_mount": [
    0.011,
-   -0.012,
+   0.148,
    -90.0
   ]
  },
- "state_sha": "4cd1f9168cedc223",
+ "state_sha": "8e310152903670fc",
  "action_dim": 14,
  "action_layout": [
   "left/joint1",
@@ -298200,8 +298200,8 @@
  "physics_engine": "mujoco",
  "mujoco_version": "3.14.0",
  "topogym_source": {
-  "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
-  "files": 450
+  "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+  "files": 451
  },
  "resolved_variation_id": "knot_untying_very_easy",
  "scene_variation": null,
@@ -298243,5 +298243,30 @@
   ]
  },
  "evaluable_for_task_success": true,
- "success_rule": "task-native success (goal_complete True; frozen parameters; terminal revision terminal_v5_fixed_contact_active_clearance_1mm)"
+ "success_rule": "task-native success (goal_complete True; frozen parameters; terminal revision terminal_v5_fixed_contact_active_clearance_1mm)",
+ "yamlab_station": {
+  "frames": "table frame: origin at the centre of the YAMLab table top, x away from the arm bases, y towards the left arm, z up. station frame: the same axes, origin midway between the two arm bases on the plane of the table top. Metres and degrees.",
+  "puzzle_in_table_frame": [
+   -0.25,
+   -0.011,
+   90.0
+  ],
+  "puzzle_in_station_frame": [
+   0.148,
+   -0.011,
+   90.0
+  ],
+  "table_top_in_station_frame": {
+   "x": [
+    0.047,
+    0.749
+   ],
+   "y": [
+    -0.55,
+    0.55
+   ]
+  },
+  "arm_base_height_above_table_top_m": 0.0083,
+  "use": "checks only (port_tools/fit_check.py); never quoted in a text an agent reads"
+ }
 }
