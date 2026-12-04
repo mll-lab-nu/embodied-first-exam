@@ -30,11 +30,11 @@
   "topogym/robot/yam/description.py": "a0614a206d06d5efcdc61b18c1353648187b194b79b2709ff2f72b3c62d462d0",
   "topogym/robot/yam/layout.py": "8185f6e603aaf568c59ce36b2208f017242aeb240eb5d2ff60d6047284d85de3",
   "topogym/simulator/config.py": "1c1d815b64396216f7e62fe437627a19ea11e99d3571a577969f9917e87244d7",
-  "topogym/world/mujoco/grasp.py": "4a422b7c5da106516529fdd02d13294fee3b7986e279e3e6dbad5c2de71355be",
+  "topogym/world/mujoco/grasp.py": "cedbcb387e4793532cdb4ffcafdaeb4047071f8ca6c5868b2d3d0a70b3db5d7d",
   "topogym/world/mujoco/robot.py": "9453cb3606f527483ff61f3448ac9a5141e94ccb24cdc67d5686dab44e529279"
  },
  "result": {
   "files": 450,
-  "sha256": "11930ae43fb76b45e5e5958e4f22c2fbd9db2b09d7c8d7ae9c9b1e1ff9983bf9"
+  "sha256": "6539cf188c90dd7c95ab2fdbc2dcfbdbdfdbfee24fba61f55952e8971be6fda8"
  }
 }
