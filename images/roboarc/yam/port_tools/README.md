@@ -41,3 +41,9 @@ Run inside the YAM image (`images/roboarc/yam`), tooling (`rcb_topogym.py`, `ren
 - `retarget.py` here is the version that made the references from hedgehog-in-cage-01 on (the new options are off by
   default). The reference of hedgehog-in-cage-02 was made with the first version (git history of this file), which
   mapped only the Panda gripper command.
+- `instance_gate.py <source instance.json> <YAM instance.json>`: run it on every YAM instance before the retarget and
+  before the port. The YAM instance has to be the source instance with another robot: the same simulator fields (but
+  `robot_id`, `robot_mount`), parameters, texts and object bounds. Known case: the released instances of
+  fiber-bundling 03, 04 and 06 to 10 carry assisted grasping as an explicit override, which `make-instance` alone does
+  not give for those tiers. Pass the source instance's `simulator.grasp_assist` in `--simulator-overrides` next to
+  `robot_id` and `robot_mount`.
