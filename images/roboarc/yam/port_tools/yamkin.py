@@ -58,10 +58,15 @@ class Kin:
         self.arm_of_body = {b: body_root(b).split("/")[0] for b in range(m.nbody) if self.robot_body[b]}
         self.body_names = [body_root(b) for b in range(m.nbody)]
         self.table_z = float(self.mount0[0][2])
+        # The YAMLab station: the static body "table" stands at the mount pose and moves with the arm pair.
+        self.tb = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "table")
+        self.station = self.tb >= 0 and np.allclose(m.body_pos[self.tb], self.mount0[0]) and np.allclose(m.body_quat[self.tb], self.mount0[1])
 
     def set_mount(self, x, y, yaw_deg):
         h = np.deg2rad(yaw_deg) / 2.
         self.m.body_pos[self.rb] = [x, y, self.mount0[0][2]]; self.m.body_quat[self.rb] = [np.cos(h), 0., 0., np.sin(h)]
+        if self.station:
+            self.m.body_pos[self.tb] = self.m.body_pos[self.rb]; self.m.body_quat[self.tb] = self.m.body_quat[self.rb]
 
     def base_xy(self, arm):
         mujoco.mj_kinematics(self.m, self.d)

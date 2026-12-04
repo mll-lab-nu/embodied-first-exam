@@ -57,3 +57,15 @@ instance `task_parameters` and `grasp_assist` to make-instance as well, so the s
 the CPU instruction-set class, so a released rope instance carries its mesh (`instance_assets/frozen_assets`). This
 entry installs the released mesh before the build and copies it next to the new instance: the YAM instance then builds
 the same rope on every CPU. It also runs any other tooling command (`replay`, `describe`) on an unbound rope instance.
+
+## The YAMLab station (table fit)
+
+The station (table, arm bases, cameras) is fixed; an instance only chooses where the puzzle lies on the table and how it
+is turned (`simulator.robot_mount`). The whole puzzle has to stay on the table top, 1 cm inside its edge.
+
+- `station_fit.py`: the arithmetic (numpy only). The table rectangle comes from the instance's `yamlab_station` record.
+- `fit_check.py <YAM instance.json>`: the start state, from the file alone. With `--family F --traj T` it replays the
+  reference in the simulator image and checks every row and the end state (`--every N` to thin the rows). Exit 1 and the
+  names of what leaves the table, by how much and from which row.
+- `instance_gate.py` runs the start check on every YAM instance. Run `fit_check.py` with the reference before the port.
+- `yamkin.py` moves the table with the arm pair when a tool tries another mount (`Kin.set_mount`).
