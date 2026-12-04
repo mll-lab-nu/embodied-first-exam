@@ -3,14 +3,14 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/roboarc-horseshoe-ring-03-i01-privileged"
-description = "RoboARC horseshoe_ring (ALOHA 2, MuJoCo): produce one replayable trajectory. Take the removable ring out of the puzzle and put all of it inside the green dashed goal square. Leave the horseshoes and chains behind, no closer to the goal than they were at the start. Keep every chain hooked in its horseshoe. Frozen scene instance (variation horseshoe_ring_easy, seed 0)."
-keywords = ["robotics", "roboarc", "mujoco", "aloha", "code-as-policy", "trajectory", "horseshoe_ring"]
+description = "RoboARC horseshoe_ring (two I2RT YAM arms, MuJoCo): produce one replayable trajectory. Take the removable ring out of the puzzle and put all of it inside the green dashed goal square. Leave the horseshoes and chains behind, no closer to the goal than they were at the start. Keep every chain hooked in its horseshoe. Frozen scene instance (variation horseshoe_ring_easy, seed 0)."
+keywords = ["robotics", "roboarc", "mujoco", "yam", "code-as-policy", "trajectory", "horseshoe_ring"]
 
 [metadata]
 tooling_version = "19"
 task_type = "trajectory"          # trajectory | policy   (see docs/protocol/README.md)
 simulator = "roboarc"             # RoboARC on MuJoCo 3.14.0 (CPU float64 physics, Nyx RGB)
-robot = "aloha-2"
+robot = "i2rt-yam-bimanual"
 family = "horseshoe_ring"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
