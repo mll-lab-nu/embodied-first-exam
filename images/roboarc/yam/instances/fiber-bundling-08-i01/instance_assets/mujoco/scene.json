@@ -1,0 +1,3052 @@
+{
+ "cylinder_prisms": [
+  {
+   "body": "fiber_bundle::fixed_terminal",
+   "geom": "fiber_bundle::terminal_gland",
+   "half_length_m": 0.020000000000000018,
+   "r_m": 0.018
+  },
+  {
+   "body": "fiber_bundle::trunk_00",
+   "geom": "fiber_bundle::trunk_shell_00",
+   "half_length_m": 0.02,
+   "r_m": 0.012
+  },
+  {
+   "body": "fiber_bundle::trunk_01",
+   "geom": "fiber_bundle::trunk_shell_01",
+   "half_length_m": 0.02,
+   "r_m": 0.012
+  },
+  {
+   "body": "fiber_bundle::trunk_02",
+   "geom": "fiber_bundle::trunk_shell_02",
+   "half_length_m": 0.02,
+   "r_m": 0.012
+  },
+  {
+   "body": "fiber_bundle::trunk_03",
+   "geom": "fiber_bundle::trunk_shell_03",
+   "half_length_m": 0.02,
+   "r_m": 0.012
+  },
+  {
+   "body": "fiber_bundle::trunk_04",
+   "geom": "fiber_bundle::trunk_shell_04",
+   "half_length_m": 0.02,
+   "r_m": 0.012
+  },
+  {
+   "body": "fiber_bundle::trunk_05",
+   "geom": "fiber_bundle::trunk_shell_05",
+   "half_length_m": 0.02,
+   "r_m": 0.012
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006228,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006225,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006226,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006235,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006221,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006228,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006226,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006222,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006234,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.000824336928700622,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006216,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006238,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006241,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.000824336928700622,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006218,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006236,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006236,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006218,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006218,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006241,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006238,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006192,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006244,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006234,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006234,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006237,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006199,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006234,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006241,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.00082433692870062,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006237,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006236,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006236,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006235,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.00082433692870062,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006237,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006238,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006199,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006237,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006235,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006198,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.000824336928700627,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006208,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006195,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006274,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006196,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006275,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006199,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006199,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006272,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006196,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.000824336928700628,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006203,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006192,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006275,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006198,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006204,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.000824336928700627,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006197,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006203,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006274,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006196,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.0008243369287006274,
+   "r_m": 0.004
+  },
+  {
+   "body": "bundling_ring::ring",
+   "geom": null,
+   "half_length_m": 0.000824336928700622,
+   "r_m": 0.004
+  }
+ ],
+ "entities": {
+  "bundling_ring": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "bundling_ring::ring",
+     "name": "ring",
+     "parent": null
+    }
+   ],
+   "root": "bundling_ring::ring"
+  },
+  "cable_cradle_base": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "cable_cradle_base",
+     "name": "cable_cradle_base",
+     "parent": null
+    }
+   ],
+   "root": "cable_cradle_base"
+  },
+  "cable_cradle_left": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "cable_cradle_left",
+     "name": "cable_cradle_left",
+     "parent": null
+    }
+   ],
+   "root": "cable_cradle_left"
+  },
+  "cable_cradle_pad": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "cable_cradle_pad",
+     "name": "cable_cradle_pad",
+     "parent": null
+    }
+   ],
+   "root": "cable_cradle_pad"
+  },
+  "cable_cradle_post": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "cable_cradle_post",
+     "name": "cable_cradle_post",
+     "parent": null
+    }
+   ],
+   "root": "cable_cradle_post"
+  },
+  "cable_cradle_right": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "cable_cradle_right",
+     "name": "cable_cradle_right",
+     "parent": null
+    }
+   ],
+   "root": "cable_cradle_right"
+  },
+  "fiber_bundle": {
+   "adjacent_exclusions": 187,
+   "collision": true,
+   "dropped_geoms": 603,
+   "free_joint": null,
+   "geoms": {
+    "fiber_surface_00_00": "fiber_bundle::fiber_surface_00_00",
+    "fiber_surface_00_01": "fiber_bundle::fiber_surface_00_01",
+    "fiber_surface_00_02": "fiber_bundle::fiber_surface_00_02",
+    "fiber_surface_00_03": "fiber_bundle::fiber_surface_00_03",
+    "fiber_surface_00_04": "fiber_bundle::fiber_surface_00_04",
+    "fiber_surface_00_05": "fiber_bundle::fiber_surface_00_05",
+    "fiber_surface_00_06": "fiber_bundle::fiber_surface_00_06",
+    "fiber_surface_00_07": "fiber_bundle::fiber_surface_00_07",
+    "fiber_surface_00_08": "fiber_bundle::fiber_surface_00_08",
+    "fiber_surface_00_09": "fiber_bundle::fiber_surface_00_09",
+    "fiber_surface_01_00": "fiber_bundle::fiber_surface_01_00",
+    "fiber_surface_01_01": "fiber_bundle::fiber_surface_01_01",
+    "fiber_surface_01_02": "fiber_bundle::fiber_surface_01_02",
+    "fiber_surface_01_03": "fiber_bundle::fiber_surface_01_03",
+    "fiber_surface_01_04": "fiber_bundle::fiber_surface_01_04",
+    "fiber_surface_01_05": "fiber_bundle::fiber_surface_01_05",
+    "fiber_surface_01_06": "fiber_bundle::fiber_surface_01_06",
+    "fiber_surface_01_07": "fiber_bundle::fiber_surface_01_07",
+    "fiber_surface_01_08": "fiber_bundle::fiber_surface_01_08",
+    "fiber_surface_01_09": "fiber_bundle::fiber_surface_01_09",
+    "fiber_surface_02_00": "fiber_bundle::fiber_surface_02_00",
+    "fiber_surface_02_01": "fiber_bundle::fiber_surface_02_01",
+    "fiber_surface_02_02": "fiber_bundle::fiber_surface_02_02",
+    "fiber_surface_02_03": "fiber_bundle::fiber_surface_02_03",
+    "fiber_surface_02_04": "fiber_bundle::fiber_surface_02_04",
+    "fiber_surface_02_05": "fiber_bundle::fiber_surface_02_05",
+    "fiber_surface_02_06": "fiber_bundle::fiber_surface_02_06",
+    "fiber_surface_02_07": "fiber_bundle::fiber_surface_02_07",
+    "fiber_surface_02_08": "fiber_bundle::fiber_surface_02_08",
+    "fiber_surface_02_09": "fiber_bundle::fiber_surface_02_09",
+    "fiber_surface_03_00": "fiber_bundle::fiber_surface_03_00",
+    "fiber_surface_03_01": "fiber_bundle::fiber_surface_03_01",
+    "fiber_surface_03_02": "fiber_bundle::fiber_surface_03_02",
+    "fiber_surface_03_03": "fiber_bundle::fiber_surface_03_03",
+    "fiber_surface_03_04": "fiber_bundle::fiber_surface_03_04",
+    "fiber_surface_03_05": "fiber_bundle::fiber_surface_03_05",
+    "fiber_surface_03_06": "fiber_bundle::fiber_surface_03_06",
+    "fiber_surface_03_07": "fiber_bundle::fiber_surface_03_07",
+    "fiber_surface_03_08": "fiber_bundle::fiber_surface_03_08",
+    "fiber_surface_03_09": "fiber_bundle::fiber_surface_03_09",
+    "fiber_surface_04_00": "fiber_bundle::fiber_surface_04_00",
+    "fiber_surface_04_01": "fiber_bundle::fiber_surface_04_01",
+    "fiber_surface_04_02": "fiber_bundle::fiber_surface_04_02",
+    "fiber_surface_04_03": "fiber_bundle::fiber_surface_04_03",
+    "fiber_surface_04_04": "fiber_bundle::fiber_surface_04_04",
+    "fiber_surface_04_05": "fiber_bundle::fiber_surface_04_05",
+    "fiber_surface_04_06": "fiber_bundle::fiber_surface_04_06",
+    "fiber_surface_04_07": "fiber_bundle::fiber_surface_04_07",
+    "fiber_surface_04_08": "fiber_bundle::fiber_surface_04_08",
+    "fiber_surface_04_09": "fiber_bundle::fiber_surface_04_09",
+    "fiber_surface_05_00": "fiber_bundle::fiber_surface_05_00",
+    "fiber_surface_05_01": "fiber_bundle::fiber_surface_05_01",
+    "fiber_surface_05_02": "fiber_bundle::fiber_surface_05_02",
+    "fiber_surface_05_03": "fiber_bundle::fiber_surface_05_03",
+    "fiber_surface_05_04": "fiber_bundle::fiber_surface_05_04",
+    "fiber_surface_05_05": "fiber_bundle::fiber_surface_05_05",
+    "fiber_surface_05_06": "fiber_bundle::fiber_surface_05_06",
+    "fiber_surface_05_07": "fiber_bundle::fiber_surface_05_07",
+    "fiber_surface_05_08": "fiber_bundle::fiber_surface_05_08",
+    "fiber_surface_05_09": "fiber_bundle::fiber_surface_05_09",
+    "fiber_surface_06_00": "fiber_bundle::fiber_surface_06_00",
+    "fiber_surface_06_01": "fiber_bundle::fiber_surface_06_01",
+    "fiber_surface_06_02": "fiber_bundle::fiber_surface_06_02",
+    "fiber_surface_06_03": "fiber_bundle::fiber_surface_06_03",
+    "fiber_surface_06_04": "fiber_bundle::fiber_surface_06_04",
+    "fiber_surface_06_05": "fiber_bundle::fiber_surface_06_05",
+    "fiber_surface_06_06": "fiber_bundle::fiber_surface_06_06",
+    "fiber_surface_06_07": "fiber_bundle::fiber_surface_06_07",
+    "fiber_surface_06_08": "fiber_bundle::fiber_surface_06_08",
+    "fiber_surface_06_09": "fiber_bundle::fiber_surface_06_09",
+    "fiber_surface_07_00": "fiber_bundle::fiber_surface_07_00",
+    "fiber_surface_07_01": "fiber_bundle::fiber_surface_07_01",
+    "fiber_surface_07_02": "fiber_bundle::fiber_surface_07_02",
+    "fiber_surface_07_03": "fiber_bundle::fiber_surface_07_03",
+    "fiber_surface_07_04": "fiber_bundle::fiber_surface_07_04",
+    "fiber_surface_07_05": "fiber_bundle::fiber_surface_07_05",
+    "fiber_surface_07_06": "fiber_bundle::fiber_surface_07_06",
+    "fiber_surface_07_07": "fiber_bundle::fiber_surface_07_07",
+    "fiber_surface_07_08": "fiber_bundle::fiber_surface_07_08",
+    "fiber_surface_07_09": "fiber_bundle::fiber_surface_07_09",
+    "fiber_surface_08_00": "fiber_bundle::fiber_surface_08_00",
+    "fiber_surface_08_01": "fiber_bundle::fiber_surface_08_01",
+    "fiber_surface_08_02": "fiber_bundle::fiber_surface_08_02",
+    "fiber_surface_08_03": "fiber_bundle::fiber_surface_08_03",
+    "fiber_surface_08_04": "fiber_bundle::fiber_surface_08_04",
+    "fiber_surface_08_05": "fiber_bundle::fiber_surface_08_05",
+    "fiber_surface_08_06": "fiber_bundle::fiber_surface_08_06",
+    "fiber_surface_08_07": "fiber_bundle::fiber_surface_08_07",
+    "fiber_surface_08_08": "fiber_bundle::fiber_surface_08_08",
+    "fiber_surface_08_09": "fiber_bundle::fiber_surface_08_09",
+    "fiber_surface_09_00": "fiber_bundle::fiber_surface_09_00",
+    "fiber_surface_09_01": "fiber_bundle::fiber_surface_09_01",
+    "fiber_surface_09_02": "fiber_bundle::fiber_surface_09_02",
+    "fiber_surface_09_03": "fiber_bundle::fiber_surface_09_03",
+    "fiber_surface_09_04": "fiber_bundle::fiber_surface_09_04",
+    "fiber_surface_09_05": "fiber_bundle::fiber_surface_09_05",
+    "fiber_surface_09_06": "fiber_bundle::fiber_surface_09_06",
+    "fiber_surface_09_07": "fiber_bundle::fiber_surface_09_07",
+    "fiber_surface_09_08": "fiber_bundle::fiber_surface_09_08",
+    "fiber_surface_09_09": "fiber_bundle::fiber_surface_09_09",
+    "fiber_surface_10_00": "fiber_bundle::fiber_surface_10_00",
+    "fiber_surface_10_01": "fiber_bundle::fiber_surface_10_01",
+    "fiber_surface_10_02": "fiber_bundle::fiber_surface_10_02",
+    "fiber_surface_10_03": "fiber_bundle::fiber_surface_10_03",
+    "fiber_surface_10_04": "fiber_bundle::fiber_surface_10_04",
+    "fiber_surface_10_05": "fiber_bundle::fiber_surface_10_05",
+    "fiber_surface_10_06": "fiber_bundle::fiber_surface_10_06",
+    "fiber_surface_10_07": "fiber_bundle::fiber_surface_10_07",
+    "fiber_surface_10_08": "fiber_bundle::fiber_surface_10_08",
+    "fiber_surface_10_09": "fiber_bundle::fiber_surface_10_09",
+    "fiber_surface_11_00": "fiber_bundle::fiber_surface_11_00",
+    "fiber_surface_11_01": "fiber_bundle::fiber_surface_11_01",
+    "fiber_surface_11_02": "fiber_bundle::fiber_surface_11_02",
+    "fiber_surface_11_03": "fiber_bundle::fiber_surface_11_03",
+    "fiber_surface_11_04": "fiber_bundle::fiber_surface_11_04",
+    "fiber_surface_11_05": "fiber_bundle::fiber_surface_11_05",
+    "fiber_surface_11_06": "fiber_bundle::fiber_surface_11_06",
+    "fiber_surface_11_07": "fiber_bundle::fiber_surface_11_07",
+    "fiber_surface_11_08": "fiber_bundle::fiber_surface_11_08",
+    "fiber_surface_11_09": "fiber_bundle::fiber_surface_11_09",
+    "fiber_surface_12_00": "fiber_bundle::fiber_surface_12_00",
+    "fiber_surface_12_01": "fiber_bundle::fiber_surface_12_01",
+    "fiber_surface_12_02": "fiber_bundle::fiber_surface_12_02",
+    "fiber_surface_12_03": "fiber_bundle::fiber_surface_12_03",
+    "fiber_surface_12_04": "fiber_bundle::fiber_surface_12_04",
+    "fiber_surface_12_05": "fiber_bundle::fiber_surface_12_05",
+    "fiber_surface_12_06": "fiber_bundle::fiber_surface_12_06",
+    "fiber_surface_12_07": "fiber_bundle::fiber_surface_12_07",
+    "fiber_surface_12_08": "fiber_bundle::fiber_surface_12_08",
+    "fiber_surface_12_09": "fiber_bundle::fiber_surface_12_09",
+    "fiber_surface_13_00": "fiber_bundle::fiber_surface_13_00",
+    "fiber_surface_13_01": "fiber_bundle::fiber_surface_13_01",
+    "fiber_surface_13_02": "fiber_bundle::fiber_surface_13_02",
+    "fiber_surface_13_03": "fiber_bundle::fiber_surface_13_03",
+    "fiber_surface_13_04": "fiber_bundle::fiber_surface_13_04",
+    "fiber_surface_13_05": "fiber_bundle::fiber_surface_13_05",
+    "fiber_surface_13_06": "fiber_bundle::fiber_surface_13_06",
+    "fiber_surface_13_07": "fiber_bundle::fiber_surface_13_07",
+    "fiber_surface_13_08": "fiber_bundle::fiber_surface_13_08",
+    "fiber_surface_13_09": "fiber_bundle::fiber_surface_13_09",
+    "fiber_surface_14_00": "fiber_bundle::fiber_surface_14_00",
+    "fiber_surface_14_01": "fiber_bundle::fiber_surface_14_01",
+    "fiber_surface_14_02": "fiber_bundle::fiber_surface_14_02",
+    "fiber_surface_14_03": "fiber_bundle::fiber_surface_14_03",
+    "fiber_surface_14_04": "fiber_bundle::fiber_surface_14_04",
+    "fiber_surface_14_05": "fiber_bundle::fiber_surface_14_05",
+    "fiber_surface_14_06": "fiber_bundle::fiber_surface_14_06",
+    "fiber_surface_14_07": "fiber_bundle::fiber_surface_14_07",
+    "fiber_surface_14_08": "fiber_bundle::fiber_surface_14_08",
+    "fiber_surface_14_09": "fiber_bundle::fiber_surface_14_09",
+    "fiber_surface_15_00": "fiber_bundle::fiber_surface_15_00",
+    "fiber_surface_15_01": "fiber_bundle::fiber_surface_15_01",
+    "fiber_surface_15_02": "fiber_bundle::fiber_surface_15_02",
+    "fiber_surface_15_03": "fiber_bundle::fiber_surface_15_03",
+    "fiber_surface_15_04": "fiber_bundle::fiber_surface_15_04",
+    "fiber_surface_15_05": "fiber_bundle::fiber_surface_15_05",
+    "fiber_surface_15_06": "fiber_bundle::fiber_surface_15_06",
+    "fiber_surface_15_07": "fiber_bundle::fiber_surface_15_07",
+    "fiber_surface_15_08": "fiber_bundle::fiber_surface_15_08",
+    "fiber_surface_15_09": "fiber_bundle::fiber_surface_15_09",
+    "lead_jacket_00": "fiber_bundle::lead_jacket_00",
+    "lead_jacket_01": "fiber_bundle::lead_jacket_01",
+    "lead_jacket_02": "fiber_bundle::lead_jacket_02",
+    "lead_jacket_03": "fiber_bundle::lead_jacket_03",
+    "lead_jacket_04": "fiber_bundle::lead_jacket_04",
+    "lead_jacket_05": "fiber_bundle::lead_jacket_05",
+    "lead_jacket_06": "fiber_bundle::lead_jacket_06",
+    "lead_jacket_07": "fiber_bundle::lead_jacket_07",
+    "lead_jacket_08": "fiber_bundle::lead_jacket_08",
+    "lead_jacket_09": "fiber_bundle::lead_jacket_09",
+    "lead_jacket_10": "fiber_bundle::lead_jacket_10",
+    "lead_jacket_11": "fiber_bundle::lead_jacket_11",
+    "lead_jacket_12": "fiber_bundle::lead_jacket_12",
+    "lead_jacket_13": "fiber_bundle::lead_jacket_13",
+    "lead_jacket_14": "fiber_bundle::lead_jacket_14",
+    "lead_jacket_15": "fiber_bundle::lead_jacket_15",
+    "lead_jacket_16": "fiber_bundle::lead_jacket_16",
+    "lead_jacket_17": "fiber_bundle::lead_jacket_17",
+    "lead_jacket_18": "fiber_bundle::lead_jacket_18",
+    "lead_jacket_19": "fiber_bundle::lead_jacket_19",
+    "lead_jacket_20": "fiber_bundle::lead_jacket_20",
+    "terminal_case": "fiber_bundle::terminal_case",
+    "terminal_foot_00": "fiber_bundle::terminal_foot_00",
+    "terminal_foot_01": "fiber_bundle::terminal_foot_01",
+    "terminal_foot_10": "fiber_bundle::terminal_foot_10",
+    "terminal_foot_11": "fiber_bundle::terminal_foot_11",
+    "terminal_gland": "fiber_bundle::terminal_gland",
+    "terminal_handle_0": "fiber_bundle::terminal_handle_0",
+    "terminal_handle_1": "fiber_bundle::terminal_handle_1",
+    "terminal_handle_top": "fiber_bundle::terminal_handle_top",
+    "trunk_joint_cover_00": "fiber_bundle::trunk_joint_cover_00",
+    "trunk_joint_cover_01": "fiber_bundle::trunk_joint_cover_01",
+    "trunk_joint_cover_02": "fiber_bundle::trunk_joint_cover_02",
+    "trunk_joint_cover_03": "fiber_bundle::trunk_joint_cover_03",
+    "trunk_joint_cover_04": "fiber_bundle::trunk_joint_cover_04",
+    "trunk_joint_cover_05": "fiber_bundle::trunk_joint_cover_05",
+    "trunk_shell_00": "fiber_bundle::trunk_shell_00",
+    "trunk_shell_01": "fiber_bundle::trunk_shell_01",
+    "trunk_shell_02": "fiber_bundle::trunk_shell_02",
+    "trunk_shell_03": "fiber_bundle::trunk_shell_03",
+    "trunk_shell_04": "fiber_bundle::trunk_shell_04",
+    "trunk_shell_05": "fiber_bundle::trunk_shell_05"
+   },
+   "joints": [
+    {
+     "mj": "fiber_bundle::lead_bend_01",
+     "name": "lead_bend_01"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_02",
+     "name": "lead_bend_02"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_03",
+     "name": "lead_bend_03"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_04",
+     "name": "lead_bend_04"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_05",
+     "name": "lead_bend_05"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_06",
+     "name": "lead_bend_06"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_07",
+     "name": "lead_bend_07"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_08",
+     "name": "lead_bend_08"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_09",
+     "name": "lead_bend_09"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_10",
+     "name": "lead_bend_10"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_11",
+     "name": "lead_bend_11"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_12",
+     "name": "lead_bend_12"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_13",
+     "name": "lead_bend_13"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_14",
+     "name": "lead_bend_14"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_15",
+     "name": "lead_bend_15"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_16",
+     "name": "lead_bend_16"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_17",
+     "name": "lead_bend_17"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_18",
+     "name": "lead_bend_18"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_19",
+     "name": "lead_bend_19"
+    },
+    {
+     "mj": "fiber_bundle::lead_bend_20",
+     "name": "lead_bend_20"
+    },
+    {
+     "mj": "fiber_bundle::trunk_bend_00",
+     "name": "trunk_bend_00"
+    },
+    {
+     "mj": "fiber_bundle::trunk_bend_01",
+     "name": "trunk_bend_01"
+    },
+    {
+     "mj": "fiber_bundle::trunk_bend_02",
+     "name": "trunk_bend_02"
+    },
+    {
+     "mj": "fiber_bundle::trunk_bend_03",
+     "name": "trunk_bend_03"
+    },
+    {
+     "mj": "fiber_bundle::trunk_bend_04",
+     "name": "trunk_bend_04"
+    },
+    {
+     "mj": "fiber_bundle::trunk_bend_05",
+     "name": "trunk_bend_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_00",
+     "name": "fiber_bend_00_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_01",
+     "name": "fiber_bend_00_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_02",
+     "name": "fiber_bend_00_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_03",
+     "name": "fiber_bend_00_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_04",
+     "name": "fiber_bend_00_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_05",
+     "name": "fiber_bend_00_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_06",
+     "name": "fiber_bend_00_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_07",
+     "name": "fiber_bend_00_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_08",
+     "name": "fiber_bend_00_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_00_09",
+     "name": "fiber_bend_00_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_00",
+     "name": "fiber_bend_01_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_01",
+     "name": "fiber_bend_01_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_02",
+     "name": "fiber_bend_01_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_03",
+     "name": "fiber_bend_01_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_04",
+     "name": "fiber_bend_01_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_05",
+     "name": "fiber_bend_01_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_06",
+     "name": "fiber_bend_01_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_07",
+     "name": "fiber_bend_01_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_08",
+     "name": "fiber_bend_01_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_01_09",
+     "name": "fiber_bend_01_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_00",
+     "name": "fiber_bend_02_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_01",
+     "name": "fiber_bend_02_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_02",
+     "name": "fiber_bend_02_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_03",
+     "name": "fiber_bend_02_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_04",
+     "name": "fiber_bend_02_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_05",
+     "name": "fiber_bend_02_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_06",
+     "name": "fiber_bend_02_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_07",
+     "name": "fiber_bend_02_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_08",
+     "name": "fiber_bend_02_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_02_09",
+     "name": "fiber_bend_02_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_00",
+     "name": "fiber_bend_03_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_01",
+     "name": "fiber_bend_03_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_02",
+     "name": "fiber_bend_03_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_03",
+     "name": "fiber_bend_03_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_04",
+     "name": "fiber_bend_03_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_05",
+     "name": "fiber_bend_03_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_06",
+     "name": "fiber_bend_03_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_07",
+     "name": "fiber_bend_03_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_08",
+     "name": "fiber_bend_03_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_03_09",
+     "name": "fiber_bend_03_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_00",
+     "name": "fiber_bend_04_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_01",
+     "name": "fiber_bend_04_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_02",
+     "name": "fiber_bend_04_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_03",
+     "name": "fiber_bend_04_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_04",
+     "name": "fiber_bend_04_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_05",
+     "name": "fiber_bend_04_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_06",
+     "name": "fiber_bend_04_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_07",
+     "name": "fiber_bend_04_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_08",
+     "name": "fiber_bend_04_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_04_09",
+     "name": "fiber_bend_04_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_00",
+     "name": "fiber_bend_05_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_01",
+     "name": "fiber_bend_05_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_02",
+     "name": "fiber_bend_05_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_03",
+     "name": "fiber_bend_05_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_04",
+     "name": "fiber_bend_05_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_05",
+     "name": "fiber_bend_05_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_06",
+     "name": "fiber_bend_05_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_07",
+     "name": "fiber_bend_05_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_08",
+     "name": "fiber_bend_05_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_05_09",
+     "name": "fiber_bend_05_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_00",
+     "name": "fiber_bend_06_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_01",
+     "name": "fiber_bend_06_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_02",
+     "name": "fiber_bend_06_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_03",
+     "name": "fiber_bend_06_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_04",
+     "name": "fiber_bend_06_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_05",
+     "name": "fiber_bend_06_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_06",
+     "name": "fiber_bend_06_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_07",
+     "name": "fiber_bend_06_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_08",
+     "name": "fiber_bend_06_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_06_09",
+     "name": "fiber_bend_06_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_00",
+     "name": "fiber_bend_07_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_01",
+     "name": "fiber_bend_07_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_02",
+     "name": "fiber_bend_07_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_03",
+     "name": "fiber_bend_07_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_04",
+     "name": "fiber_bend_07_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_05",
+     "name": "fiber_bend_07_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_06",
+     "name": "fiber_bend_07_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_07",
+     "name": "fiber_bend_07_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_08",
+     "name": "fiber_bend_07_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_07_09",
+     "name": "fiber_bend_07_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_00",
+     "name": "fiber_bend_08_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_01",
+     "name": "fiber_bend_08_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_02",
+     "name": "fiber_bend_08_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_03",
+     "name": "fiber_bend_08_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_04",
+     "name": "fiber_bend_08_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_05",
+     "name": "fiber_bend_08_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_06",
+     "name": "fiber_bend_08_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_07",
+     "name": "fiber_bend_08_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_08",
+     "name": "fiber_bend_08_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_08_09",
+     "name": "fiber_bend_08_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_00",
+     "name": "fiber_bend_09_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_01",
+     "name": "fiber_bend_09_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_02",
+     "name": "fiber_bend_09_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_03",
+     "name": "fiber_bend_09_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_04",
+     "name": "fiber_bend_09_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_05",
+     "name": "fiber_bend_09_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_06",
+     "name": "fiber_bend_09_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_07",
+     "name": "fiber_bend_09_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_08",
+     "name": "fiber_bend_09_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_09_09",
+     "name": "fiber_bend_09_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_00",
+     "name": "fiber_bend_10_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_01",
+     "name": "fiber_bend_10_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_02",
+     "name": "fiber_bend_10_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_03",
+     "name": "fiber_bend_10_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_04",
+     "name": "fiber_bend_10_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_05",
+     "name": "fiber_bend_10_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_06",
+     "name": "fiber_bend_10_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_07",
+     "name": "fiber_bend_10_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_08",
+     "name": "fiber_bend_10_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_10_09",
+     "name": "fiber_bend_10_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_00",
+     "name": "fiber_bend_11_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_01",
+     "name": "fiber_bend_11_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_02",
+     "name": "fiber_bend_11_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_03",
+     "name": "fiber_bend_11_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_04",
+     "name": "fiber_bend_11_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_05",
+     "name": "fiber_bend_11_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_06",
+     "name": "fiber_bend_11_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_07",
+     "name": "fiber_bend_11_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_08",
+     "name": "fiber_bend_11_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_11_09",
+     "name": "fiber_bend_11_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_00",
+     "name": "fiber_bend_12_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_01",
+     "name": "fiber_bend_12_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_02",
+     "name": "fiber_bend_12_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_03",
+     "name": "fiber_bend_12_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_04",
+     "name": "fiber_bend_12_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_05",
+     "name": "fiber_bend_12_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_06",
+     "name": "fiber_bend_12_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_07",
+     "name": "fiber_bend_12_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_08",
+     "name": "fiber_bend_12_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_12_09",
+     "name": "fiber_bend_12_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_00",
+     "name": "fiber_bend_13_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_01",
+     "name": "fiber_bend_13_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_02",
+     "name": "fiber_bend_13_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_03",
+     "name": "fiber_bend_13_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_04",
+     "name": "fiber_bend_13_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_05",
+     "name": "fiber_bend_13_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_06",
+     "name": "fiber_bend_13_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_07",
+     "name": "fiber_bend_13_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_08",
+     "name": "fiber_bend_13_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_13_09",
+     "name": "fiber_bend_13_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_00",
+     "name": "fiber_bend_14_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_01",
+     "name": "fiber_bend_14_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_02",
+     "name": "fiber_bend_14_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_03",
+     "name": "fiber_bend_14_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_04",
+     "name": "fiber_bend_14_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_05",
+     "name": "fiber_bend_14_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_06",
+     "name": "fiber_bend_14_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_07",
+     "name": "fiber_bend_14_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_08",
+     "name": "fiber_bend_14_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_14_09",
+     "name": "fiber_bend_14_09"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_00",
+     "name": "fiber_bend_15_00"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_01",
+     "name": "fiber_bend_15_01"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_02",
+     "name": "fiber_bend_15_02"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_03",
+     "name": "fiber_bend_15_03"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_04",
+     "name": "fiber_bend_15_04"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_05",
+     "name": "fiber_bend_15_05"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_06",
+     "name": "fiber_bend_15_06"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_07",
+     "name": "fiber_bend_15_07"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_08",
+     "name": "fiber_bend_15_08"
+    },
+    {
+     "mj": "fiber_bundle::fiber_bend_15_09",
+     "name": "fiber_bend_15_09"
+    }
+   ],
+   "kind": "articulated",
+   "links": [
+    {
+     "body": "fiber_bundle::fixed_terminal",
+     "name": "fixed_terminal",
+     "parent": null
+    },
+    {
+     "body": "fiber_bundle::lead_00",
+     "name": "lead_00",
+     "parent": "fixed_terminal"
+    },
+    {
+     "body": "fiber_bundle::lead_01",
+     "name": "lead_01",
+     "parent": "lead_00"
+    },
+    {
+     "body": "fiber_bundle::lead_02",
+     "name": "lead_02",
+     "parent": "lead_01"
+    },
+    {
+     "body": "fiber_bundle::lead_03",
+     "name": "lead_03",
+     "parent": "lead_02"
+    },
+    {
+     "body": "fiber_bundle::lead_04",
+     "name": "lead_04",
+     "parent": "lead_03"
+    },
+    {
+     "body": "fiber_bundle::lead_05",
+     "name": "lead_05",
+     "parent": "lead_04"
+    },
+    {
+     "body": "fiber_bundle::lead_06",
+     "name": "lead_06",
+     "parent": "lead_05"
+    },
+    {
+     "body": "fiber_bundle::lead_07",
+     "name": "lead_07",
+     "parent": "lead_06"
+    },
+    {
+     "body": "fiber_bundle::lead_08",
+     "name": "lead_08",
+     "parent": "lead_07"
+    },
+    {
+     "body": "fiber_bundle::lead_09",
+     "name": "lead_09",
+     "parent": "lead_08"
+    },
+    {
+     "body": "fiber_bundle::lead_10",
+     "name": "lead_10",
+     "parent": "lead_09"
+    },
+    {
+     "body": "fiber_bundle::lead_11",
+     "name": "lead_11",
+     "parent": "lead_10"
+    },
+    {
+     "body": "fiber_bundle::lead_12",
+     "name": "lead_12",
+     "parent": "lead_11"
+    },
+    {
+     "body": "fiber_bundle::lead_13",
+     "name": "lead_13",
+     "parent": "lead_12"
+    },
+    {
+     "body": "fiber_bundle::lead_14",
+     "name": "lead_14",
+     "parent": "lead_13"
+    },
+    {
+     "body": "fiber_bundle::lead_15",
+     "name": "lead_15",
+     "parent": "lead_14"
+    },
+    {
+     "body": "fiber_bundle::lead_16",
+     "name": "lead_16",
+     "parent": "lead_15"
+    },
+    {
+     "body": "fiber_bundle::lead_17",
+     "name": "lead_17",
+     "parent": "lead_16"
+    },
+    {
+     "body": "fiber_bundle::lead_18",
+     "name": "lead_18",
+     "parent": "lead_17"
+    },
+    {
+     "body": "fiber_bundle::lead_19",
+     "name": "lead_19",
+     "parent": "lead_18"
+    },
+    {
+     "body": "fiber_bundle::lead_20",
+     "name": "lead_20",
+     "parent": "lead_19"
+    },
+    {
+     "body": "fiber_bundle::trunk_00",
+     "name": "trunk_00",
+     "parent": "lead_20"
+    },
+    {
+     "body": "fiber_bundle::trunk_01",
+     "name": "trunk_01",
+     "parent": "trunk_00"
+    },
+    {
+     "body": "fiber_bundle::trunk_02",
+     "name": "trunk_02",
+     "parent": "trunk_01"
+    },
+    {
+     "body": "fiber_bundle::trunk_03",
+     "name": "trunk_03",
+     "parent": "trunk_02"
+    },
+    {
+     "body": "fiber_bundle::trunk_04",
+     "name": "trunk_04",
+     "parent": "trunk_03"
+    },
+    {
+     "body": "fiber_bundle::trunk_05",
+     "name": "trunk_05",
+     "parent": "trunk_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_00",
+     "name": "fiber_00_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_01",
+     "name": "fiber_00_01",
+     "parent": "fiber_00_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_02",
+     "name": "fiber_00_02",
+     "parent": "fiber_00_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_03",
+     "name": "fiber_00_03",
+     "parent": "fiber_00_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_04",
+     "name": "fiber_00_04",
+     "parent": "fiber_00_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_05",
+     "name": "fiber_00_05",
+     "parent": "fiber_00_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_06",
+     "name": "fiber_00_06",
+     "parent": "fiber_00_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_07",
+     "name": "fiber_00_07",
+     "parent": "fiber_00_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_08",
+     "name": "fiber_00_08",
+     "parent": "fiber_00_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_00_09",
+     "name": "fiber_00_09",
+     "parent": "fiber_00_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_00",
+     "name": "fiber_01_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_01",
+     "name": "fiber_01_01",
+     "parent": "fiber_01_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_02",
+     "name": "fiber_01_02",
+     "parent": "fiber_01_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_03",
+     "name": "fiber_01_03",
+     "parent": "fiber_01_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_04",
+     "name": "fiber_01_04",
+     "parent": "fiber_01_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_05",
+     "name": "fiber_01_05",
+     "parent": "fiber_01_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_06",
+     "name": "fiber_01_06",
+     "parent": "fiber_01_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_07",
+     "name": "fiber_01_07",
+     "parent": "fiber_01_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_08",
+     "name": "fiber_01_08",
+     "parent": "fiber_01_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_01_09",
+     "name": "fiber_01_09",
+     "parent": "fiber_01_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_00",
+     "name": "fiber_02_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_01",
+     "name": "fiber_02_01",
+     "parent": "fiber_02_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_02",
+     "name": "fiber_02_02",
+     "parent": "fiber_02_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_03",
+     "name": "fiber_02_03",
+     "parent": "fiber_02_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_04",
+     "name": "fiber_02_04",
+     "parent": "fiber_02_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_05",
+     "name": "fiber_02_05",
+     "parent": "fiber_02_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_06",
+     "name": "fiber_02_06",
+     "parent": "fiber_02_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_07",
+     "name": "fiber_02_07",
+     "parent": "fiber_02_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_08",
+     "name": "fiber_02_08",
+     "parent": "fiber_02_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_02_09",
+     "name": "fiber_02_09",
+     "parent": "fiber_02_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_00",
+     "name": "fiber_03_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_01",
+     "name": "fiber_03_01",
+     "parent": "fiber_03_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_02",
+     "name": "fiber_03_02",
+     "parent": "fiber_03_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_03",
+     "name": "fiber_03_03",
+     "parent": "fiber_03_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_04",
+     "name": "fiber_03_04",
+     "parent": "fiber_03_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_05",
+     "name": "fiber_03_05",
+     "parent": "fiber_03_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_06",
+     "name": "fiber_03_06",
+     "parent": "fiber_03_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_07",
+     "name": "fiber_03_07",
+     "parent": "fiber_03_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_08",
+     "name": "fiber_03_08",
+     "parent": "fiber_03_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_03_09",
+     "name": "fiber_03_09",
+     "parent": "fiber_03_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_00",
+     "name": "fiber_04_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_01",
+     "name": "fiber_04_01",
+     "parent": "fiber_04_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_02",
+     "name": "fiber_04_02",
+     "parent": "fiber_04_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_03",
+     "name": "fiber_04_03",
+     "parent": "fiber_04_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_04",
+     "name": "fiber_04_04",
+     "parent": "fiber_04_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_05",
+     "name": "fiber_04_05",
+     "parent": "fiber_04_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_06",
+     "name": "fiber_04_06",
+     "parent": "fiber_04_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_07",
+     "name": "fiber_04_07",
+     "parent": "fiber_04_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_08",
+     "name": "fiber_04_08",
+     "parent": "fiber_04_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_04_09",
+     "name": "fiber_04_09",
+     "parent": "fiber_04_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_00",
+     "name": "fiber_05_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_01",
+     "name": "fiber_05_01",
+     "parent": "fiber_05_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_02",
+     "name": "fiber_05_02",
+     "parent": "fiber_05_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_03",
+     "name": "fiber_05_03",
+     "parent": "fiber_05_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_04",
+     "name": "fiber_05_04",
+     "parent": "fiber_05_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_05",
+     "name": "fiber_05_05",
+     "parent": "fiber_05_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_06",
+     "name": "fiber_05_06",
+     "parent": "fiber_05_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_07",
+     "name": "fiber_05_07",
+     "parent": "fiber_05_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_08",
+     "name": "fiber_05_08",
+     "parent": "fiber_05_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_05_09",
+     "name": "fiber_05_09",
+     "parent": "fiber_05_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_00",
+     "name": "fiber_06_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_01",
+     "name": "fiber_06_01",
+     "parent": "fiber_06_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_02",
+     "name": "fiber_06_02",
+     "parent": "fiber_06_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_03",
+     "name": "fiber_06_03",
+     "parent": "fiber_06_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_04",
+     "name": "fiber_06_04",
+     "parent": "fiber_06_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_05",
+     "name": "fiber_06_05",
+     "parent": "fiber_06_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_06",
+     "name": "fiber_06_06",
+     "parent": "fiber_06_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_07",
+     "name": "fiber_06_07",
+     "parent": "fiber_06_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_08",
+     "name": "fiber_06_08",
+     "parent": "fiber_06_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_06_09",
+     "name": "fiber_06_09",
+     "parent": "fiber_06_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_00",
+     "name": "fiber_07_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_01",
+     "name": "fiber_07_01",
+     "parent": "fiber_07_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_02",
+     "name": "fiber_07_02",
+     "parent": "fiber_07_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_03",
+     "name": "fiber_07_03",
+     "parent": "fiber_07_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_04",
+     "name": "fiber_07_04",
+     "parent": "fiber_07_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_05",
+     "name": "fiber_07_05",
+     "parent": "fiber_07_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_06",
+     "name": "fiber_07_06",
+     "parent": "fiber_07_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_07",
+     "name": "fiber_07_07",
+     "parent": "fiber_07_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_08",
+     "name": "fiber_07_08",
+     "parent": "fiber_07_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_07_09",
+     "name": "fiber_07_09",
+     "parent": "fiber_07_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_00",
+     "name": "fiber_08_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_01",
+     "name": "fiber_08_01",
+     "parent": "fiber_08_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_02",
+     "name": "fiber_08_02",
+     "parent": "fiber_08_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_03",
+     "name": "fiber_08_03",
+     "parent": "fiber_08_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_04",
+     "name": "fiber_08_04",
+     "parent": "fiber_08_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_05",
+     "name": "fiber_08_05",
+     "parent": "fiber_08_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_06",
+     "name": "fiber_08_06",
+     "parent": "fiber_08_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_07",
+     "name": "fiber_08_07",
+     "parent": "fiber_08_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_08",
+     "name": "fiber_08_08",
+     "parent": "fiber_08_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_08_09",
+     "name": "fiber_08_09",
+     "parent": "fiber_08_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_00",
+     "name": "fiber_09_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_01",
+     "name": "fiber_09_01",
+     "parent": "fiber_09_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_02",
+     "name": "fiber_09_02",
+     "parent": "fiber_09_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_03",
+     "name": "fiber_09_03",
+     "parent": "fiber_09_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_04",
+     "name": "fiber_09_04",
+     "parent": "fiber_09_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_05",
+     "name": "fiber_09_05",
+     "parent": "fiber_09_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_06",
+     "name": "fiber_09_06",
+     "parent": "fiber_09_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_07",
+     "name": "fiber_09_07",
+     "parent": "fiber_09_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_08",
+     "name": "fiber_09_08",
+     "parent": "fiber_09_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_09_09",
+     "name": "fiber_09_09",
+     "parent": "fiber_09_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_00",
+     "name": "fiber_10_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_01",
+     "name": "fiber_10_01",
+     "parent": "fiber_10_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_02",
+     "name": "fiber_10_02",
+     "parent": "fiber_10_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_03",
+     "name": "fiber_10_03",
+     "parent": "fiber_10_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_04",
+     "name": "fiber_10_04",
+     "parent": "fiber_10_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_05",
+     "name": "fiber_10_05",
+     "parent": "fiber_10_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_06",
+     "name": "fiber_10_06",
+     "parent": "fiber_10_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_07",
+     "name": "fiber_10_07",
+     "parent": "fiber_10_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_08",
+     "name": "fiber_10_08",
+     "parent": "fiber_10_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_10_09",
+     "name": "fiber_10_09",
+     "parent": "fiber_10_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_00",
+     "name": "fiber_11_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_01",
+     "name": "fiber_11_01",
+     "parent": "fiber_11_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_02",
+     "name": "fiber_11_02",
+     "parent": "fiber_11_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_03",
+     "name": "fiber_11_03",
+     "parent": "fiber_11_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_04",
+     "name": "fiber_11_04",
+     "parent": "fiber_11_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_05",
+     "name": "fiber_11_05",
+     "parent": "fiber_11_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_06",
+     "name": "fiber_11_06",
+     "parent": "fiber_11_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_07",
+     "name": "fiber_11_07",
+     "parent": "fiber_11_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_08",
+     "name": "fiber_11_08",
+     "parent": "fiber_11_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_11_09",
+     "name": "fiber_11_09",
+     "parent": "fiber_11_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_00",
+     "name": "fiber_12_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_01",
+     "name": "fiber_12_01",
+     "parent": "fiber_12_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_02",
+     "name": "fiber_12_02",
+     "parent": "fiber_12_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_03",
+     "name": "fiber_12_03",
+     "parent": "fiber_12_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_04",
+     "name": "fiber_12_04",
+     "parent": "fiber_12_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_05",
+     "name": "fiber_12_05",
+     "parent": "fiber_12_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_06",
+     "name": "fiber_12_06",
+     "parent": "fiber_12_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_07",
+     "name": "fiber_12_07",
+     "parent": "fiber_12_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_08",
+     "name": "fiber_12_08",
+     "parent": "fiber_12_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_12_09",
+     "name": "fiber_12_09",
+     "parent": "fiber_12_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_00",
+     "name": "fiber_13_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_01",
+     "name": "fiber_13_01",
+     "parent": "fiber_13_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_02",
+     "name": "fiber_13_02",
+     "parent": "fiber_13_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_03",
+     "name": "fiber_13_03",
+     "parent": "fiber_13_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_04",
+     "name": "fiber_13_04",
+     "parent": "fiber_13_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_05",
+     "name": "fiber_13_05",
+     "parent": "fiber_13_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_06",
+     "name": "fiber_13_06",
+     "parent": "fiber_13_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_07",
+     "name": "fiber_13_07",
+     "parent": "fiber_13_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_08",
+     "name": "fiber_13_08",
+     "parent": "fiber_13_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_13_09",
+     "name": "fiber_13_09",
+     "parent": "fiber_13_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_00",
+     "name": "fiber_14_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_01",
+     "name": "fiber_14_01",
+     "parent": "fiber_14_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_02",
+     "name": "fiber_14_02",
+     "parent": "fiber_14_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_03",
+     "name": "fiber_14_03",
+     "parent": "fiber_14_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_04",
+     "name": "fiber_14_04",
+     "parent": "fiber_14_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_05",
+     "name": "fiber_14_05",
+     "parent": "fiber_14_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_06",
+     "name": "fiber_14_06",
+     "parent": "fiber_14_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_07",
+     "name": "fiber_14_07",
+     "parent": "fiber_14_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_08",
+     "name": "fiber_14_08",
+     "parent": "fiber_14_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_14_09",
+     "name": "fiber_14_09",
+     "parent": "fiber_14_08"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_00",
+     "name": "fiber_15_00",
+     "parent": "trunk_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_01",
+     "name": "fiber_15_01",
+     "parent": "fiber_15_00"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_02",
+     "name": "fiber_15_02",
+     "parent": "fiber_15_01"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_03",
+     "name": "fiber_15_03",
+     "parent": "fiber_15_02"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_04",
+     "name": "fiber_15_04",
+     "parent": "fiber_15_03"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_05",
+     "name": "fiber_15_05",
+     "parent": "fiber_15_04"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_06",
+     "name": "fiber_15_06",
+     "parent": "fiber_15_05"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_07",
+     "name": "fiber_15_07",
+     "parent": "fiber_15_06"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_08",
+     "name": "fiber_15_08",
+     "parent": "fiber_15_07"
+    },
+    {
+     "body": "fiber_bundle::fiber_15_09",
+     "name": "fiber_15_09",
+     "parent": "fiber_15_08"
+    }
+   ],
+   "root": "fiber_bundle::fixed_terminal",
+   "source": "bundle.xml",
+   "source_sha256": "2b687fbdee4909742ed2b01a47900faa1cfe49729fd9499d6c4707dc8f89325b"
+  },
+  "ground": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ground",
+     "name": "ground",
+     "parent": null
+    }
+   ],
+   "root": "ground"
+  },
+  "ring_mount_base": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ring_mount_base",
+     "name": "ring_mount_base",
+     "parent": null
+    }
+   ],
+   "root": "ring_mount_base"
+  },
+  "ring_mount_post": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ring_mount_post",
+     "name": "ring_mount_post",
+     "parent": null
+    }
+   ],
+   "root": "ring_mount_post"
+  },
+  "robot": {
+   "collision": true,
+   "free_joint": null,
+   "home": {
+    "left": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ],
+    "right": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ]
+   },
+   "joints": [
+    {
+     "mj": "left/joint1",
+     "name": "left/joint1"
+    },
+    {
+     "mj": "left/joint2",
+     "name": "left/joint2"
+    },
+    {
+     "mj": "left/joint3",
+     "name": "left/joint3"
+    },
+    {
+     "mj": "left/joint4",
+     "name": "left/joint4"
+    },
+    {
+     "mj": "left/joint5",
+     "name": "left/joint5"
+    },
+    {
+     "mj": "left/joint6",
+     "name": "left/joint6"
+    },
+    {
+     "mj": "left/left_finger",
+     "name": "left/left_finger"
+    },
+    {
+     "mj": "left/right_finger",
+     "name": "left/right_finger"
+    },
+    {
+     "mj": "right/joint1",
+     "name": "right/joint1"
+    },
+    {
+     "mj": "right/joint2",
+     "name": "right/joint2"
+    },
+    {
+     "mj": "right/joint3",
+     "name": "right/joint3"
+    },
+    {
+     "mj": "right/joint4",
+     "name": "right/joint4"
+    },
+    {
+     "mj": "right/joint5",
+     "name": "right/joint5"
+    },
+    {
+     "mj": "right/joint6",
+     "name": "right/joint6"
+    },
+    {
+     "mj": "right/left_finger",
+     "name": "right/left_finger"
+    },
+    {
+     "mj": "right/right_finger",
+     "name": "right/right_finger"
+    }
+   ],
+   "kind": "robot",
+   "links": [
+    {
+     "body": "robot",
+     "name": "robot",
+     "parent": null
+    },
+    {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
+     "body": "left/arm",
+     "name": "left/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "right/arm",
+     "name": "right/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "left/link_1",
+     "name": "left/link_1",
+     "parent": "left/arm"
+    },
+    {
+     "body": "left/link_2",
+     "name": "left/link_2",
+     "parent": "left/link_1"
+    },
+    {
+     "body": "left/link_3",
+     "name": "left/link_3",
+     "parent": "left/link_2"
+    },
+    {
+     "body": "left/link_4",
+     "name": "left/link_4",
+     "parent": "left/link_3"
+    },
+    {
+     "body": "left/link_5",
+     "name": "left/link_5",
+     "parent": "left/link_4"
+    },
+    {
+     "body": "left/link_6",
+     "name": "left/link_6",
+     "parent": "left/link_5"
+    },
+    {
+     "body": "left/left_finger",
+     "name": "left/left_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/right_finger",
+     "name": "left/right_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/wrist_camera",
+     "name": "left/wrist_camera",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/left_pad",
+     "name": "left/left_pad",
+     "parent": "left/left_finger"
+    },
+    {
+     "body": "left/right_pad",
+     "name": "left/right_pad",
+     "parent": "left/right_finger"
+    },
+    {
+     "body": "right/link_1",
+     "name": "right/link_1",
+     "parent": "right/arm"
+    },
+    {
+     "body": "right/link_2",
+     "name": "right/link_2",
+     "parent": "right/link_1"
+    },
+    {
+     "body": "right/link_3",
+     "name": "right/link_3",
+     "parent": "right/link_2"
+    },
+    {
+     "body": "right/link_4",
+     "name": "right/link_4",
+     "parent": "right/link_3"
+    },
+    {
+     "body": "right/link_5",
+     "name": "right/link_5",
+     "parent": "right/link_4"
+    },
+    {
+     "body": "right/link_6",
+     "name": "right/link_6",
+     "parent": "right/link_5"
+    },
+    {
+     "body": "right/left_finger",
+     "name": "right/left_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/right_finger",
+     "name": "right/right_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/wrist_camera",
+     "name": "right/wrist_camera",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/left_pad",
+     "name": "right/left_pad",
+     "parent": "right/left_finger"
+    },
+    {
+     "body": "right/right_pad",
+     "name": "right/right_pad",
+     "parent": "right/right_finger"
+    }
+   ],
+   "root": "robot"
+  },
+  "table": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "table",
+     "name": "table",
+     "parent": null
+    }
+   ],
+   "root": "table"
+  }
+ },
+ "files": {
+  "meshes/cyl48_prism32_c56ae890cab9b52c.obj": "c56ae890cab9b52c7b78b4959dbd56aca1aff8ac0110b4b8a3ed497389036cef",
+  "meshes/cyl7_prism32_63b52cff5c3ba695.obj": "63b52cff5c3ba695081a0c1ead8393415e9db9abfac03202bde448434988cb4d",
+  "meshes/fiber_bundle_terminal_gland_prism32_6cad2863e6d87aa0.obj": "6cad2863e6d87aa0322d212b904bef521dc67dd26964e0e1dcb64363a46db7ca",
+  "meshes/fiber_bundle_trunk_shell_00_prism32_8ea471403c07eb6d.obj": "8ea471403c07eb6de483f1c11326230f4c26b07e99116470b2e16735242a09cf",
+  "scene.xml": "358d9de3d6aac7b3f58fd62dff23d72445d294bbb4a7d9a39d38c776c93b29cd"
+ },
+ "format": "robotangle-mujoco-scene/1",
+ "hulls": [],
+ "mujoco_version": "3.14.0",
+ "pairs": [
+  {
+   "bodies": [
+    [
+     "fiber_bundle::trunk_00",
+     "fiber_bundle::trunk_01",
+     "fiber_bundle::trunk_02",
+     "fiber_bundle::trunk_03",
+     "fiber_bundle::trunk_04",
+     "fiber_bundle::trunk_05"
+    ],
+    [
+     "bundling_ring::ring"
+    ]
+   ],
+   "body_pairs": 6,
+   "filtered_body_pairs": 0,
+   "geom_types": [
+    null,
+    [
+     "sphere"
+    ]
+   ],
+   "incompatible_geom_pairs": 0,
+   "pairs": 768
+  }
+ ],
+ "profile": {
+  "coacd": null,
+  "collision": {
+   "ccd_iterations": 500,
+   "ccd_tolerance": 1e-10
+  },
+  "contact": {
+   "condim": 3,
+   "friction": 1.0,
+   "margin": 0.0,
+   "rolling_friction": 0.0001,
+   "solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.0025,
+    1.0
+   ],
+   "table_friction": 1.0,
+   "torsional_friction": 0.005
+  },
+  "drag": {
+   "k": 5e-05,
+   "links": "fiber_bundle::fiber_*"
+  },
+  "joints": [
+   {
+    "damping": 7.8e-05,
+    "match": "fiber_bundle::fiber_bend_*",
+    "stiffness": 0.1432394487827058
+   },
+   {
+    "damping": 0.024,
+    "match": "fiber_bundle::lead_bend_*",
+    "stiffness": 14.32394487827058
+   },
+   {
+    "damping": 0.024,
+    "match": "fiber_bundle::trunk_bend_*",
+    "stiffness": 14.32394487827058
+   }
+  ],
+  "memory": "256M",
+  "mjcf": {
+   "fiber_bundle": {
+    "contact": {
+     "solref": [
+      0.00125,
+      2.0
+     ]
+    }
+   }
+  },
+  "name": "fiber_v5",
+  "pairs": [
+   {
+    "bodies": [
+     [
+      "fiber_bundle::trunk_*"
+     ],
+     [
+      "bundling_ring::ring"
+     ]
+    ],
+    "condim": 3,
+    "friction": [
+     1.0,
+     1.0,
+     0.005,
+     0.0001,
+     0.0001
+    ],
+    "gap": 0.0,
+    "geom_types": [
+     null,
+     [
+      "sphere"
+     ]
+    ],
+    "margin": 0.0,
+    "reason": "FB2/FB3: the sheath must not sink into the ring's thin tube; sphere segments only",
+    "solimp": [
+     0.999,
+     0.9999,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.00125,
+     2.0
+    ]
+   }
+  ],
+  "plastic": {
+   "joints": "fiber_bundle::*_bend_*",
+   "yield_angle_deg": 0.4
+  },
+  "robot": {
+   "armature": 0.1,
+   "contact": {
+    "solimp": [
+     0.95,
+     0.99,
+     0.001,
+     0.5,
+     2.0
+    ]
+   },
+   "maxhullvert": 128,
+   "maxhullvert_skip": [
+    "link",
+    "hand"
+   ],
+   "no_priority": true,
+   "pad_collision": true,
+   "self_contact": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "solver": {
+   "cone": "pyramidal",
+   "impratio": 1.0,
+   "integrator": "implicitfast",
+   "iterations": 50,
+   "ls_iterations": 50,
+   "solver": "Newton",
+   "tolerance": 1e-08
+  },
+  "static_contact": {
+   "keep": {},
+   "soft": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "weld": {
+   "solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    1.0
+   ]
+  }
+ },
+ "robot": {
+  "actuators": [
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "left/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "left",
+    "joint": "left/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "left/drive/left_finger"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "right/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "right",
+    "joint": "right/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "right/drive/left_finger"
+   }
+  ],
+  "mount_body": "robot",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
+  "source_xml": "yam_bimanual.xml"
+ },
+ "welds": [
+  {
+   "body": "fiber_bundle::trunk_04",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/fiber_bundle/trunk_04",
+   "target": [
+    "fiber_bundle",
+    "trunk_04"
+   ]
+  },
+  {
+   "body": "fiber_bundle::trunk_04",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/fiber_bundle/trunk_04",
+   "target": [
+    "fiber_bundle",
+    "trunk_04"
+   ]
+  }
+ ],
+ "xml": "scene.xml"
+}
