@@ -335,7 +335,14 @@ def instruction_rules(rw: Rewriter, r: Robot, mode: str, old_arms: list[str]) ->
     rw.rule("ik example", r'r\.ik\(\{"\w+": pose\}', f'r.ik({{"{t0}": pose}}', code=True)
     rw.rule("step wall clock", r"One control step takes about [\d.]+ s of wall clock here\.", lambda m: f"One control step takes about {r.sec('standard')} s of wall clock here.", code=False)
     rw.rule("joint step limit", r"moves at most [\d.]+ rad per control step \([\d.]+ rad/s,", lambda m: r.joint_step(), code=False)
-    rw.rule("chunk wall clock", r"takes about \d+ s here and fits", lambda m: f"takes about {r.chunk_wall()} s here and fits", code=False)
+    # the sentence ends "and fits (with a 2x margin)" in the rigid texts and "; a `hold(s)` of up to 10 s fits as well" in the soft ones
+    rw.rule("chunk wall clock", r"takes about \d+ s here(?= and fits|;| \()", lambda m: f"takes about {r.chunk_wall()} s here", code=False)
+    # a source text written for a slow simulator says the chunk is close to the call limit; with the measured time it is not
+    rw.rule("chunk near the limit", r" \(close to that limit on a slower host\); a `hold\(s\)` fits up to about \d+ control steps "
+            r"\([\d.]+ s, a 2x margin\), and a longer one is cut short the same way\.",
+            lambda m: ("; a `hold(s)` of up to 10 s fits as well." if r.facts.get("sec_per_control_step_standard") is not None
+                       and 2 * 10.0 * r.hz * float(r.facts["sec_per_control_step_standard"]) <= 900 else
+                       " " + todo("chunk_wall", "a 10 s chunk is close to the 900 s call limit: write the hold sentence by hand")), code=False, required=False)
     rw.rule("joint_position", r"^- `joint_position` \(\d+\): .*?\. Absolute targets tracked by PD controllers\.",
             lambda m: f"- `joint_position` ({r.dim}): " + ", ".join(f"`{n}`" for n in r.layout) + ". " + "; ".join(r.arm_text(a) for a in r.arms)
             + ". Absolute targets tracked by PD controllers.", code=False)
@@ -362,6 +369,8 @@ def port_instruction(path: Path, r: Robot, mode: str, report: list[str]) -> None
     for k in rw.unmatched():
         report.append(f"{path}: rule `{k}` matched nothing: that sentence of the source text is not as expected, rewrite it by hand")
     for a in (r.assist.get("targets") or []):
+        if "radius_m" not in a:            # cloth grasp targets have no sphere
+            continue
         flat_new = " ".join(new.split())       # the texts write 25 mm or 89.3 mm
         if not any(f"radius {r} mm" in flat_new for r in (f"{float(a['radius_m']) * 1000:.1f}", num(round(float(a['radius_m']) * 1000, 1)))):
             report.append(f"{path}: grasp region of {a['entity']}: the text does not state radius {float(a['radius_m']) * 1000:.1f} mm (check Grasping)")
