@@ -90,3 +90,21 @@ For a new base, or for a base that was ported before the station existed and kee
 
 Regression of every ported base after an overlay change: re-make each instance with its own mount in the new image,
 replay its committed reference, and compare success and hashes with the recorded ones; then steps 2 and 4 on each.
+
+## Collision check, approach and part paths (single-arm bases that need some search)
+
+- `yamkin.Kin.collisions(q, fingers={arm: one finger travel in m})` poses the gripper at its real opening and also reports two
+  links of one arm that touch. `plan_mount.py` and `retarget.py` pass the source opening width of each row. Before this, a
+  wide-open finger was reported inside a fixture on rows where the hand is closed on a part, and a folded arm (link 3 on link 5)
+  passed the plan and then stalled in the simulator.
+- `plan_approach.py`: walks the source hand path backwards from a held row and prints, per row, reach, joint margin and
+  collisions, then scores the approaches from home for each possible first row. Use it to choose `retarget.py --lead`: start on
+  the part of the source approach that the YAM follows cleanly (hedgehog-in-cage-03: `--lead 180`).
+- `trace_parts.py`: replays the source reference on its own robot and records every movable body per row.
+  `retarget.py --lock-object E --src-obj <that file>` then follows the source part path as recorded, for parts that have
+  moved before the source grasp.
+- A grasp turned about an axis that is not a tool axis: `QN_TOOL_ROT=y:-30,x:35,y:30` turns the hand 35 degrees about the axis
+  that lies 30 degrees from tool x in the x-approach plane (fiber-bundling-02: the cable axis, so the hand rolls about the cable).
+- A turn about the approach axis (`z:..`) only offsets joint 6: reach does not change.
+- Run `fit_check.py --traj` on the development reference before the port: a part that is pushed out (strands through a ring)
+  can leave the table top during the episode although the start fits.

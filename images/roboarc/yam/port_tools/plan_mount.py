@@ -65,7 +65,7 @@ def path(sa, ya, rows, flip, collide):
         prev = q; q0 = q if q0 is None else q0
         margin = min(margin, float(np.min(np.minimum(q - K.lo[ya], K.hi[ya] - q))))
         if collide:
-            cs = K.collisions({ya: q})
+            cs = K.collisions({ya: q}, fingers={ya: float(tr[f"{sa}__gripper_width"][i]) / 2.})
             if cs:
                 hit += 1
                 for b1, b2, dp in cs:

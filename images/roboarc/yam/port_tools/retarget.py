@@ -27,6 +27,7 @@ ap.add_argument("--lock-tol", default="2e-4,0.05", help="m,deg: IK tolerance of 
 ap.add_argument("--lock-ki", type=float, default=0.0, help="per row: integral gain on the locked object's own pose error (measured object against the source object's path), applied to the hand target; 0 = off")
 ap.add_argument("--lock-ki-max", default="0.004,1.5", help="m,deg: bound of that correction")
 ap.add_argument("--lock-finish", default="", help="mm,rows,gain: after the last source row, carry the locked object this far further along its last direction of travel (over `rows` rows), then yield to what it touches: the hand target moves along the net contact force on the object (gain m per N per row) so that it rests instead of pressing. For insertions whose success needs depth and a part that is not pressed on its bore")
+ap.add_argument("--src-obj", default="", help="srcobj.npz of the source reference: with --lock-object, the locked object follows the SOURCE OBJECT path as recorded (the object may have settled or moved before the source grasp; the first version assumed its start pose)")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.environ.setdefault("RCB_SESSION_LOG", "")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -61,14 +62,14 @@ for (sa, ya), fl, fq in zip(assign.items(), flips, first_q):
             continue
         qs[i] = q; prev = q
         if i % 4 == 0:
-            cs = K.collisions({ya: q})
+            cs = K.collisions({ya: q}, fingers={ya: float(tr[f"{sa}__gripper_width"][i]) / 2.})
             hit_rows += bool(cs)
             for b1, b2, dp in cs:
                 hits[f"{b1} x {b2}"] = max(hits.get(f"{b1} x {b2}", 0.), round(dp, 4))
     # approach: home -> via -> first pose; via = the first pose backed off along its approach axis and lifted
     q1 = qs[i0]; p1, R1 = K.fk(ya, q1)
     def seg_hits(qa, qb, n=24):
-        return sum(bool(K.collisions({ya: qa + (qb - qa) * u})) for u in np.linspace(0., 1., n))
+        return sum(bool(K.collisions({ya: qa + (qb - qa) * u}, fingers={ya: float(tr[f"{sa}__gripper_width"][i0]) / 2.})) for u in np.linspace(0., 1., n))
     options = [("direct", None, seg_hits(K.home[ya], q1))]
     for back in (0.05, 0.10, 0.15):
         for lift in (0.0, 0.05, 0.10, 0.15):
@@ -173,6 +174,9 @@ for i in range(start, N):
             if _bid >= 0:                       # the grasped link (a rope or cable: one of many), with its own start pose
                 LOCK_BODY[a.lock_object] = _bid; KEY0 = INIT_BODY[_bid]
             res["lock_link"] = list(_b.get("target") or [])
+            if a.src_obj:
+                _so = np.load(a.src_obj, allow_pickle=True); _bn = f"{_b['target'][0]}::{_b['target'][1]}"; _bi = [k_ for k_, b_ in enumerate(_so["bodies"]) if str(b_) == _bn][0]
+                KEY0 = T44(_so["pos"][LOCK_SRC[ya], _bi], Y.q2m(_so["quat"][LOCK_SRC[ya], _bi]))
             qm = np.asarray(s.joint_positions())[r.arm_slice[ya]]
             Hm = T44(*K.fk(ya, qm)); Km = obj_pose(a.lock_object)
             gs_ = LOCK_SRC[ya]                 # the source's own grasp row: there the source object still has its start pose

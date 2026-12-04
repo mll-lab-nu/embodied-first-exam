@@ -61,6 +61,9 @@ class Kin:
         # The YAMLab station: the static body "table" stands at the mount pose and moves with the arm pair.
         self.tb = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "table")
         self.station = self.tb >= 0 and np.allclose(m.body_pos[self.tb], self.mount0[0]) and np.allclose(m.body_quat[self.tb], self.mount0[1])
+        self.fj = {arm: [int(m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)]) for n in s.robot.groups[arm].finger_joints] for arm in self.arms}
+        self.home_self = set()
+        self.home_self = {(b1, b2) for b1, b2, _ in self._self_contacts({arm: self.home[arm] for arm in self.arms}, None)}
 
     def set_mount(self, x, y, yaw_deg):
         h = np.deg2rad(yaw_deg) / 2.
@@ -112,14 +115,41 @@ class Kin:
             out += [np.r_[yaw, x[1:]] for x in rng.uniform(self.lo[arm], self.hi[arm], size=(4, 6))]
         return out
 
-    def collisions(self, q_by_arm, depth=1.5e-3, fingers=None):
-        """Robot geoms deeper than `depth` in fixed scene bodies or in the other arm, at the given arm joints (objects stay
-        at their start pose and are ignored). -> list of (robot body, other body, depth_m)."""
+    GRIP = ("left_finger", "right_finger", "left_pad", "right_pad")
+
+    def _pose(self, q_by_arm, fingers):
         self.d.qpos[:] = self.q0
         for arm, q in q_by_arm.items():
             self.d.qpos[self.qadr[arm]] = q
+        for arm, w in (fingers or {}).items():
+            self.d.qpos[self.fj[arm]] = float(np.clip(w, 0., 0.0475))
         mujoco.mj_forward(self.m, self.d)
-        out = []
+
+    def _self_contacts(self, q_by_arm, fingers):
+        """Two links of ONE arm that touch (any depth: the drives press a folded arm together with hundreds of N), except
+        the pairs that touch at home and the finger / pad pairs."""
+        self._pose(q_by_arm, fingers); out = []
+        for i in range(self.d.ncon):
+            c = self.d.contact[i]
+            if c.dist > 0.:
+                continue
+            b1, b2 = int(self.m.geom_bodyid[c.geom1]), int(self.m.geom_bodyid[c.geom2])
+            if not (self.robot_body[b1] and self.robot_body[b2]) or self.arm_of_body[b1] != self.arm_of_body[b2]:
+                continue
+            n1, n2 = self.body_names[b1], self.body_names[b2]
+            if n1.split("/")[-1] in self.GRIP and n2.split("/")[-1] in self.GRIP:
+                continue
+            if (n1, n2) in self.home_self or (n2, n1) in self.home_self:
+                continue
+            out.append((n1, n2, float(-c.dist)))
+        return out
+
+    def collisions(self, q_by_arm, depth=1.5e-3, fingers=None):
+        """Robot geoms deeper than `depth` in fixed scene bodies or in the other arm, and two links of one arm that touch, at
+        the given arm joints (objects stay at their start pose and are ignored). `fingers`: {arm: one finger's travel in m},
+        the gripper's real opening on this row; without it the gripper is posed at its home opening (wide open), which reports
+        a finger inside a fixture on rows where the hand is closed on a part. -> list of (robot body, other body, depth_m)."""
+        out = self._self_contacts(q_by_arm, fingers)          # poses the model too
         for i in range(self.d.ncon):
             c = self.d.contact[i]
             if c.dist > -depth:
