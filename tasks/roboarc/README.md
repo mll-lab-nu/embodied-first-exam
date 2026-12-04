@@ -173,12 +173,12 @@ The verdict comes from the simulated state only. Each task's README states its c
 | `buzz_wire_3d` | 10 | Franka + Robotiq 2F-85 | guide the loop along the whole wire without a metal touch |
 | `cast_coil` | 8 | ALOHA 2; two I2RT YAM in 01-05 | fit the gold and silver pieces together |
 | `cast_keyhole` | 6 | ALOHA 2 | take the keyhole piece out and into the goal square |
-| `fiber_bundling` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01 | feed every fine fiber and the sheath through the ring |
-| `hedgehog_in_cage` | 8 | Franka + Robotiq 2F-85; two I2RT YAM in 01, 02, 04 | take the ball (star, owl) out of the cage and into the goal square |
+| `fiber_bundling` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01, 02 | feed every fine fiber and the sheath through the ring |
+| `hedgehog_in_cage` | 8 | Franka + Robotiq 2F-85; two I2RT YAM in 01 to 04 | take the ball (star, owl) out of the cage and into the goal square |
 | `horseshoe_ring` | 5 | ALOHA 2; two I2RT YAM in 02 | free the removable ring into the goal square |
 | `interlocked_claws` | 12 | ALOHA 2 | separate the pieces, or move one into the goal square |
 | `knot_untying` | 7 | ALOHA 2; two I2RT YAM in 01, 02, 03 | untangle the rope flat on the table |
-| `lock_picking` | 5 | Franka + Robotiq 2F-85; two I2RT YAM in 01 | pass the key through every rotor plate and the END plate |
+| `lock_picking` | 5 | Franka + Robotiq 2F-85; two I2RT YAM in 01, 02 | pass the key through every rotor plate and the END plate |
 | `orbits` | 1 | ALOHA 2 | free the cord and handle into the goal square |
 | `rope_threading` | 8 | ALOHA 2 | thread the rope through the holes in order and direction |
 | `slotted_post_ring` | 5 | ALOHA 2; two I2RT YAM in 01, 02 | free the metal ring into the goal square |
