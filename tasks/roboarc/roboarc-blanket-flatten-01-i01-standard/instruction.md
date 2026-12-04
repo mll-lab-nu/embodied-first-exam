@@ -32,22 +32,22 @@ from rcb_client import Robot
 r = Robot()                                   # connects to the existing service; retries until ready (default timeout 3600 s)
 spec = r.spec()                               # actions, cameras (intrinsics, mounting), robot_spec, world, kinematics, budget
 
-obs = r.get_obs()                             # current frames from 4 cameras: obs.last[cam] -> uint8 (480,848,3)
+obs = r.get_obs()                             # current frames from 3 cameras: obs.last[cam] -> uint8 (480,640,3)
 obs.meta["proprio"]                           # {"layout": [72 names], "now": [...]}: groups in spec["proprio_groups"]
 obs.meta["cameras"]                           # per camera: intrinsic_cv, extrinsic_cv, cam2world_gl of the LAST frame
-obs = r.get_obs(depth=True)                   # + obs.last_depth[cam]: float32 (480,848) z-depth in metres, 0 = no reading
+obs = r.get_obs(depth=True)                   # + obs.last_depth[cam]: float32 (480,640) z-depth in metres, 0 = no reading
 obs = r.hold(2.0)                             # hold the last command for 2 s of robot time: obs.video[cam] = mp4 bytes
 obs = r.get_obs(last_s=1.0)                   # the frames recorded over the last 1 s (reading moves no time)
 
 res = r.submit("joint_position", A, dt=0.1)   # A: (T, 14) rows dt seconds apart; streamed at 40 Hz with linear interpolation
 res = r.submit("ee_pose", P)                  # P: (T, 16) tool-frame targets; inverse kinematics per row
 res.meta["done"], res.meta["reason"], res.meta["plan"], res.meta["clipped"], res.meta["control_steps_chunk"]
-res.video["cam_high"]                          # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
-res.frames["cam_high"]                         # uint8 (N,480,848,3) at video_fps if requested
-res.last["cam_right_wrist"]; res.proprio              # last frame per camera; float32 (N, 72) proprio, one row per frame
+res.video["top"]                          # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
+res.frames["top"]                         # uint8 (N,480,640,3) at video_fps if requested
+res.last["right_wrist"]; res.proprio              # last frame per camera; float32 (N, 72) proprio, one row per frame
 res.frame_step, res.frame_time_s              # per frame: control steps since the episode start, simulated time (s)
-res.extrinsic_cv["cam_right_wrist"]                    # (N,3,4) world -> camera at every frame
-res = r.submit("joint_position", A, dt=0.1, depth="frames")   # + res.depth[cam]: (N,480,848) z-depth per frame (1 mm steps)
+res.extrinsic_cv["right_wrist"]                    # (N,3,4) world -> camera at every frame
+res = r.submit("joint_position", A, dt=0.1, depth="frames")   # + res.depth[cam]: (N,480,640) z-depth per frame (1 mm steps)
 res.group("tcp_pose"); res.group("joint_effort", now=True)   # proprio columns by group name
 r.fk(q)["poses"]["left_tcp"]                   # forward kinematics of the 12 arm joints (spec["kinematics"]); moves nothing
 r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q", "error"}; moves nothing
@@ -113,14 +113,19 @@ r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q",
   gripper lower is stopped at that height and listed in `meta["clipped"]`.
 
 ### Observations
-- Cameras: `cam_high` (static); `cam_low` (static); `cam_left_wrist` (on the robot link `left/wrist_camera`; it moves,
-  so use the pose that comes with each frame); `cam_right_wrist` (on the robot link `right/wrist_camera`; it moves, so
-  use the pose that comes with each frame). Resolution 848×480. `spec["cameras"][cam]` gives the intrinsics and the
-  mounting. The mounting is either a static pose, or the parent link and the fixed offset (world_T_cam = FK(link) ·
-  `link_T_cam_cv`). A point (X, Y, Z) in a camera's OpenCV frame (x right, y down, z forward) appears at u = fx·X/Z +
-  cx, v = fy·Y/Z + cy; depth is that Z. `spec["robot_spec"]` lists the joints with their position, velocity and effort
-  limits, the grippers, the PD gains and the tool frames. `spec["world"]` gives the frame conventions: the world frame
-  has its origin at the robot's root link on its mounting, with +z up. No positions of the scene are given.
+- Cameras: `top` (static; it is fixed above and behind the two arm bases and looks down and forward over the whole table
+  top: the far edge of the table is towards the top of its image, the arm bases are at the bottom, the left arm is on
+  the left); `left_wrist` (on the robot link `left/link_6`; it sits above the left gripper and looks along its fingers,
+  whose tips are at the lower edge of its image: it shows what the left gripper is about to take or is holding; it
+  moves, so use the pose that comes with each frame); `right_wrist` (on the robot link `right/link_6`; it sits above the
+  right gripper and looks along its fingers, whose tips are at the lower edge of its image: it shows what the right
+  gripper is about to take or is holding; it moves, so use the pose that comes with each frame). Resolution 640×480.
+  `spec["cameras"][cam]` gives the intrinsics and the mounting. The mounting is either a static pose, or the parent link
+  and the fixed offset (world_T_cam = FK(link) · `link_T_cam_cv`). A point (X, Y, Z) in a camera's OpenCV frame (x
+  right, y down, z forward) appears at u = fx·X/Z + cx, v = fy·Y/Z + cy; depth is that Z. `spec["robot_spec"]` lists the
+  joints with their position, velocity and effort limits, the grippers, the PD gains and the tool frames.
+  `spec["world"]` gives the frame conventions: the world frame has its origin at the robot's root link on its mounting,
+  with +z up. No positions of the scene are given.
 - The safety readings (`meta["safety"]`, in every response) cover the time since the previous call and show each value
   next to its limit. They report forcing (the arms' pressing loads and forcing events); for rigid families, the deepest
   task contact, the longest time above its sustained limit and the review events; for soft families, the lowest rope /
