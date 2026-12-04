@@ -1,0 +1,2726 @@
+{
+ "entities": {
+  "ground": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ground",
+     "name": "ground",
+     "parent": null
+    }
+   ],
+   "root": "ground"
+  },
+  "robot": {
+   "collision": true,
+   "free_joint": null,
+   "home": {
+    "left": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ],
+    "right": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ]
+   },
+   "joints": [
+    {
+     "mj": "left/joint1",
+     "name": "left/joint1"
+    },
+    {
+     "mj": "left/joint2",
+     "name": "left/joint2"
+    },
+    {
+     "mj": "left/joint3",
+     "name": "left/joint3"
+    },
+    {
+     "mj": "left/joint4",
+     "name": "left/joint4"
+    },
+    {
+     "mj": "left/joint5",
+     "name": "left/joint5"
+    },
+    {
+     "mj": "left/joint6",
+     "name": "left/joint6"
+    },
+    {
+     "mj": "left/left_finger",
+     "name": "left/left_finger"
+    },
+    {
+     "mj": "left/right_finger",
+     "name": "left/right_finger"
+    },
+    {
+     "mj": "right/joint1",
+     "name": "right/joint1"
+    },
+    {
+     "mj": "right/joint2",
+     "name": "right/joint2"
+    },
+    {
+     "mj": "right/joint3",
+     "name": "right/joint3"
+    },
+    {
+     "mj": "right/joint4",
+     "name": "right/joint4"
+    },
+    {
+     "mj": "right/joint5",
+     "name": "right/joint5"
+    },
+    {
+     "mj": "right/joint6",
+     "name": "right/joint6"
+    },
+    {
+     "mj": "right/left_finger",
+     "name": "right/left_finger"
+    },
+    {
+     "mj": "right/right_finger",
+     "name": "right/right_finger"
+    }
+   ],
+   "kind": "robot",
+   "links": [
+    {
+     "body": "robot",
+     "name": "robot",
+     "parent": null
+    },
+    {
+     "body": "left/arm",
+     "name": "left/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "right/arm",
+     "name": "right/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "left/link_1",
+     "name": "left/link_1",
+     "parent": "left/arm"
+    },
+    {
+     "body": "left/link_2",
+     "name": "left/link_2",
+     "parent": "left/link_1"
+    },
+    {
+     "body": "left/link_3",
+     "name": "left/link_3",
+     "parent": "left/link_2"
+    },
+    {
+     "body": "left/link_4",
+     "name": "left/link_4",
+     "parent": "left/link_3"
+    },
+    {
+     "body": "left/link_5",
+     "name": "left/link_5",
+     "parent": "left/link_4"
+    },
+    {
+     "body": "left/link_6",
+     "name": "left/link_6",
+     "parent": "left/link_5"
+    },
+    {
+     "body": "left/left_finger",
+     "name": "left/left_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/right_finger",
+     "name": "left/right_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/wrist_camera",
+     "name": "left/wrist_camera",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/left_pad",
+     "name": "left/left_pad",
+     "parent": "left/left_finger"
+    },
+    {
+     "body": "left/right_pad",
+     "name": "left/right_pad",
+     "parent": "left/right_finger"
+    },
+    {
+     "body": "right/link_1",
+     "name": "right/link_1",
+     "parent": "right/arm"
+    },
+    {
+     "body": "right/link_2",
+     "name": "right/link_2",
+     "parent": "right/link_1"
+    },
+    {
+     "body": "right/link_3",
+     "name": "right/link_3",
+     "parent": "right/link_2"
+    },
+    {
+     "body": "right/link_4",
+     "name": "right/link_4",
+     "parent": "right/link_3"
+    },
+    {
+     "body": "right/link_5",
+     "name": "right/link_5",
+     "parent": "right/link_4"
+    },
+    {
+     "body": "right/link_6",
+     "name": "right/link_6",
+     "parent": "right/link_5"
+    },
+    {
+     "body": "right/left_finger",
+     "name": "right/left_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/right_finger",
+     "name": "right/right_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/wrist_camera",
+     "name": "right/wrist_camera",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/left_pad",
+     "name": "right/left_pad",
+     "parent": "right/left_finger"
+    },
+    {
+     "body": "right/right_pad",
+     "name": "right/right_pad",
+     "parent": "right/right_finger"
+    }
+   ],
+   "root": "robot"
+  },
+  "rope": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [
+    {
+     "mj": "rope::000::root",
+     "name": "000"
+    },
+    {
+     "mj": "rope::001::root",
+     "name": "001"
+    },
+    {
+     "mj": "rope::002::root",
+     "name": "002"
+    },
+    {
+     "mj": "rope::003::root",
+     "name": "003"
+    },
+    {
+     "mj": "rope::004::root",
+     "name": "004"
+    },
+    {
+     "mj": "rope::005::root",
+     "name": "005"
+    },
+    {
+     "mj": "rope::006::root",
+     "name": "006"
+    },
+    {
+     "mj": "rope::007::root",
+     "name": "007"
+    },
+    {
+     "mj": "rope::008::root",
+     "name": "008"
+    },
+    {
+     "mj": "rope::009::root",
+     "name": "009"
+    },
+    {
+     "mj": "rope::010::root",
+     "name": "010"
+    },
+    {
+     "mj": "rope::011::root",
+     "name": "011"
+    },
+    {
+     "mj": "rope::012::root",
+     "name": "012"
+    },
+    {
+     "mj": "rope::013::root",
+     "name": "013"
+    },
+    {
+     "mj": "rope::014::root",
+     "name": "014"
+    },
+    {
+     "mj": "rope::015::root",
+     "name": "015"
+    },
+    {
+     "mj": "rope::016::root",
+     "name": "016"
+    },
+    {
+     "mj": "rope::017::root",
+     "name": "017"
+    },
+    {
+     "mj": "rope::018::root",
+     "name": "018"
+    },
+    {
+     "mj": "rope::019::root",
+     "name": "019"
+    },
+    {
+     "mj": "rope::020::root",
+     "name": "020"
+    },
+    {
+     "mj": "rope::021::root",
+     "name": "021"
+    },
+    {
+     "mj": "rope::022::root",
+     "name": "022"
+    },
+    {
+     "mj": "rope::023::root",
+     "name": "023"
+    },
+    {
+     "mj": "rope::024::root",
+     "name": "024"
+    },
+    {
+     "mj": "rope::025::root",
+     "name": "025"
+    },
+    {
+     "mj": "rope::026::root",
+     "name": "026"
+    },
+    {
+     "mj": "rope::027::root",
+     "name": "027"
+    },
+    {
+     "mj": "rope::028::root",
+     "name": "028"
+    },
+    {
+     "mj": "rope::029::root",
+     "name": "029"
+    },
+    {
+     "mj": "rope::030::root",
+     "name": "030"
+    },
+    {
+     "mj": "rope::031::root",
+     "name": "031"
+    },
+    {
+     "mj": "rope::032::root",
+     "name": "032"
+    },
+    {
+     "mj": "rope::033::root",
+     "name": "033"
+    },
+    {
+     "mj": "rope::034::root",
+     "name": "034"
+    },
+    {
+     "mj": "rope::035::root",
+     "name": "035"
+    },
+    {
+     "mj": "rope::036::root",
+     "name": "036"
+    },
+    {
+     "mj": "rope::037::root",
+     "name": "037"
+    },
+    {
+     "mj": "rope::038::root",
+     "name": "038"
+    },
+    {
+     "mj": "rope::039::root",
+     "name": "039"
+    },
+    {
+     "mj": "rope::040::root",
+     "name": "040"
+    },
+    {
+     "mj": "rope::041::root",
+     "name": "041"
+    },
+    {
+     "mj": "rope::042::root",
+     "name": "042"
+    },
+    {
+     "mj": "rope::043::root",
+     "name": "043"
+    },
+    {
+     "mj": "rope::044::root",
+     "name": "044"
+    },
+    {
+     "mj": "rope::045::root",
+     "name": "045"
+    },
+    {
+     "mj": "rope::046::root",
+     "name": "046"
+    },
+    {
+     "mj": "rope::047::root",
+     "name": "047"
+    },
+    {
+     "mj": "rope::048::root",
+     "name": "048"
+    },
+    {
+     "mj": "rope::049::root",
+     "name": "049"
+    },
+    {
+     "mj": "rope::050::root",
+     "name": "050"
+    },
+    {
+     "mj": "rope::051::root",
+     "name": "051"
+    },
+    {
+     "mj": "rope::052::root",
+     "name": "052"
+    },
+    {
+     "mj": "rope::053::root",
+     "name": "053"
+    },
+    {
+     "mj": "rope::054::root",
+     "name": "054"
+    },
+    {
+     "mj": "rope::055::root",
+     "name": "055"
+    },
+    {
+     "mj": "rope::056::root",
+     "name": "056"
+    },
+    {
+     "mj": "rope::057::root",
+     "name": "057"
+    },
+    {
+     "mj": "rope::058::root",
+     "name": "058"
+    },
+    {
+     "mj": "rope::059::root",
+     "name": "059"
+    },
+    {
+     "mj": "rope::060::root",
+     "name": "060"
+    },
+    {
+     "mj": "rope::061::root",
+     "name": "061"
+    },
+    {
+     "mj": "rope::062::root",
+     "name": "062"
+    },
+    {
+     "mj": "rope::063::root",
+     "name": "063"
+    },
+    {
+     "mj": "rope::064::root",
+     "name": "064"
+    },
+    {
+     "mj": "rope::065::root",
+     "name": "065"
+    },
+    {
+     "mj": "rope::066::root",
+     "name": "066"
+    },
+    {
+     "mj": "rope::067::root",
+     "name": "067"
+    },
+    {
+     "mj": "rope::068::root",
+     "name": "068"
+    },
+    {
+     "mj": "rope::069::root",
+     "name": "069"
+    },
+    {
+     "mj": "rope::070::root",
+     "name": "070"
+    },
+    {
+     "mj": "rope::071::root",
+     "name": "071"
+    },
+    {
+     "mj": "rope::072::root",
+     "name": "072"
+    },
+    {
+     "mj": "rope::073::root",
+     "name": "073"
+    },
+    {
+     "mj": "rope::074::root",
+     "name": "074"
+    },
+    {
+     "mj": "rope::075::root",
+     "name": "075"
+    },
+    {
+     "mj": "rope::076::root",
+     "name": "076"
+    },
+    {
+     "mj": "rope::077::root",
+     "name": "077"
+    },
+    {
+     "mj": "rope::078::root",
+     "name": "078"
+    },
+    {
+     "mj": "rope::079::root",
+     "name": "079"
+    },
+    {
+     "mj": "rope::080::root",
+     "name": "080"
+    },
+    {
+     "mj": "rope::081::root",
+     "name": "081"
+    },
+    {
+     "mj": "rope::082::root",
+     "name": "082"
+    },
+    {
+     "mj": "rope::083::root",
+     "name": "083"
+    },
+    {
+     "mj": "rope::084::root",
+     "name": "084"
+    },
+    {
+     "mj": "rope::085::root",
+     "name": "085"
+    },
+    {
+     "mj": "rope::086::root",
+     "name": "086"
+    },
+    {
+     "mj": "rope::087::root",
+     "name": "087"
+    },
+    {
+     "mj": "rope::088::root",
+     "name": "088"
+    },
+    {
+     "mj": "rope::089::root",
+     "name": "089"
+    },
+    {
+     "mj": "rope::090::root",
+     "name": "090"
+    },
+    {
+     "mj": "rope::091::root",
+     "name": "091"
+    },
+    {
+     "mj": "rope::092::root",
+     "name": "092"
+    },
+    {
+     "mj": "rope::093::root",
+     "name": "093"
+    },
+    {
+     "mj": "rope::094::root",
+     "name": "094"
+    },
+    {
+     "mj": "rope::095::root",
+     "name": "095"
+    },
+    {
+     "mj": "rope::096::root",
+     "name": "096"
+    },
+    {
+     "mj": "rope::097::root",
+     "name": "097"
+    },
+    {
+     "mj": "rope::098::root",
+     "name": "098"
+    },
+    {
+     "mj": "rope::099::root",
+     "name": "099"
+    },
+    {
+     "mj": "rope::100::root",
+     "name": "100"
+    },
+    {
+     "mj": "rope::101::root",
+     "name": "101"
+    },
+    {
+     "mj": "rope::102::root",
+     "name": "102"
+    },
+    {
+     "mj": "rope::103::root",
+     "name": "103"
+    },
+    {
+     "mj": "rope::104::root",
+     "name": "104"
+    },
+    {
+     "mj": "rope::105::root",
+     "name": "105"
+    },
+    {
+     "mj": "rope::106::root",
+     "name": "106"
+    },
+    {
+     "mj": "rope::107::root",
+     "name": "107"
+    },
+    {
+     "mj": "rope::108::root",
+     "name": "108"
+    },
+    {
+     "mj": "rope::109::root",
+     "name": "109"
+    },
+    {
+     "mj": "rope::110::root",
+     "name": "110"
+    },
+    {
+     "mj": "rope::111::root",
+     "name": "111"
+    },
+    {
+     "mj": "rope::112::root",
+     "name": "112"
+    },
+    {
+     "mj": "rope::113::root",
+     "name": "113"
+    },
+    {
+     "mj": "rope::114::root",
+     "name": "114"
+    },
+    {
+     "mj": "rope::115::root",
+     "name": "115"
+    },
+    {
+     "mj": "rope::116::root",
+     "name": "116"
+    },
+    {
+     "mj": "rope::117::root",
+     "name": "117"
+    },
+    {
+     "mj": "rope::118::root",
+     "name": "118"
+    },
+    {
+     "mj": "rope::119::root",
+     "name": "119"
+    },
+    {
+     "mj": "rope::120::root",
+     "name": "120"
+    },
+    {
+     "mj": "rope::121::root",
+     "name": "121"
+    },
+    {
+     "mj": "rope::122::root",
+     "name": "122"
+    },
+    {
+     "mj": "rope::123::root",
+     "name": "123"
+    },
+    {
+     "mj": "rope::124::root",
+     "name": "124"
+    },
+    {
+     "mj": "rope::125::root",
+     "name": "125"
+    },
+    {
+     "mj": "rope::126::root",
+     "name": "126"
+    },
+    {
+     "mj": "rope::127::root",
+     "name": "127"
+    },
+    {
+     "mj": "rope::128::root",
+     "name": "128"
+    },
+    {
+     "mj": "rope::129::root",
+     "name": "129"
+    },
+    {
+     "mj": "rope::130::root",
+     "name": "130"
+    },
+    {
+     "mj": "rope::131::root",
+     "name": "131"
+    },
+    {
+     "mj": "rope::132::root",
+     "name": "132"
+    },
+    {
+     "mj": "rope::133::root",
+     "name": "133"
+    },
+    {
+     "mj": "rope::134::root",
+     "name": "134"
+    },
+    {
+     "mj": "rope::135::root",
+     "name": "135"
+    },
+    {
+     "mj": "rope::136::root",
+     "name": "136"
+    },
+    {
+     "mj": "rope::137::root",
+     "name": "137"
+    },
+    {
+     "mj": "rope::138::root",
+     "name": "138"
+    },
+    {
+     "mj": "rope::139::root",
+     "name": "139"
+    },
+    {
+     "mj": "rope::140::root",
+     "name": "140"
+    },
+    {
+     "mj": "rope::141::root",
+     "name": "141"
+    },
+    {
+     "mj": "rope::142::root",
+     "name": "142"
+    },
+    {
+     "mj": "rope::143::root",
+     "name": "143"
+    },
+    {
+     "mj": "rope::144::root",
+     "name": "144"
+    },
+    {
+     "mj": "rope::145::root",
+     "name": "145"
+    },
+    {
+     "mj": "rope::146::root",
+     "name": "146"
+    },
+    {
+     "mj": "rope::147::root",
+     "name": "147"
+    },
+    {
+     "mj": "rope::148::root",
+     "name": "148"
+    },
+    {
+     "mj": "rope::149::root",
+     "name": "149"
+    },
+    {
+     "mj": "rope::150::root",
+     "name": "150"
+    },
+    {
+     "mj": "rope::151::root",
+     "name": "151"
+    },
+    {
+     "mj": "rope::152::root",
+     "name": "152"
+    },
+    {
+     "mj": "rope::153::root",
+     "name": "153"
+    },
+    {
+     "mj": "rope::154::root",
+     "name": "154"
+    },
+    {
+     "mj": "rope::155::root",
+     "name": "155"
+    },
+    {
+     "mj": "rope::156::root",
+     "name": "156"
+    },
+    {
+     "mj": "rope::157::root",
+     "name": "157"
+    },
+    {
+     "mj": "rope::158::root",
+     "name": "158"
+    },
+    {
+     "mj": "rope::159::root",
+     "name": "159"
+    },
+    {
+     "mj": "rope::160::root",
+     "name": "160"
+    },
+    {
+     "mj": "rope::161::root",
+     "name": "161"
+    },
+    {
+     "mj": "rope::162::root",
+     "name": "162"
+    },
+    {
+     "mj": "rope::163::root",
+     "name": "163"
+    },
+    {
+     "mj": "rope::164::root",
+     "name": "164"
+    },
+    {
+     "mj": "rope::165::root",
+     "name": "165"
+    },
+    {
+     "mj": "rope::166::root",
+     "name": "166"
+    },
+    {
+     "mj": "rope::167::root",
+     "name": "167"
+    },
+    {
+     "mj": "rope::168::root",
+     "name": "168"
+    },
+    {
+     "mj": "rope::169::root",
+     "name": "169"
+    },
+    {
+     "mj": "rope::170::root",
+     "name": "170"
+    },
+    {
+     "mj": "rope::171::root",
+     "name": "171"
+    },
+    {
+     "mj": "rope::172::root",
+     "name": "172"
+    },
+    {
+     "mj": "rope::173::root",
+     "name": "173"
+    },
+    {
+     "mj": "rope::174::root",
+     "name": "174"
+    },
+    {
+     "mj": "rope::175::root",
+     "name": "175"
+    },
+    {
+     "mj": "rope::176::root",
+     "name": "176"
+    },
+    {
+     "mj": "rope::177::root",
+     "name": "177"
+    },
+    {
+     "mj": "rope::178::root",
+     "name": "178"
+    },
+    {
+     "mj": "rope::179::root",
+     "name": "179"
+    },
+    {
+     "mj": "rope::180::root",
+     "name": "180"
+    },
+    {
+     "mj": "rope::181::root",
+     "name": "181"
+    },
+    {
+     "mj": "rope::182::root",
+     "name": "182"
+    },
+    {
+     "mj": "rope::183::root",
+     "name": "183"
+    },
+    {
+     "mj": "rope::184::root",
+     "name": "184"
+    },
+    {
+     "mj": "rope::185::root",
+     "name": "185"
+    },
+    {
+     "mj": "rope::186::root",
+     "name": "186"
+    },
+    {
+     "mj": "rope::187::root",
+     "name": "187"
+    },
+    {
+     "mj": "rope::188::root",
+     "name": "188"
+    },
+    {
+     "mj": "rope::189::root",
+     "name": "189"
+    },
+    {
+     "mj": "rope::190::root",
+     "name": "190"
+    },
+    {
+     "mj": "rope::191::root",
+     "name": "191"
+    },
+    {
+     "mj": "rope::192::root",
+     "name": "192"
+    },
+    {
+     "mj": "rope::193::root",
+     "name": "193"
+    },
+    {
+     "mj": "rope::194::root",
+     "name": "194"
+    },
+    {
+     "mj": "rope::195::root",
+     "name": "195"
+    },
+    {
+     "mj": "rope::196::root",
+     "name": "196"
+    },
+    {
+     "mj": "rope::197::root",
+     "name": "197"
+    },
+    {
+     "mj": "rope::198::root",
+     "name": "198"
+    },
+    {
+     "mj": "rope::199::root",
+     "name": "199"
+    },
+    {
+     "mj": "rope::200::root",
+     "name": "200"
+    },
+    {
+     "mj": "rope::201::root",
+     "name": "201"
+    },
+    {
+     "mj": "rope::202::root",
+     "name": "202"
+    },
+    {
+     "mj": "rope::203::root",
+     "name": "203"
+    },
+    {
+     "mj": "rope::204::root",
+     "name": "204"
+    },
+    {
+     "mj": "rope::205::root",
+     "name": "205"
+    },
+    {
+     "mj": "rope::206::root",
+     "name": "206"
+    },
+    {
+     "mj": "rope::207::root",
+     "name": "207"
+    },
+    {
+     "mj": "rope::208::root",
+     "name": "208"
+    },
+    {
+     "mj": "rope::209::root",
+     "name": "209"
+    },
+    {
+     "mj": "rope::210::root",
+     "name": "210"
+    },
+    {
+     "mj": "rope::211::root",
+     "name": "211"
+    },
+    {
+     "mj": "rope::212::root",
+     "name": "212"
+    },
+    {
+     "mj": "rope::213::root",
+     "name": "213"
+    },
+    {
+     "mj": "rope::214::root",
+     "name": "214"
+    },
+    {
+     "mj": "rope::215::root",
+     "name": "215"
+    },
+    {
+     "mj": "rope::216::root",
+     "name": "216"
+    },
+    {
+     "mj": "rope::217::root",
+     "name": "217"
+    },
+    {
+     "mj": "rope::218::root",
+     "name": "218"
+    },
+    {
+     "mj": "rope::219::root",
+     "name": "219"
+    },
+    {
+     "mj": "rope::220::root",
+     "name": "220"
+    },
+    {
+     "mj": "rope::221::root",
+     "name": "221"
+    },
+    {
+     "mj": "rope::222::root",
+     "name": "222"
+    },
+    {
+     "mj": "rope::223::root",
+     "name": "223"
+    },
+    {
+     "mj": "rope::224::root",
+     "name": "224"
+    },
+    {
+     "mj": "rope::225::root",
+     "name": "225"
+    },
+    {
+     "mj": "rope::226::root",
+     "name": "226"
+    },
+    {
+     "mj": "rope::227::root",
+     "name": "227"
+    },
+    {
+     "mj": "rope::228::root",
+     "name": "228"
+    },
+    {
+     "mj": "rope::229::root",
+     "name": "229"
+    },
+    {
+     "mj": "rope::230::root",
+     "name": "230"
+    },
+    {
+     "mj": "rope::231::root",
+     "name": "231"
+    },
+    {
+     "mj": "rope::232::root",
+     "name": "232"
+    },
+    {
+     "mj": "rope::233::root",
+     "name": "233"
+    },
+    {
+     "mj": "rope::234::root",
+     "name": "234"
+    },
+    {
+     "mj": "rope::235::root",
+     "name": "235"
+    },
+    {
+     "mj": "rope::236::root",
+     "name": "236"
+    },
+    {
+     "mj": "rope::237::root",
+     "name": "237"
+    },
+    {
+     "mj": "rope::238::root",
+     "name": "238"
+    }
+   ],
+   "kind": "rope_chain",
+   "links": [
+    {
+     "body": "rope::000",
+     "name": "000",
+     "parent": null
+    },
+    {
+     "body": "rope::001",
+     "name": "001",
+     "parent": null
+    },
+    {
+     "body": "rope::002",
+     "name": "002",
+     "parent": null
+    },
+    {
+     "body": "rope::003",
+     "name": "003",
+     "parent": null
+    },
+    {
+     "body": "rope::004",
+     "name": "004",
+     "parent": null
+    },
+    {
+     "body": "rope::005",
+     "name": "005",
+     "parent": null
+    },
+    {
+     "body": "rope::006",
+     "name": "006",
+     "parent": null
+    },
+    {
+     "body": "rope::007",
+     "name": "007",
+     "parent": null
+    },
+    {
+     "body": "rope::008",
+     "name": "008",
+     "parent": null
+    },
+    {
+     "body": "rope::009",
+     "name": "009",
+     "parent": null
+    },
+    {
+     "body": "rope::010",
+     "name": "010",
+     "parent": null
+    },
+    {
+     "body": "rope::011",
+     "name": "011",
+     "parent": null
+    },
+    {
+     "body": "rope::012",
+     "name": "012",
+     "parent": null
+    },
+    {
+     "body": "rope::013",
+     "name": "013",
+     "parent": null
+    },
+    {
+     "body": "rope::014",
+     "name": "014",
+     "parent": null
+    },
+    {
+     "body": "rope::015",
+     "name": "015",
+     "parent": null
+    },
+    {
+     "body": "rope::016",
+     "name": "016",
+     "parent": null
+    },
+    {
+     "body": "rope::017",
+     "name": "017",
+     "parent": null
+    },
+    {
+     "body": "rope::018",
+     "name": "018",
+     "parent": null
+    },
+    {
+     "body": "rope::019",
+     "name": "019",
+     "parent": null
+    },
+    {
+     "body": "rope::020",
+     "name": "020",
+     "parent": null
+    },
+    {
+     "body": "rope::021",
+     "name": "021",
+     "parent": null
+    },
+    {
+     "body": "rope::022",
+     "name": "022",
+     "parent": null
+    },
+    {
+     "body": "rope::023",
+     "name": "023",
+     "parent": null
+    },
+    {
+     "body": "rope::024",
+     "name": "024",
+     "parent": null
+    },
+    {
+     "body": "rope::025",
+     "name": "025",
+     "parent": null
+    },
+    {
+     "body": "rope::026",
+     "name": "026",
+     "parent": null
+    },
+    {
+     "body": "rope::027",
+     "name": "027",
+     "parent": null
+    },
+    {
+     "body": "rope::028",
+     "name": "028",
+     "parent": null
+    },
+    {
+     "body": "rope::029",
+     "name": "029",
+     "parent": null
+    },
+    {
+     "body": "rope::030",
+     "name": "030",
+     "parent": null
+    },
+    {
+     "body": "rope::031",
+     "name": "031",
+     "parent": null
+    },
+    {
+     "body": "rope::032",
+     "name": "032",
+     "parent": null
+    },
+    {
+     "body": "rope::033",
+     "name": "033",
+     "parent": null
+    },
+    {
+     "body": "rope::034",
+     "name": "034",
+     "parent": null
+    },
+    {
+     "body": "rope::035",
+     "name": "035",
+     "parent": null
+    },
+    {
+     "body": "rope::036",
+     "name": "036",
+     "parent": null
+    },
+    {
+     "body": "rope::037",
+     "name": "037",
+     "parent": null
+    },
+    {
+     "body": "rope::038",
+     "name": "038",
+     "parent": null
+    },
+    {
+     "body": "rope::039",
+     "name": "039",
+     "parent": null
+    },
+    {
+     "body": "rope::040",
+     "name": "040",
+     "parent": null
+    },
+    {
+     "body": "rope::041",
+     "name": "041",
+     "parent": null
+    },
+    {
+     "body": "rope::042",
+     "name": "042",
+     "parent": null
+    },
+    {
+     "body": "rope::043",
+     "name": "043",
+     "parent": null
+    },
+    {
+     "body": "rope::044",
+     "name": "044",
+     "parent": null
+    },
+    {
+     "body": "rope::045",
+     "name": "045",
+     "parent": null
+    },
+    {
+     "body": "rope::046",
+     "name": "046",
+     "parent": null
+    },
+    {
+     "body": "rope::047",
+     "name": "047",
+     "parent": null
+    },
+    {
+     "body": "rope::048",
+     "name": "048",
+     "parent": null
+    },
+    {
+     "body": "rope::049",
+     "name": "049",
+     "parent": null
+    },
+    {
+     "body": "rope::050",
+     "name": "050",
+     "parent": null
+    },
+    {
+     "body": "rope::051",
+     "name": "051",
+     "parent": null
+    },
+    {
+     "body": "rope::052",
+     "name": "052",
+     "parent": null
+    },
+    {
+     "body": "rope::053",
+     "name": "053",
+     "parent": null
+    },
+    {
+     "body": "rope::054",
+     "name": "054",
+     "parent": null
+    },
+    {
+     "body": "rope::055",
+     "name": "055",
+     "parent": null
+    },
+    {
+     "body": "rope::056",
+     "name": "056",
+     "parent": null
+    },
+    {
+     "body": "rope::057",
+     "name": "057",
+     "parent": null
+    },
+    {
+     "body": "rope::058",
+     "name": "058",
+     "parent": null
+    },
+    {
+     "body": "rope::059",
+     "name": "059",
+     "parent": null
+    },
+    {
+     "body": "rope::060",
+     "name": "060",
+     "parent": null
+    },
+    {
+     "body": "rope::061",
+     "name": "061",
+     "parent": null
+    },
+    {
+     "body": "rope::062",
+     "name": "062",
+     "parent": null
+    },
+    {
+     "body": "rope::063",
+     "name": "063",
+     "parent": null
+    },
+    {
+     "body": "rope::064",
+     "name": "064",
+     "parent": null
+    },
+    {
+     "body": "rope::065",
+     "name": "065",
+     "parent": null
+    },
+    {
+     "body": "rope::066",
+     "name": "066",
+     "parent": null
+    },
+    {
+     "body": "rope::067",
+     "name": "067",
+     "parent": null
+    },
+    {
+     "body": "rope::068",
+     "name": "068",
+     "parent": null
+    },
+    {
+     "body": "rope::069",
+     "name": "069",
+     "parent": null
+    },
+    {
+     "body": "rope::070",
+     "name": "070",
+     "parent": null
+    },
+    {
+     "body": "rope::071",
+     "name": "071",
+     "parent": null
+    },
+    {
+     "body": "rope::072",
+     "name": "072",
+     "parent": null
+    },
+    {
+     "body": "rope::073",
+     "name": "073",
+     "parent": null
+    },
+    {
+     "body": "rope::074",
+     "name": "074",
+     "parent": null
+    },
+    {
+     "body": "rope::075",
+     "name": "075",
+     "parent": null
+    },
+    {
+     "body": "rope::076",
+     "name": "076",
+     "parent": null
+    },
+    {
+     "body": "rope::077",
+     "name": "077",
+     "parent": null
+    },
+    {
+     "body": "rope::078",
+     "name": "078",
+     "parent": null
+    },
+    {
+     "body": "rope::079",
+     "name": "079",
+     "parent": null
+    },
+    {
+     "body": "rope::080",
+     "name": "080",
+     "parent": null
+    },
+    {
+     "body": "rope::081",
+     "name": "081",
+     "parent": null
+    },
+    {
+     "body": "rope::082",
+     "name": "082",
+     "parent": null
+    },
+    {
+     "body": "rope::083",
+     "name": "083",
+     "parent": null
+    },
+    {
+     "body": "rope::084",
+     "name": "084",
+     "parent": null
+    },
+    {
+     "body": "rope::085",
+     "name": "085",
+     "parent": null
+    },
+    {
+     "body": "rope::086",
+     "name": "086",
+     "parent": null
+    },
+    {
+     "body": "rope::087",
+     "name": "087",
+     "parent": null
+    },
+    {
+     "body": "rope::088",
+     "name": "088",
+     "parent": null
+    },
+    {
+     "body": "rope::089",
+     "name": "089",
+     "parent": null
+    },
+    {
+     "body": "rope::090",
+     "name": "090",
+     "parent": null
+    },
+    {
+     "body": "rope::091",
+     "name": "091",
+     "parent": null
+    },
+    {
+     "body": "rope::092",
+     "name": "092",
+     "parent": null
+    },
+    {
+     "body": "rope::093",
+     "name": "093",
+     "parent": null
+    },
+    {
+     "body": "rope::094",
+     "name": "094",
+     "parent": null
+    },
+    {
+     "body": "rope::095",
+     "name": "095",
+     "parent": null
+    },
+    {
+     "body": "rope::096",
+     "name": "096",
+     "parent": null
+    },
+    {
+     "body": "rope::097",
+     "name": "097",
+     "parent": null
+    },
+    {
+     "body": "rope::098",
+     "name": "098",
+     "parent": null
+    },
+    {
+     "body": "rope::099",
+     "name": "099",
+     "parent": null
+    },
+    {
+     "body": "rope::100",
+     "name": "100",
+     "parent": null
+    },
+    {
+     "body": "rope::101",
+     "name": "101",
+     "parent": null
+    },
+    {
+     "body": "rope::102",
+     "name": "102",
+     "parent": null
+    },
+    {
+     "body": "rope::103",
+     "name": "103",
+     "parent": null
+    },
+    {
+     "body": "rope::104",
+     "name": "104",
+     "parent": null
+    },
+    {
+     "body": "rope::105",
+     "name": "105",
+     "parent": null
+    },
+    {
+     "body": "rope::106",
+     "name": "106",
+     "parent": null
+    },
+    {
+     "body": "rope::107",
+     "name": "107",
+     "parent": null
+    },
+    {
+     "body": "rope::108",
+     "name": "108",
+     "parent": null
+    },
+    {
+     "body": "rope::109",
+     "name": "109",
+     "parent": null
+    },
+    {
+     "body": "rope::110",
+     "name": "110",
+     "parent": null
+    },
+    {
+     "body": "rope::111",
+     "name": "111",
+     "parent": null
+    },
+    {
+     "body": "rope::112",
+     "name": "112",
+     "parent": null
+    },
+    {
+     "body": "rope::113",
+     "name": "113",
+     "parent": null
+    },
+    {
+     "body": "rope::114",
+     "name": "114",
+     "parent": null
+    },
+    {
+     "body": "rope::115",
+     "name": "115",
+     "parent": null
+    },
+    {
+     "body": "rope::116",
+     "name": "116",
+     "parent": null
+    },
+    {
+     "body": "rope::117",
+     "name": "117",
+     "parent": null
+    },
+    {
+     "body": "rope::118",
+     "name": "118",
+     "parent": null
+    },
+    {
+     "body": "rope::119",
+     "name": "119",
+     "parent": null
+    },
+    {
+     "body": "rope::120",
+     "name": "120",
+     "parent": null
+    },
+    {
+     "body": "rope::121",
+     "name": "121",
+     "parent": null
+    },
+    {
+     "body": "rope::122",
+     "name": "122",
+     "parent": null
+    },
+    {
+     "body": "rope::123",
+     "name": "123",
+     "parent": null
+    },
+    {
+     "body": "rope::124",
+     "name": "124",
+     "parent": null
+    },
+    {
+     "body": "rope::125",
+     "name": "125",
+     "parent": null
+    },
+    {
+     "body": "rope::126",
+     "name": "126",
+     "parent": null
+    },
+    {
+     "body": "rope::127",
+     "name": "127",
+     "parent": null
+    },
+    {
+     "body": "rope::128",
+     "name": "128",
+     "parent": null
+    },
+    {
+     "body": "rope::129",
+     "name": "129",
+     "parent": null
+    },
+    {
+     "body": "rope::130",
+     "name": "130",
+     "parent": null
+    },
+    {
+     "body": "rope::131",
+     "name": "131",
+     "parent": null
+    },
+    {
+     "body": "rope::132",
+     "name": "132",
+     "parent": null
+    },
+    {
+     "body": "rope::133",
+     "name": "133",
+     "parent": null
+    },
+    {
+     "body": "rope::134",
+     "name": "134",
+     "parent": null
+    },
+    {
+     "body": "rope::135",
+     "name": "135",
+     "parent": null
+    },
+    {
+     "body": "rope::136",
+     "name": "136",
+     "parent": null
+    },
+    {
+     "body": "rope::137",
+     "name": "137",
+     "parent": null
+    },
+    {
+     "body": "rope::138",
+     "name": "138",
+     "parent": null
+    },
+    {
+     "body": "rope::139",
+     "name": "139",
+     "parent": null
+    },
+    {
+     "body": "rope::140",
+     "name": "140",
+     "parent": null
+    },
+    {
+     "body": "rope::141",
+     "name": "141",
+     "parent": null
+    },
+    {
+     "body": "rope::142",
+     "name": "142",
+     "parent": null
+    },
+    {
+     "body": "rope::143",
+     "name": "143",
+     "parent": null
+    },
+    {
+     "body": "rope::144",
+     "name": "144",
+     "parent": null
+    },
+    {
+     "body": "rope::145",
+     "name": "145",
+     "parent": null
+    },
+    {
+     "body": "rope::146",
+     "name": "146",
+     "parent": null
+    },
+    {
+     "body": "rope::147",
+     "name": "147",
+     "parent": null
+    },
+    {
+     "body": "rope::148",
+     "name": "148",
+     "parent": null
+    },
+    {
+     "body": "rope::149",
+     "name": "149",
+     "parent": null
+    },
+    {
+     "body": "rope::150",
+     "name": "150",
+     "parent": null
+    },
+    {
+     "body": "rope::151",
+     "name": "151",
+     "parent": null
+    },
+    {
+     "body": "rope::152",
+     "name": "152",
+     "parent": null
+    },
+    {
+     "body": "rope::153",
+     "name": "153",
+     "parent": null
+    },
+    {
+     "body": "rope::154",
+     "name": "154",
+     "parent": null
+    },
+    {
+     "body": "rope::155",
+     "name": "155",
+     "parent": null
+    },
+    {
+     "body": "rope::156",
+     "name": "156",
+     "parent": null
+    },
+    {
+     "body": "rope::157",
+     "name": "157",
+     "parent": null
+    },
+    {
+     "body": "rope::158",
+     "name": "158",
+     "parent": null
+    },
+    {
+     "body": "rope::159",
+     "name": "159",
+     "parent": null
+    },
+    {
+     "body": "rope::160",
+     "name": "160",
+     "parent": null
+    },
+    {
+     "body": "rope::161",
+     "name": "161",
+     "parent": null
+    },
+    {
+     "body": "rope::162",
+     "name": "162",
+     "parent": null
+    },
+    {
+     "body": "rope::163",
+     "name": "163",
+     "parent": null
+    },
+    {
+     "body": "rope::164",
+     "name": "164",
+     "parent": null
+    },
+    {
+     "body": "rope::165",
+     "name": "165",
+     "parent": null
+    },
+    {
+     "body": "rope::166",
+     "name": "166",
+     "parent": null
+    },
+    {
+     "body": "rope::167",
+     "name": "167",
+     "parent": null
+    },
+    {
+     "body": "rope::168",
+     "name": "168",
+     "parent": null
+    },
+    {
+     "body": "rope::169",
+     "name": "169",
+     "parent": null
+    },
+    {
+     "body": "rope::170",
+     "name": "170",
+     "parent": null
+    },
+    {
+     "body": "rope::171",
+     "name": "171",
+     "parent": null
+    },
+    {
+     "body": "rope::172",
+     "name": "172",
+     "parent": null
+    },
+    {
+     "body": "rope::173",
+     "name": "173",
+     "parent": null
+    },
+    {
+     "body": "rope::174",
+     "name": "174",
+     "parent": null
+    },
+    {
+     "body": "rope::175",
+     "name": "175",
+     "parent": null
+    },
+    {
+     "body": "rope::176",
+     "name": "176",
+     "parent": null
+    },
+    {
+     "body": "rope::177",
+     "name": "177",
+     "parent": null
+    },
+    {
+     "body": "rope::178",
+     "name": "178",
+     "parent": null
+    },
+    {
+     "body": "rope::179",
+     "name": "179",
+     "parent": null
+    },
+    {
+     "body": "rope::180",
+     "name": "180",
+     "parent": null
+    },
+    {
+     "body": "rope::181",
+     "name": "181",
+     "parent": null
+    },
+    {
+     "body": "rope::182",
+     "name": "182",
+     "parent": null
+    },
+    {
+     "body": "rope::183",
+     "name": "183",
+     "parent": null
+    },
+    {
+     "body": "rope::184",
+     "name": "184",
+     "parent": null
+    },
+    {
+     "body": "rope::185",
+     "name": "185",
+     "parent": null
+    },
+    {
+     "body": "rope::186",
+     "name": "186",
+     "parent": null
+    },
+    {
+     "body": "rope::187",
+     "name": "187",
+     "parent": null
+    },
+    {
+     "body": "rope::188",
+     "name": "188",
+     "parent": null
+    },
+    {
+     "body": "rope::189",
+     "name": "189",
+     "parent": null
+    },
+    {
+     "body": "rope::190",
+     "name": "190",
+     "parent": null
+    },
+    {
+     "body": "rope::191",
+     "name": "191",
+     "parent": null
+    },
+    {
+     "body": "rope::192",
+     "name": "192",
+     "parent": null
+    },
+    {
+     "body": "rope::193",
+     "name": "193",
+     "parent": null
+    },
+    {
+     "body": "rope::194",
+     "name": "194",
+     "parent": null
+    },
+    {
+     "body": "rope::195",
+     "name": "195",
+     "parent": null
+    },
+    {
+     "body": "rope::196",
+     "name": "196",
+     "parent": null
+    },
+    {
+     "body": "rope::197",
+     "name": "197",
+     "parent": null
+    },
+    {
+     "body": "rope::198",
+     "name": "198",
+     "parent": null
+    },
+    {
+     "body": "rope::199",
+     "name": "199",
+     "parent": null
+    },
+    {
+     "body": "rope::200",
+     "name": "200",
+     "parent": null
+    },
+    {
+     "body": "rope::201",
+     "name": "201",
+     "parent": null
+    },
+    {
+     "body": "rope::202",
+     "name": "202",
+     "parent": null
+    },
+    {
+     "body": "rope::203",
+     "name": "203",
+     "parent": null
+    },
+    {
+     "body": "rope::204",
+     "name": "204",
+     "parent": null
+    },
+    {
+     "body": "rope::205",
+     "name": "205",
+     "parent": null
+    },
+    {
+     "body": "rope::206",
+     "name": "206",
+     "parent": null
+    },
+    {
+     "body": "rope::207",
+     "name": "207",
+     "parent": null
+    },
+    {
+     "body": "rope::208",
+     "name": "208",
+     "parent": null
+    },
+    {
+     "body": "rope::209",
+     "name": "209",
+     "parent": null
+    },
+    {
+     "body": "rope::210",
+     "name": "210",
+     "parent": null
+    },
+    {
+     "body": "rope::211",
+     "name": "211",
+     "parent": null
+    },
+    {
+     "body": "rope::212",
+     "name": "212",
+     "parent": null
+    },
+    {
+     "body": "rope::213",
+     "name": "213",
+     "parent": null
+    },
+    {
+     "body": "rope::214",
+     "name": "214",
+     "parent": null
+    },
+    {
+     "body": "rope::215",
+     "name": "215",
+     "parent": null
+    },
+    {
+     "body": "rope::216",
+     "name": "216",
+     "parent": null
+    },
+    {
+     "body": "rope::217",
+     "name": "217",
+     "parent": null
+    },
+    {
+     "body": "rope::218",
+     "name": "218",
+     "parent": null
+    },
+    {
+     "body": "rope::219",
+     "name": "219",
+     "parent": null
+    },
+    {
+     "body": "rope::220",
+     "name": "220",
+     "parent": null
+    },
+    {
+     "body": "rope::221",
+     "name": "221",
+     "parent": null
+    },
+    {
+     "body": "rope::222",
+     "name": "222",
+     "parent": null
+    },
+    {
+     "body": "rope::223",
+     "name": "223",
+     "parent": null
+    },
+    {
+     "body": "rope::224",
+     "name": "224",
+     "parent": null
+    },
+    {
+     "body": "rope::225",
+     "name": "225",
+     "parent": null
+    },
+    {
+     "body": "rope::226",
+     "name": "226",
+     "parent": null
+    },
+    {
+     "body": "rope::227",
+     "name": "227",
+     "parent": null
+    },
+    {
+     "body": "rope::228",
+     "name": "228",
+     "parent": null
+    },
+    {
+     "body": "rope::229",
+     "name": "229",
+     "parent": null
+    },
+    {
+     "body": "rope::230",
+     "name": "230",
+     "parent": null
+    },
+    {
+     "body": "rope::231",
+     "name": "231",
+     "parent": null
+    },
+    {
+     "body": "rope::232",
+     "name": "232",
+     "parent": null
+    },
+    {
+     "body": "rope::233",
+     "name": "233",
+     "parent": null
+    },
+    {
+     "body": "rope::234",
+     "name": "234",
+     "parent": null
+    },
+    {
+     "body": "rope::235",
+     "name": "235",
+     "parent": null
+    },
+    {
+     "body": "rope::236",
+     "name": "236",
+     "parent": null
+    },
+    {
+     "body": "rope::237",
+     "name": "237",
+     "parent": null
+    },
+    {
+     "body": "rope::238",
+     "name": "238",
+     "parent": null
+    }
+   ],
+   "root": "rope::000",
+   "rope": {
+    "E": 50000.0,
+    "bend_stop_radius_m": 0.0020232179058844273,
+    "birth_chord_error_m": 7.962578019438665e-05,
+    "declared_position_m": [
+     0.0,
+     0.0,
+     0.9196429
+    ],
+    "dt_s": 0.000625,
+    "file": "rope_rope.npz",
+    "format": "robotangle-mujoco-rope/1",
+    "friction": 0.3,
+    "inertia_raised": {
+     "axis": 239,
+     "perpendicular": 239
+    },
+    "link_m": 0.004492477534616602,
+    "links": 239,
+    "nu": 0.3,
+    "radius_m": 0.004,
+    "rest": "straight",
+    "rho": 650.0,
+    "settings": {
+     "bend_stop_rad": 0.9,
+     "contact_margin_m": 0.0002,
+     "damping_rule": 0.15,
+     "exclude_links": 3,
+     "inertia_rule": 24.0,
+     "joint": {
+      "solimp": [
+       0.9999,
+       0.9999,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "solref": [
+       0.00125,
+       1.0
+      ]
+     },
+     "link_m": 0.0045,
+     "rest": null,
+     "robot_contact": "full",
+     "speed_clamp": {
+      "rate": 0.5,
+      "v_m_s": 2.0,
+      "w_rad_s": 150.0
+     },
+     "tension_guard": {
+      "decay": 0.99,
+      "t_on": 30.0,
+      "t_ref": 30.0
+     }
+    },
+    "volume_sha256": "445f24d55d4a78fd00a3571fff9540de0cbb69a1d1270c1538dee252059b8013"
+   }
+  },
+  "table": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "table",
+     "name": "table",
+     "parent": null
+    }
+   ],
+   "root": "table"
+  }
+ },
+ "files": {
+  "rope_rope.npz": "00ea3a0b979fe2d8d0742e56e07e35edff02eb79509e42f6600af3529df9ecb0",
+  "scene.xml": "7a3de86e0f9ff19cc6ca2855853b50d079c32de7ee1d19ea1af0be90aa7d0b04"
+ },
+ "format": "robotangle-mujoco-scene/1",
+ "hulls": [],
+ "mujoco_version": "3.14.0",
+ "profile": {
+  "coacd": null,
+  "collision": {
+   "ccd_iterations": 500,
+   "ccd_tolerance": 1e-10
+  },
+  "contact": {
+   "condim": 3,
+   "friction": 0.3,
+   "margin": 0.0,
+   "rolling_friction": 0.0001,
+   "solimp": [
+    0.9,
+    0.99,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    2.0
+   ],
+   "table_friction": 0.3,
+   "torsional_friction": 0.005
+  },
+  "memory": "512M",
+  "name": "knot_chain_v7",
+  "robot": {
+   "armature": 0.1,
+   "coupling": {
+    "solimp": [
+     0.9,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.00125,
+     2.0
+    ]
+   },
+   "maxhullvert": 64,
+   "self_contact": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "rope": {
+   "contact_margin_m": 0.0002,
+   "damping_rule": 0.15,
+   "exclude_links": 3,
+   "inertia_rule": 24.0,
+   "joint": {
+    "solimp": [
+     0.9999,
+     0.9999,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.00125,
+     1.0
+    ]
+   },
+   "link_m": 0.0045,
+   "robot_contact": "full",
+   "speed_clamp": {
+    "rate": 0.5,
+    "v_m_s": 2.0,
+    "w_rad_s": 150.0
+   },
+   "tension_guard": {
+    "decay": 0.99,
+    "t_on": 30.0,
+    "t_ref": 30.0
+   }
+  },
+  "solver": {
+   "cone": "elliptic",
+   "impratio": 10.0,
+   "integrator": "implicitfast",
+   "iterations": 100,
+   "ls_iterations": 50,
+   "solver": "Newton",
+   "tolerance": 1e-08
+  },
+  "static_contact": {
+   "soft": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "weld": {
+   "solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    1.0
+   ]
+  }
+ },
+ "robot": {
+  "actuators": [
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "left/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "left",
+    "joint": "left/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "left/drive/left_finger"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "right/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "right",
+    "joint": "right/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "right/drive/left_finger"
+   }
+  ],
+  "mount_body": "robot",
+  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_xml": "yam_bimanual.xml"
+ },
+ "welds": [],
+ "xml": "scene.xml"
+}
