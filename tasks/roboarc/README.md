@@ -181,7 +181,7 @@ The verdict comes from the simulated state only. Each task's README states its c
 | `lock_picking` | 5 | Franka + Robotiq 2F-85; two I2RT YAM in 01 | pass the key through every rotor plate and the END plate |
 | `orbits` | 1 | ALOHA 2 | free the cord and handle into the goal square |
 | `rope_threading` | 8 | ALOHA 2 | thread the rope through the holes in order and direction |
-| `slotted_post_ring` | 5 | ALOHA 2; two I2RT YAM in 01 | free the metal ring into the goal square |
+| `slotted_post_ring` | 5 | ALOHA 2; two I2RT YAM in 01, 02 | free the metal ring into the goal square |
 
 - Names: `roboarc-<family>-<NN>-i01-<mode>`, the family with dashes; `<NN>` is the base's number in its family, never
   reused (a removed base leaves a gap); `i01` is the MuJoCo instance.

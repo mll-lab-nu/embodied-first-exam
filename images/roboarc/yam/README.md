@@ -71,7 +71,7 @@ All on the station, each with a frozen instance in `instances/`:
 | `horseshoe_ring` | 02 |
 | `knot_untying` | 01, 02, 03 |
 | `lock_picking` | 01 |
-| `slotted_post_ring` | 01 |
+| `slotted_post_ring` | 01, 02 |
 
 ## Build and check (from the repository root)
 
