@@ -361,7 +361,8 @@ def port_instruction(path: Path, r: Robot, mode: str, report: list[str]) -> None
     for k in rw.unmatched():
         report.append(f"{path}: rule `{k}` matched nothing: that sentence of the source text is not as expected, rewrite it by hand")
     for a in (r.assist.get("targets") or []):
-        if f"radius {float(a['radius_m']) * 1000:.1f} mm" not in " ".join(new.split()):
+        flat_new = " ".join(new.split())       # the texts write 25 mm or 89.3 mm
+        if not any(f"radius {r} mm" in flat_new for r in (f"{float(a['radius_m']) * 1000:.1f}", num(round(float(a['radius_m']) * 1000, 1)))):
             report.append(f"{path}: grasp region of {a['entity']}: the text does not state radius {float(a['radius_m']) * 1000:.1f} mm (check Grasping)")
     path.write_text(new)
 
