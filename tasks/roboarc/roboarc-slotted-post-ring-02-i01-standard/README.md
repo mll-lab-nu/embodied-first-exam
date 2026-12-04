@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-slotted-post-ring-02-i01-standard` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | standard |
 | Instance | `slotted_post_ring`, seed 0 |
 | Time limit | 3 h |
@@ -66,6 +66,15 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `sim`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the post. The post is in front of the arms and the goal square is beside the
+  post. In the reference the left arm takes the ring from above and holds it at the post while the right arm picks up
+  the bead at the end of the cord loop and drops it inside the ring next to the post. The right arm then goes back to
+  its home pose, and the left arm lifts the ring up the post with the ring tilted, carries it over the top of the post
+  and holds it inside the goal square.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
