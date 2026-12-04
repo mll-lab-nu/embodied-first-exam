@@ -141,6 +141,11 @@
      "parent": null
     },
     {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
      "body": "left/arm",
      "name": "left/arm",
      "parent": "robot"
@@ -279,7 +284,7 @@
   }
  },
  "files": {
-  "scene.xml": "267f35707a747498901aec5eaee466b8dfdbc406eb2539f3525637a703625e55"
+  "scene.xml": "ecca322900e9c1c71fb331c5210c7df57f9944270626edbff4132491ee0a6859"
  },
  "format": "robotangle-mujoco-scene/1",
  "hulls": [],
@@ -480,7 +485,7 @@
    }
   ],
   "mount_body": "robot",
-  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
   "source_xml": "yam_bimanual.xml"
  },
  "welds": [
