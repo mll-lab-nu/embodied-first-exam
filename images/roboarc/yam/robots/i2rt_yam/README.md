@@ -14,16 +14,22 @@ Source: MuJoCo Menagerie, `i2rt_yam/` at commit 526cc497b73413ecd990200b926be935
 
 ## How `yam_bimanual.xml` is derived
 
-`python make_bimanual.py --check` (needs `numpy`; `--check` also needs `mujoco`), run in this directory:
+`python make_bimanual.py --check` (needs `numpy` and `pyyaml`; `--check` also needs `mujoco`), run in this directory:
 
 1. Every `<frame>` of the upstream file is dissolved: its pose is composed in float64 into the `pos` / `quat` of the
    geoms and bodies it wraps (TopoGym's scene builder walks only direct child `<body>` elements).
 2. The arm is written twice, element names prefixed `left/` and `right/` (bodies, joints, named geoms, sites, the wrist
    camera, contact excludes, the finger joint equality). Default classes, materials and meshes are shared.
-3. Mount frame: origin midway between the two bases on the surface the base housings stand on. Left base at
-   (0, +0.305, 0.010), right base at (0, -0.305, 0.010), yaw 0. The 10 mm lift: the Menagerie base origin is 10 mm above
-   the underside of the base housing. At q = (0, 1.047, 1.047, 0, 0, 0) each hand is 0.242 m in front of (+x) and
-   0.393 m above its base origin.
+3. Station frame (the frame of the file): origin midway between the two bases, z = 0 on the plane of the YAMLab
+   station's table top, x forward over the table. Left base at (0, +0.305, 0.0083), right base at (0, -0.305, 0.0083),
+   yaw 0: YAMLab's base poses (base frames at z 0.76, table top at z 0.7517). The Menagerie base origin is 10 mm above
+   the underside of the base housing, so the housings stand 1.7 mm below the table-top plane, on the station's cabinet.
+   At q = (0, 1.047, 1.047, 0, 0, 0) each hand is 0.242 m in front of (+x) and 0.393 m above its base origin.
+   The numbers are read from the simulator overlay (`../../topogym/config/profiles/env_configs/world_tabletop_yam_v1.yaml`,
+   `station`), so the generator also needs `pyyaml`.
+   A body `station` carries the station's visual boxes (table, cabinet under the bases, camera gate; no collision, no
+   mass). The simulator builds the same boxes as its static body `table`; the image build checks the two against each
+   other (`topogym/robot/yam/station.py` `check_asset`).
 4. Each finger's two `pad_edge` boxes (the bevelled ends of its gripping face, coplanar with the pad box) are moved
    from the finger body into its pad body, pose unchanged, with `mass="0"` so the pad body keeps its mass. Reason:
    TopoGym's assisted grasp asks for a contact of BOTH pad bodies with the same part, and a thin part pinched slightly
