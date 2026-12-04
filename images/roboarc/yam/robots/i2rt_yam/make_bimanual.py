@@ -10,10 +10,16 @@ What changes relative to the upstream single arm (nothing else does):
     direct child <body> elements);
   * two copies of the arm, element names prefixed "left/" and "right/" (bodies, joints, named geoms, sites, cameras,
     contact excludes, the finger joint equality). Default classes, materials and meshes are shared;
-  * the two bases stand at y = +BASE_Y (left) and y = -BASE_Y (right), yaw BASE_YAW_DEG, so that at the home-like pose
-    q = (0, 1.047, 1.047, 0, 0, 0) each hand is at +x of its own base. The Menagerie base origin is BASE_Z above the
-    underside of the base housing (its visual mesh reaches z = -0.010), so the bases are lifted by BASE_Z: the mount
-    plane z = 0 of this file is the surface the housings stand on;
+  * the two bases stand as on the YAMLab station (STATION below, read from the simulator overlay's
+    config/profiles/env_configs/world_tabletop_yam_v1.yaml `station`): y = +BASE_Y (left) and y = -BASE_Y (right), yaw
+    BASE_YAW_DEG, so that at the home-like pose q = (0, 1.047, 1.047, 0, 0, 0) each hand is at +x of its own base. The
+    frame of this file is the station frame: origin midway between the bases, z = 0 the plane of the station's table
+    top. The base frames are BASE_Z above that plane (YAMLab: base frame z 0.76, table top z 0.7517). The Menagerie base
+    origin is HOUSING_Z above the underside of the base housing (its visual mesh reaches z = -0.010), so the housings
+    stand on the station's cabinet, whose top is 1.7 mm below the table top;
+  * a body "station" with the station's visual boxes (no collision, no mass): the table, the cabinet under the bases
+    and the camera gate, the same boxes the MuJoCo scene builds as the static body "table" (topogym/robot/yam/station.py
+    boxes). They are drawn with the robot because the renderer places the robot at the mount, turn included;
   * no <actuator>, <keyframe>, <option>, <visual>: TopoGym's scene builder makes one PD actuator per controlled joint
     from the robot description and sets the solver options itself.
 Numbers are written with 17 significant digits; the output is a pure function of the input file (same bytes every run).
@@ -30,9 +36,39 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "yam_linear_4310.xml"
 TARGET = HERE / "yam_bimanual.xml"
-BASE_Y = 0.305          # half the distance between the two base centres (m); YAMLab station spacing 0.61 m
-BASE_Z = 0.010          # Menagerie base origin above the underside of the base housing (m)
+STATION_YAML = HERE.parents[1] / "topogym/config/profiles/env_configs/world_tabletop_yam_v1.yaml"
+HOUSING_Z = 0.010       # Menagerie base origin above the underside of the base housing (m)
 BASE_YAW_DEG = 0.0      # the Menagerie arm already reaches along +x of its base frame (checked by --check)
+# The floor below the task's table surface in RoboARC's scene (config/profiles/env_configs/world_tabletop_v1.yaml
+# frames.table_surface.origin z): the station's table and cabinet are drawn solid down to it.
+FLOOR_BELOW_TABLE_TOP = 0.9196429
+
+
+def station():
+    """The YAMLab station in the station frame, from the overlay's scene configuration: (BASE_Y, BASE_Z, boxes), boxes =
+    [(name, centre, size, rgb)] of table, cabinet and gate, the arithmetic of topogym/robot/yam/station.py boxes()."""
+    import yaml
+    facts = yaml.safe_load(STATION_YAML.read_text())["station"]
+    left, right = (np.array(facts["arms"][s], dtype=float) for s in ("left", "right"))
+    assert left[0] == right[0] and left[2] == right[2] and left[1] == -right[1], "bases are not mirror images"
+    t, c, g = facts["table"], facts["cabinet"], facts["gate"]
+    o = np.array([left[0], 0.0, float(t["top_z"])])
+    floor = float(t["top_z"]) - FLOOR_BELOW_TABLE_TOP
+
+    def box(name, x, y, z, rgb):
+        lo, hi = np.array([x[0], y[0], z[0]], dtype=float), np.array([x[1], y[1], z[1]], dtype=float)
+        return name, 0.5 * (lo + hi) - o, hi - lo, [float(v) for v in rgb]
+
+    lo, hi = (float(v) for v in g["post_y"])
+    boxes = [box("table", t["x"], t["y"], (floor, t["top_z"]), t["color"]),
+             box("table_cabinet", c["x"], c["y"], (floor, c["top_z"]), c["color"]),
+             box("table_gate_left", g["x"], (lo, hi), g["post_z"], g["color"]),
+             box("table_gate_right", g["x"], (-hi, -lo), g["post_z"], g["color"]),
+             box("table_gate_bar", g["x"], g["bar_y"], g["bar_z"], g["color"])]
+    return float(left[1]), float(left[2] - o[2]), boxes, float(c["top_z"]) - o[2]
+
+
+BASE_Y, BASE_Z, STATION_BOXES, CABINET_TOP_Z = station()
 SIDES = (("left", +BASE_Y), ("right", -BASE_Y))
 NAMED = ("body", "joint", "geom", "site", "camera")
 
@@ -145,6 +181,10 @@ def build(move_pad_edges: bool = True) -> str:
         mesh.set("name", Path(mesh.get("file")).stem)     # MuJoCo's own default name, written out
     root.append(asset)
     world = ET.SubElement(root, "worldbody")
+    seen = ET.SubElement(world, "body", name="station")
+    for name, centre, size, rgb in STATION_BOXES:
+        ET.SubElement(seen, "geom", name=f"station/{name}", type="box", pos=fmt(centre), size=fmt(size / 2),
+                      rgba=fmt([*rgb, 1.0]), contype="0", conaffinity="0", density="0", group="2")
     contact = ET.SubElement(root, "contact")
     equality = ET.SubElement(root, "equality")
     yaw = np.deg2rad(BASE_YAW_DEG)
@@ -167,7 +207,11 @@ def check(text: str) -> None:
                                               **{f"assets/linear_4310/{p.name}": p.read_bytes()
                                                  for p in (HERE / "assets/linear_4310").glob("*.stl")}})
     da, db = mujoco.MjData(a), mujoco.MjData(b)
-    assert b.nq == 2 * a.nq and b.nbody == 2 * (a.nbody - 1) + 1 and b.ngeom == 2 * a.ngeom, (b.nq, b.nbody, b.ngeom)
+    ns = len(STATION_BOXES)      # the station body and its visual boxes
+    assert b.nq == 2 * a.nq and b.nbody == 2 * (a.nbody - 1) + 2 and b.ngeom == 2 * a.ngeom + ns, (b.nq, b.nbody, b.ngeom)
+    sb = mujoco.mj_name2id(b, mujoco.mjtObj.mjOBJ_BODY, "station")
+    assert all(b.geom_bodyid[g] == sb and b.geom_contype[g] == 0 and b.geom_conaffinity[g] == 0 for g in range(ns))
+    assert b.body_mass[sb] == 0 and b.body_weldid[sb] == 0
     rng = np.random.default_rng(0)
     worst = dict(body_pos=0., body_rot=0., geom_pos=0., geom_rot=0., site_pos=0.)
     obj = mujoco.mjtObj
@@ -205,8 +249,8 @@ def check(text: str) -> None:
             if trial == 0:
                 g0 = gb[0]; mid = b.geom_dataid[g0]; v = b.mesh_vert[b.mesh_vertadr[mid]:b.mesh_vertadr[mid] + b.mesh_vertnum[mid]]
                 low = (v @ db.geom_xmat[g0].reshape(3, 3).T + db.geom_xpos[g0])[:, 2].min()
-                print(f"{side}: underside of the base housing at z = {low:.6f} (mount plane 0)")
-                assert abs(low) < 1e-4
+                print(f"{side}: underside of the base housing at z = {low:.6f} (table top 0, cabinet top {CABINET_TOP_Z:.6f})")
+                assert abs(low - CABINET_TOP_Z) < 1e-4 and abs(BASE_Z - HOUSING_Z - CABINET_TOP_Z) < 1e-9
                 hand = db.xpos[mujoco.mj_name2id(b, obj.mjOBJ_BODY, f"{side}/link_6")] - off
                 print(f"{side}: link_6 relative to its base at q=(0,1.047,1.047,0,0,0): {np.round(hand, 5).tolist()}")
                 assert hand[0] > 0.1 and abs(hand[1]) < 0.02, "the hand is not at +x of its base"
