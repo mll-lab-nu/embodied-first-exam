@@ -1,0 +1,554 @@
+{
+ "task": "horseshoe_ring",
+ "topogym_task": "horseshoe_ring",
+ "variation_id": "horseshoe_ring_easier",
+ "seed": 0,
+ "eval_index": null,
+ "text": "Separate and place the entire removable ring inside the green dashed goal region. Keep the horseshoes and chains on the puzzle/system side.\n\n## Success requirements\n\n- Put every part of the entire removable ring inside the fixed goal volume, leaving at least 1 mm inside its horizontal border. The centre alone is insufficient; no tip, spike, ring segment or cord segment may remain outside.\n- Keep the target above the tabletop (contact tolerance 1 mm below the surface) and within the goal volume's height. It need not touch the table. The goal volume extends 236.642 mm above the tabletop.\n- Keep the horseshoes and chains, and every other remaining puzzle component, entirely on the system side of the fixed separator. Moving the whole puzzle into the goal is not completion.\n- Keep each target rigid part's linear speed at most 1 mm/s and angular speed at most 0.02 rad/s. Holding the target with the gripper is allowed; release is not required.\n- Keep every permanent chain/eye interlock intact; free only the removable target ring.\n- Keep all final conditions satisfied together for at least 0.5 s of simulation time. If any final condition stops holding, the confirmation interval starts again. A brief qualifying pose is not enough; let the simulation advance through the full interval.\n\n## Task failure conditions\n\n- Losing any permanent chain/eye connection ends the episode in failure.\n- A task piece falling more than 100 mm below the tabletop ends the episode in failure. Contact penetration never ends the episode by itself: a success with a task contact deeper than 3 mm, or deeper than 2 mm for at least 0.25 s, is held for review instead of credited automatically (a finger contact with a held movable piece: 4 mm, or 2 mm for 0.25 s; holding requires both fingers of the same hand to contact the same piece, or an active assisted grasp by that hand). A task contact deeper than 10 mm ends the episode as a simulator breakdown.",
+ "simulator": {
+  "task_id": "horseshoe_ring",
+  "robot_id": "yam",
+  "variation_id": "horseshoe_ring_easier",
+  "task_parameters": {},
+  "compute_backend": "cpu",
+  "precision": "64",
+  "physics_dt_s": 0.0025,
+  "solver_substeps": 4,
+  "terminal_contract_version": 1,
+  "control_decimation": 10,
+  "max_physics_steps": null,
+  "history_storage": "segment",
+  "reset_physics_steps": 0,
+  "rigid_options": {},
+  "ipc_options": {},
+  "ipc_settled_state": null,
+  "enable_rgb": true,
+  "enable_depth": true,
+  "observation_mode": "JOINT",
+  "control_mode": "JOINT_ABS",
+  "enable_privileged": true,
+  "seed": 0,
+  "render_backend": "nyx",
+  "asset_root": null,
+  "work_dir": null,
+  "grasp_assist": {
+   "model": "contact_weld_v1",
+   "targets": [
+    {
+     "entity": "horseshoe_left",
+     "link": "horseshoe_left",
+     "center_m": [
+      0.012781859274390302,
+      -2.7755575615628914e-17,
+      0.0
+     ],
+     "radius_m": 0.09055211523025057
+    },
+    {
+     "entity": "horseshoe_right",
+     "link": "horseshoe_right",
+     "center_m": [
+      -0.01278185927439026,
+      2.7755575615628914e-17,
+      0.0
+     ],
+     "radius_m": 0.09055211523025057
+    },
+    {
+     "entity": "target_ring",
+     "link": "target_ring",
+     "center_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.0836
+    }
+   ],
+   "stable_time_s": 0.02,
+   "max_tcp_distance_m": 0.12055211523025057,
+   "max_penetration_m": 0.002,
+   "max_translation_error_m": 0.01,
+   "max_rotation_error_rad": 0.15,
+   "max_finger_opening_fraction": 0.15,
+   "intent_deadband": 0.002,
+   "initial_intent": "open"
+  },
+  "physics_engine": "mujoco",
+  "mujoco_scene": "instance_assets/mujoco",
+  "mujoco_birth": null,
+  "mujoco_settled_state": null,
+  "mujoco_profile": null,
+  "robot_mount": [
+   -0.143,
+   -0.386,
+   90.0
+  ]
+ },
+ "state_sha": "962ea0526863c2e4",
+ "action_dim": 14,
+ "action_layout": [
+  "left/joint1",
+  "left/joint2",
+  "left/joint3",
+  "left/joint4",
+  "left/joint5",
+  "left/joint6",
+  "left_native_gripper",
+  "right/joint1",
+  "right/joint2",
+  "right/joint3",
+  "right/joint4",
+  "right/joint5",
+  "right/joint6",
+  "right_native_gripper"
+ ],
+ "gripper_space": "native",
+ "control_hz": 40.0,
+ "backend": "cuda",
+ "reset_joint_targets": [
+  0.0,
+  1.047,
+  1.047,
+  0.0,
+  0.0,
+  0.0,
+  0.04695,
+  0.0,
+  1.047,
+  1.047,
+  0.0,
+  0.0,
+  0.0,
+  0.04695
+ ],
+ "objects": {
+  "chain_lower_1": {
+   "position": [
+    -0.14737,
+    0.03105,
+    0.92765
+   ],
+   "orientation_wxyz": [
+    0.993826,
+    -0.059977,
+    -0.019548,
+    -0.091276
+   ],
+   "euler_xyz": [
+    -0.11605,
+    -0.04982,
+    -0.18028
+   ],
+   "bounds": [
+    [
+     -0.18466,
+     0.01779,
+     0.92394
+    ],
+    [
+     -0.11008,
+     0.04432,
+     0.93137
+    ]
+   ],
+   "size": [
+    0.07458,
+    0.02653,
+    0.00743
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  },
+  "chain_upper_1": {
+   "position": [
+    -0.14384,
+    0.06962,
+    0.92739
+   ],
+   "orientation_wxyz": [
+    0.996756,
+    0.024485,
+    0.00332,
+    0.076599
+   ],
+   "euler_xyz": [
+    0.04934,
+    0.00287,
+    0.15347
+   ],
+   "bounds": [
+    [
+     -0.18099,
+     0.0568,
+     0.92542
+    ],
+    [
+     -0.10669,
+     0.08243,
+     0.92936
+    ]
+   ],
+   "size": [
+    0.0743,
+    0.02563,
+    0.00394
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  },
+  "goal_region": {
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "orientation_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds": [
+    [
+     -0.26,
+     -0.30156,
+     0.91984
+    ],
+    [
+     -0.01136,
+     -0.05292,
+     0.92004
+    ]
+   ],
+   "size": [
+    0.24864,
+    0.24864,
+    0.0002
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": true
+  },
+  "horseshoe_left": {
+   "position": [
+    -0.24347,
+    0.04998,
+    0.92757
+   ],
+   "orientation_wxyz": [
+    0.99958,
+    -2e-06,
+    -0.028996,
+    -4.3e-05
+   ],
+   "euler_xyz": [
+    -0.0,
+    -0.058,
+    -9e-05
+   ],
+   "bounds": [
+    [
+     -0.31286,
+     -0.01892,
+     0.91937
+    ],
+    [
+     -0.1481,
+     0.11888,
+     0.94471
+    ]
+   ],
+   "size": [
+    0.16476,
+    0.13779,
+    0.02534
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  },
+  "horseshoe_right": {
+   "position": [
+    -0.02789,
+    0.04999,
+    0.92757
+   ],
+   "orientation_wxyz": [
+    0.99958,
+    -2e-06,
+    0.028996,
+    6.5e-05
+   ],
+   "euler_xyz": [
+    -0.0,
+    0.058,
+    0.00013
+   ],
+   "bounds": [
+    [
+     -0.12328,
+     -0.01891,
+     0.91936
+    ],
+    [
+     0.0415,
+     0.11889,
+     0.94473
+    ]
+   ],
+   "size": [
+    0.16477,
+    0.13779,
+    0.02537
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  },
+  "target_ring": {
+   "position": [
+    -0.21663,
+    0.04897,
+    0.93218
+   ],
+   "orientation_wxyz": [
+    0.750937,
+    0.01253,
+    -0.660242,
+    0.004247
+   ],
+   "euler_xyz": [
+    0.10296,
+    -1.44191,
+    -0.07919
+   ],
+   "bounds": [
+    [
+     -0.29512,
+     -0.02482,
+     0.91929
+    ],
+    [
+     -0.13813,
+     0.12277,
+     0.94507
+    ]
+   ],
+   "size": [
+    0.15699,
+    0.14759,
+    0.02578
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  }
+ },
+ "instance_contract_version": 2,
+ "soft_state": {},
+ "asset_identity": {
+  "assembly.glb": "79a44b11c4971db8b8d027e11ba192407000370feebdbd607f6e640287ea3aa7",
+  "chain_lower_1/chain_lower_1.glb": "72afe4125f05ed26a6e2717277560bdca95b4494e6d92f81145815b32879eba4",
+  "chain_lower_1/chain_lower_1.urdf": "d7f799e0d3e6c53e194ea91d4aa5e5f556b5bc51597486765d85ea48b4283b4d",
+  "chain_upper_1/chain_upper_1.glb": "522af38b5dcd4381406035d066d775e24571a2493d492c5a1f2ef6215a31d8c5",
+  "chain_upper_1/chain_upper_1.urdf": "6618e54a23910a401be71107d99a5e8893870f4c3e4c918d6656c9606513a600",
+  "geometry_report.json": "9173a33b595d3d733f7956211e79fa533ad8dc448263458be4e94e48ce1eb273",
+  "goal_region.obj": "afb0bf17acfa40c826ab7223653df7ed6c2120cbeb1c9b8f55bf1a0e387520cd",
+  "horseshoe_left/band_000.obj": "543acbd00774269e41679d45316c4f5a116715710659bfd7f5d336e5bbcf5044",
+  "horseshoe_left/band_001.obj": "f447bc1918ff6759c2b58dc6d5424968d8f3f07cd1cb316328c2661a205c9f90",
+  "horseshoe_left/band_002.obj": "dca2db0da83c6ca81a66a521ddc100fc5d9e429f6b139d2895dbe704ac509697",
+  "horseshoe_left/band_003.obj": "b661cf2b04e74557fdcc01e60e5b58a02dd42220d07cd88f454babb61bd0b30a",
+  "horseshoe_left/band_004.obj": "407c42cc82ceefa321b8afe2b4d6c4c36cba80f1de5b97124a6834e9f7d41909",
+  "horseshoe_left/band_005.obj": "d564a8ee2b565a2c20f78d90923794143f26c20f009a445012783367373dd980",
+  "horseshoe_left/band_006.obj": "9155d34c71b9e49036ed1779a7669701479686449ba3441f0f63561fa5449bee",
+  "horseshoe_left/band_007.obj": "3092740fd9c80910abc8d9a962a6d89df397d755fb076e6e7983d58aecdb5aad",
+  "horseshoe_left/band_008.obj": "1ba71bc68e8ffe4b406954ad6305a67dc8e5908235ff28f1202657003604e820",
+  "horseshoe_left/band_009.obj": "3829a90d92d8d37ad7025a8d213505a2e778ac14aec194db4f09d92c4fb08e7a",
+  "horseshoe_left/band_010.obj": "34887652ee343e2b20428fbfbc647d87cf99b80bfed40a012583657e640e92ed",
+  "horseshoe_left/band_011.obj": "c84ebcdcbde6ffa5189190b7bdda2be99d3a9b1c147881b8ae8ea9474f02f842",
+  "horseshoe_left/band_012.obj": "11ebb827493b60eeebde07b8f1a8382ca0d8ef2c4802ea8aac32975b086741cb",
+  "horseshoe_left/band_013.obj": "0313bbd27dca3c2fc8c6f978f15495429a171c6c31782b9599b2b3373dbb7500",
+  "horseshoe_left/band_014.obj": "9595b7e89bc21b243196e39f8dfdf1d0b8243d85f82a025defa57616a333bfac",
+  "horseshoe_left/band_015.obj": "85ce04a95ee431a63aa17dfd02b192088679d5369ecbcf944e3655ed63b4ad4b",
+  "horseshoe_left/band_016.obj": "7287a324feef372f10f4f59b2784246d114a80528f245d64f0991d52be7d205b",
+  "horseshoe_left/band_017.obj": "dd9823a29f21f6c46bb80627208a7cef3ec854e67a814598dfd14b1b2002ec3f",
+  "horseshoe_left/band_018.obj": "87e0aa74d9cec1febdd05b583d1ebc6e75e8b4a2328ee70ccc66c13a3e712134",
+  "horseshoe_left/band_019.obj": "c50869782c698bd598eaa26bbb2a45f58b79df89c4856b43b27525e0e58396de",
+  "horseshoe_left/band_020.obj": "525e56d8e464e66334973c62d84de5ac0f47c1193365e76edfdfa2eab2f6504a",
+  "horseshoe_left/band_021.obj": "a5b88500658e1114a5b88ca75391f3e14e32c2aac442f51b7fb218dc706143e8",
+  "horseshoe_left/band_022.obj": "c46ddcae1af7764b8382d762a158102b8d1c198f4dd22f4943b398a295cd2f5c",
+  "horseshoe_left/band_023.obj": "0b0b7f2001dce69a16a5d7f2413fb4bb1b640b2a711e0c4475c6de060020eeb0",
+  "horseshoe_left/band_024.obj": "cab288502953c4b1bd2bbd599629ea2f5f94dca8be97427217cba99e67e2a0e7",
+  "horseshoe_left/band_025.obj": "49b3cc8765d57d17a622a67bf91b4f9891cf2cc98128c899e9c569bc3c04b5b2",
+  "horseshoe_left/band_026.obj": "14867374e22be4ca5629ba2d6faf615e22c8d0b7beccbf9bdfbab093fe18508c",
+  "horseshoe_left/band_027.obj": "d6cefc415c29fe4ac313d6eb51f023e78a85476c39d7741dcc79c27c274196e0",
+  "horseshoe_left/band_028.obj": "68a76d8ee8b7b6f0be0b2e47193a0360c0c0c19137273f3efc065d60c1e6f934",
+  "horseshoe_left/band_029.obj": "5f5a48aa9f6126af3e1cc1205a3f4960b530947b6153909b61fa8f13b5cff80e",
+  "horseshoe_left/band_030.obj": "c120a08df96c8293e5d635807066ef07d17fdcad26d6f9626d771de6fb20168b",
+  "horseshoe_left/band_031.obj": "418fea17ba752a08a9d4c30364f10f6a2d35b85be417babf74c8c45b5da0351c",
+  "horseshoe_left/band_032.obj": "7ae800f5cfd6c8a9acfb45ab1b04f07dc0713a1a50a03bfcef0d2fd67a15a843",
+  "horseshoe_left/band_033.obj": "193a1f20bd410087c3e59df56a0431b7aed1e42cec1b523d19f2a4b75c6aed64",
+  "horseshoe_left/band_034.obj": "28ec7609769ab499ffe568aa2b975f0835894890404bdd88dfc6cbc9ff76eb42",
+  "horseshoe_left/band_035.obj": "995369734b4a5caa332cb6c5fb340eb66b0bcc6511f0637f05b95cf70dff6a75",
+  "horseshoe_left/band_036.obj": "cb6fbeb703a9ce7cd4749ceb8593c11fa381303209c55dd9bc9c7f361f0a66bb",
+  "horseshoe_left/band_037.obj": "b60fc4b88505860272947e20d5d54be7deb2b02e786b55aad0f329cfd51b68f1",
+  "horseshoe_left/band_038.obj": "cc330629308fa4cc5b69822b2576e8d2b6b4c6d699a0b2da2ed74571cf2bedc4",
+  "horseshoe_left/band_039.obj": "566836846f479ba8008e57c26d7d30b9f1efb423a4e5418f822b9d00f2868cd1",
+  "horseshoe_left/band_040.obj": "de7c94a65876e99aa7a2540cc1d666d61c2f0187357358655e6611ec3db7b899",
+  "horseshoe_left/band_041.obj": "02f192ee8f20d45624f16aa0915e60ef239a0607b218d18e4fb26048e7302e7c",
+  "horseshoe_left/band_042.obj": "b487d523305745015d1779cd1e8cc361634179eeb39b708f217842c4b6f96467",
+  "horseshoe_left/band_043.obj": "8cc69602ac992a01d9eaf6684b40171f1406b372998d89bf10ee203ddd2db1b0",
+  "horseshoe_left/band_044.obj": "6da1f377db7a335a4256626f0412c418ce09f58984444177828d1af200d3f4a8",
+  "horseshoe_left/band_045.obj": "fa3cbe2d988ff0af853017e7e212fe5117b4101cda22c7dfe4cdd734d02fb28c",
+  "horseshoe_left/band_046.obj": "89f438cf4566cb4b52045ce078591fe6fdf469d307ce623883c3e1bbcc426a30",
+  "horseshoe_left/band_047.obj": "f60755d5ebf3249664aa1fa13fd82b45538b742a347ca5a276ff64efe4e882b7",
+  "horseshoe_left/band_048.obj": "3246c9fd7eb46c8ce27cb66be9c208f9aef1f4541110efe603e65230f07387d2",
+  "horseshoe_left/band_049.obj": "e5b12065bb8f32087bba2e062683d93af8980d8e028637f6bd61d0a74373e321",
+  "horseshoe_left/band_050.obj": "35504e36d2d2c8a9b8d8de38a70a907a92794d5276aaf04c0dd7b5518c1642ae",
+  "horseshoe_left/band_051.obj": "6ef55e5d2338a0d4028169992fda9b32a8d33fdcba79a46d27912cf69d63d6fa",
+  "horseshoe_left/band_052.obj": "023fee17f1e4c746c7de6105eeb5941515c384b4110b5e0cdf5f231ce84f6341",
+  "horseshoe_left/band_053.obj": "addb0ac4d37b279efd9c1c1fcc9138d97f75d6c862a451b327aec2305f7328f1",
+  "horseshoe_left/band_054.obj": "f65e20538a413440e398372b76d00c4bb267caf2f962e394fcca1c1ff439362e",
+  "horseshoe_left/band_055.obj": "df8cee69e041e9c7b628692763e4eb6f9e84d9a2fe48db2bff0c4d9e26b79df9",
+  "horseshoe_left/horseshoe_left.glb": "a10bfed79c20a9f46fcb5f9a573f0644ff2c1dbadc9c3ed9937bafa007a14c01",
+  "horseshoe_left/horseshoe_left.urdf": "410a8ddf6ac2fc0d9d6de4cfbe16fbc158e7ac61ff116ca37094953c5461dde8",
+  "horseshoe_right/band_000.obj": "948335098236054d3cd69ea06898f2646d360c635301a7c2e76950e9d89b35fa",
+  "horseshoe_right/band_001.obj": "7ac94a2790f9249697851834755111f98180bb18aaf6952ccc304d6df5bd4f1f",
+  "horseshoe_right/band_002.obj": "9a694bdb454a535c912e2c2a65886527f2ac69993c283812b83de848a2bb50f8",
+  "horseshoe_right/band_003.obj": "ca100bfb8cd027c8f88994db3c5b1e1f17cbe867dbca71673f4f1d508e5db873",
+  "horseshoe_right/band_004.obj": "d927f96dcca44210ffd61379eaecc5c2855054c0190ba74d9cf1ad47346727ed",
+  "horseshoe_right/band_005.obj": "926bdcca90e925e26ee25efaf6250816a249bbc691bda14eef8ac3fc1dc34d67",
+  "horseshoe_right/band_006.obj": "42ca800de702cdd924b10811d49f26b3595e0cdf7cdae5277821dfa371045dd1",
+  "horseshoe_right/band_007.obj": "5dab827d69cdf719537b5c280376c8877ee5f90068c0c9d697d8359301a009c4",
+  "horseshoe_right/band_008.obj": "050459ef7ec90cb26b332a92cea3d10fa7e6758f0124dbf7e8d3c801f76e693e",
+  "horseshoe_right/band_009.obj": "d1841da5b25536a352ecb9b6afbb48a974f156f54f52f1b3413270e6263e69ff",
+  "horseshoe_right/band_010.obj": "3b3d94067e558a86368c0d283b358f46eb71db18cb9458a9f00b680da5db271a",
+  "horseshoe_right/band_011.obj": "e06c0876881f6e8acdf8ae3e7084fa9f1adbc000c5381475864491d8de68f240",
+  "horseshoe_right/band_012.obj": "332a8f3ab1295f1b573c144eb6200a89385f3dbe1f7130e53c10426782481189",
+  "horseshoe_right/band_013.obj": "b86e1bc0708a56eab20eb319f0b79dfb0c9edbe4bfd0b074e77dfa906790537f",
+  "horseshoe_right/band_014.obj": "9dd1b8d25315a976f85d35390ff14e4740e8ce8c161ae03bf084607aa1b8597c",
+  "horseshoe_right/band_015.obj": "2528663fb8bc0c26b45ea3795bb2be6cc2abb45c02b07b02a36243010fdddc6b",
+  "horseshoe_right/band_016.obj": "74c600455ab956b017119674fe5c573edbd5c25f5eeba95af1598c9066ef6f02",
+  "horseshoe_right/band_017.obj": "e7ff6598ef804955114901b52f644b669ce6c93d131b1725dc76fab709672a97",
+  "horseshoe_right/band_018.obj": "2578946f188c81acddb9a7138022d92435ab5f93c4e63aa5f783ce6c7322bbe4",
+  "horseshoe_right/band_019.obj": "35b6e730a34488e22de9774e40dc4feb219c31583798ad6388038f5944ed3822",
+  "horseshoe_right/band_020.obj": "c061b6a98ee5622d655f2391dd5de36f43aef0302b46b176cbd78da6822d9b46",
+  "horseshoe_right/band_021.obj": "3c7ab420fd90c19983abd53b361aba6ec6a9198f1c1ae915c39065e0d5a793fe",
+  "horseshoe_right/band_022.obj": "07de44a17c96c4cf3fc0442b6dbdf8eeadf14575b4dd2a7e547570ba8d62b7fc",
+  "horseshoe_right/band_023.obj": "dd5a72a33aed1e32ee4e9fba85fe1bd3a47db1414d9a18f685c88fa3d9755846",
+  "horseshoe_right/band_024.obj": "d11284c5435f2d3a96d7353f50981ebd5eb0246af967f8446861b88b89c6400d",
+  "horseshoe_right/band_025.obj": "d9ee44eb82bf29b146e56d7c07189451b6a98a2459e73f8a487ed13ee47f17a4",
+  "horseshoe_right/band_026.obj": "e55eab4b2e5f51c7a5fff78f5c1d16d310621042902ce4de7708b03ba034eba8",
+  "horseshoe_right/band_027.obj": "73514d56bccce5f674659194459595513360ed812e7e94da1b0f0555d73cc281",
+  "horseshoe_right/band_028.obj": "50e662c4dde30ce47c9cfbbd12d6abb579b800cab1f5df762ce52c7d3fa2e5c9",
+  "horseshoe_right/band_029.obj": "01efc5f6ab6034392ce3b096b758357502fa61d76dc707dae79aca6b39f6cd8f",
+  "horseshoe_right/band_030.obj": "48c408828ebe542a6f5ba0b18eec04172c75e9d1c31512aa71c7583a9d297c2f",
+  "horseshoe_right/band_031.obj": "301501238b5cf1b19fdc9e25e98b9f2365683a8b5f31012b1f8e363aa99ea6e3",
+  "horseshoe_right/band_032.obj": "67fbbc052aeb91d00644a5a7908cd2de56ee0056eb7bd25cf28cd465f1ca110e",
+  "horseshoe_right/band_033.obj": "9750d8bad1a2960f80508a983b0b46589168a5f8db7542ab770fca1c37d57a25",
+  "horseshoe_right/band_034.obj": "c404e491a221d1bb8e201084acad6725e370f0a18ec65ff898f962dd34b4d011",
+  "horseshoe_right/band_035.obj": "f9cbe4919ff3693edb4a59ed49f509173889563856c817e69df1e3e755c605c3",
+  "horseshoe_right/band_036.obj": "6d05faf92641c0931c18420093ae3e985355128debe5d4daa19bf9157e6031b0",
+  "horseshoe_right/band_037.obj": "03e6d98c8ee9d4e0e14ec619155fb40422a7688426ced0bf80d697ba558e8139",
+  "horseshoe_right/band_038.obj": "8f21232296db6bdbb926e1a1d372d329d9fbdfda892ad770624bcf3d52e4794c",
+  "horseshoe_right/band_039.obj": "4d3175dfd826511d83fc821e3c6efb60d37e5d14d2355aa9b4f157efe951d8ef",
+  "horseshoe_right/band_040.obj": "a7694a2040cb8cadecbaa111c2bac33c5d860b71d5ed5bf9b44a4c6e34fd9ce1",
+  "horseshoe_right/band_041.obj": "1db33ccabf79603d90c8069b170347b3195cf828437ff91d9cc5ad16296654ac",
+  "horseshoe_right/band_042.obj": "f9608a5b9cfde84ab3a801a1799cdfb9cea751f64091a9db42c23d3cbe8b0995",
+  "horseshoe_right/band_043.obj": "e0f35a415e333cb50d0769c37f14a6401e373852d7782736753da685cdc6c111",
+  "horseshoe_right/band_044.obj": "4ab97d3d1142ef28b3d6cd819d6518b9124d4d3b37e63744fe2e48a92626ae25",
+  "horseshoe_right/band_045.obj": "558d624b22b59330eb8ea7345154e71246cd9c26c1f31f6e82bd313769c99c28",
+  "horseshoe_right/band_046.obj": "a1e2297398446dc2bdd02e6ed7fe1e5a2a90aa10c84cf6887ff141560fbb90d9",
+  "horseshoe_right/band_047.obj": "683c2148505ce33c90f5b8d3472b3eaa7f46f426b5d6bc28dac0f4de6130af25",
+  "horseshoe_right/band_048.obj": "ab272eeb9834ca97efae461900b2a01841f2413e52fb78e9af85b4ef05d6444a",
+  "horseshoe_right/band_049.obj": "27a065c094bcbe58ed8fe26f3686ce8ea51b408db5e2e9ca9f0c622635f374a0",
+  "horseshoe_right/band_050.obj": "5f500f31754ec9100213f9f51212a331097d73b0139eec7bd33479587e9a546d",
+  "horseshoe_right/band_051.obj": "41ea42d7c6a0969ec8f657b60b72e87bbf8ba93c353ee88423c8f53c8d0dd7d0",
+  "horseshoe_right/band_052.obj": "4fd8e13b0af734da5243090c5bcc3df2582b60469d650ca60b9a36d1c8f4418b",
+  "horseshoe_right/band_053.obj": "df9fe138a3560b166874b2caac35058cecb62fe20e5f0a93c1873d3abca329b7",
+  "horseshoe_right/band_054.obj": "97e8be996ae8daf711faf999815fc3c7625aee27c2f25fd991d523b81406a624",
+  "horseshoe_right/band_055.obj": "086a300e322e54c7c196af98272991adf971ac1e3b849f302d50b144bf56244a",
+  "horseshoe_right/horseshoe_right.glb": "c2347ec7c691d96b3ed44cbd6a763c49b0f0b07c0bc29c0e5c5a57d9c20fc577",
+  "horseshoe_right/horseshoe_right.urdf": "7e2cfc4f8023cf7c4cd0c370903d6c327f658dabde43677f5892e58844b891cf",
+  "scene_preset.json": "cc9b8b95f09914a3f69a1d2c5283af2083de639ba0200a50697d7500a906a210",
+  "target_ring/target_ring.glb": "2d3ff6579a93f0e7c5e37a763a87f521b183856f90093b5ecc0319488a5ccbc6",
+  "target_ring/target_ring.urdf": "44a5f59a45b7a7d5f7c8aa5de7da6f4333e0d9a25fcb1aa42d220e98468ea7e3",
+  "target_ring/target_ring_copper.glb": "fce3281e002ae98947490b6526ef291e45fdeee62af7b7142aa25fbfc6476b61",
+  "template.json": "f1734f14c977a6365b8a4922ab418997c6f3a6757d5985274c75eb6f6ff0ff41"
+ },
+ "physics_engine": "mujoco",
+ "mujoco_version": "3.14.0",
+ "topogym_source": {
+  "sha256": "11930ae43fb76b45e5e5958e4f22c2fbd9db2b09d7c8d7ae9c9b1e1ff9983bf9",
+  "files": 450
+ },
+ "resolved_variation_id": "horseshoe_ring_easier",
+ "scene_variation": null,
+ "effective_task_parameters": {
+  "scale": 2.0,
+  "center_xy_m": [
+   -0.1356786,
+   0.05
+  ],
+  "yaw_deg": 0.0,
+  "initial_floor_clearance_m": 0.001,
+  "stable_duration_s": 0.5,
+  "minimum_separation_m": 0.02,
+  "target_ring_finish": "copper",
+  "scene_preset_id": "lab_tasks_v1",
+  "ring": {
+   "bore_mm": [
+    146.0,
+    136.0
+   ]
+  }
+ },
+ "public_goal": {
+  "schema_version": 1,
+  "task_id": "horseshoe_ring",
+  "variation_id": "horseshoe_ring_easier",
+  "seed": 0,
+  "terminal_revision": "placement_region_v3_grasp_contact_2mm",
+  "summary": "Separate and place the entire removable ring inside the green dashed goal region. Keep the horseshoes and chains on the puzzle/system side.",
+  "stable_duration_s": 0.5,
+  "success_conditions": [
+   "Put every part of the entire removable ring inside the fixed goal volume, leaving at least 1 mm inside its horizontal border. The centre alone is insufficient; no tip, spike, ring segment or cord segment may remain outside.",
+   "Keep the target above the tabletop (contact tolerance 1 mm below the surface) and within the goal volume's height. It need not touch the table. The goal volume extends 236.642 mm above the tabletop.",
+   "Keep the horseshoes and chains, and every other remaining puzzle component, entirely on the system side of the fixed separator. Moving the whole puzzle into the goal is not completion.",
+   "Keep each target rigid part's linear speed at most 1 mm/s and angular speed at most 0.02 rad/s. Holding the target with the gripper is allowed; release is not required.",
+   "Keep every permanent chain/eye interlock intact; free only the removable target ring."
+  ],
+  "failure_conditions": [
+   "Losing any permanent chain/eye connection ends the episode in failure.",
+   "A task piece falling more than 100 mm below the tabletop ends the episode in failure. Finger contact with a held movable piece may penetrate at most 2 mm; holding requires both fingers of the same hand to contact the same piece, or an active assisted grasp by that hand. All other task contacts, including piece-piece, table, arm and gripper-housing contacts, may penetrate at most 1 mm. Exceeding either limit ends the episode in failure."
+  ]
+ },
+ "evaluable_for_task_success": true,
+ "success_rule": "task-native success (goal_complete True; frozen parameters; terminal revision placement_region_v3_grasp_contact_2mm)"
+}
