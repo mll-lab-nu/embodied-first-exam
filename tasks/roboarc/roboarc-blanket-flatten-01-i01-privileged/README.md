@@ -74,6 +74,13 @@ Caps per container.
 - GPU: any NVIDIA GPU, held by `main`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
 
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the same way. The blanket lies on the table in front of the two arms. In the
+  reference the right arm pinches the folded-in corner of the blanket from above, carries it back out until the blanket
+  lies open, and lets go. The left arm stays at its home pose.
+
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
 (Copyright (c) 2026 The RoboARC authors). The robot models are MuJoCo Menagerie's: ALOHA 2 (BSD-3-Clause, Trossen
