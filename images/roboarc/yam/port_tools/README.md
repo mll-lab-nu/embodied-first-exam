@@ -15,3 +15,29 @@ Run inside the YAM image (`images/roboarc/yam`), tooling (`rcb_topogym.py`, `ren
 | 8 | `../port_task_dir.py` | both task directories |
 
 `yamkin.py`: kinematics and kinematic collision checks on a private copy of the built scene model.
+
+## Notes from the later bases
+
+- `pick_mount.py <plan.json> <default-mount instance.json> auto|list|<index>`: picks the mount line to use. A placement
+  family (a goal region on the table) keeps its goal 2 cm clear of the mount's footprint, which for the arm pair is the
+  world-axis box around the yawed footprint rectangle: a mount that touches the goal makes `make-instance` fail or moves
+  the goal. The script takes the first line that leaves the goal where the default-mount instance has it. Compare the
+  object bounds of the two instances before the retarget.
+- `QN_TOOL_ROT=<x|y|z>:<deg>` (environment, read by `yamkin.py`, so by `plan_mount.py` and `retarget.py` alike): the
+  YAM hand takes the part turned by a constant angle about a tool axis (y = finger-closing axis) relative to the source
+  hand, about the grasp point. For source paths whose hand direction the YAM cannot reach as it is (a horizontal hand
+  low over the table: lock-picking uses `y:35`).
+- `retarget.py --lock-object <entity>`: for parts whose far end has to meet a fixture (a key, a cable end). The YAM's
+  fingers move a part a little while they close (measured: a key by 8 mm). Once the hand holds the part, the rest of
+  the path is solved again from the measured pose of the grasped link in the hand, so that the part, not the hand,
+  follows the source part's path. `--lock-ki 0.05` adds an integral correction of the part's own pose error.
+  `--slow 2` runs every source row over two control steps (the soft drives lag at the source's speed).
+  `--lock-finish <mm>,<rows>,0` carries the part that far further along its last direction of travel, lets go and
+  lifts the open hand off the way the source hand came down (a key that has to rest in its bores without a hand
+  pressing on it). The run prints `LOCK`, `HOLD_END` (why a hold ended), `FINISH` and `METRICS` (the task's own result).
+- `standard_probe.py`: a client script for one live standard episode that is not graded: spec, cameras with depth,
+  proprio, FK / IK round trip, `ee_pose` rows of both arms, the joint step limit, the gripper, and the wall clock of a
+  10 s hold and a 10 s submit (the `sec_per_control_step_standard` fact of `port_task_dir.py`).
+- `retarget.py` here is the version that made the references from hedgehog-in-cage-01 on (the new options are off by
+  default). The reference of hedgehog-in-cage-02 was made with the first version (git history of this file), which
+  mapped only the Panda gripper command.

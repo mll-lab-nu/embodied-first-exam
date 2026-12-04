@@ -21,16 +21,21 @@ ap.add_argument("--tool-shift", default="0,0", help="m: extra offset x,y of the 
 ap.add_argument("--ki", type=float, default=0.05, help="per row: integral gain on the joint tracking error (the YAM's soft PD drives sag under a payload); 0 = off")
 ap.add_argument("--ki-max", type=float, default=0.06, help="rad: bound of the integral offset per joint")
 ap.add_argument("--close-extra", type=float, default=0.0, help="m: close this much further than the source's opening width")
+ap.add_argument("--lock-object", default="", help="entity name: once the hand holds it (during the source's dwell after its grasp), the rest of the path is re-solved so that the OBJECT, as it really sits in the YAM hand, follows the source object's path (the hand offset is measured, not assumed). For parts whose far end must meet a fixture (a key, a peg)")
+ap.add_argument("--lock-tol", default="2e-4,0.05", help="m,deg: IK tolerance of the re-solved rows")
+ap.add_argument("--lock-ki", type=float, default=0.0, help="per row: integral gain on the locked object's own pose error (measured object against the source object's path), applied to the hand target; 0 = off")
+ap.add_argument("--lock-ki-max", default="0.004,1.5", help="m,deg: bound of that correction")
+ap.add_argument("--lock-finish", default="", help="mm,rows,gain: after the last source row, carry the locked object this far further along its last direction of travel (over `rows` rows), then yield to what it touches: the hand target moves along the net contact force on the object (gain m per N per row) so that it rests instead of pressing. For insertions whose success needs depth and a part that is not pressed on its bore")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.environ.setdefault("RCB_SESSION_LOG", "")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcb_topogym import Session
 import yamkin as Y
-SRC_OPEN = {"panda_robotiq": (0.085, 0.8)}     # opening width (m) at native command 0, the native command that closes it
 
 tr = np.load(a.trace, allow_pickle=True)
 SHIFT = np.array([float(v) for v in a.tool_shift.split(",")] + [-a.tcp_shift])
 src_robot = str(tr["robot"])
+SRC_SPEC = json.loads(str(tr["robot_spec"]))
 assign = dict(x.split(":") for x in a.assign.split(","))
 flips = [int(x) for x in a.flips.split(",")] if a.flips else [0] * len(assign)
 first_q = [np.array([float(v) for v in x.split(",")]) for x in a.first_q.split(";")] if a.first_q else [None] * len(assign)
@@ -83,8 +88,10 @@ print("PLAN", json.dumps(plan), flush=True)
 def grip_cmd(sa, ya, i):
     gi = r.grip_index[ya]; lo, hi = r.limits[gi]
     cmd = float(tr[f"{sa}__gripper_cmd"][i])
-    if str(tr["gripper_space"]) == "native":
-        full, closed = SRC_OPEN[src_robot]; width = full * (1. - cmd / closed)
+    g = SRC_SPEC["grippers"][sa]
+    if str(tr["gripper_space"]) == "native":      # the source's own drive coordinate -> its opening width
+        frac = (cmd - float(g["closed_target"])) / (float(g["open_target"]) - float(g["closed_target"]))
+        width = float(np.clip(frac, 0., 1.)) * float(g["opening_m"][1])
     else:
         width = cmd
     width = max(0., width - (a.close_extra if width < 0.5 * 0.085 else 0.))
@@ -97,6 +104,18 @@ def ramp(cur, goal, n):
     return goal.copy()
 
 
+SRC_OPEN_HIGH = True       # the YAM's native gripper command: the upper limit is open (0 = closed)
+def T44(p, R):
+    M = np.eye(4); M[:3, :3] = R; M[:3, 3] = p
+    return M
+
+
+KEY0 = None; INIT_BODY = {}
+if a.lock_object:
+    _d0 = s.env._world.data
+    INIT_BODY = {b: T44(np.array(_d0.xpos[b]), Y.q2m(np.array(_d0.xquat[b]))) for b in range(s.env._world.model.nbody)}
+    _o = s.objects()[a.lock_object]
+    KEY0 = np.eye(4); KEY0[:3, :3] = Y.q2m(np.asarray(_o["orientation_wxyz"], float)); KEY0[:3, 3] = np.asarray(_o["position"], float)
 s.record_start()
 cur = home.copy()
 via_goal = cur.copy(); goal = cur.copy()
@@ -112,9 +131,90 @@ for _ in range(20):
 n_approach = s.n_steps
 start = min(i0 for (_, i0, _, _) in paths.values())
 track, prev, ended_at, done = [], goal.copy(), None, False
-integ = {ya: np.zeros(6) for ya in paths}
+integ = {ya: np.zeros(6) for ya in paths}; was_held = {}; objlog = []; LOCK_A = {}; LOCK_B = {}; CORR = {ya: [np.zeros(3), np.zeros(3)] for ya in paths}
+def T44(p, R):
+    M = np.eye(4); M[:3, :3] = R; M[:3, 3] = p
+    return M
+
+
+LOCK_BODY = {}        # entity name -> the MuJoCo body the hand holds (the grasped link), set when the lock is taken
+
+
+def obj_pose(name):
+    if name in LOCK_BODY:
+        d_ = s.env._world.data; b_ = LOCK_BODY[name]
+        return T44(np.array(d_.xpos[b_]), Y.q2m(np.array(d_.xquat[b_])))
+    o = s.objects()[name]
+    return T44(np.asarray(o["position"], float), Y.q2m(np.asarray(o["orientation_wxyz"], float)))
+
+
+LOCK = {}; LOCK_SRC = {}
+if a.lock_object:
+    for ya, (sa, i0, qs, _) in paths.items():
+        held = np.flatnonzero(tr[f"{sa}__in_hand"] == a.lock_object)
+        if len(held):
+            g = int(held[0]); P_ = tr[f"{sa}__tcp_pos"]
+            still = [j for j in range(g, min(N, g + 60)) if np.linalg.norm(P_[j] - P_[g]) < 2e-4 and np.abs(Y.rotvec(Y.source_tool(tr, sa, j) @ Y.source_tool(tr, sa, g).T)).max() < 1e-3]
+            LOCK[ya] = still[-1] if still else g; LOCK_SRC[ya] = g
+res["lock_rows"] = dict(LOCK)
 for i in range(start, N):
     row = prev.copy()
+    for ya, gl in LOCK.items():
+        if i >= gl and ya not in LOCK_A and i < gl + 400:
+            sa, i0, qs, _ = paths[ya]; F_ = Y.FLIP if flips[list(assign).index(sa)] else np.eye(3)
+            if s.object_in_hand(ya) != a.lock_object:
+                if i == gl:
+                    print("LOCK", f"row {i}: the {ya} hand does not hold {a.lock_object} yet ({s.object_in_hand(ya)!r}); waiting up to 400 rows", flush=True)
+                continue
+            import mujoco as _mj
+            _b = (((s.env._world.read_state().get("grasp") or {}).get("hands") or {}).get(ya) or {}).get("binding") or {}
+            _bid = _mj.mj_name2id(s.env._world.model, _mj.mjtObj.mjOBJ_BODY, f"{_b['target'][0]}::{_b['target'][1]}") if _b.get("target") else -1
+            if _bid >= 0:                       # the grasped link (a rope or cable: one of many), with its own start pose
+                LOCK_BODY[a.lock_object] = _bid; KEY0 = INIT_BODY[_bid]
+            res["lock_link"] = list(_b.get("target") or [])
+            qm = np.asarray(s.joint_positions())[r.arm_slice[ya]]
+            Hm = T44(*K.fk(ya, qm)); Km = obj_pose(a.lock_object)
+            gs_ = LOCK_SRC[ya]                 # the source's own grasp row: there the source object still has its start pose
+            Sg = T44(tr[f"{sa}__tcp_pos"][gs_], Y.source_tool(tr, sa, gs_) @ F_)
+            G = np.linalg.inv(Sg) @ KEY0 @ np.linalg.inv(Km) @ Hm       # source tool frame -> the YAM hand that puts the object on the source object's path
+            shift_obj = np.linalg.inv(KEY0) @ Km
+            LOCK_B[ya] = np.linalg.inv(Km) @ Hm                    # the YAM hand in the object's frame, as measured
+            LOCK_A[ya] = np.linalg.inv(Sg) @ KEY0                  # the object in the source tool frame: its path is S(j) @ this
+            tp, trd = (float(v) for v in a.lock_tol.split(",")); bad = 0; pq = qm.copy(); dev = 0.
+            for j in range(i + 1, N):
+                Tj = T44(tr[f"{sa}__tcp_pos"][j], Y.source_tool(tr, sa, j) @ F_) @ G
+                q = K.ik(ya, Tj[:3, 3], Tj[:3, :3], [pq], iters=120, tol_p=tp, tol_r=np.deg2rad(trd))
+                if q is None:
+                    q = K.ik(ya, Tj[:3, 3], Tj[:3, :3], [pq], iters=120)
+                    bad += 1
+                if q is None:
+                    q = pq
+                dev = max(dev, float(np.abs(q - qs[j]).max())); qs[j] = q; pq = q
+            integ[ya][:] = 0.; qs[i] = qm       # the hand is where it is: the re-solved path starts from the measured joints
+            res["lock"] = dict(row=i, arm=ya, object_shift_mm=round(float(np.linalg.norm(shift_obj[:3, 3])) * 1e3, 2),
+                               object_turn_deg=round(float(np.degrees(np.linalg.norm(Y.rotvec(shift_obj[:3, :3])))), 3),
+                               hand_offset_mm=(G[:3, 3] * 1e3).round(2).tolist(), hand_turn_deg=round(float(np.degrees(np.linalg.norm(Y.rotvec(G[:3, :3])))), 3),
+                               loose_rows=bad, max_joint_change_rad=round(dev, 4))
+            print("LOCK", json.dumps(res["lock"]), flush=True)
+    for ya, gl in LOCK.items():          # locked object: the hand target of this row from the object's measured error so far
+        if a.lock_ki > 0 and ya in LOCK_A and i > res["lock"]["row"] and s.object_in_hand(ya) == a.lock_object:
+            sa_, _, qs_, _ = paths[ya]; F_ = Y.FLIP if flips[list(assign).index(sa_)] else np.eye(3)
+            want_prev = T44(tr[f"{sa_}__tcp_pos"][i - 1], Y.source_tool(tr, sa_, i - 1) @ F_) @ LOCK_A[ya]; got = obj_pose(a.lock_object)
+            cp_max, cr_max = float(a.lock_ki_max.split(",")[0]), np.deg2rad(float(a.lock_ki_max.split(",")[1]))
+            CORR[ya][0] = np.clip(CORR[ya][0] + a.lock_ki * (want_prev[:3, 3] - got[:3, 3]), -cp_max, cp_max)
+            CORR[ya][1] = np.clip(CORR[ya][1] + a.lock_ki * Y.rotvec(want_prev[:3, :3] @ got[:3, :3].T), -cr_max, cr_max)
+            want = T44(tr[f"{sa_}__tcp_pos"][i], Y.source_tool(tr, sa_, i) @ F_) @ LOCK_A[ya]
+            th = float(np.linalg.norm(CORR[ya][1])); Rc_ = np.eye(3)
+            if th > 1e-12:
+                k_ = CORR[ya][1] / th; Kx = np.array([[0, -k_[2], k_[1]], [k_[2], 0, -k_[0]], [-k_[1], k_[0], 0]])
+                Rc_ = np.eye(3) + np.sin(th) * Kx + (1 - np.cos(th)) * Kx @ Kx
+            Wc = T44(want[:3, 3] + CORR[ya][0], Rc_ @ want[:3, :3]) @ LOCK_B[ya]
+            tp_, trd_ = (float(v) for v in a.lock_tol.split(","))
+            q_ = K.ik(ya, Wc[:3, 3], Wc[:3, :3], [qs_[i - 1]], iters=120, tol_p=tp_, tol_r=np.deg2rad(trd_))
+            if q_ is not None:
+                qs_[i] = q_
+            else:
+                res["lock_ik_misses"] = res.get("lock_ik_misses", 0) + 1; qs_[i] = qs_[i - 1]
     for ya, (sa, i0, qs, _) in paths.items():
         if i >= i0:
             if a.ki > 0 and i > i0:
@@ -127,13 +227,80 @@ for i in range(start, N):
     prev = row
     e = [float(np.linalg.norm(np.asarray(s.ee_pose(ya)[0]) - (tr[f"{sa}__tcp_pos"][i] + Y.source_tool(tr, sa, i) @ SHIFT))) for ya, (sa, _, _, _) in paths.items()]
     h = [1. if s.object_in_hand(ya) else 0. for ya in paths]
+    for ya_, h_ in zip(paths, h):        # a hold that ended: say why (the grasp manager's own reason)
+        if not h_ and was_held.get(ya_):
+            st_ = (((s.env._world.read_state().get("grasp") or {}).get("hands") or {}).get(ya_) or {})
+            ev = dict(row=i, arm=ya_, phase=st_.get("phase"), reason=st_.get("rejection"))
+            res.setdefault("hold_ends", []).append(ev); print("HOLD_END", json.dumps(ev, default=str), flush=True)
+        was_held[ya_] = bool(h_)
     track.append([i] + e + h)
+    for ya_, gl in LOCK.items():         # the locked object against the source object's path (position of its origin, angle; joint tracking error)
+        if ya_ in LOCK_A:
+            sa_ = paths[ya_][0]; F_ = Y.FLIP if flips[list(assign).index(sa_)] else np.eye(3)
+            want = T44(tr[f"{sa_}__tcp_pos"][i], Y.source_tool(tr, sa_, i) @ F_) @ LOCK_A[ya_]; got = obj_pose(a.lock_object)
+            dR = got[:3, :3] @ want[:3, :3].T; rv = Y.rotvec(dR)
+            qe = paths[ya_][2][i] - np.asarray(s.joint_positions())[r.arm_slice[ya_]]
+            objlog.append([i] + ((got[:3, 3] - want[:3, 3]) * 1e3).tolist() + np.degrees(rv).tolist() + qe.tolist() + integ[ya_].tolist())
     if done or s.episode_end is not None:
         ended_at = i; break
-holds = 0
+def object_contact_force(name):
+    """Net force (world, N) on the object from everything that is not the robot."""
+    import mujoco
+    m_, d_ = s.env._world.model, s.env._world.data; f6 = np.zeros(6); F = np.zeros(3)
+    bname = lambda g: mujoco.mj_id2name(m_, mujoco.mjtObj.mjOBJ_BODY, m_.geom_bodyid[g]) or ""
+    for c in range(d_.ncon):
+        con = d_.contact[c]; b1, b2 = bname(con.geom1), bname(con.geom2)
+        o1, o2 = b1.split("::")[0] == name, b2.split("::")[0] == name
+        if o1 == o2 or any(b.startswith(tuple(arm + "/" for arm in r.arms)) for b in (b1, b2)):
+            continue
+        mujoco.mj_contactForce(m_, d_, c, f6); fw = np.asarray(con.frame).reshape(3, 3).T @ f6[:3]
+        F += fw if o2 else -fw
+    return F
+
+
+if a.lock_finish and not (done or s.episode_end is not None):
+    mm_, rows_, gain_ = (float(v) for v in a.lock_finish.split(",")); fin = []
+    for ya, gl in LOCK.items():
+        if ya not in LOCK_A or s.object_in_hand(ya) != a.lock_object:
+            continue
+        sa_, _, qs_, _ = paths[ya]; F_ = Y.FLIP if flips[list(assign).index(sa_)] else np.eye(3)
+        Wl = T44(tr[f"{sa_}__tcp_pos"][N - 1], Y.source_tool(tr, sa_, N - 1) @ F_) @ LOCK_A[ya]
+        j0 = max(gl, N - 400); W0 = T44(tr[f"{sa_}__tcp_pos"][j0], Y.source_tool(tr, sa_, j0) @ F_) @ LOCK_A[ya]
+        ax_ = Wl[:3, 3] - W0[:3, 3]; ax_ = ax_ / max(1e-9, float(np.linalg.norm(ax_)))
+        qp = qs_[N - 1].copy(); yld = np.zeros(3); tp_, trd_ = (float(v) for v in a.lock_tol.split(","))
+        gs_ = LOCK_SRC[ya]; back_ = tr[f"{sa_}__tcp_pos"][max(0, gs_ - 60)] - tr[f"{sa_}__tcp_pos"][gs_]
+        back_ = back_ / max(1e-9, float(np.linalg.norm(back_)))      # reverse of the source hand's last approach before its grasp
+        for k in range(1, int(rows_) + 241):
+            u = min(1., k / rows_); u = u * u * (3 - 2 * u)
+            if k > rows_ and gain_ > 0:         # the object is where it should be: now stop pressing
+                Fc = object_contact_force(a.lock_object); yld = np.clip(yld + gain_ * Fc, -0.05, 0.05)
+                fin.append([k, float(np.linalg.norm(Fc))] + Fc.round(2).tolist())
+            Wc = T44(Wl[:3, 3] + CORR[ya][0] + ax_ * (mm_ * 1e-3 * u) + yld, Wl[:3, :3]) @ LOCK_B[ya]
+            if gain_ == 0 and k > rows_ + 30:   # let go, then take the open hand off the part the way the source hand came to it
+                Wc[:3, 3] += back_ * 0.06 * min(1., (k - rows_ - 30) / 100.)
+            q_ = K.ik(ya, Wc[:3, 3], Wc[:3, :3], [qp], iters=120, tol_p=tp_, tol_r=np.deg2rad(trd_))
+            qp = q_ if q_ is not None else qp
+            integ[ya] = np.clip(integ[ya] + a.ki * (qp - np.asarray(s.joint_positions())[r.arm_slice[ya]]), -a.ki_max, a.ki_max) if k <= rows_ else integ[ya]
+            row = prev.copy(); row[r.arm_slice[ya]] = np.clip(qp + integ[ya], K.lo[ya], K.hi[ya])
+            if k > rows_ and gain_ == 0:        # gain 0: let go instead (the object rests where it was carried to)
+                row[r.grip_index[ya]] = float(r.limits[r.grip_index[ya]][1] if r.gripper_space == "native" and SRC_OPEN_HIGH else r.limits[r.grip_index[ya]][0]) if r.gripper_space == "native" else float(r.limits[r.grip_index[ya]][1])
+            done = s.step(row); prev = row
+            if done or s.episode_end is not None:
+                break
+        res["lock_finish"] = dict(axis=ax_.round(3).tolist(), retreat=back_.round(3).tolist(), rows=k, yield_mm=(yld * 1e3).round(2).tolist(),
+                                  contact_force_first_last_n=[fin[0][1], fin[-1][1]] if fin else None, held=s.object_in_hand(ya))
+        print("FINISH", json.dumps(res["lock_finish"], default=str), flush=True)
+holds = 0; s_hold_row = prev.copy()
 while s.episode_end is None and not s.episode_done and holds < a.hold:
-    s.step(s.hold_action()); holds += 1
-st = s.status(); actions = s.record_stop(); track = np.asarray(track); na = len(paths)
+    s.step(s_hold_row if a.lock_finish else s.hold_action()); holds += 1
+st = s.status(); actions = s.record_stop()
+try:
+    import dataclasses as _dc
+    _t = s.env._task if hasattr(s.env, "_task") else s.env.task
+    res["task_metrics"] = json.loads(json.dumps(_dc.asdict(_t.result).get("metrics"), default=str)); print("METRICS", json.dumps(res["task_metrics"])[:700], flush=True)
+except Exception as _e:
+    res["task_metrics"] = repr(_e)
+track = np.asarray(track); na = len(paths)
 res.update(n_actions=int(len(actions)), approach_rows=int(n_approach), ended_at_source_row=ended_at, hold_rows=holds, success=bool(st.get("success")),
            episode_end=st.get("episode_end"), state_sha=st.get("state_sha"), forcing=bool(st.get("forcing")), review=bool(st.get("review")),
            progress=st.get("progress"), tcp_err_max_mm=(track[:, 1:1 + na].max(0) * 1e3).round(2).tolist(),
@@ -141,6 +308,6 @@ res.update(n_actions=int(len(actions)), approach_rows=int(n_approach), ended_at_
            src_held_rows={sa: int((tr[f"{sa}__in_hand"] != "").sum()) for sa in assign},
            safety=json.loads(json.dumps(s.safety(), default=str)), wall_s=round(time.time() - t0, 1))
 s.save_trajectory(actions, os.path.join(a.out, "trajectory.npz"), meta=dict(source="source reference's tool path retargeted to the YAM", assign=assign, flips=flips))
-np.savez_compressed(os.path.join(a.out, "rows.npz"), track=track, actions=actions)
+np.savez_compressed(os.path.join(a.out, "rows.npz"), track=track, actions=actions, objlog=np.asarray(objlog))
 json.dump(res, open(os.path.join(a.out, "retarget.json"), "w"), indent=1, default=str)
 print("RESULT", json.dumps({k: res[k] for k in ("n_actions", "success", "episode_end", "state_sha", "tcp_err_max_mm", "tcp_err_mean_mm", "held_rows", "src_held_rows", "forcing", "review", "wall_s")}, default=str), flush=True)
