@@ -108,3 +108,16 @@ replay its committed reference, and compare success and hashes with the recorded
 - A turn about the approach axis (`z:..`) only offsets joint 6: reach does not change.
 - Run `fit_check.py --traj` on the development reference before the port: a part that is pushed out (strands through a ring)
   can leave the table top during the episode although the start fits.
+
+## Rope and cloth bases on the station (lane soft)
+
+- `frames.py`, `measure.py`, `plan_mount.py`, `retarget.py` install the frozen volume mesh of a rope instance before they load it (as a bound load does).
+- `retarget.py --park-home D`: an arm that waits at its own home pose in the source starts its path where its tool has left the row-0 position by D m
+  (knot-untying-03: one arm waits at the ALOHA home pose, then comes down fast). `--lat-warp a:b:dy[:c:d:arm[:only]]`: moves the tool paths along the
+  station left axis from source row a to b (kept for the knot-untying-04 tries; not used by a shipped reference).
+- `trace_tail.py`: completes a partial source trace (the tracer stops at the 30 min step limit) by forward kinematics of the commanded joints.
+- `rowscan.py`: replays a rope reference and records per row the rope box and end points in the pair frame, the tool points, the finger openings and the
+  task metrics (planar_clear, on_table, quiet): where a rope leaves the table and when a knot is open.
+- `trace_edit.py --stop K:B --arms A [--back A:R0:R1]`: ends the motion of one source arm early (holds the row-K pose until row B, then carries on from
+  there, fading back to its own path over rows R0..R1). knot-untying-04: the right hand stops pulling before the rope end reaches the station table edge,
+  while the left hand, with free table on its side, pulls on as in the source.

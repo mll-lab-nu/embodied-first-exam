@@ -20,10 +20,16 @@ a = ap.parse_args()
 os.environ.setdefault("RCB_SESSION_LOG", "")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcb_topogym import Session
+
+def _frozen(instance):      # a rope instance carries its volume mesh (instance_assets/frozen_assets): install it as a bound load does
+    import json as _json, pathlib as _pathlib, rcb_topogym as _tooling
+    _dir = _pathlib.Path(instance).resolve().parent
+    _tooling._install_frozen_assets(_dir, _json.loads((_dir / "instance.json").read_text()).get("asset_identity") or {})
 import yamkin as Y
 import mujoco
 t0 = time.time()
 tr = np.load(a.trace, allow_pickle=True)
+_frozen(a.instance)
 s = Session(a.family, instance=a.instance); s.reset()
 K = Y.Kin(s)
 src_arms = [str(x) for x in tr["arms"]]

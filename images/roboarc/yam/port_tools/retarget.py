@@ -20,6 +20,8 @@ ap.add_argument("--tcp-shift", type=float, default=0.0062, help="m: the YAM TCP 
 ap.add_argument("--tool-shift", default="0,0", help="m: extra offset x,y of the hand in the SOURCE tool frame (x = closing x approach, y = closing), constant over the path: grasp a little further along the part")
 ap.add_argument("--ki", type=float, default=0.05, help="per row: integral gain on the joint tracking error (the YAM's soft PD drives sag under a payload); 0 = off")
 ap.add_argument("--ki-max", type=float, default=0.06, help="rad: bound of the integral offset per joint")
+ap.add_argument("--park-home", type=float, default=0.0, help="m, 0 = off: a source arm that waits at its own home pose is not tracked there. Its path starts at the first row where its tool point has left the row-0 position by this much (never earlier than the usual first working row); until then the YAM arm waits at that first pose")
+ap.add_argument("--lat-warp", default="", help="a:b:dy[:c:d:arm[:only]]  from source row a to b every assigned arm's tool path is moved by up to dy metres along the station's left axis (smooth ramp) and stays moved; optional: source arm `arm` ramps back to its own path over rows c..d; `only`: the other arms are not moved at all")
 ap.add_argument("--close-extra", type=float, default=0.0, help="m: close this much further than the source's opening width")
 ap.add_argument("--lock-object", default="", help="entity name: once the hand holds it (during the source's dwell after its grasp), the rest of the path is re-solved so that the OBJECT, as it really sits in the YAM hand, follows the source object's path (the hand offset is measured, not assumed). For parts whose far end must meet a fixture (a key, a peg)")
 ap.add_argument("--max-step", type=float, default=0.0, help="rad: an arm joint target moves at most this far per recorded row (0 = off). The standard service moves a target at most 0.04 rad per control step, so a reference with a larger step does not replay there row for row")
@@ -32,6 +34,11 @@ a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.environ.setdefault("RCB_SESSION_LOG", "")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcb_topogym import Session
+
+def _frozen(instance):      # a rope instance carries its volume mesh (instance_assets/frozen_assets): install it as a bound load does
+    import json as _json, pathlib as _pathlib, rcb_topogym as _tooling
+    _dir = _pathlib.Path(instance).resolve().parent
+    _tooling._install_frozen_assets(_dir, _json.loads((_dir / "instance.json").read_text()).get("asset_identity") or {})
 import yamkin as Y
 
 tr = np.load(a.trace, allow_pickle=True)
@@ -42,6 +49,7 @@ assign = dict(x.split(":") for x in a.assign.split(","))
 flips = [int(x) for x in a.flips.split(",")] if a.flips else [0] * len(assign)
 first_q = [np.array([float(v) for v in x.split(",")]) for x in a.first_q.split(";")] if a.first_q else [None] * len(assign)
 t0 = time.time()
+_frozen(a.instance)
 s = Session(a.family, instance=a.instance); s.reset()
 r = s.robot; K = Y.Kin(s)
 res = dict(family=a.family, instance=a.instance, trace=a.trace, assign=assign, flips=flips, slow=a.slow, action_layout=list(s.action_layout),
@@ -49,10 +57,24 @@ res = dict(family=a.family, instance=a.instance, trace=a.trace, assign=assign, f
 assert abs(res["control_hz"] - res["src_control_hz"]) < 1e-9, "control rates differ: resample the source first"
 N = len(tr["t"]); home = s.hold_action().copy(); rng = np.random.default_rng(0)
 
+if a.lat_warp:
+    _p = a.lat_warp.split(":"); _a, _b, _dy = int(_p[0]), int(_p[1]), float(_p[2])
+    _yaw = np.deg2rad(float(json.load(open(a.instance))["simulator"]["robot_mount"][2])); _left = np.array([-np.sin(_yaw), np.cos(_yaw), 0.])
+    _i = np.arange(len(tr["t"])); _sm = lambda u: np.clip(u, 0., 1.) ** 2 * (3 - 2 * np.clip(u, 0., 1.))
+    _w = _dy * _sm((_i - _a) / max(1, _b - _a)); _back = (1. - _sm((_i - int(_p[3])) / max(1, int(_p[4]) - int(_p[3])))) if len(_p) > 3 else None
+    tr = {k: tr[k] for k in tr.files}
+    for _k in list(tr):
+        if _k.endswith("__tcp_pos"):
+            _wk = _w * _back if (_back is not None and _k.startswith(_p[5] + "__")) else (0. * _w if (len(_p) > 6 and _p[6] == "only") else _w)
+            tr[_k] = np.asarray(tr[_k]) + _wk[:, None] * _left[None, :]
 paths, plan = {}, {}
 for (sa, ya), fl, fq in zip(assign.items(), flips, first_q):
     w = np.flatnonzero(Y.working_rows(tr, sa, a.lead)); i0 = int(w[0])
     P = tr[f"{sa}__tcp_pos"]; F = Y.FLIP if fl else np.eye(3)
+    if a.park_home > 0:
+        moved = np.flatnonzero(np.linalg.norm(P - P[0], axis=1) > a.park_home)
+        if len(moved):
+            i0 = max(i0, int(moved[0]))
     qs = np.full((N, 6), np.nan); prev = fq; bad = 0; hits = {}; hit_rows = 0
     for i in range(i0, N):
         Rs = Y.source_tool(tr, sa, i)
