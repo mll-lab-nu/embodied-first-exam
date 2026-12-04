@@ -81,10 +81,10 @@ Caps per container.
 
 ## Others
 - Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
-  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
-  by side on the table top behind the key rest, both facing along the lock toward its plates. The key rest and the lock
-  are in front of the pair, between the two arms. In the reference the left arm takes the key from its rest, passes it
-  through the plates and lets it go, and the right arm stays at its home pose.
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The lock lies across
+  the table in front of the two arms, with the key rest on the left and the plates on the right as the arms see it. In
+  the reference the right arm takes the key from its rest, passes it through the plates and lets it go, and the left arm
+  stays at its home pose.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
