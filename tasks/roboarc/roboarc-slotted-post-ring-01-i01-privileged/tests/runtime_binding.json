@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "instance_sha256": "f233a9ed6f27b166ca3cda0d8c7a32e1bd4d0991c675cae67c2eeeb9c49c81e2",
+  "instance_sha256": "e41cdefab8c863bfb0373c4dc15f546604b2a142f7d8a609ea8fa535b266478c",
   "asset_files": {
     "instance_assets/mujoco/meshes/goal_region_d919155765218bc0.obj": "d919155765218bc04683c4b1c20c94627fd9d36deec264c9529154b49b12589d",
     "instance_assets/mujoco/meshes/slotted_chain_disc_b6a8509bed44e34b.obj": "b6a8509bed44e34bd8bda2d21938becd1fc9a0faa06ee15ed453fdde4939dfab",
-    "instance_assets/mujoco/scene.json": "b8f7134c55f6d2eef2592a7351f3db60bca13bf112122b51bf4b7b782bd1f0a6",
-    "instance_assets/mujoco/scene.xml": "6f1802405c00636805c3a36c9824f8a73d642e84b173f07a5b49d72d460f4942",
-    "instance_assets/mujoco_settled.npz": "4273e9abaaecbcdff68de93c46562e6b7cac4cd4f8dbf1980219dc11f683338a"
+    "instance_assets/mujoco/scene.json": "510d25fcb036bac6f7a57f3d1fd14b1d2a1541a75883e15f89746c5fbb735f96",
+    "instance_assets/mujoco/scene.xml": "bb9de40579223ec0bcb56a489bc88d91a5050ef6b43924dc42a74917893ec4a4",
+    "instance_assets/mujoco_settled.npz": "34def14d1419f28fff2a37a106ee78c3b4e4b6603c1e075b9407059d1c1c8442"
   },
   "tooling_sha256": "d8692e15964ac9f4c536d52b1c86d0418a4f4e37ec94f98e5d91d0b4ad0dd766",
   "creation_source": {
-    "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
-    "files": 450
+    "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+    "files": 451
   },
   "runtime": {
     "dependencies": {
@@ -26,14 +26,14 @@
     },
     "python": "3.11.15",
     "source": {
-      "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
-      "files": 450
+      "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+      "files": 451
     },
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
     "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-0.1.0",
-    "id": "sha256:2ac01461b5bc0f38f3b660b2cd004bb82c710ff9c22b133118b8763ffa1f2e4c",
+    "id": "sha256:80d4b830e223833f457068c0b0972dced657b47cf61170d553382ef56f407ccb",
     "repo_digests": []
   },
   "uipc_builds": {

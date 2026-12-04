@@ -127,6 +127,11 @@
      "parent": null
     },
     {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
      "body": "left/arm",
      "name": "left/arm",
      "parent": "robot"
@@ -1305,7 +1310,7 @@
  "files": {
   "meshes/goal_region_d919155765218bc0.obj": "d919155765218bc04683c4b1c20c94627fd9d36deec264c9529154b49b12589d",
   "meshes/slotted_chain_disc_b6a8509bed44e34b.obj": "b6a8509bed44e34bd8bda2d21938becd1fc9a0faa06ee15ed453fdde4939dfab",
-  "scene.xml": "6f1802405c00636805c3a36c9824f8a73d642e84b173f07a5b49d72d460f4942"
+  "scene.xml": "bb9de40579223ec0bcb56a489bc88d91a5050ef6b43924dc42a74917893ec4a4"
  },
  "format": "robotangle-mujoco-scene/1",
  "hulls": [],
@@ -1544,7 +1549,7 @@
    }
   ],
   "mount_body": "robot",
-  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
   "source_xml": "yam_bimanual.xml"
  },
  "welds": [
