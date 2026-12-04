@@ -52,3 +52,8 @@ Run inside the YAM image (`images/roboarc/yam`), tooling (`rcb_topogym.py`, `ren
 The release image keeps only the birth manifest of some rope bases, so the tool rebuilds the birth archive from the released
 instance start state (`instance.json` `soft_state`, equal to the birth within 5e-13 m where both exist). Pass the released
 instance `task_parameters` and `grasp_assist` to make-instance as well, so the scene and the grasp regions stay the task ones.
+
+`make_instance_frozen.py`: rope bases only, in place of `../make_instance.py`. The rope volume mesh (tetgen) depends on
+the CPU instruction-set class, so a released rope instance carries its mesh (`instance_assets/frozen_assets`). This
+entry installs the released mesh before the build and copies it next to the new instance: the YAM instance then builds
+the same rope on every CPU. It also runs any other tooling command (`replay`, `describe`) on an unbound rope instance.
