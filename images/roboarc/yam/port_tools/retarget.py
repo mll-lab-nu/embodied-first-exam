@@ -22,6 +22,7 @@ ap.add_argument("--ki", type=float, default=0.05, help="per row: integral gain o
 ap.add_argument("--ki-max", type=float, default=0.06, help="rad: bound of the integral offset per joint")
 ap.add_argument("--close-extra", type=float, default=0.0, help="m: close this much further than the source's opening width")
 ap.add_argument("--lock-object", default="", help="entity name: once the hand holds it (during the source's dwell after its grasp), the rest of the path is re-solved so that the OBJECT, as it really sits in the YAM hand, follows the source object's path (the hand offset is measured, not assumed). For parts whose far end must meet a fixture (a key, a peg)")
+ap.add_argument("--max-step", type=float, default=0.0, help="rad: an arm joint target moves at most this far per recorded row (0 = off). The standard service moves a target at most 0.04 rad per control step, so a reference with a larger step does not replay there row for row")
 ap.add_argument("--lock-tol", default="2e-4,0.05", help="m,deg: IK tolerance of the re-solved rows")
 ap.add_argument("--lock-ki", type=float, default=0.0, help="per row: integral gain on the locked object's own pose error (measured object against the source object's path), applied to the hand target; 0 = off")
 ap.add_argument("--lock-ki-max", default="0.004,1.5", help="m,deg: bound of that correction")
@@ -220,6 +221,9 @@ for i in range(start, N):
             if a.ki > 0 and i > i0:
                 integ[ya] = np.clip(integ[ya] + a.ki * (qs[i - 1] - np.asarray(s.joint_positions())[r.arm_slice[ya]]), -a.ki_max, a.ki_max)
             row[r.arm_slice[ya]] = np.clip(qs[i] + integ[ya], K.lo[ya], K.hi[ya]); row[r.grip_index[ya]] = grip_cmd(sa, ya, i)
+    if a.max_step > 0:
+        for ya in paths:
+            sl_ = r.arm_slice[ya]; row[sl_] = prev[sl_] + np.clip(row[sl_] - prev[sl_], -a.max_step * a.slow, a.max_step * a.slow)
     for k in range(1, a.slow + 1):
         done = s.step(prev + (row - prev) * (k / a.slow))
         if done:
