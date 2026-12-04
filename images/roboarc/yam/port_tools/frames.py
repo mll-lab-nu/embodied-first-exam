@@ -8,9 +8,15 @@ ap.add_argument("--out", required=True); ap.add_argument("--n", type=int, defaul
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.environ.setdefault("RCB_SESSION_LOG", "")
 from rcb_topogym import Session, load_trajectory
+
+def _frozen(instance):      # a rope instance carries its volume mesh (instance_assets/frozen_assets): install it as a bound load does
+    import json as _json, pathlib as _pathlib, rcb_topogym as _tooling
+    _dir = _pathlib.Path(instance).resolve().parent
+    _tooling._install_frozen_assets(_dir, _json.loads((_dir / "instance.json").read_text()).get("asset_identity") or {})
 from PIL import Image
 inst = json.load(open(a.instance))
 acts, _ = load_trajectory(a.traj, a.family, int(inst["action_dim"]), layout=inst["action_layout"])
+_frozen(a.instance)
 s = Session(a.family, instance=a.instance); s.reset()
 cams = list(s.VIDEO_CAMERAS)
 rows = [int(x) for x in a.rows.split(",")] if a.rows else np.linspace(0, len(acts), a.n).astype(int).tolist()

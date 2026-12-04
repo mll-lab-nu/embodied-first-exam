@@ -3,7 +3,13 @@
 import sys, os, json, time, numpy as np, mujoco
 os.environ.setdefault("RCB_SESSION_LOG", "")
 from rcb_topogym import Session
+
+def _frozen(instance):      # a rope instance carries its volume mesh (instance_assets/frozen_assets): install it as a bound load does
+    import json as _json, pathlib as _pathlib, rcb_topogym as _tooling
+    _dir = _pathlib.Path(instance).resolve().parent
+    _tooling._install_frozen_assets(_dir, _json.loads((_dir / "instance.json").read_text()).get("asset_identity") or {})
 fam, inst, out = sys.argv[1:4]
+_frozen(inst)
 s = Session(fam, instance=inst); s.reset()
 t = time.time(); n = 400
 for _ in range(n):
