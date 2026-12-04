@@ -1,0 +1,302 @@
+<mujoco model="robotangle">
+  <compiler angle="radian" autolimits="true" balanceinertia="false" inertiafromgeom="auto" boundmass="0" boundinertia="0" />
+  <option timestep="0.0025000000000000001" gravity="0 0 -9.8100000000000005" integrator="implicitfast" solver="Newton" iterations="100" ls_iterations="50" tolerance="1e-08" cone="elliptic" impratio="10" ccd_iterations="500" ccd_tolerance="1e-10" />
+  <size memory="256M" />
+  <default>
+    <default class="yam">
+      <position inheritrange="1" />
+      <joint frictionloss="0.1" axis="0 0 1" />
+      <default class="dm4340">
+        <joint armature="0.032" />
+        <position kp="80" kv="5" forcerange="-28 28" />
+      </default>
+      <default class="dm4310">
+        <joint armature="0.0018" />
+        <position kp="10" kv="1.5" forcerange="-10 10" />
+      </default>
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" density="0" group="2" material="black" />
+      </default>
+      <default class="collision">
+        <geom group="3" type="capsule" />
+        <default class="finger_body_collision">
+          <geom type="box" rgba="0.381493 0.492734 0.780446 1" />
+        </default>
+        <default class="finger_collision">
+          <geom type="box" condim="6" friction="1 5e-3 5e-4" solref=".01 1" priority="1" rgba="0.381493 0.492734 0.780446 1" />
+        </default>
+      </default>
+      <default class="finger">
+        <joint type="slide" axis="0 0 -1" range="-0.005 0.0475" armature="0.1" frictionloss="0.1" />
+        <position ctrlrange="-0.005 0.0475" kp="2000" kv="150" forcerange="-100 100" inheritrange="0" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="black" rgba="0.25 0.25 0.25 1" />
+    <material name="white" rgba="0.9 0.9 0.9 1" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2.stl" name="model2" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__2.stl" name="model2__2" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__3.stl" name="model2__3" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__4.stl" name="model2__4" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__5.stl" name="model2__5" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__6.stl" name="model2__6" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__7.stl" name="model2__7" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__8.stl" name="model2__8" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__9.stl" name="model2__9" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__10.stl" name="model2__10" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__11.stl" name="model2__11" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/gripper.stl" name="gripper" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/tip_left.stl" name="tip_left" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/tip_right.stl" name="tip_right" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/d405_wrist_linear_4310.stl" name="d405_wrist_linear_4310" />
+  </asset>
+  <worldbody>
+    <body name="ground">
+      <geom name="ground" type="plane" size="0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" friction="0.5 0.0050000000000000001 0.0001" condim="3" solmix="0" />
+    </body>
+    <body name="table" pos="-0.13567860000000001 0 0.45982145000000002">
+      <geom name="table" type="box" size="0.75 0.69999999999999996 0.45982145000000002" rgba="0.78000000000000003 0.80000000000000004 0.81999999999999995 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" friction="0.5 0.0050000000000000001 0.0001" condim="3" solmix="0" />
+    </body>
+    <body name="robot" pos="-0.26300000000000001 -0.27600000000000002 0.91964290000000004" quat="0.70710678118654768 0 0 0.70710678118654746">
+      <body name="left/arm" childclass="yam" pos="0 0.30499999999999999 0.01" quat="1 0 0 0" gravcomp="1">
+        <geom class="visual" pos="0 0 -0.0006" quat="1 0 0 1" mesh="model2" />
+        <geom class="collision" size="0.033 0.01" pos="0.0 0.0 0.026" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+        <body name="left/link_1" pos="0 0 0.0631" quat="1 0 0 1" gravcomp="1">
+          <inertial pos="-0.00192861 -0.00795735 0.0208176" quat="0.297851 0.642634 0.360045 0.607185" mass="0.12415" diaginertia="0.000180751 0.000145532 5.89179e-05" />
+          <joint name="left/joint1" range="-2.61799 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+          <geom class="visual" pos="5.26159e-07 2.34355e-07 -0.0632" quat="1 0 0 0" mesh="model2__2" />
+          <body name="left/link_2" pos="2.5e-05 -0.02 0.0409" quat="1 1 1 1" gravcomp="1">
+            <inertial pos="0.132008 2.10599e-06 0.000293073" quat="1 1 1 1" mass="1.24434" diaginertia="0.0121902 0.0121318 0.000683304" />
+            <joint name="left/joint2" range="0 3.66519" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__3" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__4" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__5" material="white" />
+            <geom class="collision" size="0.032 0.11" pos="0.13 0 0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.02" pos="0 0.0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.025" pos="0.265 0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <body name="left/link_3" pos="0.264 0 0" quat="0 1 0 0" gravcomp="1">
+              <inertial pos="-0.121816 -0.054846 -0.000111108" quat="1 1 1 1" mass="0.853698" diaginertia="0.00699732 0.00696112 0.000788244" />
+              <joint name="left/joint3" range="0 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__6" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__7" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__8" material="white" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__9" />
+              <geom class="collision" size="0.034 0.12" pos="-0.14 -0.06 0.0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <geom class="collision" size="0.034 0.015" pos="-0.24 -0.06 0.0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <body name="left/link_4" pos="-0.245 -0.06 0" quat="1 0 0 0" gravcomp="1">
+                <inertial pos="-0.0769778 -0.0527104 0.000154878" quat="0.667 0.667 -0.236 -0.236" mass="0.463511" diaginertia="0.000791532 0.000744733 0.000282116" />
+                <joint name="left/joint4" range="-1.69297 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                <geom class="visual" pos="0.00100023 0.164101 2.44738e-05" quat="1 1 1 -1" mesh="model2__10" />
+                <geom class="collision" size="0.03 0.015" pos="-0.073 -0.06 0.0" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                <body name="left/link_5" pos="-0.074 -0.0395 2.5e-05" quat="1 -1 1 1" gravcomp="1">
+                  <inertial pos="3.64861e-05 0.00025665 0.0353526" quat="1 0 0 0" mass="0.350962" diaginertia="0.000197802 0.0001775 0.000147402" />
+                  <joint name="left/joint5" range="-1.5708 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                  <geom class="visual" pos="0 -0.0749971 0.203601" quat="1.32679e-06 1 0 0" mesh="model2__11" />
+                  <geom class="collision" size="0.030 0.015" pos="0 0.025 0.0395" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                  <body name="left/link_6" pos="0 0.0353 0.0395" quat="1 -1 0 0" gravcomp="1">
+                    <inertial pos="-0.000249374 3.57092e-05 0.0293138" quat="-0.529232 -0.466094 0.478578 0.523107" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <joint name="left/joint6" range="-2.0944 2.0944" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                    <geom class="collision" size="0.030 0.005" pos="0 0.0 0.03" quat="1 0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <site name="left/tcp_site" pos="0 0 0" quat="1 0 0 -1" size="0.005" rgba="1 0 0 1" group="4" />
+                    <site name="left/grasp_site" pos="0 0 0.1347" quat="1 0 0 -1" size="0.005" rgba="0 1 0 1" group="4" />
+                    <geom class="visual" pos="0.046399499999999996 0.013999999999999986 -0.073099999999999971" mesh="gripper" quat="0 0.70710678118654746 -0.70710678118654746 0" />
+                    <geom name="left/gripper_housing" class="collision" type="box" pos="0 0 0.053999999999999979" size="0.0325 0.051 0.0095" quat="0 0.70710678118654746 -0.70710678118654746 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <body name="left/left_finger" pos="-0.045061900000000002 0.023898100000000002 0.054559899999999981" quat="0 0.70710678118371906 2.8284271247347448e-06 -0.70710678118371906" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="left/left_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="tip_left" />
+                      <geom name="left/left_rail_base" class="finger_body_collision" pos="-0.0066401047993224077 9.8161200380794678e-05 -0.02156189520067758" size="0.01 0.0247 0.0102" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_rail_lip" class="finger_body_collision" pos="-0.0022401559993576112 0.012898178800175998 -0.021561844000642386" size="0.0028 0.0247 0.0058" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_carriage" class="finger_body_collision" pos="-0.01404015759955201 0.013298276000169603 -0.057661842400447985" size="0.0232 0.0104 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_base_plate" class="finger_body_collision" pos="-0.019840199999506404 0.023898253200000004 -0.057761800000493586" size="0.0335 0.0101 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_base_web" class="finger_body_collision" pos="-0.026640199999412008 0.023898206000000005 -0.052761800000587986" size="0.0215 0.0053 0.0038" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_top" class="finger_body_collision" pos="-0.048140273199213622 0.042198106799707202 -0.049461726800786379" quat="0.37980982980513689 0.41485153799307711 0.59644251858026331 0.57262467344483492" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_tip_bevel_top" class="finger_body_collision" pos="-0.069440238799052034 0.033598025999844808 -0.050561761200947977" quat="-0.53643478847317261 0.62289237909671102 -0.46069259716901062 0.33467167895215372" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_top_back" class="finger_body_collision" pos="-0.039840283999344021 0.044898171999664012 -0.057461716000655985" quat="-0.49664871327069388 0.64407740143983616 -0.50332616172902267 0.29183408210865663" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_bot" class="finger_body_collision" pos="-0.048140126799213624 0.0055981068002928028 -0.049461873200786377" quat="0.57262076842627951 0.59644314966326206 0.41485240451719463 0.37981377970390562" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_tip_bevel_bot" class="finger_body_collision" pos="-0.069440161199052025 0.014198026000155205 -0.050561838800947979" quat="-0.33467566745634142 0.46069375004444019 -0.62289268205550996 0.53643095820835751" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_bot_back" class="finger_body_collision" pos="-0.039840115999344013 0.002898172000336003 -0.05746188400065598" quat="-0.29183808200348721 0.50332757069424672 -0.64407737471973714 0.49664496961681343" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="left/left_pad" gravcomp="1" pos="0.054559799999999999 0.0238985 -0.045061799999999999" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999">
+                        <geom name="left/left_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/left_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000231 -0.0016999999999999828 -0.13400000000000006" quat="0.98236175366464984 -5.5511151231257827e-17 0.18699033380609223 5.5511151231257827e-17" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/left_pad_edge_b" class="finger_body_collision" pos="-0.0077999999999999788 -0.0016999999999999815 -0.13400000000000006" quat="0.98236175366464984 2.7755575615628914e-17 -0.18699033380609226 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="left/right_finger" pos="0.045061900000000002 -0.023898100000000002 0.054559899999999981" quat="-0.50000106065946848 0.49999893933828143 -0.49999893933828143 0.50000106065946848" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="left/right_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="tip_right" />
+                      <geom name="left/right_rail_base" class="finger_body_collision" pos="-9.8099999999996801e-05 -0.0066402002973534116 -0.021561840350498192" size="0.01 0.0247 0.0102" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_rail_lip" class="finger_body_collision" pos="-0.012898099999999999 -0.0022402002973930177 -0.021561859018124636" size="0.0028 0.0247 0.0058" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_carriage" class="finger_body_collision" pos="-0.013298099999999998 -0.014040353456676508 -0.057661808954619725" size="0.0232 0.0104 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_base_plate" class="finger_body_collision" pos="-0.023898099999999999 -0.019840353880888548 -0.057761784347293052" size="0.0335 0.0101 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_base_web" class="finger_body_collision" pos="-0.023898099999999999 -0.026640332667615479 -0.05276175549736991" size="0.0215 0.0053 0.0038" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_top" class="finger_body_collision" pos="-0.042198100000000002 -0.048140318666702153 -0.049461664280588562" quat="-0.13633817870504275 -0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_tip_bevel_top" class="finger_body_collision" pos="-0.033598099999999999 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 0.11469196257842987 -0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_top_back" class="finger_body_collision" pos="-0.044898099999999996 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 0.099525341252428623 -0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_bot" class="finger_body_collision" pos="-0.0055980999999999982 -0.048140318666702153 -0.049461664280588562" quat="0.13633817870504275 0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_tip_bevel_bot" class="finger_body_collision" pos="-0.014198099999999998 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 -0.11469196257842987 0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_bot_back" class="finger_body_collision" pos="-0.0028980999999999972 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 -0.099525341252428623 0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="left/right_pad" gravcomp="1" pos="-0.023898099999999999 0.054559700000000003 -0.045062100000000001" quat="0 0 0.70710828118555302 0.70710528118436011">
+                        <geom name="left/right_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/right_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/right_pad_edge_b" class="finger_body_collision" pos="-0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 -0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="left/wrist_camera" pos="0 0.070435 0.077006" quat="0 0 0.216440 -0.976296" gravcomp="1">
+                      <inertial pos="0.0015 0.0067 -0.0195" quat="0.104 0.4652 -0.2063 0.8546" mass="0.1087" diaginertia="6.605e-05 4.486e-05 3.812e-05" />
+                      <geom class="visual" mesh="d405_wrist_linear_4310" />
+                      <geom name="left/d405" class="collision" type="box" pos="0.009 0 -0.0115" size="0.021 0.021 0.0115" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_base" class="collision" type="box" pos="-0.0003 0.0417 -0.0191" quat="0.3799 0.5964 0.5964 -0.3799" size="0.003 0.027 0.017" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_arm" class="collision" type="box" pos="0.0017 0.0078 -0.0254" quat="0.5 0.5 0.5 -0.5" size="0.0025 0.0265 0.018" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_clamp" class="collision" type="box" pos="0.001 -0.0002 -0.029" quat="0.5 0.5 0.5 -0.5" size="0.006 0.0281 0.0099" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <camera name="left/wrist_cam" quat="0 1 0 0" focal="1.93e-3 1.93e-3" resolution="1280 720" sensorsize="3896e-6 2140e-6" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right/arm" childclass="yam" pos="0 -0.30499999999999999 0.01" quat="1 0 0 0" gravcomp="1">
+        <geom class="visual" pos="0 0 -0.0006" quat="1 0 0 1" mesh="model2" />
+        <geom class="collision" size="0.033 0.01" pos="0.0 0.0 0.026" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+        <body name="right/link_1" pos="0 0 0.0631" quat="1 0 0 1" gravcomp="1">
+          <inertial pos="-0.00192861 -0.00795735 0.0208176" quat="0.297851 0.642634 0.360045 0.607185" mass="0.12415" diaginertia="0.000180751 0.000145532 5.89179e-05" />
+          <joint name="right/joint1" range="-2.61799 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+          <geom class="visual" pos="5.26159e-07 2.34355e-07 -0.0632" quat="1 0 0 0" mesh="model2__2" />
+          <body name="right/link_2" pos="2.5e-05 -0.02 0.0409" quat="1 1 1 1" gravcomp="1">
+            <inertial pos="0.132008 2.10599e-06 0.000293073" quat="1 1 1 1" mass="1.24434" diaginertia="0.0121902 0.0121318 0.000683304" />
+            <joint name="right/joint2" range="0 3.66519" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__3" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__4" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__5" material="white" />
+            <geom class="collision" size="0.032 0.11" pos="0.13 0 0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.02" pos="0 0.0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.025" pos="0.265 0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <body name="right/link_3" pos="0.264 0 0" quat="0 1 0 0" gravcomp="1">
+              <inertial pos="-0.121816 -0.054846 -0.000111108" quat="1 1 1 1" mass="0.853698" diaginertia="0.00699732 0.00696112 0.000788244" />
+              <joint name="right/joint3" range="0 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__6" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__7" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__8" material="white" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__9" />
+              <geom class="collision" size="0.034 0.12" pos="-0.14 -0.06 0.0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <geom class="collision" size="0.034 0.015" pos="-0.24 -0.06 0.0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <body name="right/link_4" pos="-0.245 -0.06 0" quat="1 0 0 0" gravcomp="1">
+                <inertial pos="-0.0769778 -0.0527104 0.000154878" quat="0.667 0.667 -0.236 -0.236" mass="0.463511" diaginertia="0.000791532 0.000744733 0.000282116" />
+                <joint name="right/joint4" range="-1.69297 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                <geom class="visual" pos="0.00100023 0.164101 2.44738e-05" quat="1 1 1 -1" mesh="model2__10" />
+                <geom class="collision" size="0.03 0.015" pos="-0.073 -0.06 0.0" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                <body name="right/link_5" pos="-0.074 -0.0395 2.5e-05" quat="1 -1 1 1" gravcomp="1">
+                  <inertial pos="3.64861e-05 0.00025665 0.0353526" quat="1 0 0 0" mass="0.350962" diaginertia="0.000197802 0.0001775 0.000147402" />
+                  <joint name="right/joint5" range="-1.5708 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                  <geom class="visual" pos="0 -0.0749971 0.203601" quat="1.32679e-06 1 0 0" mesh="model2__11" />
+                  <geom class="collision" size="0.030 0.015" pos="0 0.025 0.0395" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                  <body name="right/link_6" pos="0 0.0353 0.0395" quat="1 -1 0 0" gravcomp="1">
+                    <inertial pos="-0.000249374 3.57092e-05 0.0293138" quat="-0.529232 -0.466094 0.478578 0.523107" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <joint name="right/joint6" range="-2.0944 2.0944" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                    <geom class="collision" size="0.030 0.005" pos="0 0.0 0.03" quat="1 0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <site name="right/tcp_site" pos="0 0 0" quat="1 0 0 -1" size="0.005" rgba="1 0 0 1" group="4" />
+                    <site name="right/grasp_site" pos="0 0 0.1347" quat="1 0 0 -1" size="0.005" rgba="0 1 0 1" group="4" />
+                    <geom class="visual" pos="0.046399499999999996 0.013999999999999986 -0.073099999999999971" mesh="gripper" quat="0 0.70710678118654746 -0.70710678118654746 0" />
+                    <geom name="right/gripper_housing" class="collision" type="box" pos="0 0 0.053999999999999979" size="0.0325 0.051 0.0095" quat="0 0.70710678118654746 -0.70710678118654746 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <body name="right/left_finger" pos="-0.045061900000000002 0.023898100000000002 0.054559899999999981" quat="0 0.70710678118371906 2.8284271247347448e-06 -0.70710678118371906" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="right/left_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="tip_left" />
+                      <geom name="right/left_rail_base" class="finger_body_collision" pos="-0.0066401047993224077 9.8161200380794678e-05 -0.02156189520067758" size="0.01 0.0247 0.0102" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_rail_lip" class="finger_body_collision" pos="-0.0022401559993576112 0.012898178800175998 -0.021561844000642386" size="0.0028 0.0247 0.0058" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_carriage" class="finger_body_collision" pos="-0.01404015759955201 0.013298276000169603 -0.057661842400447985" size="0.0232 0.0104 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_base_plate" class="finger_body_collision" pos="-0.019840199999506404 0.023898253200000004 -0.057761800000493586" size="0.0335 0.0101 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_base_web" class="finger_body_collision" pos="-0.026640199999412008 0.023898206000000005 -0.052761800000587986" size="0.0215 0.0053 0.0038" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_top" class="finger_body_collision" pos="-0.048140273199213622 0.042198106799707202 -0.049461726800786379" quat="0.37980982980513689 0.41485153799307711 0.59644251858026331 0.57262467344483492" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_tip_bevel_top" class="finger_body_collision" pos="-0.069440238799052034 0.033598025999844808 -0.050561761200947977" quat="-0.53643478847317261 0.62289237909671102 -0.46069259716901062 0.33467167895215372" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_top_back" class="finger_body_collision" pos="-0.039840283999344021 0.044898171999664012 -0.057461716000655985" quat="-0.49664871327069388 0.64407740143983616 -0.50332616172902267 0.29183408210865663" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_bot" class="finger_body_collision" pos="-0.048140126799213624 0.0055981068002928028 -0.049461873200786377" quat="0.57262076842627951 0.59644314966326206 0.41485240451719463 0.37981377970390562" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_tip_bevel_bot" class="finger_body_collision" pos="-0.069440161199052025 0.014198026000155205 -0.050561838800947979" quat="-0.33467566745634142 0.46069375004444019 -0.62289268205550996 0.53643095820835751" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_bot_back" class="finger_body_collision" pos="-0.039840115999344013 0.002898172000336003 -0.05746188400065598" quat="-0.29183808200348721 0.50332757069424672 -0.64407737471973714 0.49664496961681343" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="right/left_pad" gravcomp="1" pos="0.054559799999999999 0.0238985 -0.045061799999999999" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999">
+                        <geom name="right/left_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/left_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000231 -0.0016999999999999828 -0.13400000000000006" quat="0.98236175366464984 -5.5511151231257827e-17 0.18699033380609223 5.5511151231257827e-17" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/left_pad_edge_b" class="finger_body_collision" pos="-0.0077999999999999788 -0.0016999999999999815 -0.13400000000000006" quat="0.98236175366464984 2.7755575615628914e-17 -0.18699033380609226 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="right/right_finger" pos="0.045061900000000002 -0.023898100000000002 0.054559899999999981" quat="-0.50000106065946848 0.49999893933828143 -0.49999893933828143 0.50000106065946848" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="right/right_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="tip_right" />
+                      <geom name="right/right_rail_base" class="finger_body_collision" pos="-9.8099999999996801e-05 -0.0066402002973534116 -0.021561840350498192" size="0.01 0.0247 0.0102" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_rail_lip" class="finger_body_collision" pos="-0.012898099999999999 -0.0022402002973930177 -0.021561859018124636" size="0.0028 0.0247 0.0058" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_carriage" class="finger_body_collision" pos="-0.013298099999999998 -0.014040353456676508 -0.057661808954619725" size="0.0232 0.0104 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_base_plate" class="finger_body_collision" pos="-0.023898099999999999 -0.019840353880888548 -0.057761784347293052" size="0.0335 0.0101 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_base_web" class="finger_body_collision" pos="-0.023898099999999999 -0.026640332667615479 -0.05276175549736991" size="0.0215 0.0053 0.0038" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_top" class="finger_body_collision" pos="-0.042198100000000002 -0.048140318666702153 -0.049461664280588562" quat="-0.13633817870504275 -0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_tip_bevel_top" class="finger_body_collision" pos="-0.033598099999999999 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 0.11469196257842987 -0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_top_back" class="finger_body_collision" pos="-0.044898099999999996 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 0.099525341252428623 -0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_bot" class="finger_body_collision" pos="-0.0055980999999999982 -0.048140318666702153 -0.049461664280588562" quat="0.13633817870504275 0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_tip_bevel_bot" class="finger_body_collision" pos="-0.014198099999999998 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 -0.11469196257842987 0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_bot_back" class="finger_body_collision" pos="-0.0028980999999999972 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 -0.099525341252428623 0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="right/right_pad" gravcomp="1" pos="-0.023898099999999999 0.054559700000000003 -0.045062100000000001" quat="0 0 0.70710828118555302 0.70710528118436011">
+                        <geom name="right/right_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/right_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/right_pad_edge_b" class="finger_body_collision" pos="-0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 -0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="right/wrist_camera" pos="0 0.070435 0.077006" quat="0 0 0.216440 -0.976296" gravcomp="1">
+                      <inertial pos="0.0015 0.0067 -0.0195" quat="0.104 0.4652 -0.2063 0.8546" mass="0.1087" diaginertia="6.605e-05 4.486e-05 3.812e-05" />
+                      <geom class="visual" mesh="d405_wrist_linear_4310" />
+                      <geom name="right/d405" class="collision" type="box" pos="0.009 0 -0.0115" size="0.021 0.021 0.0115" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_base" class="collision" type="box" pos="-0.0003 0.0417 -0.0191" quat="0.3799 0.5964 0.5964 -0.3799" size="0.003 0.027 0.017" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_arm" class="collision" type="box" pos="0.0017 0.0078 -0.0254" quat="0.5 0.5 0.5 -0.5" size="0.0025 0.0265 0.018" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_clamp" class="collision" type="box" pos="0.001 -0.0002 -0.029" quat="0.5 0.5 0.5 -0.5" size="0.006 0.0281 0.0099" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <camera name="right/wrist_cam" quat="0 1 0 0" focal="1.93e-3 1.93e-3" resolution="1280 720" sensorsize="3896e-6 2140e-6" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="left/arm" body2="left/link_1" />
+    <exclude body1="left/link_6" body2="left/left_finger" />
+    <exclude body1="left/link_6" body2="left/right_finger" />
+    <exclude body1="left/link_6" body2="left/wrist_camera" />
+    <exclude body1="left/left_finger" body2="left/right_finger" />
+    <exclude body1="left/left_finger" body2="left/right_pad" />
+    <exclude body1="left/right_finger" body2="left/left_pad" />
+    <exclude body1="right/arm" body2="right/link_1" />
+    <exclude body1="right/link_6" body2="right/left_finger" />
+    <exclude body1="right/link_6" body2="right/right_finger" />
+    <exclude body1="right/link_6" body2="right/wrist_camera" />
+    <exclude body1="right/left_finger" body2="right/right_finger" />
+    <exclude body1="right/left_finger" body2="right/right_pad" />
+    <exclude body1="right/right_finger" body2="right/left_pad" />
+  </contact>
+  <equality>
+    <joint joint1="left/left_finger" joint2="left/right_finger" polycoef="0 1 0 0 0" solref="0.00125 2" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+    <joint joint1="right/left_finger" joint2="right/right_finger" polycoef="0 1 0 0 0" solref="0.00125 2" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+  </equality>
+  <actuator>
+    <general name="left/drive/joint1" joint="left/joint1" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="-2.6179899999999998 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint2" joint="left/joint2" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.6651899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint3" joint="left/joint3" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint4" joint="left/joint4" gaintype="fixed" gainprm="40" biastype="affine" biasprm="0 -40 -1.5" ctrllimited="true" ctrlrange="-1.6929700000000001 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/joint5" joint="left/joint5" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/joint6" joint="left/joint6" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-2.0943999999999998 2.0943999999999998" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/left_finger" joint="left/left_finger" gaintype="fixed" gainprm="2000" biastype="affine" biasprm="0 -2000 -150" ctrllimited="true" ctrlrange="0 0.046949999999999999" forcelimited="true" forcerange="-30 30" />
+    <general name="right/drive/joint1" joint="right/joint1" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="-2.6179899999999998 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint2" joint="right/joint2" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.6651899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint3" joint="right/joint3" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint4" joint="right/joint4" gaintype="fixed" gainprm="40" biastype="affine" biasprm="0 -40 -1.5" ctrllimited="true" ctrlrange="-1.6929700000000001 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/joint5" joint="right/joint5" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/joint6" joint="right/joint6" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-2.0943999999999998 2.0943999999999998" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/left_finger" joint="right/left_finger" gaintype="fixed" gainprm="2000" biastype="affine" biasprm="0 -2000 -150" ctrllimited="true" ctrlrange="0 0.046949999999999999" forcelimited="true" forcerange="-30 30" />
+  </actuator>
+</mujoco>
