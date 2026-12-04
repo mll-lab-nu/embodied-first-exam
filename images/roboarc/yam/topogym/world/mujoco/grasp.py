@@ -44,8 +44,11 @@ WELD_SLIP_WINDOW_S = .020
 # with its spring links at the MJCF's springref 2.62 (robot.SPRING_REFS) every Panda reference keeps a finger on its
 # held body except fiber's 55-70 ms right at acquisition; 0.2 s is 2.9x that. With the springs about 0 (the import before)
 # the fingertips curled and buzz's references carried the wand with no finger on it for 41-65 % of their weld time.
+# YAM (2026-12-03): the same 0.2 s as the Robotiq. Its pads stay on the held part in every substep of the first two YAM
+# references (hedgehog_in_cage very_easy and easier: 0 of 49836 and 0 of 47792 weld substeps without a finger contact
+# row), and both replay to the same final state with and without the entry.
 # A robot without an entry never lets go this way (the ALOHA: not measured).
-WELD_CONTACT_LOST_S = {"panda_robotiq": .2}
+WELD_CONTACT_LOST_S = {"panda_robotiq": .2, "yam": .2}
 
 
 class MujocoGraspBackend:
