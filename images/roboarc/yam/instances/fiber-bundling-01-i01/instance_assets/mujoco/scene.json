@@ -1155,6 +1155,11 @@
      "parent": null
     },
     {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
      "body": "left/arm",
      "name": "left/arm",
      "parent": "robot"
@@ -1297,7 +1302,7 @@
   "meshes/cyl7_prism32_73909099dd29ade7.obj": "73909099dd29ade72339cc8658857d2e69f4e13ab74367ae31e0a5db93507f7b",
   "meshes/fiber_bundle_terminal_gland_prism32_6cad2863e6d87aa0.obj": "6cad2863e6d87aa0322d212b904bef521dc67dd26964e0e1dcb64363a46db7ca",
   "meshes/fiber_bundle_trunk_shell_00_prism32_8ea471403c07eb6d.obj": "8ea471403c07eb6de483f1c11326230f4c26b07e99116470b2e16735242a09cf",
-  "scene.xml": "ef3e8df5df4b207ee433618436b3b578ac6095f1eafe69701430db6b32714829"
+  "scene.xml": "0c854dd547cd709cb7940cdf50a37f59662edab71f972f468532ba8aed6b859a"
  },
  "format": "robotangle-mujoco-scene/1",
  "hulls": [],
@@ -1618,7 +1623,7 @@
    }
   ],
   "mount_body": "robot",
-  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
   "source_xml": "yam_bimanual.xml"
  },
  "welds": [
