@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-fiber-bundling-02-i01-privileged` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
+| Robot | Franka Panda 7-DoF arm with a Robotiq 2F-85 parallel gripper (MuJoCo Menagerie) |
 | Mode | privileged |
 | Instance | `fiber_bundling`, seed 0 |
 | Time limit | 3 h |
@@ -73,13 +73,6 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `main`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
-
-## Others
-- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
-  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
-  by side on the table top, both facing the cable rest and the ring, which are in front of the right arm. In the
-  reference the right arm takes the cable end from its rest and threads it through the ring, and the left arm stays at
-  its home pose.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
