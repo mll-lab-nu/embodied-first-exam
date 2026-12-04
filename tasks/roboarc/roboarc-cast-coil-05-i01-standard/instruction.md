@@ -53,11 +53,11 @@ r.fk(q)["poses"]["left_tcp"]                   # forward kinematics of the 12 ar
 r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q", "error"}; moves nothing
 ```
 
-- One control step takes about 0.0215 s of wall clock here. A request returns when all of its steps have run, or
+- One control step takes about 0.0183 s of wall clock here. A request returns when all of its steps have run, or
   earlier. If a call has run for 900 s (`spec["max_call_wall_s"]`), the service stops it at the next control step and
   returns what it executed. Then `res.stopped` is `"max_call_wall_s"`, `res.meta["executed_rows"]` (for a hold,
   `res.meta["duration_s"]`) says how far it got, and the robot holds its last target. Check `res.stopped` before you
-  send the next rows. A `submit` of the maximum 10 s chunk, or a 10 s `hold(s)`, takes about 9 s here and fits (with a
+  send the next rows. A `submit` of the maximum 10 s chunk, or a 10 s `hold(s)`, takes about 7 s here and fits (with a
   2x margin).
 - The client waits longer than that (1800 s for `submit`, 1020 s for `get_obs`), so a client timeout or a connection
   error means the connection or the service failed, not that the call is still on its way. Do NOT send the request again

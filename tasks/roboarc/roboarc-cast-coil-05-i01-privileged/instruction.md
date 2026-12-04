@@ -70,7 +70,7 @@ s.render_video(actions, "/app/output/check.mp4")   # replays from the frozen sta
   targets (rad), then `right_native_gripper` = native drive target (m, limits 0 .. 0.04695: 0 = closed, 0.04695 = open,
   one finger's travel; open/closed targets in robot_spec); absolute position targets tracked by PD controllers,
   out-of-limit values clipped. `s.hold_action()` is the no-op.
-- Control runs at 40 Hz (10 physics step(s) per control step). One control step takes about 0.014 s of wall clock here:
+- Control runs at 40 Hz (10 physics step(s) per control step). One control step takes about 0.012 s of wall clock here:
   budget your experiments.
 - World frame: +z up. Quaternions are **WXYZ**. The ee_pose action and the proprio TCP pose are given in this world
   frame.
