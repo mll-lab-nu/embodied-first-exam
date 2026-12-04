@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-horseshoe-ring-03-i01-standard` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | standard |
 | Instance | `horseshoe_ring`, seed 0 |
 | Time limit | 3 h |
@@ -81,6 +81,15 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `sim`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the puzzle. The puzzle is in front of the arms and the goal square is beside it,
+  closer to the left arm. In the reference the right arm takes the right horseshoe at its bow and lifts it. On the way
+  up the right horseshoe tips the copper ring onto its edge and catches it, so the puzzle hangs in the air from the
+  right arm. The left arm then takes the ring at its rim, works it down off the left horseshoe, carries it to the goal
+  square and holds it there.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
