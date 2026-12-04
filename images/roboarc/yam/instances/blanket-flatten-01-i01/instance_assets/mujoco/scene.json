@@ -7,12 +7,12 @@
     "birth": {
      "archive_sha256": "1a45b373aa43cd57b33f4d4f8a7012cd2c85c55586705799fcc3f2d92a0b9bbd",
      "off_surface_max_m": 2.2887833992611187e-16,
-     "particles_sha256": "c455187d0c2e3e9860e037cda151d5d7888ccc2df54bc196b3f5e262fe23c228",
+     "particles_sha256": "b519691f1fbf6a8e801361bd3d0ee279e37d048544af85fecc7ffeab428c15bd",
      "settle": {
       "after": {
-       "coverage_ratio": 0.8625319952003343,
-       "maximum_height_m": 0.010461209714412667,
-       "maximum_stretch_ratio": 1.0005132569809678
+       "coverage_ratio": 0.8625367182293899,
+       "maximum_height_m": 0.010464756190776803,
+       "maximum_stretch_ratio": 1.0005289838217024
       },
       "before": {
        "coverage_ratio": 0.8624800135876691,
@@ -21,18 +21,18 @@
       },
       "controls": 4,
       "displacement_vs_release_m": {
-       "max": 0.00010432655607287843,
-       "mean": 8.693383408487826e-06
+       "max": 0.00011224119826437528,
+       "mean": 9.246127038648765e-06
       },
       "displacement_vs_unsettled_birth_m": {
-       "max": 0.00010432655607287843,
-       "mean": 8.693383408487826e-06
+       "max": 0.00011224119826437528,
+       "mean": 9.246127038648765e-06
       },
-      "final_rest_angle_change_rad": 0.00013005733489990234,
-      "final_vertex_speed_m_s": 0.013797280163953986,
+      "final_rest_angle_change_rad": 0.00034034252166748047,
+      "final_vertex_speed_m_s": 0.013995170672590729,
       "method": "cloth relaxed at rest on MuJoCo, the robot holding home (Session.step, the hold action); quiet = every VBD grid vertex under quiet_m_s for quiet_s, every bending rest angle moving less than quiet_rest_angle_rad per control",
       "mujoco_version": "3.14.0",
-      "peak_vertex_speed_m_s": 0.01595933647600242,
+      "peak_vertex_speed_m_s": 0.0165724304339453,
       "profile": "blanket_vbd_gpu",
       "quiet_m_s": 0.05,
       "quiet_rest_angle_rad": 0.001,
@@ -41,9 +41,9 @@
       "release_state_sha": "782a8562ac208bd3",
       "settle_s": 0.1,
       "unsettled_instance": null,
-      "unsettled_instance_sha": "1227d5d26bd7eba1"
+      "unsettled_instance_sha": "534a4a6431ec572d"
      },
-     "source_sha256": "c12857516e58b9f49f69790521d4a2b2547dd54b65794fe5538843248a0d91ad",
+     "source_sha256": "77ae93f723da5166ca9562c9336d357ebb926b2a4a0ea6c35e4cdca3c711289b",
      "state_sha": "782a8562ac208bd3"
     },
     "file": "cloth_vbd_blanket.npz",
@@ -225,6 +225,11 @@
      "parent": null
     },
     {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
      "body": "left/arm",
      "name": "left/arm",
      "parent": "robot"
@@ -363,8 +368,8 @@
   }
  },
  "files": {
-  "cloth_vbd_blanket.npz": "aa5ac731cd0925b4d0e1f91f1e26c3c2d850a33bab6dbe9a43aa9ee44b47e748",
-  "scene.xml": "d8305bcf1c41c6b900332fe5bf7e22e3609f5265fcb4d1673de431f0cb6f262c"
+  "cloth_vbd_blanket.npz": "ea1e647aacf154ae96b464d34409a17acb5fc92040e1dde224a91388e1e60634",
+  "scene.xml": "54880e573887ea64e35ce96e0ca7d8888740e957148394802c1cd84e15ff72ad"
  },
  "format": "robotangle-mujoco-scene/1",
  "hulls": [],
@@ -611,7 +616,7 @@
    }
   ],
   "mount_body": "robot",
-  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
   "source_xml": "yam_bimanual.xml"
  },
  "welds": [],
