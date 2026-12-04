@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-lock-picking-01-i01-standard` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | Franka Panda 7-DoF arm with a Robotiq 2F-85 parallel gripper (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | standard |
 | Instance | `lock_picking`, seed 0 |
 | Time limit | 3 h |
@@ -74,6 +74,13 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `sim`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top behind the key rest, both facing along the lock toward its plates. The key rest and the lock
+  are in front of the pair, between the two arms. In the reference the left arm takes the key from its rest, passes it
+  through the plates and lets it go, and the right arm stays at its home pose.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
