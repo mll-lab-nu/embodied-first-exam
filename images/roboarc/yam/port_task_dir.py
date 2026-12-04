@@ -19,7 +19,8 @@ Inputs
                    "fingertip_reach_mm"    how far the fingertips reach beyond the tool frame along the approach axis
                    "proprio_names"         length of the standard service's proprio layout (spec["proprio_groups"])
                    "arm_roles"             one sentence: which arm does what in the reference
-                   "mount_words"           one sentence: where the arm pair stands, in words (never coordinates)
+                   "mount_words"           one sentence: where the puzzle lies on the station's table as the arms see it,
+                                           in words (never coordinates)
                    "robot_sentence"        replaces "Two 6-DoF I2RT YAM arms with linear parallel-jaw grippers on fixed bases"
   --image-id     `docker image inspect --format '{{.Id}}'` of the YAM image the instance and reference were made in;
                  --image-reference names it in the binding (default: the --image reference)
@@ -31,7 +32,9 @@ What it writes, for tasks/roboarc/roboarc-<base>-privileged and -standard
   Dockerfiles                              FROM the YAM image
   solution/                                trajectory.npz (privileged), oracle_qpos.npy (standard: the same rows)
   task.toml                                robot, description, keywords
-  instruction.md                           the robot-dependent sentences, from --describe and --facts
+  instruction.md                           the robot-dependent sentences, from --describe and --facts; the cameras are
+                                           the YAMLab station's three (`top`, `left_wrist`, `right_wrist`), named with
+                                           what each shows and their resolution
   tasks/roboarc/readme.toml                the robot's display name; the base's `others` text
   README.md, DIGEST                        rendered by scripts/task_conventions.py (run at the end)
 Nothing else in the task directories changes. A sentence the inputs cannot fill gets a visible marker
@@ -57,10 +60,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WIDTH = 120
 ROBOT_KEY = "i2rt-yam-bimanual"                                     # docs/TAXONOMY.md `robot`
+# The YAMLab station's cameras (images/roboarc/yam/topogym/config/profiles/env_configs/world_tabletop_yam_v1.yaml
+# `station.cameras`): what each one shows, in words. Checked against the instance: a station instance has exactly these.
+STATION_CAMERAS = {
+    "top": "it is fixed above and behind the two arm bases and looks down and forward over the whole table top: the far "
+           "edge of the table is towards the top of its image, the arm bases are at the bottom, the left arm is on the left",
+    "left_wrist": "it sits above the left gripper and looks along its fingers, whose tips are at the lower edge of its image: "
+                  "it shows what the left gripper is about to take or is holding",
+    "right_wrist": "it sits above the right gripper and looks along its fingers, whose tips are at the lower edge of its "
+                   "image: it shows what the right gripper is about to take or is holding",
+}
+# Camera names of the rigs a source text or an earlier YAM port may name; none may be left in a ported text.
+OLD_CAMERAS = ("cam_high", "cam_low", "cam_left_wrist", "cam_right_wrist", "agentview", "front_oblique", "wrist_cam", "cam_wrist")
 ROBOT_NAME = "Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie)"
 ROBOT_SENTENCE = "Two 6-DoF I2RT YAM arms with linear parallel-jaw grippers on fixed bases"
 OLD_ROBOT_SENTENCES = (r"A 7-DoF Franka Panda arm with a Robotiq 2F-85 parallel gripper on a fixed base",
-                       r"Two 6-DoF ALOHA \(ViperX\) arms with parallel-jaw grippers on a fixed base")
+                       r"Two 6-DoF ALOHA \(ViperX\) arms with parallel-jaw grippers on a fixed base",
+                       re.escape(ROBOT_SENTENCE))        # a base that is ported again (the station): the sentence is there
 OLD_DESCRIPTION_ROBOTS = ("Franka Panda + Robotiq 2F-85", "ALOHA 2")
 OLD_KEYWORDS = ("panda_robotiq", "aloha")
 OLD_ROBOT_KEYS = ("franka-robotiq-2f85", "aloha-2")
@@ -193,11 +209,22 @@ class Robot:
         return str(int(v)) if v is not None else todo("proprio_names", "length of the service's proprio layout")
 
     def cameras_text(self) -> str:
+        """The camera list of the standard text: each camera's name, what it shows and whether it moves. The YAMLab
+        station's three cameras are described in words (STATION_CAMERAS); never a coordinate, a height or a pose."""
         parts = []
         for c, v in self.cameras.items():
-            parts.append(f"`{c}` (static)" if not v.get("moves") else
-                         f"`{c}` (on the robot link `{v['mount']['parent_link']}`; it moves, so use the pose that comes with each frame)")
+            shows = STATION_CAMERAS.get(c)
+            if shows is None and set(self.cameras) == set(STATION_CAMERAS):
+                raise SystemExit(f"camera {c}: no words for it")
+            if not v.get("moves"):
+                parts.append(f"`{c}` (static{'; ' + shows if shows else ''})")
+            else:
+                parts.append(f"`{c}` (on the robot link `{v['mount']['parent_link']}`{'; ' + shows if shows else ''}; it moves, so "
+                             "use the pose that comes with each frame)")
         return "- Cameras: " + "; ".join(parts) + ". "
+
+    def camera_names(self) -> str:
+        return ", ".join(f'"{c}"' for c in self.cameras)
 
 
 # ----------------------------------------------------------------------------------------------- text rewriting
@@ -302,6 +329,14 @@ def instruction_rules(rw: Rewriter, r: Robot, mode: str, old_arms: list[str]) ->
     rw.rule("tool frames list", r"tool frames \[[^\]]*\]", f"tool frames {r.tcp!r}", code=True, required=mode == "privileged")
     rw.rule("ik target", r'"targets": \{"\w+": pose7\}', f'"targets": {{"{t0}": pose7}}', code=True, required=mode == "privileged")
     rw.rule("static camera", r'((?:render_frame|render_depth)\(|res\.(?:video|frames)\[)"\w+"', lambda m: f'{m.group(1)}"{cam0}"', code=True)
+    if r.image_size:
+        # image shapes in the examples: (H, W, 3), (N,H,W,3), (H, W), with the source text's own spacing
+        w, h = r.image_size
+        rw.rule("image shape", r"\((N,\s*)?\d{3},(\s*)\d{3}(,\s*3)?\)",
+                lambda m: f"({m.group(1) or ''}{h},{m.group(2)}{w}{m.group(3) or ''})", code=True, required=False)
+    if mode == "privileged":
+        rw.rule("camera names", r"from one camera \(s\.VIDEO_CAMERAS[^)]*\)", lambda m: f"from one camera (s.VIDEO_CAMERAS: {r.camera_names()})",
+                code=True, required=False)
     rw.rule("moving camera", r'(res\.(?:last|extrinsic_cv)\[)"\w+"', lambda m: f'{m.group(1)}"{cam1}"', code=True, required=mode == "standard")
     # grasping: the instance's assistance and the robot's weld limits
     if r.assist.get("model") == "contact_weld_v1":
@@ -363,9 +398,10 @@ def port_instruction(path: Path, r: Robot, mode: str, report: list[str]) -> None
     rw = Rewriter(path.name)
     instruction_rules(rw, r, mode, old_arms)
     new = rw.run(text)
-    for c in sorted(old_cameras - set(r.cameras)):
-        if re.search(rf'["`]{re.escape(c)}["`]', new):
-            report.append(f"{path}: still names the camera `{c}`, which this instance does not have")
+    for c in sorted((old_cameras | set(OLD_CAMERAS)) - set(r.cameras)):
+        if re.search(rf'(?<![A-Za-z0-9_]){re.escape(c)}(?![A-Za-z0-9_])', new):
+            report.append(f"{path}: still names the camera `{c}`, which this instance does not have (a goal text that says "
+                          "\"as seen in\" a camera has to be rewritten by hand for the station's `top` camera, and checked on a frame)")
     for k in rw.unmatched():
         report.append(f"{path}: rule `{k}` matched nothing: that sentence of the source text is not as expected, rewrite it by hand")
     for a in (r.assist.get("targets") or []):
