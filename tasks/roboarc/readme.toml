@@ -1145,6 +1145,13 @@ episode runs. A task failure (above) ends the episode at once and scores 0, even
 error caused by the agent's actions."""
 
 [tasks."roboarc-hedgehog-in-cage-01-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the cage. The cage and the goal square are in front of the right arm. In the
+  reference the right arm takes the hedgehog ball out of the cage and carries it to the goal square, and the left arm
+  stays at its home pose.
+"""
 vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-hedgehog-in-cage-02-i01"]

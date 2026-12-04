@@ -3,14 +3,14 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/roboarc-hedgehog-in-cage-01-i01-privileged"
-description = "RoboARC hedgehog_in_cage (Franka Panda + Robotiq 2F-85, MuJoCo): produce one replayable trajectory. Take the hedgehog ball out of the cage and put all of it, every spike included, inside the green dashed goal square. Leave the cage parts behind, no closer to the goal than they were at the start. Frozen scene instance (variation very_easy, seed 0)."
-keywords = ["robotics", "roboarc", "mujoco", "panda_robotiq", "code-as-policy", "trajectory", "hedgehog_in_cage"]
+description = "RoboARC hedgehog_in_cage (two I2RT YAM arms, MuJoCo): produce one replayable trajectory. Take the hedgehog ball out of the cage and put all of it, every spike included, inside the green dashed goal square. Leave the cage parts behind, no closer to the goal than they were at the start. Frozen scene instance (variation very_easy, seed 0)."
+keywords = ["robotics", "roboarc", "mujoco", "yam", "code-as-policy", "trajectory", "hedgehog_in_cage"]
 
 [metadata]
 tooling_version = "19"
 task_type = "trajectory"          # trajectory | policy   (see docs/protocol/README.md)
 simulator = "roboarc"             # RoboARC on MuJoCo 3.14.0 (CPU float64 physics, Nyx RGB)
-robot = "franka-robotiq-2f85"
+robot = "i2rt-yam-bimanual"
 family = "hedgehog_in_cage"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
