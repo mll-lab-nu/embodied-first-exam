@@ -18,7 +18,7 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two 6-DoF I2RT YAM arms with linear parallel-jaw grippers on fixed bases, at a table (RoboARC, MuJoCo). The scene is one
+Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table (RoboARC, MuJoCo). The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
@@ -62,19 +62,17 @@ s.render_video(actions, "/app/output/check.mp4")   # replays from the frozen sta
   `python /opt/tools/rcb_topogym.py replay --task knot_untying --instance /app/instance.json --traj /app/output/trajectory.npz`
 
 ### Actions
-- Action (14): arm `left`: 6 joint targets (rad), then `left_native_gripper` = native drive target (m, limits 0 ..
-  0.04695: 0 = closed, 0.04695 = open, one finger's travel; open/closed targets in robot_spec); arm `right`: 6 joint
-  targets (rad), then `right_native_gripper` = native drive target (m, limits 0 .. 0.04695: 0 = closed, 0.04695 = open,
-  one finger's travel; open/closed targets in robot_spec); absolute position targets tracked by PD controllers,
-  out-of-limit values clipped. `s.hold_action()` is the no-op.
-- Control runs at 40 Hz (5 physics step(s) per control step). One control step takes about 0.2 s of wall clock here:
+- Action (14): arm `left`: 6 joint targets (rad), then `left_gripper` = opening width (m, 0 closed .. 0.057385 open);
+  arm `right`: 6 joint targets (rad), then `right_gripper` = opening width (m, 0 closed .. 0.057385 open); absolute
+  position targets tracked by PD controllers, out-of-limit values clipped. `s.hold_action()` is the no-op.
+- Control runs at 40 Hz (5 physics step(s) per control step). One control step takes about 1.1 s of wall clock here:
   budget your experiments.
 - World frame: +z up. Quaternions are **WXYZ**. The ee_pose action and the proprio TCP pose are given in this world
   frame.
 - Tool frame (TCP, the ee pose and IK frame): a fixed point near the closed finger pads; approach axis (hand ->
-  fingertips) = local [0.0, 0.0, 1.0], finger-closing axis = local [-0.0, 1.0, 0.0]. The ee_pose action, the proprio tcp
-  pose and the IK use this frame. `p["top_down_quat"](yaw)` builds a vertical approach whose fingers close along `yaw`.
-  `p["gripper_quat"](yaw, approach)` builds any other approach.
+  fingertips) = local [1.0, 0.0, -0.023], finger-closing axis = local [0.0, 1.0, 0.008]. The ee_pose action, the proprio
+  tcp pose and the IK use this frame. `p["top_down_quat"](yaw)` builds a vertical approach whose fingers close along
+  `yaw`. `p["gripper_quat"](yaw, approach)` builds any other approach.
 
 ### Grasping
 - Physical grasping only (no assisted grasping): closing on an object squeezes it with the gripper's PD force; friction
@@ -82,7 +80,7 @@ s.render_video(actions, "/app/output/check.mp4")   # replays from the frozen sta
 
 ### Safety
 - Robot safety: no gripper target goes lower than 15 mm below the tabletop. If a commanded target would bring any part
-  of a gripper lower, the gripper is stopped at that height, on the commanded path. The fingertips reach about 14.4 mm
+  of a gripper lower, the gripper is stopped at that height, on the commanded path. The fingertips reach about 16 mm
   beyond the tool frame (TCP) along its approach axis, open or closed. Arm drive torques are capped (the effort limits
   in robot_spec), so an arm pushing against an obstacle stalls at that torque. If any part of an arm is more than 5 mm
   deep in a fixed object (a fixture, the table), the arm is stopped where it is. For that control step its joint targets

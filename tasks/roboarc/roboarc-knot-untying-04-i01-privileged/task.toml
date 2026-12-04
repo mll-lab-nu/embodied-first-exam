@@ -3,14 +3,14 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/roboarc-knot-untying-04-i01-privileged"
-description = "RoboARC knot_untying (two I2RT YAM arms, MuJoCo): produce one replayable trajectory. Untie the rope and lay it out flat on the table so that, seen from above, it nowhere crosses or overlaps itself. Then let go of it and move both arms clear of it. Frozen scene instance (variation knot_untying_medium, seed 0)."
-keywords = ["robotics", "roboarc", "mujoco", "yam", "code-as-policy", "trajectory", "knot_untying"]
+description = "RoboARC knot_untying (ALOHA 2, MuJoCo): produce one replayable trajectory. Untie the rope and lay it out flat on the table so that, seen from above, it nowhere crosses or overlaps itself. Then let go of it and move both arms clear of it. Frozen scene instance (variation knot_untying_medium, seed 0)."
+keywords = ["robotics", "roboarc", "mujoco", "aloha", "code-as-policy", "trajectory", "knot_untying"]
 
 [metadata]
 tooling_version = "19"
 task_type = "trajectory"          # trajectory | policy   (see docs/protocol/README.md)
 simulator = "roboarc"             # RoboARC on MuJoCo 3.14.0 (CPU physics, Nyx RGB)
-robot = "i2rt-yam-bimanual"
+robot = "aloha-2"
 family = "knot_untying"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
