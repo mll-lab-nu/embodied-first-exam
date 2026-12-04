@@ -790,10 +790,9 @@ error caused by the agent's actions."""
 [tasks."roboarc-fiber-bundling-01-i01"]
 others = """
 - Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
-  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
-  by side on the table top, both facing the cable rest and the ring, which are in front of the right arm. In the
-  reference the right arm takes the cable end from its rest and threads it through the ring, and the left arm stays at
-  its home pose.
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The cable lies across
+  the table in front of the two arms, and its rest and the ring are in front of the left arm. In the reference the left
+  arm takes the cable end from its rest and threads it through the ring, and the right arm stays at its home pose.
 """
 success = """
 Success needs all of these:
@@ -1178,10 +1177,9 @@ vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-01-i01-privileged/t
 [tasks."roboarc-hedgehog-in-cage-02-i01"]
 others = """
 - Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
-  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
-  by side on the table top, both facing the cage. The cage and the goal square are in front of the right arm. In the
-  reference the right arm takes the hedgehog ball out of the cage and carries it to the goal square, and the left arm
-  stays at its home pose.
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The cage and the goal
+  square lie on the table in front of the right arm. In the reference the right arm takes the hedgehog ball out of the
+  cage and carries it to the goal square, and the left arm stays at its home pose.
 """
 vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
@@ -2266,10 +2264,10 @@ error caused by the agent's actions."""
 [tasks."roboarc-lock-picking-01-i01"]
 others = """
 - Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
-  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
-  by side on the table top behind the key rest, both facing along the lock toward its plates. The key rest and the lock
-  are in front of the pair, between the two arms. In the reference the left arm takes the key from its rest, passes it
-  through the plates and lets it go, and the right arm stays at its home pose.
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The lock lies across
+  the table in front of the two arms, with the key rest on the left and the plates on the right as the arms see it. In
+  the reference the right arm takes the key from its rest, passes it through the plates and lets it go, and the left arm
+  stays at its home pose.
 """
 vars = { max_rows = "200,000" }   # roboarc-lock-picking-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
