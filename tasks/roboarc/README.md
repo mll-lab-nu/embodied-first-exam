@@ -17,9 +17,9 @@ Every image is public: Harbor pulls it.
 | upstream | [RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c` (RoboARC 1.0.0), MIT |
 | puzzle tasks | `tasks/roboarc/roboarc-<family>-<NN>-i01-{privileged,standard}`: 14 families, 98 bases |
 | IKEA tasks | `tasks/roboarc/roboarc-ikea-<item>-i00-{privileged,standard}`: 8 items |
-| robots | ALOHA 2 (two ViperX 300 s arms), a Franka Panda with a Robotiq 2F-85, two Franka Pandas with the Panda hand |
+| robots | ALOHA 2 (two ViperX 300 s arms), a Franka Panda with a Robotiq 2F-85, two Franka Pandas with the Panda hand, two I2RT YAM arms (the bases ported to the YAM, `images/roboarc/yam/`) |
 | time limit | 3 h in every task (`[agent] timeout_sec` = 10800) |
-| puzzle image | `ghcr.io/mll-lab-nu/efe:roboarc-<images/roboarc/VERSION>` (`images/roboarc/`); the shared task files come from `ghcr.io/mll-lab-nu/efe:roboarc-files-<version>` (`images/roboarc-files/`, built from `embodied_first_exam/benchmarks/roboarc/`) |
+| puzzle image | `ghcr.io/mll-lab-nu/efe:roboarc-<images/roboarc/VERSION>` (`images/roboarc/`); the shared task files come from `ghcr.io/mll-lab-nu/efe:roboarc-files-<version>` (`images/roboarc-files/`, built from `embodied_first_exam/benchmarks/roboarc/`); the bases ported to the YAM use `ghcr.io/mll-lab-nu/efe:roboarc-yam-<images/roboarc/yam/VERSION>` (`images/roboarc/yam/`), built `FROM` the puzzle image |
 | IKEA images | `ghcr.io/mll-lab-nu/efe:ikea-mujoco-<images/ikea-mujoco/VERSION>` (privileged agent and verifier) and `ghcr.io/mll-lab-nu/efe:ikea-mujoco-sim-<images/ikea-mujoco/sim/VERSION>` (the standard `sim` service) |
 | GPU | an NVIDIA GPU with RT cores (Nyx rendering); see Interface |
 
@@ -118,7 +118,7 @@ in what the tasks add around the simulator:
 - **Robot safety (puzzle tooling, both modes).** No gripper target goes lower than 15 mm below the tabletop; arm drive
   torques are capped; an arm more than 5 mm deep in a fixed object is stopped where it is for that control step.
 - **Grasping.** Puzzle families use assisted grasping where the instance declares grasp regions (the rule is in each
-  instruction: the weld's slip force over 20 ms, 60 N for ALOHA and 65 N for the Robotiq); the IKEA suite uses physical
+  instruction: the weld's slip force over 20 ms, 60 N for ALOHA, 65 N for the Robotiq and 30 N for the YAM); the IKEA suite uses physical
   grasps only (finger friction).
 - **GPU.** Nyx needs an NVIDIA GPU with RT cores and the driver's Vulkan / EGL user-space libraries (driver 580 or
   newer), and exactly one visible GPU per container; GPUs without RT cores (A100, H100) cannot run these tasks. Puzzle
@@ -171,17 +171,17 @@ The verdict comes from the simulated state only. Each task's README states its c
 | `blanket_flatten` | 8 | ALOHA 2 | unfold the blanket flat on the table |
 | `blanket_fold` | 5 | ALOHA 2 | fold the blanket as the target images show |
 | `buzz_wire_3d` | 10 | Franka + Robotiq 2F-85 | guide the loop along the whole wire without a metal touch |
-| `cast_coil` | 8 | ALOHA 2 | fit the gold and silver pieces together |
+| `cast_coil` | 8 | ALOHA 2; two I2RT YAM in 01-05 | fit the gold and silver pieces together |
 | `cast_keyhole` | 6 | ALOHA 2 | take the keyhole piece out and into the goal square |
-| `fiber_bundling` | 10 | Franka + Robotiq 2F-85 | feed every fine fiber and the sheath through the ring |
-| `hedgehog_in_cage` | 8 | Franka + Robotiq 2F-85 | take the ball (star, owl) out of the cage and into the goal square |
-| `horseshoe_ring` | 5 | ALOHA 2 | free the removable ring into the goal square |
+| `fiber_bundling` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01, 02 | feed every fine fiber and the sheath through the ring |
+| `hedgehog_in_cage` | 8 | Franka + Robotiq 2F-85; two I2RT YAM in 01, 02, 04 | take the ball (star, owl) out of the cage and into the goal square |
+| `horseshoe_ring` | 5 | ALOHA 2; two I2RT YAM in 02 | free the removable ring into the goal square |
 | `interlocked_claws` | 12 | ALOHA 2 | separate the pieces, or move one into the goal square |
 | `knot_untying` | 7 | ALOHA 2 | untangle the rope flat on the table |
-| `lock_picking` | 5 | Franka + Robotiq 2F-85 | pass the key through every rotor plate and the END plate |
+| `lock_picking` | 5 | Franka + Robotiq 2F-85; two I2RT YAM in 01 | pass the key through every rotor plate and the END plate |
 | `orbits` | 1 | ALOHA 2 | free the cord and handle into the goal square |
 | `rope_threading` | 8 | ALOHA 2 | thread the rope through the holes in order and direction |
-| `slotted_post_ring` | 5 | ALOHA 2 | free the metal ring into the goal square |
+| `slotted_post_ring` | 5 | ALOHA 2; two I2RT YAM in 01 | free the metal ring into the goal square |
 
 - Names: `roboarc-<family>-<NN>-i01-<mode>`, the family with dashes; `<NN>` is the base's number in its family, never
   reused (a removed base leaves a gap); `i01` is the MuJoCo instance.
