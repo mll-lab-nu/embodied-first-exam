@@ -25,4 +25,4 @@ RUN --mount=type=bind,source=instances,target=/tmp/yam-instances \
       chmod -R a+rX "/opt/robotangle/instances/$b"; echo "YAM instance $b"; done
 # the installed runtime is the one OVERLAY.json promises (the files are hashed again, as every session does)
 RUN --mount=type=bind,source=OVERLAY.json,target=/tmp/OVERLAY.json \
-    python -c "import json; from topogym.simulator.frozen_binding import installed_runtime as r; got = r()['source']; want = json.load(open('/tmp/OVERLAY.json'))['result']; assert got == want, (got, want); import topogym.robot.yam.description; print('roboarc-yam source', got)"
+    python -c "import json; from topogym.simulator.frozen_binding import installed_runtime as r; got = r()['source']; want = json.load(open('/tmp/OVERLAY.json'))['result']; assert got == want, (got, want); import topogym.robot.yam.description; print('roboarc-yam source', got); from topogym.robot.yam.station import check_asset; print('station', check_asset())"
