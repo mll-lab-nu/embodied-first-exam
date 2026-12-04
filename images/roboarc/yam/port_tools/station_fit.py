@@ -76,6 +76,25 @@ def words(result: dict, table: dict, margin: float = MARGIN) -> str:
     return text
 
 
+# The station's own outline in the station frame (cabinet behind the base line, table in front; YAMLab workstation.usd
+# and yam.yaml) and the room it stands in (topogym/world/lab.py compact_lab_layout: inner walls at x = +-1.85 and
+# y = +-1.65 m; storage and counter along the rear wall reach x = -1.27).
+STATION_OUTLINE = {"x": [-0.55, 0.749], "y": [-0.65, 0.65]}
+ROOM = {"x": [-1.27, 1.85], "y": [-1.65, 1.65]}
+
+
+def station_in_room(mount, clearance: float = 0.02) -> dict:
+    """Does the station (cabinet and table) stand inside the room, clear of its walls and its rear storage?"""
+    x, y, yaw = (float(v) for v in mount)
+    c, s = np.cos(np.deg2rad(yaw)), np.sin(np.deg2rad(yaw))
+    corners = np.array([[x + c * px - s * py, y + s * px + c * py] for px in STATION_OUTLINE["x"] for py in STATION_OUTLINE["y"]])
+    lo, hi = corners.min(0), corners.max(0)
+    past = float(max(ROOM["x"][0] + clearance - lo[0], lo[0] * 0 + hi[0] - (ROOM["x"][1] - clearance),
+                     ROOM["y"][0] + clearance - lo[1], hi[1] - (ROOM["y"][1] - clearance)))
+    return dict(fits=past <= 1e-9, past_m=round(max(past, 0.0), 4),
+                world_x=[round(float(lo[0]), 3), round(float(hi[0]), 3)], world_y=[round(float(lo[1]), 3), round(float(hi[1]), 3)])
+
+
 def start_fit(instance: dict, margin: float = MARGIN) -> dict:
     """The start state of a YAM instance (its instance.json as a dict)."""
     sim = instance["simulator"]
@@ -83,8 +102,11 @@ def start_fit(instance: dict, margin: float = MARGIN) -> dict:
         raise ValueError("fit check: the instance has no YAM mount (simulator.robot_mount)")
     table, recorded = table_of(instance)
     result = check(scene_points(instance.get("objects"), instance.get("soft_state")), sim["robot_mount"], table, margin)
+    room = station_in_room(sim["robot_mount"])
     result.update(table=table, table_recorded_in_instance=recorded, margin_m=margin, mount=list(sim["robot_mount"]),
-                  words=words(result, table, margin))
+                  words=words(result, table, margin), station_in_room=room["fits"], room=room)
+    if not room["fits"]:
+        result["words"] += f"; the station itself leaves the room or stands in its storage by {room['past_m'] * 1000:.0f} mm"
     return result
 
 
@@ -92,4 +114,4 @@ if __name__ == "__main__":
     import sys
     r = start_fit(json.load(open(sys.argv[1])))
     print(json.dumps(r))
-    sys.exit(0 if r["fits"] else 1)
+    sys.exit(0 if r["fits"] and r["station_in_room"] else 1)

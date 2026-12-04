@@ -17,4 +17,4 @@ print("instance gate:", "ok" if not (bad or top or objs) else "DIFFERS", json.du
 fit = station_fit.start_fit(y)
 print("table fit:", "ok" if fit["fits"] else "NOT ON THE TABLE", "-", fit["words"],
       "" if fit["table_recorded_in_instance"] else "(the instance has no yamlab_station record: YAMLab's rectangle assumed)")
-sys.exit(1 if (bad or top or objs or not fit["fits"]) else 0)
+sys.exit(1 if (bad or top or objs or not fit["fits"] or not fit["station_in_room"]) else 0)

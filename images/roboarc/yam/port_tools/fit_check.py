@@ -4,7 +4,8 @@ Does the whole puzzle lie on the YAMLab station's table top, 1 cm inside its edg
   without --traj   the start state, read from instance.json alone (no simulator; runs anywhere with numpy)
   with --traj      also replays the trajectory in the simulator image (tooling on PYTHONPATH) and checks every row
                    (--every N: every N-th row and the last one), then the end state
-Checked: every corner of every object's world box (rigid parts, fixtures, the goal region), every rope / cloth point.
+Checked: every corner of every object's world box (rigid parts, fixtures, the goal region), every rope / cloth point;
+and that the station itself (cabinet and table) stands inside the room, clear of the walls and the rear storage.
 Exit 0: fits at the start (and on every checked row and at the end). Exit 1: something leaves the table top. The
 result names what leaves, by how much, and the first row.
 """
@@ -20,7 +21,8 @@ a = ap.parse_args()
 inst = json.load(open(a.instance))
 start = fit.start_fit(inst, a.margin)
 res = dict(instance=a.instance, mount=start["mount"], table=start["table"], table_recorded_in_instance=start["table_recorded_in_instance"],
-           margin_m=a.margin, fits_start=start["fits"], start=start["words"], fits=start["fits"])
+           margin_m=a.margin, fits_start=start["fits"], start=start["words"], station_in_room=start["station_in_room"],
+           fits=bool(start["fits"] and start["station_in_room"]))
 if a.traj:
     if not a.family:
         sys.exit("--traj needs --family")
@@ -53,7 +55,7 @@ if a.traj:
     res.update(rows=rows, checked_every=a.every, success=bool(st.get("success")), final_state_sha=st.get("state_sha"),
                fits_live_start=first["fits"], fits_during=during["fits"], during=fit.words(during, table, a.margin),
                first_row_out=first_out, fits_end=end["fits"], end=fit.words(end, table, a.margin))
-    res["fits"] = bool(start["fits"] and first["fits"] and during["fits"] and end["fits"])
+    res["fits"] = bool(start["fits"] and start["station_in_room"] and first["fits"] and during["fits"] and end["fits"])
 if a.out:
     json.dump(res, open(a.out, "w"), indent=1)
 print("FIT", json.dumps(res))
