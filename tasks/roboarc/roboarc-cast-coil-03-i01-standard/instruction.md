@@ -53,7 +53,7 @@ r.fk(q)["poses"]["left_tcp"]                   # forward kinematics of the 12 ar
 r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q", "error"}; moves nothing
 ```
 
-- One control step takes about 0.0195 s of wall clock here. A request returns when all of its steps have run, or
+- One control step takes about 0.0198 s of wall clock here. A request returns when all of its steps have run, or
   earlier. If a call has run for 900 s (`spec["max_call_wall_s"]`), the service stops it at the next control step and
   returns what it executed. Then `res.stopped` is `"max_call_wall_s"`, `res.meta["executed_rows"]` (for a hold,
   `res.meta["duration_s"]`) says how far it got, and the robot holds its last target. Check `res.stopped` before you
