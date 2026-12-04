@@ -13,7 +13,9 @@ Inputs
   --describe     stdout of `python rcb_topogym.py describe --task <family> --instance <instance.json>` in the YAM image
                  (one JSON line): the robot, cameras, gripper and grasp facts the texts state, and the installed runtime
   --facts        what no file can tell (JSON; every key optional, a missing one leaves a TODO marker in the texts):
-                   "sec_per_control_step"  wall clock of one control step in the task's own containers (s)
+                   "sec_per_control_step"  wall clock of one control step in the task's own containers (s), privileged
+                   "sec_per_control_step_standard"  the same through the standard service: the wall clock of a 10 s hold
+                                           with the default cameras and video, per control step (s)
                    "fingertip_reach_mm"    how far the fingertips reach beyond the tool frame along the approach axis
                    "proprio_names"         length of the standard service's proprio layout (spec["proprio_groups"])
                    "arm_roles"             one sentence: which arm does what in the reference
@@ -128,6 +130,7 @@ class Robot:
         self.dim = len(self.layout)
         spec = desc["robot_spec"]
         self.grippers = spec["grippers"]
+        self.robot_joints = list(spec.get("joints") or [])
         self.tcp = list(spec["tcp"])
         self.tcp_definition = spec["tcp"][self.tcp[0]]["definition"]
         self.hz = float(inst["control_hz"])                      # the instance's control rate, never a constant
@@ -160,13 +163,25 @@ class Robot:
     def arm_text(self, arm: str) -> str:
         return f"arm `{arm}`: {len(self.arm_joints[arm])} joint targets (rad), then {self.gripper_text(arm)}"
 
-    def sec(self) -> str:
-        v = self.facts.get("sec_per_control_step")
-        return num(v) if v is not None else todo("sec_per_control_step", "wall clock of one control step, s")
+    def sec(self, mode: str = "privileged") -> str:
+        v = self.facts.get("sec_per_control_step_standard" if mode == "standard" else "sec_per_control_step")
+        return num(v) if v is not None else todo("sec_per_control_step" + ("_standard" if mode == "standard" else ""),
+                                                 "wall clock of one control step, s")
 
     def chunk_wall(self, chunk_s: float = 10.0) -> str:
-        v = self.facts.get("sec_per_control_step")
-        return str(round(chunk_s * self.hz * float(v))) if v is not None else todo("sec_per_control_step", "wall clock of a 10 s chunk")
+        v = self.facts.get("sec_per_control_step_standard")
+        return str(round(chunk_s * self.hz * float(v))) if v is not None else todo("sec_per_control_step_standard", "wall clock of a 10 s chunk")
+
+    def joint_step(self) -> str:
+        """The standard service's joint step limit (rcb_topogym.JOINT_STEP_LIMIT_RAD per control step, every robot), as
+        the sentence states it. It is the binding limit only while it is slower than every arm joint's own speed
+        limit (robot_spec velocity_limit, which the simulator enforces on top): otherwise the sentence needs a hand."""
+        step = self.facts["joint_step_limit_rad"]
+        speed = step * self.hz
+        own = [float(j["velocity_limit"]) for j in self.robot_joints if j.get("velocity_limit") is not None and str(j.get("group", "")).startswith("arm_")]
+        if own and min(own) < speed:
+            return todo("joint_step", f"the robot's slowest arm joint ({num(min(own))} rad/s) is below the service's {num(speed)} rad/s: state both")
+        return f"moves at most {num(step)} rad per control step ({num(speed)} rad/s,"
 
     def fingertips(self) -> str:
         v = self.facts.get("fingertip_reach_mm")
@@ -293,7 +308,10 @@ def instruction_rules(rw: Rewriter, r: Robot, mode: str, old_arms: list[str]) ->
         rw.rule("grasp distance", r"the tool frame is within [\d.]+ cm of it", f"the tool frame is within {num(float(r.assist['max_tcp_distance_m']) * 100)} cm of it", code=False)
         slip = re.search(r"with more than ([\d.]+) N averaged over ([\d.]+) ms", r.grasp_rules)
         lost = re.search(r"no finger has touched the part for ([\d.]+) s", r.grasp_rules)
-        old = r", the hold has to push or pull its part with more than [\d.]+ N averaged over [\d.]+ ms, or no finger has touched the part for [\d.]+ s\."
+        # the source sentence ends either way: with the finger-contact clause (Panda, a YAM base ported since
+        # WELD_CONTACT_LOST_S has a yam entry) or without it (ALOHA, the first YAM base)
+        old = (r",(?: or)? the hold has to push or pull its part with more than [\d.]+ N averaged over [\d.]+ ms"
+               r"(?:, or no finger has touched the part for [\d.]+ s)?\.")
         if slip and lost:
             new = f", the hold has to push or pull its part with more than {slip.group(1)} N averaged over {slip.group(2)} ms, or no finger has touched the part for {lost.group(1)} s."
         elif slip:
@@ -314,7 +332,8 @@ def instruction_rules(rw: Rewriter, r: Robot, mode: str, old_arms: list[str]) ->
     rw.rule("fk example", r'r\.fk\(q\)\["poses"\]\["\w+"\](\s+)# forward kinematics of the \d+ arm joints',
             lambda m: f'r.fk(q)["poses"]["{t0}"]{m.group(1)}# forward kinematics of the {n_arm} arm joints', code=True)
     rw.rule("ik example", r'r\.ik\(\{"\w+": pose\}', f'r.ik({{"{t0}": pose}}', code=True)
-    rw.rule("step wall clock", r"One control step takes about [\d.]+ s of wall clock here\.", lambda m: f"One control step takes about {r.sec()} s of wall clock here.", code=False)
+    rw.rule("step wall clock", r"One control step takes about [\d.]+ s of wall clock here\.", lambda m: f"One control step takes about {r.sec('standard')} s of wall clock here.", code=False)
+    rw.rule("joint step limit", r"moves at most [\d.]+ rad per control step \([\d.]+ rad/s,", lambda m: r.joint_step(), code=False)
     rw.rule("chunk wall clock", r"takes about \d+ s here and fits", lambda m: f"takes about {r.chunk_wall()} s here and fits", code=False)
     rw.rule("joint_position", r"^- `joint_position` \(\d+\): .*?\. Absolute targets tracked by PD controllers\.",
             lambda m: f"- `joint_position` ({r.dim}): " + ", ".join(f"`{n}`" for n in r.layout) + ". " + "; ".join(r.arm_text(a) for a in r.arms)
@@ -431,6 +450,8 @@ def main() -> int:
     if desc["runtime_identity"]["source"] != want_source:
         raise SystemExit("--describe was not taken in the YAM image (its source identity differs)")
     facts = json.loads(a.facts.read_text())
+    # the standard service's joint step limit is the tooling's constant (one tooling for every RoboARC task)
+    facts["joint_step_limit_rad"] = float(re.search(r"^JOINT_STEP_LIMIT_RAD = ([\d.]+)", (repo / "embodied_first_exam/benchmarks/roboarc/rcb_topogym.py").read_text(), re.M).group(1))
     robot = Robot(inst, desc, facts)
     traj = read_trajectory(a.trajectory)
     max_rows = int(re.search(r"RCB_MAX_STEPS=(\d+)", (dirs["privileged"] / "tests/Dockerfile").read_text()).group(1))
