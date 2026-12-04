@@ -1,0 +1,1578 @@
+{
+ "entities": {
+  "goal_region": {
+   "collision": false,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "goal_region",
+     "name": "goal_region",
+     "parent": null
+    }
+   ],
+   "root": "goal_region"
+  },
+  "ground": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ground",
+     "name": "ground",
+     "parent": null
+    }
+   ],
+   "root": "ground"
+  },
+  "robot": {
+   "collision": true,
+   "free_joint": null,
+   "home": {
+    "left": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ],
+    "right": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ]
+   },
+   "joints": [
+    {
+     "mj": "left/joint1",
+     "name": "left/joint1"
+    },
+    {
+     "mj": "left/joint2",
+     "name": "left/joint2"
+    },
+    {
+     "mj": "left/joint3",
+     "name": "left/joint3"
+    },
+    {
+     "mj": "left/joint4",
+     "name": "left/joint4"
+    },
+    {
+     "mj": "left/joint5",
+     "name": "left/joint5"
+    },
+    {
+     "mj": "left/joint6",
+     "name": "left/joint6"
+    },
+    {
+     "mj": "left/left_finger",
+     "name": "left/left_finger"
+    },
+    {
+     "mj": "left/right_finger",
+     "name": "left/right_finger"
+    },
+    {
+     "mj": "right/joint1",
+     "name": "right/joint1"
+    },
+    {
+     "mj": "right/joint2",
+     "name": "right/joint2"
+    },
+    {
+     "mj": "right/joint3",
+     "name": "right/joint3"
+    },
+    {
+     "mj": "right/joint4",
+     "name": "right/joint4"
+    },
+    {
+     "mj": "right/joint5",
+     "name": "right/joint5"
+    },
+    {
+     "mj": "right/joint6",
+     "name": "right/joint6"
+    },
+    {
+     "mj": "right/left_finger",
+     "name": "right/left_finger"
+    },
+    {
+     "mj": "right/right_finger",
+     "name": "right/right_finger"
+    }
+   ],
+   "kind": "robot",
+   "links": [
+    {
+     "body": "robot",
+     "name": "robot",
+     "parent": null
+    },
+    {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
+     "body": "left/arm",
+     "name": "left/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "right/arm",
+     "name": "right/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "left/link_1",
+     "name": "left/link_1",
+     "parent": "left/arm"
+    },
+    {
+     "body": "left/link_2",
+     "name": "left/link_2",
+     "parent": "left/link_1"
+    },
+    {
+     "body": "left/link_3",
+     "name": "left/link_3",
+     "parent": "left/link_2"
+    },
+    {
+     "body": "left/link_4",
+     "name": "left/link_4",
+     "parent": "left/link_3"
+    },
+    {
+     "body": "left/link_5",
+     "name": "left/link_5",
+     "parent": "left/link_4"
+    },
+    {
+     "body": "left/link_6",
+     "name": "left/link_6",
+     "parent": "left/link_5"
+    },
+    {
+     "body": "left/left_finger",
+     "name": "left/left_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/right_finger",
+     "name": "left/right_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/wrist_camera",
+     "name": "left/wrist_camera",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/left_pad",
+     "name": "left/left_pad",
+     "parent": "left/left_finger"
+    },
+    {
+     "body": "left/right_pad",
+     "name": "left/right_pad",
+     "parent": "left/right_finger"
+    },
+    {
+     "body": "right/link_1",
+     "name": "right/link_1",
+     "parent": "right/arm"
+    },
+    {
+     "body": "right/link_2",
+     "name": "right/link_2",
+     "parent": "right/link_1"
+    },
+    {
+     "body": "right/link_3",
+     "name": "right/link_3",
+     "parent": "right/link_2"
+    },
+    {
+     "body": "right/link_4",
+     "name": "right/link_4",
+     "parent": "right/link_3"
+    },
+    {
+     "body": "right/link_5",
+     "name": "right/link_5",
+     "parent": "right/link_4"
+    },
+    {
+     "body": "right/link_6",
+     "name": "right/link_6",
+     "parent": "right/link_5"
+    },
+    {
+     "body": "right/left_finger",
+     "name": "right/left_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/right_finger",
+     "name": "right/right_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/wrist_camera",
+     "name": "right/wrist_camera",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/left_pad",
+     "name": "right/left_pad",
+     "parent": "right/left_finger"
+    },
+    {
+     "body": "right/right_pad",
+     "name": "right/right_pad",
+     "parent": "right/right_finger"
+    }
+   ],
+   "root": "robot"
+  },
+  "slotted_chain": {
+   "adjacent_exclusions": 89,
+   "authored_exclusions": 4,
+   "collision": true,
+   "collision_bits": {
+    "authored": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "identity": 2,
+    "shift": 16
+   },
+   "dropped_geoms": 129,
+   "free_joint": null,
+   "geoms": {
+    "base": "slotted_chain::base",
+    "bead_left": "slotted_chain::bead_left",
+    "bead_left_bore0": "slotted_chain::bead_left_bore0",
+    "bead_left_bore1": "slotted_chain::bead_left_bore1",
+    "bead_left_bore10": "slotted_chain::bead_left_bore10",
+    "bead_left_bore11": "slotted_chain::bead_left_bore11",
+    "bead_left_bore12": "slotted_chain::bead_left_bore12",
+    "bead_left_bore13": "slotted_chain::bead_left_bore13",
+    "bead_left_bore14": "slotted_chain::bead_left_bore14",
+    "bead_left_bore15": "slotted_chain::bead_left_bore15",
+    "bead_left_bore2": "slotted_chain::bead_left_bore2",
+    "bead_left_bore3": "slotted_chain::bead_left_bore3",
+    "bead_left_bore4": "slotted_chain::bead_left_bore4",
+    "bead_left_bore5": "slotted_chain::bead_left_bore5",
+    "bead_left_bore6": "slotted_chain::bead_left_bore6",
+    "bead_left_bore7": "slotted_chain::bead_left_bore7",
+    "bead_left_bore8": "slotted_chain::bead_left_bore8",
+    "bead_left_bore9": "slotted_chain::bead_left_bore9",
+    "bead_right": "slotted_chain::bead_right",
+    "bead_right_bore0": "slotted_chain::bead_right_bore0",
+    "bead_right_bore1": "slotted_chain::bead_right_bore1",
+    "bead_right_bore10": "slotted_chain::bead_right_bore10",
+    "bead_right_bore11": "slotted_chain::bead_right_bore11",
+    "bead_right_bore12": "slotted_chain::bead_right_bore12",
+    "bead_right_bore13": "slotted_chain::bead_right_bore13",
+    "bead_right_bore14": "slotted_chain::bead_right_bore14",
+    "bead_right_bore15": "slotted_chain::bead_right_bore15",
+    "bead_right_bore2": "slotted_chain::bead_right_bore2",
+    "bead_right_bore3": "slotted_chain::bead_right_bore3",
+    "bead_right_bore4": "slotted_chain::bead_right_bore4",
+    "bead_right_bore5": "slotted_chain::bead_right_bore5",
+    "bead_right_bore6": "slotted_chain::bead_right_bore6",
+    "bead_right_bore7": "slotted_chain::bead_right_bore7",
+    "bead_right_bore8": "slotted_chain::bead_right_bore8",
+    "bead_right_bore9": "slotted_chain::bead_right_bore9",
+    "bridge": "slotted_chain::bridge",
+    "cord_000": "slotted_chain::cord_000",
+    "cord_001": "slotted_chain::cord_001",
+    "cord_002": "slotted_chain::cord_002",
+    "cord_003": "slotted_chain::cord_003",
+    "cord_004": "slotted_chain::cord_004",
+    "cord_005": "slotted_chain::cord_005",
+    "cord_006": "slotted_chain::cord_006",
+    "cord_007": "slotted_chain::cord_007",
+    "cord_008": "slotted_chain::cord_008",
+    "cord_009": "slotted_chain::cord_009",
+    "cord_010": "slotted_chain::cord_010",
+    "cord_011": "slotted_chain::cord_011",
+    "cord_012": "slotted_chain::cord_012",
+    "cord_013": "slotted_chain::cord_013",
+    "cord_014": "slotted_chain::cord_014",
+    "cord_015": "slotted_chain::cord_015",
+    "cord_016": "slotted_chain::cord_016",
+    "cord_017": "slotted_chain::cord_017",
+    "cord_018": "slotted_chain::cord_018",
+    "cord_019": "slotted_chain::cord_019",
+    "cord_020": "slotted_chain::cord_020",
+    "cord_021": "slotted_chain::cord_021",
+    "cord_022": "slotted_chain::cord_022",
+    "cord_023": "slotted_chain::cord_023",
+    "cord_024": "slotted_chain::cord_024",
+    "cord_025": "slotted_chain::cord_025",
+    "cord_026": "slotted_chain::cord_026",
+    "cord_027": "slotted_chain::cord_027",
+    "cord_028": "slotted_chain::cord_028",
+    "cord_029": "slotted_chain::cord_029",
+    "cord_030": "slotted_chain::cord_030",
+    "cord_031": "slotted_chain::cord_031",
+    "cord_032": "slotted_chain::cord_032",
+    "cord_033": "slotted_chain::cord_033",
+    "cord_034": "slotted_chain::cord_034",
+    "cord_035": "slotted_chain::cord_035",
+    "cord_036": "slotted_chain::cord_036",
+    "cord_037": "slotted_chain::cord_037",
+    "cord_038": "slotted_chain::cord_038",
+    "cord_039": "slotted_chain::cord_039",
+    "cord_040": "slotted_chain::cord_040",
+    "cord_041": "slotted_chain::cord_041",
+    "cord_042": "slotted_chain::cord_042",
+    "cord_043": "slotted_chain::cord_043",
+    "cord_044": "slotted_chain::cord_044",
+    "cord_045": "slotted_chain::cord_045",
+    "cord_046": "slotted_chain::cord_046",
+    "cord_047": "slotted_chain::cord_047",
+    "cord_048": "slotted_chain::cord_048",
+    "cord_049": "slotted_chain::cord_049",
+    "cord_050": "slotted_chain::cord_050",
+    "cord_051": "slotted_chain::cord_051",
+    "cord_052": "slotted_chain::cord_052",
+    "cord_053": "slotted_chain::cord_053",
+    "cord_054": "slotted_chain::cord_054",
+    "cord_055": "slotted_chain::cord_055",
+    "cord_056": "slotted_chain::cord_056",
+    "cord_057": "slotted_chain::cord_057",
+    "cord_058": "slotted_chain::cord_058",
+    "cord_059": "slotted_chain::cord_059",
+    "cord_060": "slotted_chain::cord_060",
+    "cord_061": "slotted_chain::cord_061",
+    "cord_062": "slotted_chain::cord_062",
+    "cord_063": "slotted_chain::cord_063",
+    "cord_064": "slotted_chain::cord_064",
+    "cord_065": "slotted_chain::cord_065",
+    "cord_066": "slotted_chain::cord_066",
+    "cord_067": "slotted_chain::cord_067",
+    "cord_068": "slotted_chain::cord_068",
+    "cord_069": "slotted_chain::cord_069",
+    "cord_070": "slotted_chain::cord_070",
+    "cord_071": "slotted_chain::cord_071",
+    "cord_072": "slotted_chain::cord_072",
+    "cord_073": "slotted_chain::cord_073",
+    "cord_074": "slotted_chain::cord_074",
+    "cord_075": "slotted_chain::cord_075",
+    "cord_076": "slotted_chain::cord_076",
+    "cord_077": "slotted_chain::cord_077",
+    "cord_078": "slotted_chain::cord_078",
+    "cord_079": "slotted_chain::cord_079",
+    "cord_080": "slotted_chain::cord_080",
+    "cord_081": "slotted_chain::cord_081",
+    "cord_082": "slotted_chain::cord_082",
+    "cord_083": "slotted_chain::cord_083",
+    "cord_084": "slotted_chain::cord_084",
+    "cord_085": "slotted_chain::cord_085",
+    "cord_086": "slotted_chain::cord_086",
+    "cord_087": "slotted_chain::cord_087",
+    "disc_left": "slotted_chain::disc_left",
+    "disc_right": "slotted_chain::disc_right",
+    "rail_left": "slotted_chain::rail_left",
+    "rail_right": "slotted_chain::rail_right",
+    "ring_0": "slotted_chain::ring_0",
+    "ring_1": "slotted_chain::ring_1",
+    "ring_10": "slotted_chain::ring_10",
+    "ring_11": "slotted_chain::ring_11",
+    "ring_12": "slotted_chain::ring_12",
+    "ring_13": "slotted_chain::ring_13",
+    "ring_14": "slotted_chain::ring_14",
+    "ring_15": "slotted_chain::ring_15",
+    "ring_16": "slotted_chain::ring_16",
+    "ring_17": "slotted_chain::ring_17",
+    "ring_18": "slotted_chain::ring_18",
+    "ring_19": "slotted_chain::ring_19",
+    "ring_2": "slotted_chain::ring_2",
+    "ring_20": "slotted_chain::ring_20",
+    "ring_21": "slotted_chain::ring_21",
+    "ring_22": "slotted_chain::ring_22",
+    "ring_23": "slotted_chain::ring_23",
+    "ring_24": "slotted_chain::ring_24",
+    "ring_25": "slotted_chain::ring_25",
+    "ring_26": "slotted_chain::ring_26",
+    "ring_27": "slotted_chain::ring_27",
+    "ring_28": "slotted_chain::ring_28",
+    "ring_29": "slotted_chain::ring_29",
+    "ring_3": "slotted_chain::ring_3",
+    "ring_30": "slotted_chain::ring_30",
+    "ring_31": "slotted_chain::ring_31",
+    "ring_4": "slotted_chain::ring_4",
+    "ring_5": "slotted_chain::ring_5",
+    "ring_6": "slotted_chain::ring_6",
+    "ring_7": "slotted_chain::ring_7",
+    "ring_8": "slotted_chain::ring_8",
+    "ring_9": "slotted_chain::ring_9",
+    "sill": "slotted_chain::sill"
+   },
+   "joints": [
+    {
+     "mj": "slotted_chain::ring",
+     "name": "ring"
+    },
+    {
+     "mj": "slotted_chain::bead_left",
+     "name": "bead_left"
+    },
+    {
+     "mj": "slotted_chain::bead_right",
+     "name": "bead_right"
+    },
+    {
+     "mj": "slotted_chain::root",
+     "name": "root"
+    },
+    {
+     "mj": "slotted_chain::bend_045",
+     "name": "bend_045"
+    },
+    {
+     "mj": "slotted_chain::bend_046",
+     "name": "bend_046"
+    },
+    {
+     "mj": "slotted_chain::bend_047",
+     "name": "bend_047"
+    },
+    {
+     "mj": "slotted_chain::bend_048",
+     "name": "bend_048"
+    },
+    {
+     "mj": "slotted_chain::bend_049",
+     "name": "bend_049"
+    },
+    {
+     "mj": "slotted_chain::bend_050",
+     "name": "bend_050"
+    },
+    {
+     "mj": "slotted_chain::bend_051",
+     "name": "bend_051"
+    },
+    {
+     "mj": "slotted_chain::bend_052",
+     "name": "bend_052"
+    },
+    {
+     "mj": "slotted_chain::bend_053",
+     "name": "bend_053"
+    },
+    {
+     "mj": "slotted_chain::bend_054",
+     "name": "bend_054"
+    },
+    {
+     "mj": "slotted_chain::bend_055",
+     "name": "bend_055"
+    },
+    {
+     "mj": "slotted_chain::bend_056",
+     "name": "bend_056"
+    },
+    {
+     "mj": "slotted_chain::bend_057",
+     "name": "bend_057"
+    },
+    {
+     "mj": "slotted_chain::bend_058",
+     "name": "bend_058"
+    },
+    {
+     "mj": "slotted_chain::bend_059",
+     "name": "bend_059"
+    },
+    {
+     "mj": "slotted_chain::bend_060",
+     "name": "bend_060"
+    },
+    {
+     "mj": "slotted_chain::bend_061",
+     "name": "bend_061"
+    },
+    {
+     "mj": "slotted_chain::bend_062",
+     "name": "bend_062"
+    },
+    {
+     "mj": "slotted_chain::bend_063",
+     "name": "bend_063"
+    },
+    {
+     "mj": "slotted_chain::bend_064",
+     "name": "bend_064"
+    },
+    {
+     "mj": "slotted_chain::bend_065",
+     "name": "bend_065"
+    },
+    {
+     "mj": "slotted_chain::bend_066",
+     "name": "bend_066"
+    },
+    {
+     "mj": "slotted_chain::bend_067",
+     "name": "bend_067"
+    },
+    {
+     "mj": "slotted_chain::bend_068",
+     "name": "bend_068"
+    },
+    {
+     "mj": "slotted_chain::bend_069",
+     "name": "bend_069"
+    },
+    {
+     "mj": "slotted_chain::bend_070",
+     "name": "bend_070"
+    },
+    {
+     "mj": "slotted_chain::bend_071",
+     "name": "bend_071"
+    },
+    {
+     "mj": "slotted_chain::bend_072",
+     "name": "bend_072"
+    },
+    {
+     "mj": "slotted_chain::bend_073",
+     "name": "bend_073"
+    },
+    {
+     "mj": "slotted_chain::bend_074",
+     "name": "bend_074"
+    },
+    {
+     "mj": "slotted_chain::bend_075",
+     "name": "bend_075"
+    },
+    {
+     "mj": "slotted_chain::bend_076",
+     "name": "bend_076"
+    },
+    {
+     "mj": "slotted_chain::bend_077",
+     "name": "bend_077"
+    },
+    {
+     "mj": "slotted_chain::bend_078",
+     "name": "bend_078"
+    },
+    {
+     "mj": "slotted_chain::bend_079",
+     "name": "bend_079"
+    },
+    {
+     "mj": "slotted_chain::bend_080",
+     "name": "bend_080"
+    },
+    {
+     "mj": "slotted_chain::bend_081",
+     "name": "bend_081"
+    },
+    {
+     "mj": "slotted_chain::bend_082",
+     "name": "bend_082"
+    },
+    {
+     "mj": "slotted_chain::bend_083",
+     "name": "bend_083"
+    },
+    {
+     "mj": "slotted_chain::bend_084",
+     "name": "bend_084"
+    },
+    {
+     "mj": "slotted_chain::bend_085",
+     "name": "bend_085"
+    },
+    {
+     "mj": "slotted_chain::bend_086",
+     "name": "bend_086"
+    },
+    {
+     "mj": "slotted_chain::bend_087",
+     "name": "bend_087"
+    },
+    {
+     "mj": "slotted_chain::disc_right_ball",
+     "name": "disc_right_ball"
+    },
+    {
+     "mj": "slotted_chain::bend_043",
+     "name": "bend_043"
+    },
+    {
+     "mj": "slotted_chain::bend_042",
+     "name": "bend_042"
+    },
+    {
+     "mj": "slotted_chain::bend_041",
+     "name": "bend_041"
+    },
+    {
+     "mj": "slotted_chain::bend_040",
+     "name": "bend_040"
+    },
+    {
+     "mj": "slotted_chain::bend_039",
+     "name": "bend_039"
+    },
+    {
+     "mj": "slotted_chain::bend_038",
+     "name": "bend_038"
+    },
+    {
+     "mj": "slotted_chain::bend_037",
+     "name": "bend_037"
+    },
+    {
+     "mj": "slotted_chain::bend_036",
+     "name": "bend_036"
+    },
+    {
+     "mj": "slotted_chain::bend_035",
+     "name": "bend_035"
+    },
+    {
+     "mj": "slotted_chain::bend_034",
+     "name": "bend_034"
+    },
+    {
+     "mj": "slotted_chain::bend_033",
+     "name": "bend_033"
+    },
+    {
+     "mj": "slotted_chain::bend_032",
+     "name": "bend_032"
+    },
+    {
+     "mj": "slotted_chain::bend_031",
+     "name": "bend_031"
+    },
+    {
+     "mj": "slotted_chain::bend_030",
+     "name": "bend_030"
+    },
+    {
+     "mj": "slotted_chain::bend_029",
+     "name": "bend_029"
+    },
+    {
+     "mj": "slotted_chain::bend_028",
+     "name": "bend_028"
+    },
+    {
+     "mj": "slotted_chain::bend_027",
+     "name": "bend_027"
+    },
+    {
+     "mj": "slotted_chain::bend_026",
+     "name": "bend_026"
+    },
+    {
+     "mj": "slotted_chain::bend_025",
+     "name": "bend_025"
+    },
+    {
+     "mj": "slotted_chain::bend_024",
+     "name": "bend_024"
+    },
+    {
+     "mj": "slotted_chain::bend_023",
+     "name": "bend_023"
+    },
+    {
+     "mj": "slotted_chain::bend_022",
+     "name": "bend_022"
+    },
+    {
+     "mj": "slotted_chain::bend_021",
+     "name": "bend_021"
+    },
+    {
+     "mj": "slotted_chain::bend_020",
+     "name": "bend_020"
+    },
+    {
+     "mj": "slotted_chain::bend_019",
+     "name": "bend_019"
+    },
+    {
+     "mj": "slotted_chain::bend_018",
+     "name": "bend_018"
+    },
+    {
+     "mj": "slotted_chain::bend_017",
+     "name": "bend_017"
+    },
+    {
+     "mj": "slotted_chain::bend_016",
+     "name": "bend_016"
+    },
+    {
+     "mj": "slotted_chain::bend_015",
+     "name": "bend_015"
+    },
+    {
+     "mj": "slotted_chain::bend_014",
+     "name": "bend_014"
+    },
+    {
+     "mj": "slotted_chain::bend_013",
+     "name": "bend_013"
+    },
+    {
+     "mj": "slotted_chain::bend_012",
+     "name": "bend_012"
+    },
+    {
+     "mj": "slotted_chain::bend_011",
+     "name": "bend_011"
+    },
+    {
+     "mj": "slotted_chain::bend_010",
+     "name": "bend_010"
+    },
+    {
+     "mj": "slotted_chain::bend_009",
+     "name": "bend_009"
+    },
+    {
+     "mj": "slotted_chain::bend_008",
+     "name": "bend_008"
+    },
+    {
+     "mj": "slotted_chain::bend_007",
+     "name": "bend_007"
+    },
+    {
+     "mj": "slotted_chain::bend_006",
+     "name": "bend_006"
+    },
+    {
+     "mj": "slotted_chain::bend_005",
+     "name": "bend_005"
+    },
+    {
+     "mj": "slotted_chain::bend_004",
+     "name": "bend_004"
+    },
+    {
+     "mj": "slotted_chain::bend_003",
+     "name": "bend_003"
+    },
+    {
+     "mj": "slotted_chain::bend_002",
+     "name": "bend_002"
+    },
+    {
+     "mj": "slotted_chain::bend_001",
+     "name": "bend_001"
+    },
+    {
+     "mj": "slotted_chain::bend_000",
+     "name": "bend_000"
+    },
+    {
+     "mj": "slotted_chain::disc_left_ball",
+     "name": "disc_left_ball"
+    }
+   ],
+   "kind": "articulated",
+   "links": [
+    {
+     "body": "slotted_chain::world",
+     "name": "world",
+     "parent": null
+    },
+    {
+     "body": "slotted_chain::ring",
+     "name": "ring",
+     "parent": null
+    },
+    {
+     "body": "slotted_chain::bead_left",
+     "name": "bead_left",
+     "parent": null
+    },
+    {
+     "body": "slotted_chain::bead_right",
+     "name": "bead_right",
+     "parent": null
+    },
+    {
+     "body": "slotted_chain::link_044",
+     "name": "link_044",
+     "parent": null
+    },
+    {
+     "body": "slotted_chain::link_045",
+     "name": "link_045",
+     "parent": "link_044"
+    },
+    {
+     "body": "slotted_chain::link_046",
+     "name": "link_046",
+     "parent": "link_045"
+    },
+    {
+     "body": "slotted_chain::link_047",
+     "name": "link_047",
+     "parent": "link_046"
+    },
+    {
+     "body": "slotted_chain::link_048",
+     "name": "link_048",
+     "parent": "link_047"
+    },
+    {
+     "body": "slotted_chain::link_049",
+     "name": "link_049",
+     "parent": "link_048"
+    },
+    {
+     "body": "slotted_chain::link_050",
+     "name": "link_050",
+     "parent": "link_049"
+    },
+    {
+     "body": "slotted_chain::link_051",
+     "name": "link_051",
+     "parent": "link_050"
+    },
+    {
+     "body": "slotted_chain::link_052",
+     "name": "link_052",
+     "parent": "link_051"
+    },
+    {
+     "body": "slotted_chain::link_053",
+     "name": "link_053",
+     "parent": "link_052"
+    },
+    {
+     "body": "slotted_chain::link_054",
+     "name": "link_054",
+     "parent": "link_053"
+    },
+    {
+     "body": "slotted_chain::link_055",
+     "name": "link_055",
+     "parent": "link_054"
+    },
+    {
+     "body": "slotted_chain::link_056",
+     "name": "link_056",
+     "parent": "link_055"
+    },
+    {
+     "body": "slotted_chain::link_057",
+     "name": "link_057",
+     "parent": "link_056"
+    },
+    {
+     "body": "slotted_chain::link_058",
+     "name": "link_058",
+     "parent": "link_057"
+    },
+    {
+     "body": "slotted_chain::link_059",
+     "name": "link_059",
+     "parent": "link_058"
+    },
+    {
+     "body": "slotted_chain::link_060",
+     "name": "link_060",
+     "parent": "link_059"
+    },
+    {
+     "body": "slotted_chain::link_061",
+     "name": "link_061",
+     "parent": "link_060"
+    },
+    {
+     "body": "slotted_chain::link_062",
+     "name": "link_062",
+     "parent": "link_061"
+    },
+    {
+     "body": "slotted_chain::link_063",
+     "name": "link_063",
+     "parent": "link_062"
+    },
+    {
+     "body": "slotted_chain::link_064",
+     "name": "link_064",
+     "parent": "link_063"
+    },
+    {
+     "body": "slotted_chain::link_065",
+     "name": "link_065",
+     "parent": "link_064"
+    },
+    {
+     "body": "slotted_chain::link_066",
+     "name": "link_066",
+     "parent": "link_065"
+    },
+    {
+     "body": "slotted_chain::link_067",
+     "name": "link_067",
+     "parent": "link_066"
+    },
+    {
+     "body": "slotted_chain::link_068",
+     "name": "link_068",
+     "parent": "link_067"
+    },
+    {
+     "body": "slotted_chain::link_069",
+     "name": "link_069",
+     "parent": "link_068"
+    },
+    {
+     "body": "slotted_chain::link_070",
+     "name": "link_070",
+     "parent": "link_069"
+    },
+    {
+     "body": "slotted_chain::link_071",
+     "name": "link_071",
+     "parent": "link_070"
+    },
+    {
+     "body": "slotted_chain::link_072",
+     "name": "link_072",
+     "parent": "link_071"
+    },
+    {
+     "body": "slotted_chain::link_073",
+     "name": "link_073",
+     "parent": "link_072"
+    },
+    {
+     "body": "slotted_chain::link_074",
+     "name": "link_074",
+     "parent": "link_073"
+    },
+    {
+     "body": "slotted_chain::link_075",
+     "name": "link_075",
+     "parent": "link_074"
+    },
+    {
+     "body": "slotted_chain::link_076",
+     "name": "link_076",
+     "parent": "link_075"
+    },
+    {
+     "body": "slotted_chain::link_077",
+     "name": "link_077",
+     "parent": "link_076"
+    },
+    {
+     "body": "slotted_chain::link_078",
+     "name": "link_078",
+     "parent": "link_077"
+    },
+    {
+     "body": "slotted_chain::link_079",
+     "name": "link_079",
+     "parent": "link_078"
+    },
+    {
+     "body": "slotted_chain::link_080",
+     "name": "link_080",
+     "parent": "link_079"
+    },
+    {
+     "body": "slotted_chain::link_081",
+     "name": "link_081",
+     "parent": "link_080"
+    },
+    {
+     "body": "slotted_chain::link_082",
+     "name": "link_082",
+     "parent": "link_081"
+    },
+    {
+     "body": "slotted_chain::link_083",
+     "name": "link_083",
+     "parent": "link_082"
+    },
+    {
+     "body": "slotted_chain::link_084",
+     "name": "link_084",
+     "parent": "link_083"
+    },
+    {
+     "body": "slotted_chain::link_085",
+     "name": "link_085",
+     "parent": "link_084"
+    },
+    {
+     "body": "slotted_chain::link_086",
+     "name": "link_086",
+     "parent": "link_085"
+    },
+    {
+     "body": "slotted_chain::link_087",
+     "name": "link_087",
+     "parent": "link_086"
+    },
+    {
+     "body": "slotted_chain::disc_right",
+     "name": "disc_right",
+     "parent": "link_087"
+    },
+    {
+     "body": "slotted_chain::link_043",
+     "name": "link_043",
+     "parent": "link_044"
+    },
+    {
+     "body": "slotted_chain::link_042",
+     "name": "link_042",
+     "parent": "link_043"
+    },
+    {
+     "body": "slotted_chain::link_041",
+     "name": "link_041",
+     "parent": "link_042"
+    },
+    {
+     "body": "slotted_chain::link_040",
+     "name": "link_040",
+     "parent": "link_041"
+    },
+    {
+     "body": "slotted_chain::link_039",
+     "name": "link_039",
+     "parent": "link_040"
+    },
+    {
+     "body": "slotted_chain::link_038",
+     "name": "link_038",
+     "parent": "link_039"
+    },
+    {
+     "body": "slotted_chain::link_037",
+     "name": "link_037",
+     "parent": "link_038"
+    },
+    {
+     "body": "slotted_chain::link_036",
+     "name": "link_036",
+     "parent": "link_037"
+    },
+    {
+     "body": "slotted_chain::link_035",
+     "name": "link_035",
+     "parent": "link_036"
+    },
+    {
+     "body": "slotted_chain::link_034",
+     "name": "link_034",
+     "parent": "link_035"
+    },
+    {
+     "body": "slotted_chain::link_033",
+     "name": "link_033",
+     "parent": "link_034"
+    },
+    {
+     "body": "slotted_chain::link_032",
+     "name": "link_032",
+     "parent": "link_033"
+    },
+    {
+     "body": "slotted_chain::link_031",
+     "name": "link_031",
+     "parent": "link_032"
+    },
+    {
+     "body": "slotted_chain::link_030",
+     "name": "link_030",
+     "parent": "link_031"
+    },
+    {
+     "body": "slotted_chain::link_029",
+     "name": "link_029",
+     "parent": "link_030"
+    },
+    {
+     "body": "slotted_chain::link_028",
+     "name": "link_028",
+     "parent": "link_029"
+    },
+    {
+     "body": "slotted_chain::link_027",
+     "name": "link_027",
+     "parent": "link_028"
+    },
+    {
+     "body": "slotted_chain::link_026",
+     "name": "link_026",
+     "parent": "link_027"
+    },
+    {
+     "body": "slotted_chain::link_025",
+     "name": "link_025",
+     "parent": "link_026"
+    },
+    {
+     "body": "slotted_chain::link_024",
+     "name": "link_024",
+     "parent": "link_025"
+    },
+    {
+     "body": "slotted_chain::link_023",
+     "name": "link_023",
+     "parent": "link_024"
+    },
+    {
+     "body": "slotted_chain::link_022",
+     "name": "link_022",
+     "parent": "link_023"
+    },
+    {
+     "body": "slotted_chain::link_021",
+     "name": "link_021",
+     "parent": "link_022"
+    },
+    {
+     "body": "slotted_chain::link_020",
+     "name": "link_020",
+     "parent": "link_021"
+    },
+    {
+     "body": "slotted_chain::link_019",
+     "name": "link_019",
+     "parent": "link_020"
+    },
+    {
+     "body": "slotted_chain::link_018",
+     "name": "link_018",
+     "parent": "link_019"
+    },
+    {
+     "body": "slotted_chain::link_017",
+     "name": "link_017",
+     "parent": "link_018"
+    },
+    {
+     "body": "slotted_chain::link_016",
+     "name": "link_016",
+     "parent": "link_017"
+    },
+    {
+     "body": "slotted_chain::link_015",
+     "name": "link_015",
+     "parent": "link_016"
+    },
+    {
+     "body": "slotted_chain::link_014",
+     "name": "link_014",
+     "parent": "link_015"
+    },
+    {
+     "body": "slotted_chain::link_013",
+     "name": "link_013",
+     "parent": "link_014"
+    },
+    {
+     "body": "slotted_chain::link_012",
+     "name": "link_012",
+     "parent": "link_013"
+    },
+    {
+     "body": "slotted_chain::link_011",
+     "name": "link_011",
+     "parent": "link_012"
+    },
+    {
+     "body": "slotted_chain::link_010",
+     "name": "link_010",
+     "parent": "link_011"
+    },
+    {
+     "body": "slotted_chain::link_009",
+     "name": "link_009",
+     "parent": "link_010"
+    },
+    {
+     "body": "slotted_chain::link_008",
+     "name": "link_008",
+     "parent": "link_009"
+    },
+    {
+     "body": "slotted_chain::link_007",
+     "name": "link_007",
+     "parent": "link_008"
+    },
+    {
+     "body": "slotted_chain::link_006",
+     "name": "link_006",
+     "parent": "link_007"
+    },
+    {
+     "body": "slotted_chain::link_005",
+     "name": "link_005",
+     "parent": "link_006"
+    },
+    {
+     "body": "slotted_chain::link_004",
+     "name": "link_004",
+     "parent": "link_005"
+    },
+    {
+     "body": "slotted_chain::link_003",
+     "name": "link_003",
+     "parent": "link_004"
+    },
+    {
+     "body": "slotted_chain::link_002",
+     "name": "link_002",
+     "parent": "link_003"
+    },
+    {
+     "body": "slotted_chain::link_001",
+     "name": "link_001",
+     "parent": "link_002"
+    },
+    {
+     "body": "slotted_chain::link_000",
+     "name": "link_000",
+     "parent": "link_001"
+    },
+    {
+     "body": "slotted_chain::disc_left",
+     "name": "disc_left",
+     "parent": "link_000"
+    }
+   ],
+   "root": "slotted_chain::world",
+   "source": "slotted_chain.xml",
+   "source_sha256": "91cc3b1b91dfb5bc680edebb5935ffc400e0201e4cf47e2f4bdccb6890ec032e"
+  },
+  "table": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "table",
+     "name": "table",
+     "parent": null
+    }
+   ],
+   "root": "table"
+  }
+ },
+ "files": {
+  "meshes/goal_region_e09af6cb2a968c43.obj": "e09af6cb2a968c43d54ef30ae66a05af470600f9f2e6c1bb77e4add18daa8cb2",
+  "meshes/slotted_chain_disc_b6a8509bed44e34b.obj": "b6a8509bed44e34bd8bda2d21938becd1fc9a0faa06ee15ed453fdde4939dfab",
+  "scene.xml": "3af2fdd021533a4b3b81842824ff830d3fc9ce5c5fc9840832df8a4b6260a1a0"
+ },
+ "format": "robotangle-mujoco-scene/1",
+ "hulls": [],
+ "mujoco_version": "3.14.0",
+ "profile": {
+  "coacd": null,
+  "collision": {
+   "ccd_iterations": 500,
+   "ccd_tolerance": 1e-10
+  },
+  "contact": {
+   "condim": 3,
+   "friction": 0.3,
+   "margin": 0.0,
+   "rolling_friction": 0.0001,
+   "solimp": [
+    0.9,
+    0.99,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    2.0
+   ],
+   "table_friction": 1.0,
+   "torsional_friction": 0.005
+  },
+  "memory": "256M",
+  "mjcf": {
+   "slotted_chain": {
+    "contact": {
+     "solimp": [
+      0.9,
+      0.99,
+      0.001,
+      0.5,
+      2.0
+     ],
+     "solref": [
+      0.00125,
+      2.0
+     ]
+    }
+   }
+  },
+  "name": "slotted_chain108_v3",
+  "robot": {
+   "armature": 0.1,
+   "coupling": {
+    "solimp": [
+     0.9,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.00125,
+     2.0
+    ]
+   },
+   "maxhullvert": 64,
+   "self_contact": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "solver": {
+   "cone": "elliptic",
+   "impratio": 10.0,
+   "integrator": "implicitfast",
+   "iterations": 100,
+   "ls_iterations": 50,
+   "solver": "Newton",
+   "tolerance": 1e-08
+  },
+  "speed_clamp": {
+   "links": "slotted_chain::*",
+   "rate": 0.5,
+   "v_m_s": 3.0,
+   "w_rad_s": 120.0
+  },
+  "static_contact": {
+   "soft": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "weld": {
+   "solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    1.0
+   ]
+  }
+ },
+ "robot": {
+  "actuators": [
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "left/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "left",
+    "joint": "left/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "left/drive/left_finger"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "right/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "right",
+    "joint": "right/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "right/drive/left_finger"
+   }
+  ],
+  "mount_body": "robot",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
+  "source_xml": "yam_bimanual.xml"
+ },
+ "welds": [
+  {
+   "body": "slotted_chain::ring",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/slotted_chain/ring",
+   "target": [
+    "slotted_chain",
+    "ring"
+   ]
+  },
+  {
+   "body": "slotted_chain::ring",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/slotted_chain/ring",
+   "target": [
+    "slotted_chain",
+    "ring"
+   ]
+  }
+ ],
+ "xml": "scene.xml"
+}
