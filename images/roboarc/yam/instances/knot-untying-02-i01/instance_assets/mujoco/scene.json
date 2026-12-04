@@ -113,6 +113,11 @@
      "parent": null
     },
     {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
      "body": "left/arm",
      "name": "left/arm",
      "parent": "robot"
@@ -2534,7 +2539,7 @@
  },
  "files": {
   "rope_rope.npz": "3b62f11dc6ebbf5b36e22f0a80944fa5c479920e51986396a353ef03dce5c0f3",
-  "scene.xml": "c15f9c2600c1c1cca4afbf5fb5c464f9a776ca2749826082e960aec5da2f5681"
+  "scene.xml": "a6391a6501291c72ad49235eb8eae43576388833e3844f1b5950a17da732b729"
  },
  "format": "robotangle-mujoco-scene/1",
  "hulls": [],
@@ -2781,7 +2786,7 @@
    }
   ],
   "mount_body": "robot",
-  "source_sha256": "fe15dc0b1246d9c211f7d3aa51b3e036f9c7c16a89542a9183cb0f8606774dd9",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
   "source_xml": "yam_bimanual.xml"
  },
  "welds": [],

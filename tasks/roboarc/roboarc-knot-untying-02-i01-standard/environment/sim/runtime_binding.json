@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "instance_sha256": "4457215bdc091cd39d1761cece794291fe64d5a5334d1da46e62d29d19be566a",
+  "instance_sha256": "6278dd234bfee301e915cd5ea401aa12f61e32c02c4605480fcd73d87b388088",
   "asset_files": {
     "instance_assets/frozen_assets/rope_volume.npz": "97ca64fb186e3ce47994e338ff0207df9b4dd045abe71f2da898612104553a39",
     "instance_assets/mujoco/rope_rope.npz": "3b62f11dc6ebbf5b36e22f0a80944fa5c479920e51986396a353ef03dce5c0f3",
-    "instance_assets/mujoco/scene.json": "2d8cd855ccba8c7916c12504113dbbbf4781244bb6240cd3d07c5aedbcd39279",
-    "instance_assets/mujoco/scene.xml": "c15f9c2600c1c1cca4afbf5fb5c464f9a776ca2749826082e960aec5da2f5681",
+    "instance_assets/mujoco/scene.json": "115b7286c8d9657e0afbb956a75a4cdbbd117a469c05adcbca2d2f71496230cb",
+    "instance_assets/mujoco/scene.xml": "a6391a6501291c72ad49235eb8eae43576388833e3844f1b5950a17da732b729",
     "instance_assets/mujoco_birth/manifest.json": "f3425cdc2dd6617d74060f059ff40c725c10f9ab8480f38659168a1798f0d526"
   },
   "tooling_sha256": "d8692e15964ac9f4c536d52b1c86d0418a4f4e37ec94f98e5d91d0b4ad0dd766",
   "creation_source": {
-    "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
-    "files": 450
+    "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+    "files": 451
   },
   "runtime": {
     "dependencies": {
@@ -26,14 +26,14 @@
     },
     "python": "3.11.15",
     "source": {
-      "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169",
-      "files": 450
+      "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+      "files": 451
     },
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
     "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-0.1.0",
-    "id": "sha256:b303776bd514f1c354ab8a4d7988693a5d470b3481ff2ff1d64ac28a02297c6c",
+    "id": "sha256:b6c421b9d328b1d492db85a31e3975e98b3dc987a175b9cc388db6bff1e59c50",
     "repo_digests": []
   },
   "uipc_builds": {
