@@ -3,14 +3,14 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/roboarc-lock-picking-02-i01-privileged"
-description = "RoboARC lock_picking (Franka Panda + Robotiq 2F-85, MuJoCo): produce one replayable trajectory. Pick up the two-tab key from its rest and push it through all three rotor plates and the END plate, passing its tabs only through the plates' slots. Frozen scene instance (variation lock_picking_easier, seed 0)."
-keywords = ["robotics", "roboarc", "mujoco", "panda_robotiq", "code-as-policy", "trajectory", "lock_picking"]
+description = "RoboARC lock_picking (two I2RT YAM arms, MuJoCo): produce one replayable trajectory. Pick up the two-tab key from its rest and push it through all three rotor plates and the END plate, passing its tabs only through the plates' slots. Frozen scene instance (variation lock_picking_easier, seed 0)."
+keywords = ["robotics", "roboarc", "mujoco", "yam", "code-as-policy", "trajectory", "lock_picking"]
 
 [metadata]
 tooling_version = "19"
 task_type = "trajectory"          # trajectory | policy   (see docs/protocol/README.md)
 simulator = "roboarc"             # RoboARC on MuJoCo 3.14.0 (CPU physics, Nyx RGB)
-robot = "franka-robotiq-2f85"
+robot = "i2rt-yam-bimanual"
 family = "lock_picking"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"

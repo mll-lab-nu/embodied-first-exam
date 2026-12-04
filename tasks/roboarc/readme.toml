@@ -2265,6 +2265,12 @@ others = """
 vars = { max_rows = "200,000" }   # roboarc-lock-picking-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-lock-picking-02-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The lock lies across
+  the table in front of the two arms, and the key rest is in front of the right arm. In the reference the right arm
+  takes the key from its rest and pushes it through the plates of the lock, and the left arm stays at its home pose.
+"""
 success = """
 Success needs all of these:
 - Keep the finite-length shaft passing through the full thickness of all four plates at once, facing the insertion

@@ -21,12 +21,12 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 [task]
 name = "embodied-first-exam/roboarc-lock-picking-02-i01-standard"
 description = "STANDARD MODE (robot as a service, eai-standard/3.0): RoboARC lock_picking on the same frozen instance as the privileged task. Pick up the two-tab key from its rest and push it through all three rotor plates and the END plate, passing its tabs only through the plates' slots. The agent only gets a client: get_obs (RGB, optional depth, proprioception, calibrated cameras), submit (joint_position or ee_pose chunks), stateless kinematics. No reset, no privileged state; the sim service records the episode as a trajectory and grades it."
-keywords = ["robotics", "roboarc", "mujoco", "panda_robotiq", "standard-mode", "trajectory", "lock_picking"]
+keywords = ["robotics", "roboarc", "mujoco", "yam", "standard-mode", "trajectory", "lock_picking"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "roboarc"
-robot = "franka-robotiq-2f85"
+robot = "i2rt-yam-bimanual"
 family = "lock_picking"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
