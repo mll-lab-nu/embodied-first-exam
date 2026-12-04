@@ -27,6 +27,8 @@ New files: `robot/yam/` (description, mount layout), `config/profiles/tabletop_y
 `config/profiles/robot_control_configs/yam.yaml`, `config/profiles/env_configs/world_tabletop_yam_v1.yaml`,
 `config/profiles/camera_configs/yam_observation.yaml`. Changed files, each only by an added `yam` case:
 `robot/description.py`, `simulator/config.py`, `config/scene.py`, `world/mujoco/robot.py`, `world/mujoco/grasp.py`.
+`world/mujoco/release.py`: the release contact check of the rope families takes capsule robot geoms (the YAM's link
+covers) as convex cover meshes that contain them. Mesh, sphere and box geoms are read as before.
 The ALOHA and Panda code paths are the base image's.
 
 ## Build and check (from the repository root)
