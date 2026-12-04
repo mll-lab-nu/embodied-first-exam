@@ -145,4 +145,21 @@ def working_rows(tr, arm, pad=80):
 
 def source_tool(tr, arm, i):
     """Canonical tool rotation of the source reference at row i (world)."""
-    return q2m(tr[f"{arm}__tcp_quat_wxyz"][i]) @ SRC_TO_CANON[str(tr["robot"])]
+    return q2m(tr[f"{arm}__tcp_quat_wxyz"][i]) @ SRC_TO_CANON[str(tr["robot"])] @ TOOL_ROT
+
+
+def _tool_rot():
+    """QN_TOOL_ROT="y:35": the YAM hand takes the part turned by this constant angle (deg) about a canonical tool axis
+    (x, y = closing, z = approach) relative to the source hand, about the grasp point: another grasp direction on the
+    same faces of the part, where the source's own direction does not fit the YAM's reach. Default: none."""
+    import os
+    v = os.environ.get("QN_TOOL_ROT", "")
+    if not v:
+        return np.eye(3)
+    ax, deg = v.split(":"); k = "xyz".index(ax); c, s_ = np.cos(np.deg2rad(float(deg))), np.sin(np.deg2rad(float(deg)))
+    i, j = [(1, 2), (2, 0), (0, 1)][k]
+    M = np.eye(3); M[i, i] = c; M[j, j] = c; M[i, j] = -s_; M[j, i] = s_
+    return M
+
+
+TOOL_ROT = _tool_rot()
