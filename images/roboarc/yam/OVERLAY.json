@@ -16,6 +16,7 @@
   "topogym/config/scene.py": "1563aac5abaf643162d0356d2d43c647f39eab7a0cc69507d08860d684ef492a",
   "topogym/robot/description.py": "888369f518678d11d954690ae2f4fed97a42a859a74f8bd1e7cb8ac0d396b743",
   "topogym/simulator/config.py": "97dd9785fafec0c81ebe64a24551d98f2a640446530208e4c1f9eae0accee05a",
+  "topogym/world/initial_state.py": "a9066e8b8e2ef8ac31f54aa4a6ac7982d326a74b63c7a0493a95904451f50ca8",
   "topogym/world/mujoco/grasp.py": "4716b9b26a7aef0c50b05aef3b17bb0023b85670c15a3eb8b7a35d9c799d877d",
   "topogym/world/mujoco/release.py": "5e8beab3e36ad5a4a86d54d09a4e99fd8a6697c6c289ef9cc273a2462b9c3233",
   "topogym/world/mujoco/robot.py": "e4808f1d61d60fde40c9def4653b4badea995c77b73d58e9e14168741680ee50"
@@ -31,12 +32,13 @@
   "topogym/robot/yam/description.py": "a0614a206d06d5efcdc61b18c1353648187b194b79b2709ff2f72b3c62d462d0",
   "topogym/robot/yam/layout.py": "8185f6e603aaf568c59ce36b2208f017242aeb240eb5d2ff60d6047284d85de3",
   "topogym/simulator/config.py": "1c1d815b64396216f7e62fe437627a19ea11e99d3571a577969f9917e87244d7",
+  "topogym/world/initial_state.py": "57b05a3a65b71daf3dbd81c47c6e7c1a134c3fe5a7b6ec4ca0c3494e0b51f6b3",
   "topogym/world/mujoco/grasp.py": "cedbcb387e4793532cdb4ffcafdaeb4047071f8ca6c5868b2d3d0a70b3db5d7d",
   "topogym/world/mujoco/release.py": "4d811ea9ea9806b665aa9b3ae803d7b3e72cefe58be371ebdaac8e97e31e6861",
   "topogym/world/mujoco/robot.py": "9453cb3606f527483ff61f3448ac9a5141e94ccb24cdc67d5686dab44e529279"
  },
  "result": {
   "files": 450,
-  "sha256": "26e3c9905e30c088549f2d7a284bc1dffa4182984ae8bf0e14b4774b79b1781c"
+  "sha256": "8c834094598476822dfe256de49934d1214f31659e9155ee4495692e5cc77169"
  }
 }

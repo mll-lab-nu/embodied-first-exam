@@ -29,6 +29,8 @@ New files: `robot/yam/` (description, mount layout), `config/profiles/tabletop_y
 `robot/description.py`, `simulator/config.py`, `config/scene.py`, `world/mujoco/robot.py`, `world/mujoco/grasp.py`.
 `world/mujoco/release.py`: the release contact check of the rope families takes capsule robot geoms (the YAM's link
 covers) as convex cover meshes that contain them. Mesh, sphere and box geoms are read as before.
+`world/initial_state.py`: the identity of a declared frozen start state (the cloth families) also takes robot `yam` (it
+hashes `robots/i2rt_yam`). The ALOHA case is read as before.
 The ALOHA and Panda code paths are the base image's.
 
 ## Build and check (from the repository root)
