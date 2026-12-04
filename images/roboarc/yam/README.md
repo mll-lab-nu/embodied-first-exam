@@ -42,6 +42,37 @@ bases, the camera gate) at the instance's mount. `world/mujoco/world.py`: for ro
 "the table" is put out of sight, because the table that is seen is the station's (visual boxes in the robot's MJCF).
 The ALOHA and Panda code paths are the base image's.
 
+## The station
+
+The station is the YAMLab workstation and never changes between tasks:
+
+- Two arms side by side, 0.61 m apart, both reaching the same way over the table. Their base frames are 8.3 mm above the
+  table top (the base housings stand on the block behind the table, whose top is 1.7 mm below the table top).
+- The table top is 0.702 m deep (from 4.7 cm in front of the base line) and 1.10 m wide, centred on the arm pair.
+- Three cameras, 640 x 480, pinhole with the calibrated vertical field of view (about 63 degrees):
+  `top`, fixed on the gate above and behind the arm bases, looking down and forward over the whole table;
+  `left_wrist` and `right_wrist`, on each arm's last link, looking along the fingers.
+- The numbers come from YAMLab (`configs/robot/yam.yaml`, `workstation.usd`) and live in
+  `topogym/config/profiles/env_configs/world_tabletop_yam_v1.yaml` (`station`).
+
+Fit rule: the whole puzzle (every rigid part's box, the goal region, every rope and cloth point) lies on the table top,
+1 cm inside its edge, at the start, on every row of the reference and at the end (`port_tools/fit_check.py`).
+
+## Ported bases
+
+All on the station, each with a frozen instance in `instances/`:
+
+| family | bases |
+|---|---|
+| `blanket_flatten` | 01 |
+| `cast_coil` | 01, 02, 03, 04, 05 |
+| `fiber_bundling` | 01 |
+| `hedgehog_in_cage` | 01, 02, 04 |
+| `horseshoe_ring` | 02 |
+| `knot_untying` | 01, 02, 03 |
+| `lock_picking` | 01 |
+| `slotted_post_ring` | 01 |
+
 ## Build and check (from the repository root)
 
 ```bash
