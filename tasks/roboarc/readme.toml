@@ -1424,6 +1424,14 @@ Failures:
 vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-07-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-hedgehog-in-cage-08-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The cage stands on the
+  table between the two arms, toward the far edge, and the goal square lies in front of it, closer to the arms. In the
+  reference the right arm takes the hedgehog ball by a spike that sticks out of the cage and turns it inside the cage,
+  lets go and goes back to its home pose; the left arm then takes the ball by another spike, draws it out through a
+  window, lets it fall onto the table, picks it up again and holds it over the goal square.
+"""
 success = """
 Success needs all of these:
 - Put every part of the whole hedgehog ball, including every spike inside the fixed goal volume, leaving at least 1 mm
