@@ -465,6 +465,9 @@ def main() -> int:
     ap.add_argument("--image-id", required=True)
     ap.add_argument("--image-reference")
     ap.add_argument("--image")
+    ap.add_argument("--overlay", type=Path, help="a second source layer on top of the YAM image (images/roboarc/yam/claws: hands that start "
+                    "closed on the pieces): its OVERLAY.json names the source, its VERSION the tag roboarc-yam-<layer>-<VERSION>, "
+                    "its instances/ the instance store; default: images/roboarc/yam itself")
     ap.add_argument("--repo", type=Path, default=HERE.parents[2])
     ap.add_argument("--placeholder-trajectory", action="store_true",
                     help="dry runs only: accept a trajectory that is not of this instance (the result is not a task)")
@@ -472,7 +475,9 @@ def main() -> int:
     a = ap.parse_args()
     repo, base = a.repo.resolve(), a.base
     yam = repo / "images/roboarc/yam"
-    image = a.image or f"ghcr.io/mll-lab-nu/efe:roboarc-yam-{(yam / 'VERSION').read_text().strip()}"
+    layer = a.overlay.resolve() if a.overlay else yam
+    tag = "roboarc-yam" if layer == yam else f"roboarc-yam-{layer.name}"
+    image = a.image or f"ghcr.io/mll-lab-nu/efe:{tag}-{(layer / 'VERSION').read_text().strip()}"
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", a.image_id):
         raise SystemExit("--image-id: sha256:<64 hex> (docker image inspect --format '{{.Id}}')")
     dirs = {m: repo / "tasks/roboarc" / f"roboarc-{base}-{m}" for m in ("privileged", "standard")}
@@ -486,11 +491,11 @@ def main() -> int:
     inst = json.loads(inst_path.read_text())
     family = re.search(r"--family (\S+)", (dirs["privileged"] / "tests/test.sh").read_text()).group(1)
     sim = inst["simulator"]
-    want_source = json.loads((yam / "OVERLAY.json").read_text())["result"]
+    want_source = json.loads((layer / "OVERLAY.json").read_text())["result"]
     for ok, what in ((inst.get("task") == family, f"instance task {inst.get('task')!r} is not the family {family!r}"),
                      (sim.get("robot_id") == "yam", f"instance robot {sim.get('robot_id')!r} is not yam"),
                      (sim.get("physics_engine") == "mujoco", "instance physics engine is not mujoco"),
-                     (inst.get("topogym_source") == want_source, "the instance was not made with images/roboarc/yam's source (OVERLAY.json result)")):
+                     (inst.get("topogym_source") == want_source, f"the instance was not made with {layer.relative_to(repo)}'s source (OVERLAY.json result)")):
         if not ok:
             raise SystemExit(what)
     desc = json.loads(a.describe.read_text().strip().splitlines()[-1])
@@ -517,7 +522,7 @@ def main() -> int:
     report += [f"PLACEHOLDER trajectory (not a task until replaced): {p}" for p in problems]
 
     # --- the instance, into the image's instance store
-    store = yam / "instances" / base
+    store = layer / "instances" / base
     if store.resolve() != a.instance.resolve():
         if store.exists():
             shutil.rmtree(store)
@@ -561,8 +566,8 @@ def main() -> int:
         n = 0
         for p in [*d.rglob("Dockerfile"), *d.rglob("docker-compose.yaml")]:
             s = p.read_text()
-            new, k = re.subn(r"(?m)^FROM ghcr\.io/mll-lab-nu/efe:roboarc-(?:yam-)?\d[\w.\-]*(?:@sha256:[0-9a-f]{64})?$", f"FROM {image}", s)
-            new = new.replace("images/roboarc/assets.json", "images/roboarc/yam/instances/")
+            new, k = re.subn(r"(?m)^FROM ghcr\.io/mll-lab-nu/efe:roboarc-(?:yam-(?:[a-z]+-)?)?\d[\w.\-]*(?:@sha256:[0-9a-f]{64})?$", f"FROM {image}", s)
+            new = new.replace("images/roboarc/assets.json", f"{layer.relative_to(repo).as_posix()}/instances/")
             n += k
             if new != s:
                 p.write_text(new)
