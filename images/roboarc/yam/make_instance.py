@@ -9,6 +9,8 @@ Every rcb_topogym.py command and argument works as in the tooling itself. The on
 --simulator-overrides may also carry
   "robot_id": "yam"                        build the scene with the I2RT YAM arm pair instead of the family's robot
   "robot_mount": [x, y, yaw_deg]           where the arm pair stands in this instance (SimulatorConfig.robot_mount)
+  "robot_home": [[8 values], [8 values]]  the pair's start joints (SimulatorConfig.robot_home), only in the claws image
+                                           (images/roboarc/yam/claws: hands that start closed on the pieces)
 Both are frozen in instance.json (`simulator`), which is all a session reads afterwards: a frozen YAM instance loads
 with the unchanged tooling, so the tasks keep the pinned files image and its tooling hash.
 
@@ -23,7 +25,7 @@ from pathlib import Path
 
 import rcb_topogym as tooling
 
-ROBOT_KEYS = ("robot_id", "robot_mount")
+ROBOT_KEYS = ("robot_id", "robot_mount", "robot_home")
 _simulator_config = tooling.simulator_config
 
 
