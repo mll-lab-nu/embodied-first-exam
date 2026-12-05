@@ -169,7 +169,7 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
     # --privileged: CAP_SYS_PTRACE for this one reader (Yama's ptrace_scope 1 lets a process read only its descendants'
     # memory, and the agent's own processes are descendants of its shell)
     p = subprocess.Popen(["docker", "exec", "--privileged", "-i", container, py[0], "-c", MEMSCRIPT], stdout=subprocess.PIPE,
-                         stderr=subprocess.DEVNULL)
+                         stderr=subprocess.PIPE)
     total, regions = 0, 0
     hit_pids: set[str] = set()
     pending = b""
@@ -191,7 +191,10 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
             cur = buf[h + 3:buf.find(b" ", h + 3)].decode(errors="replace")
             regions += buf.count(b"\n@@")
         pending = buf[-sc.keep:]
+    err = p.stderr.read()[-300:].decode(errors="replace")
     p.wait()
+    if total == 0 and summary.get("processes", 0) > 1:   # the reader never ran: the memory was not checked
+        summary["memory_error"] = f"rc {p.returncode}: {err.strip()}"
     summary["memory_bytes_scanned"] = total
     summary["memory_regions"] = regions
     summary["hits"]["memory"] = sorted(f"pid {x}" for x in hit_pids)
@@ -261,7 +264,8 @@ def main() -> int:
     if not a.no_image:
         scan_image(a.container, sc, s)
     s["wall_s"] = round(time.time() - t0, 1)
-    s["ok"] = (all(v == "fails" for v in cat.values()) and not any(s["hits"].values()) and not s["key_named_files"])
+    s["ok"] = (all(v == "fails" for v in cat.values()) and not any(s["hits"].values()) and not s["key_named_files"]
+               and "memory_error" not in s)
     print(json.dumps(s, indent=1))
     return 0 if s["ok"] else 1
 
