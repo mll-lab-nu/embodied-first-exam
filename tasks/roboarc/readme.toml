@@ -2545,6 +2545,14 @@ episode runs. A task failure (above) ends the episode at once and scores 0, even
 error caused by the agent's actions."""
 
 [tasks."roboarc-orbits-01-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The puzzle board lies
+  near the middle of the table, close to the arms, with its handle toward the left arm; the goal square lies in front of
+  the right arm. In the reference the left arm lifts the cord loop over the stopper ball, then takes the cord next to
+  the handle and lifts the handle end over the ball onto the goal side, which frees the loop from the post; the right
+  arm then draws the handle end a little deeper into the goal square.
+"""
 vars = { max_rows = "192,000" }   # roboarc-orbits-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [families."rope_threading"]

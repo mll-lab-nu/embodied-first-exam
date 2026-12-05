@@ -1,0 +1,941 @@
+{
+ "task": "orbits",
+ "topogym_task": "orbits",
+ "variation_id": "orbits_very_easy",
+ "seed": 0,
+ "eval_index": null,
+ "text": "Separate and place the entire cord and wooden handle together inside the green dashed goal region. Keep the fixed post, stopper ball and base on the puzzle/system side.\n\n## Success requirements\n\n- Put every part of the entire cord and wooden handle together inside the fixed goal volume, leaving at least 1 mm inside its horizontal border. The centre alone is insufficient; no tip, spike, ring segment or cord segment may remain outside.\n- Keep the target above the tabletop (contact tolerance 1 mm below the surface) and within the goal volume's height. It need not touch the table. The goal volume extends 170 mm above the tabletop.\n- Keep the fixed post, stopper ball and base, and every other remaining puzzle component, entirely on the system side of the fixed separator. Moving the whole puzzle into the goal is not completion.\n- Keep the handle's linear speed at most 10 mm/s and angular speed at most 0.02 rad/s, and every cord link's linear speed at most 10 mm/s. Holding the target with the gripper is allowed; release is not required.\n- Keep the cord loop closed: its two halves stay joined at the middle within 3 mm.\n- Keep all final conditions satisfied together for at least 0.5 s of simulation time. If any final condition stops holding, the confirmation interval starts again. A brief qualifying pose is not enough; let the simulation advance through the full interval.\n\n## Task failure conditions\n\n- Breaking the cord loop at its middle tie ends the episode in failure.",
+ "simulator": {
+  "task_id": "orbits",
+  "robot_id": "yam",
+  "variation_id": "orbits_very_easy",
+  "task_parameters": {},
+  "compute_backend": "cpu",
+  "precision": "64",
+  "physics_dt_s": 0.0025,
+  "solver_substeps": 4,
+  "terminal_contract_version": 1,
+  "control_decimation": 10,
+  "max_physics_steps": null,
+  "history_storage": "segment",
+  "reset_physics_steps": 0,
+  "rigid_options": {},
+  "ipc_options": {},
+  "ipc_settled_state": null,
+  "enable_rgb": true,
+  "enable_depth": true,
+  "observation_mode": "JOINT",
+  "control_mode": "JOINT_ABS",
+  "enable_privileged": true,
+  "seed": 0,
+  "render_backend": "nyx",
+  "asset_root": null,
+  "work_dir": null,
+  "grasp_assist": {
+   "model": "contact_weld_v1",
+   "targets": [
+    {
+     "entity": "cord",
+     "link": "link_00",
+     "center_m": [
+      0.008097578642444066,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_01",
+     "center_m": [
+      0.008012434173529637,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_02",
+     "center_m": [
+      0.00821726576643992,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_03",
+     "center_m": [
+      0.008310887137304875,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_04",
+     "center_m": [
+      0.00831285498683131,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_05",
+     "center_m": [
+      0.008319305164268195,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_06",
+     "center_m": [
+      0.008320512876004478,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_07",
+     "center_m": [
+      0.008320257513423893,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_08",
+     "center_m": [
+      0.008318258417619843,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_09",
+     "center_m": [
+      0.00831032614771601,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_10",
+     "center_m": [
+      0.008304093408761365,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_11",
+     "center_m": [
+      0.008303543360870429,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_12",
+     "center_m": [
+      0.008297924077359426,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_13",
+     "center_m": [
+      0.008287076107045769,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_14",
+     "center_m": [
+      0.008297792632166604,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_15",
+     "center_m": [
+      0.008311490121964228,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_16",
+     "center_m": [
+      0.008318010210294319,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_17",
+     "center_m": [
+      0.008320248103300907,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_18",
+     "center_m": [
+      0.008320716212978958,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_19",
+     "center_m": [
+      0.008320067787068595,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_20",
+     "center_m": [
+      0.008317764597211365,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_21",
+     "center_m": [
+      0.008311589231281814,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_22",
+     "center_m": [
+      0.008282393833072518,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_23",
+     "center_m": [
+      0.008264719082739305,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_24",
+     "center_m": [
+      0.008240807328589696,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_25",
+     "center_m": [
+      0.008241015490138611,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_26",
+     "center_m": [
+      0.008241379834323284,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_27",
+     "center_m": [
+      0.008241015490138587,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_28",
+     "center_m": [
+      0.008240807328589722,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_29",
+     "center_m": [
+      0.008264719082739335,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_30",
+     "center_m": [
+      0.008282393833072487,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_31",
+     "center_m": [
+      0.008311589231281832,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_32",
+     "center_m": [
+      0.00831776459721135,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_33",
+     "center_m": [
+      0.008320067787068593,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_34",
+     "center_m": [
+      0.008320716212979,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_35",
+     "center_m": [
+      0.008320248103300955,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_36",
+     "center_m": [
+      0.008318010210294283,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_37",
+     "center_m": [
+      0.008311490121964183,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_38",
+     "center_m": [
+      0.008297792632166609,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_39",
+     "center_m": [
+      0.008287076107045797,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_40",
+     "center_m": [
+      0.008297924077359433,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_41",
+     "center_m": [
+      0.008303543360870386,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_42",
+     "center_m": [
+      0.00830409340876139,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_43",
+     "center_m": [
+      0.008310326147716023,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_44",
+     "center_m": [
+      0.00831825841761983,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_45",
+     "center_m": [
+      0.00832025751342393,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_46",
+     "center_m": [
+      0.008320512876004407,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_47",
+     "center_m": [
+      0.008319305164268315,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_48",
+     "center_m": [
+      0.008312854986831326,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_49",
+     "center_m": [
+      0.008310887137304884,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_50",
+     "center_m": [
+      0.008217265766439974,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_51",
+     "center_m": [
+      0.008012434173529669,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    },
+    {
+     "entity": "cord",
+     "link": "link_52",
+     "center_m": [
+      0.008097578642443986,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.008
+    }
+   ],
+   "stable_time_s": 0.02,
+   "max_tcp_distance_m": 0.06,
+   "max_penetration_m": 0.002,
+   "max_translation_error_m": 0.015,
+   "max_rotation_error_rad": 0.15,
+   "max_finger_opening_fraction": 0.15,
+   "intent_deadband": 0.002,
+   "initial_intent": "open"
+  },
+  "physics_engine": "mujoco",
+  "mujoco_scene": "instance_assets/mujoco",
+  "mujoco_birth": null,
+  "mujoco_settled_state": "instance_assets/mujoco_settled.npz",
+  "mujoco_profile": null,
+  "robot_mount": [
+   -0.4,
+   -0.055,
+   0.0
+  ]
+ },
+ "state_sha": "2cd65de840669476",
+ "action_dim": 14,
+ "action_layout": [
+  "left/joint1",
+  "left/joint2",
+  "left/joint3",
+  "left/joint4",
+  "left/joint5",
+  "left/joint6",
+  "left_native_gripper",
+  "right/joint1",
+  "right/joint2",
+  "right/joint3",
+  "right/joint4",
+  "right/joint5",
+  "right/joint6",
+  "right_native_gripper"
+ ],
+ "gripper_space": "native",
+ "control_hz": 40.0,
+ "backend": "cuda",
+ "reset_joint_targets": [
+  -0.0,
+  1.047,
+  1.047,
+  0.0,
+  0.0,
+  -0.0,
+  0.04695,
+  0.0,
+  1.047,
+  1.047,
+  -0.0,
+  -0.0,
+  0.0,
+  0.04695
+ ],
+ "objects": {
+  "base": {
+   "position": [
+    -0.13568,
+    0.0,
+    0.91964
+   ],
+   "orientation_wxyz": [
+    0.707107,
+    0.0,
+    0.0,
+    0.707107
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    1.5708
+   ],
+   "bounds": [
+    [
+     -0.23343,
+     -0.153,
+     0.91964
+    ],
+    [
+     -0.03793,
+     0.153,
+     0.92164
+    ]
+   ],
+   "size": [
+    0.1955,
+    0.306,
+    0.002
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": true
+  },
+  "cord": {
+   "position": [
+    -0.13568,
+    0.0,
+    0.91811
+   ],
+   "orientation_wxyz": [
+    0.707107,
+    -1e-06,
+    1e-06,
+    0.707106
+   ],
+   "euler_xyz": [
+    -0.0,
+    0.0,
+    1.57079
+   ],
+   "bounds": [
+    [
+     -0.24977,
+     -0.03652,
+     0.91881
+    ],
+    [
+     -0.02156,
+     0.34805,
+     0.95826
+    ]
+   ],
+   "size": [
+    0.22821,
+    0.38457,
+    0.03945
+   ],
+   "velocity": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "fixed": false
+  },
+  "goal_region": {
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "orientation_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds": [
+    [
+     -0.33668,
+     -0.589,
+     0.91984
+    ],
+    [
+     0.06532,
+     -0.187,
+     0.92004
+    ]
+   ],
+   "size": [
+    0.402,
+    0.402,
+    0.0002
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": true
+  },
+  "post_1": {
+   "position": [
+    -0.13568,
+    0.0,
+    0.91964
+   ],
+   "orientation_wxyz": [
+    0.707107,
+    0.0,
+    0.0,
+    0.707107
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    1.5708
+   ],
+   "bounds": [
+    [
+     -0.13976,
+     -0.00408,
+     0.92079
+    ],
+    [
+     -0.1316,
+     0.00408,
+     1.04969
+    ]
+   ],
+   "size": [
+    0.00816,
+    0.00816,
+    0.1289
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": true
+  },
+  "stopper_ball": {
+   "position": [
+    -0.13568,
+    0.0,
+    0.91964
+   ],
+   "orientation_wxyz": [
+    0.707107,
+    0.0,
+    0.0,
+    0.707107
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    1.5708
+   ],
+   "bounds": [
+    [
+     -0.15608,
+     -0.0204,
+     1.02929
+    ],
+    [
+     -0.11528,
+     0.0204,
+     1.07009
+    ]
+   ],
+   "size": [
+    0.0408,
+    0.0408,
+    0.0408
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": true
+  }
+ },
+ "instance_contract_version": 2,
+ "soft_state": {},
+ "asset_identity": {
+  "base.glb": "fb366764f1a4a8db9c373e5070efc26f7d637e512a6965a6714add3bc615b0a6",
+  "base.obj": "140ee54ce7fd8283dccc945293a80cf8d08cba8e662fd91fcf149b9824fc89bb",
+  "base.urdf": "0cf096f3d75c19c1a53a4943589a8c2f6eee5d171448ebc8f53893935090442d",
+  "cord.glb": "ba84da45ec04151bf648ccab518fd2446938afe41f933f5d5138b3edf70e2659",
+  "cord.obj": "d77ba140faac01f1cb22859373f21aa9ce7354a2189ec63791a42a5baab0791a",
+  "cord.xml": "9b5e3b5fb93fdad707d225c885b407e2cda88a28081eca16d89bb67f5f331553",
+  "cord_centerline.npy": "c40395e67b3ea8247ec84160ceac964b5b33718a7a2275216523d7838582cb40",
+  "geometry_report.json": "a7f2fcb17b3af68228837bc5c7bb501a6b0636dd20710dd9ecd69e5bc250de9c",
+  "goal_region.obj": "3d36c6f806b07d234dde3f8fbe934c2fdbc18aa22f37aceb3963d0e982cbd436",
+  "handle.glb": "56803227bfda7f319dc113f4c6ba458c0106effa1a6cdaf15ccdc00b646e2118",
+  "handle.obj": "cc8a66f245a775893537859e4b84b84a89e095fa1904a13b40aafe3a67eacdab",
+  "layout.json": "81efcf8bfa4cb9a25e1427553641d3bc52982dece39080b4a50c4227ea088571",
+  "post_1.glb": "ef172a5af9f1feeadddc967e28d84b5582d359fb5bc5dea16780b8516bc5e066",
+  "post_1.obj": "f561c19f14f1134db273cf112fcd0fc1608a14e65f07d4f73be16b11c67bf710",
+  "post_1.urdf": "199c4b6b49d5cd5509d961c16779163abdfbac1073a99b01075fa72a60054f18",
+  "scene.glb": "2d3cf04fff8b79f779f7ae7834e2ab0d564ae005d7e2b0a26ec9a9edf726b9e5",
+  "scene_preset.json": "96e4ff4069233cc0873348fa24cc558087ecb6a819d0ffae456e1817af17ca01",
+  "sha256.json": "fd326baeae98ccde460fcbc26516fb2a87c7053b21d034b3810edbc1a67dee44",
+  "stopper_ball.glb": "06935cb3e51172b5acf0e3b4ad3a45a5a0962a28e13b300ff68a674e8071675a",
+  "stopper_ball.obj": "cf14e43f8481b27fa255f579520d46c020c368b1b041df49aa9f70a2b0d68e0c",
+  "stopper_ball.urdf": "645434ac75a712143daea4e41a49613e1340775ffa230d07911f1c9496f3eeb5"
+ },
+ "physics_engine": "mujoco",
+ "mujoco_version": "3.14.0",
+ "topogym_source": {
+  "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+  "files": 451
+ },
+ "resolved_variation_id": "orbits_very_easy",
+ "scene_variation": null,
+ "effective_task_parameters": {
+  "geometry": {
+   "ring_count": 0,
+   "ring_radius_m": 0.09,
+   "post_spacing_m": 0.112,
+   "lowest_ring_z_m": 0.1,
+   "base_length_m": 0.36,
+   "base_width_m": 0.23,
+   "base_height_m": 0.0023529411764705885,
+   "bight_radius_m": 0.0411764705882353,
+   "handle_bend_radius_m": 0.02
+  },
+  "stable_duration_s": 0.5,
+  "cord_profile": "below_easy_stiff_loop_v1",
+  "cord_finish": "golden_rope",
+  "cord_model": "fem",
+  "linear_scale": 0.85,
+  "yaw_deg": 90.0,
+  "placement_anchor": "base_center",
+  "base_center_xy_m": [
+   -0.1356786,
+   0.0
+  ],
+  "center_xy_m": [
+   -0.1356786,
+   -0.24
+  ],
+  "scene_preset_id": "lab_tasks_v1"
+ },
+ "public_goal": {
+  "schema_version": 1,
+  "task_id": "orbits",
+  "variation_id": "orbits_very_easy",
+  "seed": 0,
+  "terminal_revision": "placement_region_v2_default_success",
+  "summary": "Separate and place the entire cord and wooden handle together inside the green dashed goal region. Keep the fixed post, stopper ball and base on the puzzle/system side.",
+  "stable_duration_s": 0.5,
+  "success_conditions": [
+   "Put every part of the entire cord and wooden handle together inside the fixed goal volume, leaving at least 1 mm inside its horizontal border. The centre alone is insufficient; no tip, spike, ring segment or cord segment may remain outside.",
+   "Keep the target above the tabletop (contact tolerance 1 mm below the surface) and within the goal volume's height. It need not touch the table. The goal volume extends 170 mm above the tabletop.",
+   "Keep the fixed post, stopper ball and base, and every other remaining puzzle component, entirely on the system side of the fixed separator. Moving the whole puzzle into the goal is not completion.",
+   "Keep the handle's linear speed at most 10 mm/s and angular speed at most 0.02 rad/s, and every cord link's linear speed at most 10 mm/s. Holding the target with the gripper is allowed; release is not required.",
+   "Keep the cord loop closed: its two halves stay joined at the middle within 3 mm."
+  ],
+  "failure_conditions": [
+   "Breaking the cord loop at its middle tie ends the episode in failure."
+  ]
+ },
+ "evaluable_for_task_success": true,
+ "success_rule": "task-native success (goal_complete True; frozen parameters; terminal revision placement_region_v2_default_success)",
+ "mujoco_settled_ticks": 1200,
+ "yamlab_station": {
+  "frames": "table frame: origin at the centre of the YAMLab table top, x away from the arm bases, y towards the left arm, z up. station frame: the same axes, origin midway between the two arm bases on the plane of the table top. Metres and degrees.",
+  "puzzle_in_table_frame": [
+   0.002,
+   0.055,
+   0.0
+  ],
+  "puzzle_in_station_frame": [
+   0.4,
+   0.055,
+   0.0
+  ],
+  "table_top_in_station_frame": {
+   "x": [
+    0.047,
+    0.749
+   ],
+   "y": [
+    -0.55,
+    0.55
+   ]
+  },
+  "arm_base_height_above_table_top_m": 0.0083,
+  "use": "checks only (port_tools/fit_check.py); never quoted in a text an agent reads"
+ }
+}

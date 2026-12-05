@@ -1,0 +1,2224 @@
+{
+ "entities": {
+  "base": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "base::base",
+     "name": "base",
+     "parent": null
+    }
+   ],
+   "root": "base::base"
+  },
+  "cord": {
+   "adjacent_exclusions": 53,
+   "birth_overlap_exclusions": [
+    [
+     "link_25",
+     "link_26"
+    ]
+   ],
+   "collision": true,
+   "collision_bits": {
+    "authored": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "identity": 2,
+    "shift": 16
+   },
+   "dropped_geoms": 0,
+   "equalities": [
+    "cord::middle_tie"
+   ],
+   "free_joint": null,
+   "geoms": {
+    "cord_00": "cord::cord_00",
+    "cord_01": "cord::cord_01",
+    "cord_02": "cord::cord_02",
+    "cord_03": "cord::cord_03",
+    "cord_04": "cord::cord_04",
+    "cord_05": "cord::cord_05",
+    "cord_06": "cord::cord_06",
+    "cord_07": "cord::cord_07",
+    "cord_08": "cord::cord_08",
+    "cord_09": "cord::cord_09",
+    "cord_10": "cord::cord_10",
+    "cord_11": "cord::cord_11",
+    "cord_12": "cord::cord_12",
+    "cord_13": "cord::cord_13",
+    "cord_14": "cord::cord_14",
+    "cord_15": "cord::cord_15",
+    "cord_16": "cord::cord_16",
+    "cord_17": "cord::cord_17",
+    "cord_18": "cord::cord_18",
+    "cord_19": "cord::cord_19",
+    "cord_20": "cord::cord_20",
+    "cord_21": "cord::cord_21",
+    "cord_22": "cord::cord_22",
+    "cord_23": "cord::cord_23",
+    "cord_24": "cord::cord_24",
+    "cord_25": "cord::cord_25",
+    "cord_26": "cord::cord_26",
+    "cord_27": "cord::cord_27",
+    "cord_28": "cord::cord_28",
+    "cord_29": "cord::cord_29",
+    "cord_30": "cord::cord_30",
+    "cord_31": "cord::cord_31",
+    "cord_32": "cord::cord_32",
+    "cord_33": "cord::cord_33",
+    "cord_34": "cord::cord_34",
+    "cord_35": "cord::cord_35",
+    "cord_36": "cord::cord_36",
+    "cord_37": "cord::cord_37",
+    "cord_38": "cord::cord_38",
+    "cord_39": "cord::cord_39",
+    "cord_40": "cord::cord_40",
+    "cord_41": "cord::cord_41",
+    "cord_42": "cord::cord_42",
+    "cord_43": "cord::cord_43",
+    "cord_44": "cord::cord_44",
+    "cord_45": "cord::cord_45",
+    "cord_46": "cord::cord_46",
+    "cord_47": "cord::cord_47",
+    "cord_48": "cord::cord_48",
+    "cord_49": "cord::cord_49",
+    "cord_50": "cord::cord_50",
+    "cord_51": "cord::cord_51",
+    "cord_52": "cord::cord_52",
+    "handle_box": "cord::handle_box",
+    "handle_wood": "cord::handle_wood"
+   },
+   "joints": [
+    {
+     "mj": "cord::handle_free",
+     "name": "handle_free"
+    },
+    {
+     "mj": "cord::bend_00",
+     "name": "bend_00"
+    },
+    {
+     "mj": "cord::bend_01",
+     "name": "bend_01"
+    },
+    {
+     "mj": "cord::bend_02",
+     "name": "bend_02"
+    },
+    {
+     "mj": "cord::bend_03",
+     "name": "bend_03"
+    },
+    {
+     "mj": "cord::bend_04",
+     "name": "bend_04"
+    },
+    {
+     "mj": "cord::bend_05",
+     "name": "bend_05"
+    },
+    {
+     "mj": "cord::bend_06",
+     "name": "bend_06"
+    },
+    {
+     "mj": "cord::bend_07",
+     "name": "bend_07"
+    },
+    {
+     "mj": "cord::bend_08",
+     "name": "bend_08"
+    },
+    {
+     "mj": "cord::bend_09",
+     "name": "bend_09"
+    },
+    {
+     "mj": "cord::bend_10",
+     "name": "bend_10"
+    },
+    {
+     "mj": "cord::bend_11",
+     "name": "bend_11"
+    },
+    {
+     "mj": "cord::bend_12",
+     "name": "bend_12"
+    },
+    {
+     "mj": "cord::bend_13",
+     "name": "bend_13"
+    },
+    {
+     "mj": "cord::bend_14",
+     "name": "bend_14"
+    },
+    {
+     "mj": "cord::bend_15",
+     "name": "bend_15"
+    },
+    {
+     "mj": "cord::bend_16",
+     "name": "bend_16"
+    },
+    {
+     "mj": "cord::bend_17",
+     "name": "bend_17"
+    },
+    {
+     "mj": "cord::bend_18",
+     "name": "bend_18"
+    },
+    {
+     "mj": "cord::bend_19",
+     "name": "bend_19"
+    },
+    {
+     "mj": "cord::bend_20",
+     "name": "bend_20"
+    },
+    {
+     "mj": "cord::bend_21",
+     "name": "bend_21"
+    },
+    {
+     "mj": "cord::bend_22",
+     "name": "bend_22"
+    },
+    {
+     "mj": "cord::bend_23",
+     "name": "bend_23"
+    },
+    {
+     "mj": "cord::bend_24",
+     "name": "bend_24"
+    },
+    {
+     "mj": "cord::bend_25",
+     "name": "bend_25"
+    },
+    {
+     "mj": "cord::bend_52",
+     "name": "bend_52"
+    },
+    {
+     "mj": "cord::bend_51",
+     "name": "bend_51"
+    },
+    {
+     "mj": "cord::bend_50",
+     "name": "bend_50"
+    },
+    {
+     "mj": "cord::bend_49",
+     "name": "bend_49"
+    },
+    {
+     "mj": "cord::bend_48",
+     "name": "bend_48"
+    },
+    {
+     "mj": "cord::bend_47",
+     "name": "bend_47"
+    },
+    {
+     "mj": "cord::bend_46",
+     "name": "bend_46"
+    },
+    {
+     "mj": "cord::bend_45",
+     "name": "bend_45"
+    },
+    {
+     "mj": "cord::bend_44",
+     "name": "bend_44"
+    },
+    {
+     "mj": "cord::bend_43",
+     "name": "bend_43"
+    },
+    {
+     "mj": "cord::bend_42",
+     "name": "bend_42"
+    },
+    {
+     "mj": "cord::bend_41",
+     "name": "bend_41"
+    },
+    {
+     "mj": "cord::bend_40",
+     "name": "bend_40"
+    },
+    {
+     "mj": "cord::bend_39",
+     "name": "bend_39"
+    },
+    {
+     "mj": "cord::bend_38",
+     "name": "bend_38"
+    },
+    {
+     "mj": "cord::bend_37",
+     "name": "bend_37"
+    },
+    {
+     "mj": "cord::bend_36",
+     "name": "bend_36"
+    },
+    {
+     "mj": "cord::bend_35",
+     "name": "bend_35"
+    },
+    {
+     "mj": "cord::bend_34",
+     "name": "bend_34"
+    },
+    {
+     "mj": "cord::bend_33",
+     "name": "bend_33"
+    },
+    {
+     "mj": "cord::bend_32",
+     "name": "bend_32"
+    },
+    {
+     "mj": "cord::bend_31",
+     "name": "bend_31"
+    },
+    {
+     "mj": "cord::bend_30",
+     "name": "bend_30"
+    },
+    {
+     "mj": "cord::bend_29",
+     "name": "bend_29"
+    },
+    {
+     "mj": "cord::bend_28",
+     "name": "bend_28"
+    },
+    {
+     "mj": "cord::bend_27",
+     "name": "bend_27"
+    },
+    {
+     "mj": "cord::bend_26",
+     "name": "bend_26"
+    }
+   ],
+   "kind": "articulated",
+   "links": [
+    {
+     "body": "cord::handle",
+     "name": "handle",
+     "parent": null
+    },
+    {
+     "body": "cord::link_00",
+     "name": "link_00",
+     "parent": "handle"
+    },
+    {
+     "body": "cord::link_01",
+     "name": "link_01",
+     "parent": "link_00"
+    },
+    {
+     "body": "cord::link_02",
+     "name": "link_02",
+     "parent": "link_01"
+    },
+    {
+     "body": "cord::link_03",
+     "name": "link_03",
+     "parent": "link_02"
+    },
+    {
+     "body": "cord::link_04",
+     "name": "link_04",
+     "parent": "link_03"
+    },
+    {
+     "body": "cord::link_05",
+     "name": "link_05",
+     "parent": "link_04"
+    },
+    {
+     "body": "cord::link_06",
+     "name": "link_06",
+     "parent": "link_05"
+    },
+    {
+     "body": "cord::link_07",
+     "name": "link_07",
+     "parent": "link_06"
+    },
+    {
+     "body": "cord::link_08",
+     "name": "link_08",
+     "parent": "link_07"
+    },
+    {
+     "body": "cord::link_09",
+     "name": "link_09",
+     "parent": "link_08"
+    },
+    {
+     "body": "cord::link_10",
+     "name": "link_10",
+     "parent": "link_09"
+    },
+    {
+     "body": "cord::link_11",
+     "name": "link_11",
+     "parent": "link_10"
+    },
+    {
+     "body": "cord::link_12",
+     "name": "link_12",
+     "parent": "link_11"
+    },
+    {
+     "body": "cord::link_13",
+     "name": "link_13",
+     "parent": "link_12"
+    },
+    {
+     "body": "cord::link_14",
+     "name": "link_14",
+     "parent": "link_13"
+    },
+    {
+     "body": "cord::link_15",
+     "name": "link_15",
+     "parent": "link_14"
+    },
+    {
+     "body": "cord::link_16",
+     "name": "link_16",
+     "parent": "link_15"
+    },
+    {
+     "body": "cord::link_17",
+     "name": "link_17",
+     "parent": "link_16"
+    },
+    {
+     "body": "cord::link_18",
+     "name": "link_18",
+     "parent": "link_17"
+    },
+    {
+     "body": "cord::link_19",
+     "name": "link_19",
+     "parent": "link_18"
+    },
+    {
+     "body": "cord::link_20",
+     "name": "link_20",
+     "parent": "link_19"
+    },
+    {
+     "body": "cord::link_21",
+     "name": "link_21",
+     "parent": "link_20"
+    },
+    {
+     "body": "cord::link_22",
+     "name": "link_22",
+     "parent": "link_21"
+    },
+    {
+     "body": "cord::link_23",
+     "name": "link_23",
+     "parent": "link_22"
+    },
+    {
+     "body": "cord::link_24",
+     "name": "link_24",
+     "parent": "link_23"
+    },
+    {
+     "body": "cord::link_25",
+     "name": "link_25",
+     "parent": "link_24"
+    },
+    {
+     "body": "cord::link_52",
+     "name": "link_52",
+     "parent": "handle"
+    },
+    {
+     "body": "cord::link_51",
+     "name": "link_51",
+     "parent": "link_52"
+    },
+    {
+     "body": "cord::link_50",
+     "name": "link_50",
+     "parent": "link_51"
+    },
+    {
+     "body": "cord::link_49",
+     "name": "link_49",
+     "parent": "link_50"
+    },
+    {
+     "body": "cord::link_48",
+     "name": "link_48",
+     "parent": "link_49"
+    },
+    {
+     "body": "cord::link_47",
+     "name": "link_47",
+     "parent": "link_48"
+    },
+    {
+     "body": "cord::link_46",
+     "name": "link_46",
+     "parent": "link_47"
+    },
+    {
+     "body": "cord::link_45",
+     "name": "link_45",
+     "parent": "link_46"
+    },
+    {
+     "body": "cord::link_44",
+     "name": "link_44",
+     "parent": "link_45"
+    },
+    {
+     "body": "cord::link_43",
+     "name": "link_43",
+     "parent": "link_44"
+    },
+    {
+     "body": "cord::link_42",
+     "name": "link_42",
+     "parent": "link_43"
+    },
+    {
+     "body": "cord::link_41",
+     "name": "link_41",
+     "parent": "link_42"
+    },
+    {
+     "body": "cord::link_40",
+     "name": "link_40",
+     "parent": "link_41"
+    },
+    {
+     "body": "cord::link_39",
+     "name": "link_39",
+     "parent": "link_40"
+    },
+    {
+     "body": "cord::link_38",
+     "name": "link_38",
+     "parent": "link_39"
+    },
+    {
+     "body": "cord::link_37",
+     "name": "link_37",
+     "parent": "link_38"
+    },
+    {
+     "body": "cord::link_36",
+     "name": "link_36",
+     "parent": "link_37"
+    },
+    {
+     "body": "cord::link_35",
+     "name": "link_35",
+     "parent": "link_36"
+    },
+    {
+     "body": "cord::link_34",
+     "name": "link_34",
+     "parent": "link_35"
+    },
+    {
+     "body": "cord::link_33",
+     "name": "link_33",
+     "parent": "link_34"
+    },
+    {
+     "body": "cord::link_32",
+     "name": "link_32",
+     "parent": "link_33"
+    },
+    {
+     "body": "cord::link_31",
+     "name": "link_31",
+     "parent": "link_32"
+    },
+    {
+     "body": "cord::link_30",
+     "name": "link_30",
+     "parent": "link_31"
+    },
+    {
+     "body": "cord::link_29",
+     "name": "link_29",
+     "parent": "link_30"
+    },
+    {
+     "body": "cord::link_28",
+     "name": "link_28",
+     "parent": "link_29"
+    },
+    {
+     "body": "cord::link_27",
+     "name": "link_27",
+     "parent": "link_28"
+    },
+    {
+     "body": "cord::link_26",
+     "name": "link_26",
+     "parent": "link_27"
+    }
+   ],
+   "root": "cord::handle",
+   "source": "cord.xml",
+   "source_sha256": "9b5e3b5fb93fdad707d225c885b407e2cda88a28081eca16d89bb67f5f331553"
+  },
+  "goal_region": {
+   "collision": false,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "goal_region",
+     "name": "goal_region",
+     "parent": null
+    }
+   ],
+   "root": "goal_region"
+  },
+  "ground": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ground",
+     "name": "ground",
+     "parent": null
+    }
+   ],
+   "root": "ground"
+  },
+  "post_1": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "post_1::post_1",
+     "name": "post_1",
+     "parent": null
+    }
+   ],
+   "root": "post_1::post_1"
+  },
+  "robot": {
+   "collision": true,
+   "free_joint": null,
+   "home": {
+    "left": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ],
+    "right": [
+     0.0,
+     1.047,
+     1.047,
+     0.0,
+     0.0,
+     0.0,
+     0.04695,
+     0.04695
+    ]
+   },
+   "joints": [
+    {
+     "mj": "left/joint1",
+     "name": "left/joint1"
+    },
+    {
+     "mj": "left/joint2",
+     "name": "left/joint2"
+    },
+    {
+     "mj": "left/joint3",
+     "name": "left/joint3"
+    },
+    {
+     "mj": "left/joint4",
+     "name": "left/joint4"
+    },
+    {
+     "mj": "left/joint5",
+     "name": "left/joint5"
+    },
+    {
+     "mj": "left/joint6",
+     "name": "left/joint6"
+    },
+    {
+     "mj": "left/left_finger",
+     "name": "left/left_finger"
+    },
+    {
+     "mj": "left/right_finger",
+     "name": "left/right_finger"
+    },
+    {
+     "mj": "right/joint1",
+     "name": "right/joint1"
+    },
+    {
+     "mj": "right/joint2",
+     "name": "right/joint2"
+    },
+    {
+     "mj": "right/joint3",
+     "name": "right/joint3"
+    },
+    {
+     "mj": "right/joint4",
+     "name": "right/joint4"
+    },
+    {
+     "mj": "right/joint5",
+     "name": "right/joint5"
+    },
+    {
+     "mj": "right/joint6",
+     "name": "right/joint6"
+    },
+    {
+     "mj": "right/left_finger",
+     "name": "right/left_finger"
+    },
+    {
+     "mj": "right/right_finger",
+     "name": "right/right_finger"
+    }
+   ],
+   "kind": "robot",
+   "links": [
+    {
+     "body": "robot",
+     "name": "robot",
+     "parent": null
+    },
+    {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
+     "body": "left/arm",
+     "name": "left/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "right/arm",
+     "name": "right/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "left/link_1",
+     "name": "left/link_1",
+     "parent": "left/arm"
+    },
+    {
+     "body": "left/link_2",
+     "name": "left/link_2",
+     "parent": "left/link_1"
+    },
+    {
+     "body": "left/link_3",
+     "name": "left/link_3",
+     "parent": "left/link_2"
+    },
+    {
+     "body": "left/link_4",
+     "name": "left/link_4",
+     "parent": "left/link_3"
+    },
+    {
+     "body": "left/link_5",
+     "name": "left/link_5",
+     "parent": "left/link_4"
+    },
+    {
+     "body": "left/link_6",
+     "name": "left/link_6",
+     "parent": "left/link_5"
+    },
+    {
+     "body": "left/left_finger",
+     "name": "left/left_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/right_finger",
+     "name": "left/right_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/wrist_camera",
+     "name": "left/wrist_camera",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/left_pad",
+     "name": "left/left_pad",
+     "parent": "left/left_finger"
+    },
+    {
+     "body": "left/right_pad",
+     "name": "left/right_pad",
+     "parent": "left/right_finger"
+    },
+    {
+     "body": "right/link_1",
+     "name": "right/link_1",
+     "parent": "right/arm"
+    },
+    {
+     "body": "right/link_2",
+     "name": "right/link_2",
+     "parent": "right/link_1"
+    },
+    {
+     "body": "right/link_3",
+     "name": "right/link_3",
+     "parent": "right/link_2"
+    },
+    {
+     "body": "right/link_4",
+     "name": "right/link_4",
+     "parent": "right/link_3"
+    },
+    {
+     "body": "right/link_5",
+     "name": "right/link_5",
+     "parent": "right/link_4"
+    },
+    {
+     "body": "right/link_6",
+     "name": "right/link_6",
+     "parent": "right/link_5"
+    },
+    {
+     "body": "right/left_finger",
+     "name": "right/left_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/right_finger",
+     "name": "right/right_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/wrist_camera",
+     "name": "right/wrist_camera",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/left_pad",
+     "name": "right/left_pad",
+     "parent": "right/left_finger"
+    },
+    {
+     "body": "right/right_pad",
+     "name": "right/right_pad",
+     "parent": "right/right_finger"
+    }
+   ],
+   "root": "robot"
+  },
+  "stopper_ball": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "stopper_ball::stopper_ball",
+     "name": "stopper_ball",
+     "parent": null
+    }
+   ],
+   "root": "stopper_ball::stopper_ball"
+  },
+  "table": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "table",
+     "name": "table",
+     "parent": null
+    }
+   ],
+   "root": "table"
+  }
+ },
+ "files": {
+  "meshes/base_base_0_dd66b1f899235bba.obj": "dd66b1f899235bba4a59ee509a3238bc1e424aad61debcc3a47aac6be4a5cef5",
+  "meshes/cord_handle_visual_9efe3c9c792b1c0e.obj": "9efe3c9c792b1c0e9253833cc5342eafe725070a549cbd8d29335a3aab234476",
+  "meshes/goal_region_a865d49a20debe11.obj": "a865d49a20debe110f9a333a1f44eff834905145e9710e7f26a7a96498b47a36",
+  "meshes/post_1_post_1_0_0df996b910c931d2.obj": "0df996b910c931d24cb55477d0f827958e35e75f048b61e5a65d4405f6e8f963",
+  "meshes/stopper_ball_stopper_ball_0_4ddeb22be61c83ba.obj": "4ddeb22be61c83badaff409530f4fa9f0759eac95b9addd41fa7a023bcefb04e",
+  "scene.xml": "1bf7811ea9a34744ed0e2063e0b3ff0b92ce46a0a4cbe8b95052e2778cd5a560"
+ },
+ "format": "robotangle-mujoco-scene/1",
+ "hulls": [],
+ "mujoco_version": "3.14.0",
+ "profile": {
+  "birth_overlap_exclude": true,
+  "coacd": null,
+  "collision": {
+   "ccd_iterations": 500,
+   "ccd_tolerance": 1e-10
+  },
+  "contact": {
+   "condim": 3,
+   "friction": 0.3,
+   "margin": 0.0,
+   "rolling_friction": 0.0001,
+   "solimp": [
+    0.9,
+    0.99,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    2.0
+   ],
+   "table_friction": 1.0,
+   "torsional_friction": 0.005
+  },
+  "memory": "256M",
+  "mjcf": {
+   "cord": {
+    "contact": {
+     "solimp": [
+      0.9,
+      0.99,
+      0.001,
+      0.5,
+      2.0
+     ],
+     "solref": [
+      0.00125,
+      2.0
+     ]
+    }
+   }
+  },
+  "mjcf_equality": {
+   "solimp": [
+    0.99,
+    0.99,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    1.0
+   ]
+  },
+  "name": "orbits_chain_v5",
+  "robot": {
+   "armature": 0.1,
+   "coupling": {
+    "solimp": [
+     0.9,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.00125,
+     2.0
+    ]
+   },
+   "maxhullvert": 64,
+   "self_contact": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "solver": {
+   "cone": "elliptic",
+   "impratio": 10.0,
+   "integrator": "implicitfast",
+   "iterations": 100,
+   "ls_iterations": 50,
+   "solver": "Newton",
+   "tolerance": 1e-08
+  },
+  "speed_clamp": {
+   "links": "cord::*",
+   "rate": 0.5,
+   "v_m_s": 3.0,
+   "w_rad_s": 120.0
+  },
+  "split": {},
+  "static_contact": {
+   "keep": {
+    "post_1": "8.2 mm post",
+    "stopper_ball": "stopper ball"
+   },
+   "soft": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "weld": {
+   "solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    1.0
+   ]
+  }
+ },
+ "robot": {
+  "actuators": [
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "left/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "left",
+    "joint": "left/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "left/drive/left_finger"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "right/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "right",
+    "joint": "right/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "right/drive/left_finger"
+   }
+  ],
+  "mount_body": "robot",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
+  "source_xml": "yam_bimanual.xml"
+ },
+ "welds": [
+  {
+   "body": "cord::link_00",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_00",
+   "target": [
+    "cord",
+    "link_00"
+   ]
+  },
+  {
+   "body": "cord::link_01",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_01",
+   "target": [
+    "cord",
+    "link_01"
+   ]
+  },
+  {
+   "body": "cord::link_02",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_02",
+   "target": [
+    "cord",
+    "link_02"
+   ]
+  },
+  {
+   "body": "cord::link_03",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_03",
+   "target": [
+    "cord",
+    "link_03"
+   ]
+  },
+  {
+   "body": "cord::link_04",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_04",
+   "target": [
+    "cord",
+    "link_04"
+   ]
+  },
+  {
+   "body": "cord::link_05",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_05",
+   "target": [
+    "cord",
+    "link_05"
+   ]
+  },
+  {
+   "body": "cord::link_06",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_06",
+   "target": [
+    "cord",
+    "link_06"
+   ]
+  },
+  {
+   "body": "cord::link_07",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_07",
+   "target": [
+    "cord",
+    "link_07"
+   ]
+  },
+  {
+   "body": "cord::link_08",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_08",
+   "target": [
+    "cord",
+    "link_08"
+   ]
+  },
+  {
+   "body": "cord::link_09",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_09",
+   "target": [
+    "cord",
+    "link_09"
+   ]
+  },
+  {
+   "body": "cord::link_10",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_10",
+   "target": [
+    "cord",
+    "link_10"
+   ]
+  },
+  {
+   "body": "cord::link_11",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_11",
+   "target": [
+    "cord",
+    "link_11"
+   ]
+  },
+  {
+   "body": "cord::link_12",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_12",
+   "target": [
+    "cord",
+    "link_12"
+   ]
+  },
+  {
+   "body": "cord::link_13",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_13",
+   "target": [
+    "cord",
+    "link_13"
+   ]
+  },
+  {
+   "body": "cord::link_14",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_14",
+   "target": [
+    "cord",
+    "link_14"
+   ]
+  },
+  {
+   "body": "cord::link_15",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_15",
+   "target": [
+    "cord",
+    "link_15"
+   ]
+  },
+  {
+   "body": "cord::link_16",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_16",
+   "target": [
+    "cord",
+    "link_16"
+   ]
+  },
+  {
+   "body": "cord::link_17",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_17",
+   "target": [
+    "cord",
+    "link_17"
+   ]
+  },
+  {
+   "body": "cord::link_18",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_18",
+   "target": [
+    "cord",
+    "link_18"
+   ]
+  },
+  {
+   "body": "cord::link_19",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_19",
+   "target": [
+    "cord",
+    "link_19"
+   ]
+  },
+  {
+   "body": "cord::link_20",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_20",
+   "target": [
+    "cord",
+    "link_20"
+   ]
+  },
+  {
+   "body": "cord::link_21",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_21",
+   "target": [
+    "cord",
+    "link_21"
+   ]
+  },
+  {
+   "body": "cord::link_22",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_22",
+   "target": [
+    "cord",
+    "link_22"
+   ]
+  },
+  {
+   "body": "cord::link_23",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_23",
+   "target": [
+    "cord",
+    "link_23"
+   ]
+  },
+  {
+   "body": "cord::link_24",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_24",
+   "target": [
+    "cord",
+    "link_24"
+   ]
+  },
+  {
+   "body": "cord::link_25",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_25",
+   "target": [
+    "cord",
+    "link_25"
+   ]
+  },
+  {
+   "body": "cord::link_26",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_26",
+   "target": [
+    "cord",
+    "link_26"
+   ]
+  },
+  {
+   "body": "cord::link_27",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_27",
+   "target": [
+    "cord",
+    "link_27"
+   ]
+  },
+  {
+   "body": "cord::link_28",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_28",
+   "target": [
+    "cord",
+    "link_28"
+   ]
+  },
+  {
+   "body": "cord::link_29",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_29",
+   "target": [
+    "cord",
+    "link_29"
+   ]
+  },
+  {
+   "body": "cord::link_30",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_30",
+   "target": [
+    "cord",
+    "link_30"
+   ]
+  },
+  {
+   "body": "cord::link_31",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_31",
+   "target": [
+    "cord",
+    "link_31"
+   ]
+  },
+  {
+   "body": "cord::link_32",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_32",
+   "target": [
+    "cord",
+    "link_32"
+   ]
+  },
+  {
+   "body": "cord::link_33",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_33",
+   "target": [
+    "cord",
+    "link_33"
+   ]
+  },
+  {
+   "body": "cord::link_34",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_34",
+   "target": [
+    "cord",
+    "link_34"
+   ]
+  },
+  {
+   "body": "cord::link_35",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_35",
+   "target": [
+    "cord",
+    "link_35"
+   ]
+  },
+  {
+   "body": "cord::link_36",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_36",
+   "target": [
+    "cord",
+    "link_36"
+   ]
+  },
+  {
+   "body": "cord::link_37",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_37",
+   "target": [
+    "cord",
+    "link_37"
+   ]
+  },
+  {
+   "body": "cord::link_38",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_38",
+   "target": [
+    "cord",
+    "link_38"
+   ]
+  },
+  {
+   "body": "cord::link_39",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_39",
+   "target": [
+    "cord",
+    "link_39"
+   ]
+  },
+  {
+   "body": "cord::link_40",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_40",
+   "target": [
+    "cord",
+    "link_40"
+   ]
+  },
+  {
+   "body": "cord::link_41",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_41",
+   "target": [
+    "cord",
+    "link_41"
+   ]
+  },
+  {
+   "body": "cord::link_42",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_42",
+   "target": [
+    "cord",
+    "link_42"
+   ]
+  },
+  {
+   "body": "cord::link_43",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_43",
+   "target": [
+    "cord",
+    "link_43"
+   ]
+  },
+  {
+   "body": "cord::link_44",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_44",
+   "target": [
+    "cord",
+    "link_44"
+   ]
+  },
+  {
+   "body": "cord::link_45",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_45",
+   "target": [
+    "cord",
+    "link_45"
+   ]
+  },
+  {
+   "body": "cord::link_46",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_46",
+   "target": [
+    "cord",
+    "link_46"
+   ]
+  },
+  {
+   "body": "cord::link_47",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_47",
+   "target": [
+    "cord",
+    "link_47"
+   ]
+  },
+  {
+   "body": "cord::link_48",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_48",
+   "target": [
+    "cord",
+    "link_48"
+   ]
+  },
+  {
+   "body": "cord::link_49",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_49",
+   "target": [
+    "cord",
+    "link_49"
+   ]
+  },
+  {
+   "body": "cord::link_50",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_50",
+   "target": [
+    "cord",
+    "link_50"
+   ]
+  },
+  {
+   "body": "cord::link_51",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_51",
+   "target": [
+    "cord",
+    "link_51"
+   ]
+  },
+  {
+   "body": "cord::link_52",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/cord/link_52",
+   "target": [
+    "cord",
+    "link_52"
+   ]
+  },
+  {
+   "body": "cord::link_00",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_00",
+   "target": [
+    "cord",
+    "link_00"
+   ]
+  },
+  {
+   "body": "cord::link_01",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_01",
+   "target": [
+    "cord",
+    "link_01"
+   ]
+  },
+  {
+   "body": "cord::link_02",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_02",
+   "target": [
+    "cord",
+    "link_02"
+   ]
+  },
+  {
+   "body": "cord::link_03",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_03",
+   "target": [
+    "cord",
+    "link_03"
+   ]
+  },
+  {
+   "body": "cord::link_04",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_04",
+   "target": [
+    "cord",
+    "link_04"
+   ]
+  },
+  {
+   "body": "cord::link_05",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_05",
+   "target": [
+    "cord",
+    "link_05"
+   ]
+  },
+  {
+   "body": "cord::link_06",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_06",
+   "target": [
+    "cord",
+    "link_06"
+   ]
+  },
+  {
+   "body": "cord::link_07",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_07",
+   "target": [
+    "cord",
+    "link_07"
+   ]
+  },
+  {
+   "body": "cord::link_08",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_08",
+   "target": [
+    "cord",
+    "link_08"
+   ]
+  },
+  {
+   "body": "cord::link_09",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_09",
+   "target": [
+    "cord",
+    "link_09"
+   ]
+  },
+  {
+   "body": "cord::link_10",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_10",
+   "target": [
+    "cord",
+    "link_10"
+   ]
+  },
+  {
+   "body": "cord::link_11",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_11",
+   "target": [
+    "cord",
+    "link_11"
+   ]
+  },
+  {
+   "body": "cord::link_12",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_12",
+   "target": [
+    "cord",
+    "link_12"
+   ]
+  },
+  {
+   "body": "cord::link_13",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_13",
+   "target": [
+    "cord",
+    "link_13"
+   ]
+  },
+  {
+   "body": "cord::link_14",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_14",
+   "target": [
+    "cord",
+    "link_14"
+   ]
+  },
+  {
+   "body": "cord::link_15",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_15",
+   "target": [
+    "cord",
+    "link_15"
+   ]
+  },
+  {
+   "body": "cord::link_16",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_16",
+   "target": [
+    "cord",
+    "link_16"
+   ]
+  },
+  {
+   "body": "cord::link_17",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_17",
+   "target": [
+    "cord",
+    "link_17"
+   ]
+  },
+  {
+   "body": "cord::link_18",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_18",
+   "target": [
+    "cord",
+    "link_18"
+   ]
+  },
+  {
+   "body": "cord::link_19",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_19",
+   "target": [
+    "cord",
+    "link_19"
+   ]
+  },
+  {
+   "body": "cord::link_20",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_20",
+   "target": [
+    "cord",
+    "link_20"
+   ]
+  },
+  {
+   "body": "cord::link_21",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_21",
+   "target": [
+    "cord",
+    "link_21"
+   ]
+  },
+  {
+   "body": "cord::link_22",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_22",
+   "target": [
+    "cord",
+    "link_22"
+   ]
+  },
+  {
+   "body": "cord::link_23",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_23",
+   "target": [
+    "cord",
+    "link_23"
+   ]
+  },
+  {
+   "body": "cord::link_24",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_24",
+   "target": [
+    "cord",
+    "link_24"
+   ]
+  },
+  {
+   "body": "cord::link_25",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_25",
+   "target": [
+    "cord",
+    "link_25"
+   ]
+  },
+  {
+   "body": "cord::link_26",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_26",
+   "target": [
+    "cord",
+    "link_26"
+   ]
+  },
+  {
+   "body": "cord::link_27",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_27",
+   "target": [
+    "cord",
+    "link_27"
+   ]
+  },
+  {
+   "body": "cord::link_28",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_28",
+   "target": [
+    "cord",
+    "link_28"
+   ]
+  },
+  {
+   "body": "cord::link_29",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_29",
+   "target": [
+    "cord",
+    "link_29"
+   ]
+  },
+  {
+   "body": "cord::link_30",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_30",
+   "target": [
+    "cord",
+    "link_30"
+   ]
+  },
+  {
+   "body": "cord::link_31",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_31",
+   "target": [
+    "cord",
+    "link_31"
+   ]
+  },
+  {
+   "body": "cord::link_32",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_32",
+   "target": [
+    "cord",
+    "link_32"
+   ]
+  },
+  {
+   "body": "cord::link_33",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_33",
+   "target": [
+    "cord",
+    "link_33"
+   ]
+  },
+  {
+   "body": "cord::link_34",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_34",
+   "target": [
+    "cord",
+    "link_34"
+   ]
+  },
+  {
+   "body": "cord::link_35",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_35",
+   "target": [
+    "cord",
+    "link_35"
+   ]
+  },
+  {
+   "body": "cord::link_36",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_36",
+   "target": [
+    "cord",
+    "link_36"
+   ]
+  },
+  {
+   "body": "cord::link_37",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_37",
+   "target": [
+    "cord",
+    "link_37"
+   ]
+  },
+  {
+   "body": "cord::link_38",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_38",
+   "target": [
+    "cord",
+    "link_38"
+   ]
+  },
+  {
+   "body": "cord::link_39",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_39",
+   "target": [
+    "cord",
+    "link_39"
+   ]
+  },
+  {
+   "body": "cord::link_40",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_40",
+   "target": [
+    "cord",
+    "link_40"
+   ]
+  },
+  {
+   "body": "cord::link_41",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_41",
+   "target": [
+    "cord",
+    "link_41"
+   ]
+  },
+  {
+   "body": "cord::link_42",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_42",
+   "target": [
+    "cord",
+    "link_42"
+   ]
+  },
+  {
+   "body": "cord::link_43",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_43",
+   "target": [
+    "cord",
+    "link_43"
+   ]
+  },
+  {
+   "body": "cord::link_44",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_44",
+   "target": [
+    "cord",
+    "link_44"
+   ]
+  },
+  {
+   "body": "cord::link_45",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_45",
+   "target": [
+    "cord",
+    "link_45"
+   ]
+  },
+  {
+   "body": "cord::link_46",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_46",
+   "target": [
+    "cord",
+    "link_46"
+   ]
+  },
+  {
+   "body": "cord::link_47",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_47",
+   "target": [
+    "cord",
+    "link_47"
+   ]
+  },
+  {
+   "body": "cord::link_48",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_48",
+   "target": [
+    "cord",
+    "link_48"
+   ]
+  },
+  {
+   "body": "cord::link_49",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_49",
+   "target": [
+    "cord",
+    "link_49"
+   ]
+  },
+  {
+   "body": "cord::link_50",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_50",
+   "target": [
+    "cord",
+    "link_50"
+   ]
+  },
+  {
+   "body": "cord::link_51",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_51",
+   "target": [
+    "cord",
+    "link_51"
+   ]
+  },
+  {
+   "body": "cord::link_52",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/cord/link_52",
+   "target": [
+    "cord",
+    "link_52"
+   ]
+  }
+ ],
+ "xml": "scene.xml"
+}
