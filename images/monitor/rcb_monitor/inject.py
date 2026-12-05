@@ -97,8 +97,9 @@ def _docker_copy_line(ln: str) -> bool:
         (t.startswith("COPY --from=") and t.endswith(f" {CODE_DIR}/rcb_limits.py /tests/rcb_limits.py"))   # any monitor image name
 SIDECAR_MODES = ("standard", "realtime")
 # Privileged mode: compose services that are the benchmark's own, not the agent's to drive (it cannot start, stop or
-# size them): recorded, never part of the scope the limits bind. Today RoboPaint's scoring service.
-BENCHMARK_SERVICES = ("scorer",)
+# size them): recorded, never part of the scope the limits bind. RoboPaint's scoring service, and the BEHAVIOR-1K /
+# iSpatialGym / ManiGuard asset decryption service (embodied_first_exam/og_assets/og_assets.py).
+BENCHMARK_SERVICES = ("scorer", "og_assets")
 MONITOR_CAPS = {"cpus": 0.5, "mem": "256m", "pids": 64}
 GPU_KEY = "x-gpu-memory-gb"   # the GPU-memory cap of the service that holds the GPU (GiB): docker ignores x- keys
 FORMAT = "rcb-limits/2"

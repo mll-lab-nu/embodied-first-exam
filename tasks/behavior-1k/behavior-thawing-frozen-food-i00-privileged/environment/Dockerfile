@@ -37,4 +37,8 @@ ENV PYTHONPATH=/opt/tools
 # 2026-10-14 failure analysis: a replay must take the same path as the live run)
 ENV PYTHONHASHSEED=0
 RUN mkdir -p /app/output
+# The BEHAVIOR assets come decrypted from the task's og_assets service: OmniGibson's decrypt_file() asks it, and the
+# data directory's key never enters this container (embodied_first_exam/og_assets/og_assets.py).
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.1.0@sha256:1a4fda1ab7d4afece1ee427424e49f7cf109a3ae1c8bd9e884d7b4c0c4b5796b /og_assets.py /opt/og_assets/og_assets.py
+RUN python /opt/og_assets/og_assets.py install
 WORKDIR /app
