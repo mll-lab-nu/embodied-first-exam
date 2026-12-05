@@ -39,7 +39,7 @@
 
 ## Framework
 
-In every task, a coding agent writes code, runs it on a robot in a frozen scene from one of the suites, and sees what happens.
+In every task, a coding agent writes code, runs it on a robot in a frozen scene, and sees what happens.
 
 <p align="center"><img src="docs/assets/teaser.png" alt="Embodied First Exam: a coding agent programs a robot in a frozen scene, in each mode" width="100%"></p>
 
@@ -93,49 +93,45 @@ Nine of the suites were written for this exam:
 ### Before you run
 
 - **Host:** Linux x86_64 with git, [uv](https://docs.astral.sh/uv/) (it fetches a Python 3.12-3.14 for Harbor if needed) and Docker Engine with Compose v2 and BuildKit (the `buildx` plugin). Without Docker, e.g. on a Slurm cluster: rootless podman with `-e podman` ([docs/operations.md](docs/operations.md#rootless-podman)).
-- **GPU:** the NVIDIA driver and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for every task that uses a GPU. An RTX-class GPU (with RT cores; not A100 or H100): AM-Bench, BEHAVIOR-1K, EmbodiedSWE, iSpatialGym, LabUtopia, ManiGuard, RoboARC, RoboDojo, RoboLab, YAMLab. Any NVIDIA GPU: ABC Sim, BiGym 2.0, DexToolBench, HumanCLAW, MolmoSpaces, Panda Dynamic Scenes, RoboPaint, RoboTwin 2.0, RoboWits. Some tasks: Embodied Olympics - Fun, Embodied Olympics - Match, HumanoidBench, KinDER, MuJoCo Playground, MyoSuite, roboEngineer. No GPU: AutoBio, DexHand, DexJoCo, Embodied Safety Exam, LIBERO-MAX, MetaWorld+, RoboCasa, RoboCasa-GR1, RoboCasa365, VLABench.
-- **Disk:** a benchmark's public images take 1-30 GB, pulled on its first run; a benchmark that builds its image needs the free disk its row below states.
-- **API keys** for the agent's model in `.env` (step 1), or a subscription (step 3).
-
-These benchmarks need a step by hand, or build their image on their first run because it may not be redistributed. Running that build means you accept the licences of what it installs; the linked section lists them. Organization members logged in to ghcr.io pull the prebuilt layers instead (on podman, after `podman login ghcr.io`, `harbor run -e podman` pulls the prebuilt image and uses it in place of the recipe; [docs/operations.md](docs/operations.md#rootless-podman)).
-
-| Benchmark | By hand, once | First run |
-|---|---|---|
-| [AM-Bench](tasks/ambench/README.md#overview) | - | Builds its image (accepts NVIDIA's Isaac Sim terms): about 25 min, 60 GB free disk. |
-| [AutoBio](tasks/autobio/README.md#overview) | - | Builds its image from AutoBio's repository, which states no licence (CPU only): a few minutes, 3 GB free disk. |
-| [BEHAVIOR-1K](tasks/behavior-1k/README.md#before-you-run) | Download the BEHAVIOR dataset (its downloader asks you to accept the BEHAVIOR Data Bundle licence; about 32 GB, 40 GB on disk) and export `RCB_BEHAVIOR_DATA`. | Builds its image (accepts NVIDIA's Isaac Sim terms): about 20 min, 30 GB free disk. |
-| [EmbodiedSWE](tasks/embodiedswe/README.md#before-you-run) | Build its image from `images/embodiedswe/` (it accepts NVIDIA's Isaac Sim terms and the licences of its assets, some CC BY-NC): 20-60 min, 60 GB free disk. | - |
-| [HumanCLAW](tasks/humanclaw/README.md#others) | Without access to the organization's packages: request access to the gated Hugging Face dataset `HumanCLAW/HumanCLAW-HSSD`, accept the `hssd/hssd-hab` terms, export `HF_TOKEN` and build its image once (HSSD is CC BY-NC 4.0; the body model and motion weights carry SMPL-X / AMASS research terms): about 30 min, 40 GB free disk. | - |
-| [iSpatialGym](tasks/ispatialgym/README.md#before-you-run) | The BEHAVIOR-1K dataset, `RCB_BEHAVIOR_DATA` (the same directory). | Builds its image (accepts NVIDIA's Isaac Sim terms): about 20 min, 31 GB free disk. |
-| [LabUtopia](tasks/labutopia/README.md#overview) | - | Builds its image (accepts NVIDIA's Isaac Sim terms; LabUtopia's assets are CC BY-NC 4.0): about 25 min, 90 GB free disk. |
-| [LIBERO-MAX](tasks/libero-max/README.md) | A CPU with AVX-512 (Intel Ice Lake or newer Xeon, AMD Zen 4 or newer). | - |
-| [ManiGuard](tasks/maniguard/README.md#others) | Prepare the data root `RCB_MANIGUARD_DATA` (3.4 GB; its key asks you to accept the BEHAVIOR Data Bundle licence). NVIDIA driver 580.x: newer drivers crashed at start. | Builds its image (accepts NVIDIA's Isaac Sim terms): about 20 min, 50 GB free disk. |
-| [RoboARC](images/roboarc/README.md#host) | NVIDIA driver 580 or newer, one GPU per container; knot_untying and rope_threading need a 24 GB GPU of their own. | - |
-| [RoboDojo](tasks/robodojo/README.md#before-you-run) | - | Builds its image with 41 GB of assets (accepts NVIDIA's Isaac Sim terms and cuRobo's): 30-90 min, 150 GB free disk. |
-| [roboEngineer](tasks/roboengineer/README.md#getting-the-images) | Build the evaluator images with its scripts; the eight Neural Fly tasks also need the force fit made locally (`fetch_assets.sh --fit-fly`). | - |
-| [RoboLab](tasks/robolab/README.md#others) | - | Builds its image (accepts NVIDIA's Isaac Sim terms): 20-60 min, 60 GB free disk. |
-| [RoboWits](tasks/robowits/README.md#overview) | 12 of its 15 tasks need BlenderKit models in `RCB_ROBOWITS_BLENDERKIT`: from the gated Hugging Face dataset (accept its terms, `hf auth login`) or with your own BlenderKit Full Plan key. | - |
-| [VLABench](tasks/vlabench/README.md#others) | - | Builds its image (CPU only): 5-20 min, 40 GB free disk. |
-| [YAMLab](tasks/yamlab/README.md#overview) | - | Builds its image (accepts NVIDIA's Isaac Sim terms): about 25 min, 60 GB free disk. |
+- **GPU:** the NVIDIA driver and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for tasks that use a GPU. An RTX-class GPU (with RT cores; not A100 or H100): AM-Bench, BEHAVIOR-1K, EmbodiedSWE, iSpatialGym, LabUtopia, ManiGuard, RoboARC, RoboDojo, RoboLab, YAMLab. Any NVIDIA GPU: ABC Sim, BiGym 2.0, DexToolBench, HumanCLAW, MolmoSpaces, Panda Dynamic Scenes, RoboPaint, RoboTwin 2.0, RoboWits. Any NVIDIA GPU for some of their tasks: Embodied Olympics - Fun, Embodied Olympics - Match, HumanoidBench, KinDER, MuJoCo Playground, MyoSuite, roboEngineer. No GPU: AutoBio, DexHand, DexJoCo, Embodied Safety Exam, LIBERO-MAX, MetaWorld+, RoboCasa, RoboCasa-GR1, RoboCasa365, VLABench.
+- **Disk:** 1-30 GB per benchmark for its public images, pulled on its first run.
+- **Setup:** [16 benchmarks](#benchmarks-with-a-setup-step) need a step by hand or build their image on their first run; the other 20 need nothing more.
+- **An API key** for the agent's model, or a ChatGPT or Claude subscription (step 4).
 
 ### 1. Install
 
 ```bash
-# clone with the submodules; install Harbor 0.23.0 with this repository's flags
+# clone with the submodules; install Harbor 0.23.0 and this benchmark's harbor run flags
 git clone --recurse-submodules https://github.com/mll-lab-nu/embodied-first-exam.git
 cd embodied-first-exam
 uv tool install --force -e . --with-executables-from harbor
-# your API keys go in .env
+# your API key goes in .env: OPENAI_API_KEY or ANTHROPIC_API_KEY (others: .env.example)
 cp .env.example .env
 ```
 
 ```bash
-# or without a clone: install from PyPI (or pip install embodied-first-exam);
-# the tasks are cloned on first use; API keys: in the shell or a .env in the working directory
+# or, without a clone, from PyPI (or pip): the tasks are cloned on first use;
+# API keys go in the shell or in ./.env
 uv tool install embodied-first-exam --with-executables-from harbor
 ```
 
-### 2. Run
+### 2. Check the setup with one task
+
+```bash
+# the oracle replays the task's reference solution: no model or API key, CPU only;
+# add -y to skip Harbor's confirmation prompt
+harbor run -d embodied-first-exam@all -a oracle \
+  -p tasks/metaworldplus/metaworldplus-assembly-i00-privileged
+```
+
+### 3. Run an agent
+
+`-a` is the agent (e.g. `codex`, `claude-code`) and `-m` its model. A task has up to three modes ([task protocol](docs/protocol/README.md)): **privileged** (the agent owns the simulator and hands in a trajectory or code), **standard** (the agent drives the robot through a service it cannot open) and **realtime** (standard on a clock that does not stop). A task dir is one task in one mode, a test in the paper.
+
+```bash
+# one benchmark, here RoboARC (212 task dirs)
+harbor run -d embodied-first-exam@all -p tasks/roboarc -a codex -m openai/gpt-6-astra
+```
 
 ```bash
 # the core set: 481 tasks in every mode they have (951 task dirs)
@@ -148,36 +144,50 @@ harbor run -d embodied-first-exam --privileged -a codex -m openai/gpt-6-astra
 ```
 
 ```bash
-# every task: 2404 task dirs (1211 tasks in their modes, 36 benchmarks)
+# every task: 1211 tasks in 2404 task dirs, 36 benchmarks
 harbor run -d embodied-first-exam@all -a codex -m openai/gpt-6-astra
 ```
 
-The paper and the leaderboard count the paper's 35 suites (every benchmark but HumanCLAW): 1156 tasks, 2294 tests.
+The paper and the leaderboard count 35 suites, every benchmark but HumanCLAW: 1156 tasks, 2294 tests.
+
+### 4. Or use a subscription instead of an API key
 
 ```bash
-# one benchmark, here RoboARC (212 task dirs)
-harbor run -d embodied-first-exam@all -p tasks/roboarc -a codex -m openai/gpt-6-astra
-```
-
-```bash
-# one task (add -y to skip Harbor's confirmation prompt, e.g. in a script)
-harbor run -d embodied-first-exam@all -p tasks/<benchmark>/<task> -a oracle
-```
-
-### 3. Or use a subscription instead of an API key
-
-```bash
-# ChatGPT: log in once
+# ChatGPT, with the Codex CLI: log in once
 codex login
 CODEX_FORCE_AUTH_JSON=1 harbor run -d embodied-first-exam -a codex -m openai/gpt-6-astra
 ```
 
 ```bash
-# Claude: put the token it prints in .env as CLAUDE_CODE_OAUTH_TOKEN
+# Claude, with Claude Code: put the token it prints in .env as CLAUDE_CODE_OAUTH_TOKEN
 claude setup-token
 CLAUDE_FORCE_OAUTH=1 harbor run -d embodied-first-exam \
   -a claude-code -m anthropic/claude-opus-5-5
 ```
+
+### Benchmarks with a setup step
+
+An image built here may not be redistributed. Building one accepts the licences of what it installs (an Isaac Sim image: NVIDIA's Isaac Sim terms); the linked section lists them. Organization members logged in to ghcr.io pull the prebuilt layers instead ([on podman](docs/operations.md#rootless-podman)).
+
+| Benchmark | What you do by hand, once | What its first run does |
+|---|---|---|
+| [AM-Bench](tasks/ambench/README.md#overview) | Nothing. | Builds its Isaac Sim image: about 25 min, 60 GB free disk. |
+| [AutoBio](tasks/autobio/README.md#overview) | Nothing. | Builds its image from AutoBio's repository, which states no licence (CPU only): a few minutes, 3 GB free disk. |
+| [BEHAVIOR-1K](tasks/behavior-1k/README.md#before-you-run) | Download the BEHAVIOR dataset (about 32 GB, 40 GB on disk; its downloader asks you to accept the BEHAVIOR Data Bundle licence) and export `RCB_BEHAVIOR_DATA`. | Builds its Isaac Sim image: about 20 min, 30 GB free disk. |
+| [EmbodiedSWE](tasks/embodiedswe/README.md#before-you-run) | Build its Isaac Sim image from `images/embodiedswe/` (its assets' licences include CC BY-NC): 20-60 min, 60 GB free disk. | Builds each task on the image you built. |
+| [HumanCLAW](tasks/humanclaw/README.md#others) | Use an NVIDIA GPU of compute capability 8.0 to 9.0. Without the organization's packages, build its image once: get access to the gated Hugging Face dataset `HumanCLAW/HumanCLAW-HSSD`, accept the `hssd/hssd-hab` terms and export `HF_TOKEN` (HSSD is CC BY-NC 4.0; the body model and motion weights carry SMPL-X / AMASS research terms): about 30 min, 40 GB free disk. | Builds each task from that image's layers in seconds. |
+| [iSpatialGym](tasks/ispatialgym/README.md#before-you-run) | Download the BEHAVIOR dataset as for BEHAVIOR-1K, or reuse that directory, and export `RCB_BEHAVIOR_DATA`. | Builds its Isaac Sim image: about 20 min, 31 GB free disk. |
+| [LabUtopia](tasks/labutopia/README.md#overview) | Nothing. | Builds its Isaac Sim image (LabUtopia's assets are CC BY-NC 4.0): about 25 min, 90 GB free disk. |
+| [LIBERO-MAX](tasks/libero-max/README.md#others) | Use a CPU with AVX-512 (Intel Ice Lake or newer Xeon, AMD Zen 4 or newer). | Pulls its public images. |
+| [ManiGuard](tasks/maniguard/README.md#others) | Prepare its data root (3.4 GB) and export `RCB_MANIGUARD_DATA`; it needs a BEHAVIOR Data Bundle key (reuse BEHAVIOR-1K's, or accept that licence to get one). Use NVIDIA driver 580.x: ManiGuard reports start-up crashes with newer drivers. | Builds its Isaac Sim image if you have not built it yet: about 20 min, 50 GB free disk. |
+| [RoboARC](images/roboarc/README.md#host) | Use NVIDIA driver 580 or newer and one GPU per container; knot_untying and rope_threading need a 24 GB GPU of their own. | Pulls its public images. |
+| [RoboDojo](tasks/robodojo/README.md#before-you-run) | Nothing. | Builds its Isaac Sim image with 41 GB of assets (and accepts cuRobo's licence): 30-90 min, 150 GB free disk. |
+| [roboEngineer](tasks/roboengineer/README.md#getting-the-images) | Build its two evaluator images with the scripts in `images/control-transfer/` and `images/quadrotor-landing/`. For the eight Neural Fly tasks, run `fetch_assets.sh --fit-fly`, which makes the force fit locally. | Pulls its public images and uses the evaluator images you built. |
+| [RoboLab](tasks/robolab/README.md#others) | Nothing. | Builds its Isaac Sim image: 20-60 min, 60 GB free disk. |
+| [RoboWits](tasks/robowits/README.md#overview) | Put the BlenderKit models that 12 of its 15 tasks need in `RCB_ROBOWITS_BLENDERKIT`: from the gated Hugging Face dataset (accept its terms, `hf auth login`) or with your own BlenderKit Full Plan key. | Pulls its public images. |
+| [VLABench](tasks/vlabench/README.md#others) | Nothing. | Builds its image, whose asset set states no licence (CPU only): 5-20 min, 40 GB free disk. |
+| [YAMLab](tasks/yamlab/README.md#overview) | Nothing. | Builds its Isaac Sim image: about 25 min, 60 GB free disk. |
+
 <!-- /quick-start -->
 
 ## Contribute
@@ -186,7 +196,7 @@ See [embodied-first-exam.ai/contribute](https://www.embodied-first-exam.ai/contr
 
 ## Acknowledgements
 
-Nine of the suites were written for this exam. The others are adapted from existing benchmarks, and their scenes, robots and success criteria are the ground the exam is built on. We are grateful to their authors:
+The other suites are adapted from existing benchmarks, whose scenes, robots and success criteria the exam is built on. We are grateful to their authors:
 
 - **[BEHAVIOR-1K](https://behavior.stanford.edu/)**: BEHAVIOR-1K: A Human-Centered, Embodied AI Benchmark with 1,000 Everyday Activities and Realistic Simulation ([paper](https://arxiv.org/abs/2403.09227), [code](https://github.com/StanfordVL/BEHAVIOR-1K))
 - **[RoboLab](https://research.nvidia.com/labs/srl/projects/robolab)**: RoboLab: A High-Fidelity Simulation Benchmark for Analysis of Task Generalist Policies ([paper](https://arxiv.org/abs/2604.09860), [code](https://github.com/NVlabs/RoboLab))
