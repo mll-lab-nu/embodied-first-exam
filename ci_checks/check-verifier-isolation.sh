@@ -32,7 +32,12 @@
 #   never reaches the agent's container (docs/protocol/invariants.md H.1): main mounts such a directory only by key-free
 #   subdirectories, never whole and never the key, and neither main's compose service nor its Dockerfile names the key;
 #   a task whose main mounts one has the og_assets service (the only one that mounts the key, built from main's
-#   Dockerfile, embodied_first_exam/og_assets/og_assets.py) and main's Dockerfile installs its decrypt_file();
+#   Dockerfile, embodied_first_exam/og_assets/og_assets.py) and main's Dockerfile installs its decrypt_file(); main's
+#   parts of the directory are read-only, no other service mounts it whole (a standard mode's sim excepted), and what
+#   og_assets runs is pinned (its keys, its exact serve command with --root its read-only mount and --port main's
+#   RCB_OG_ASSETS_URL, its healthcheck, restart: unless-stopped; main waits for it healthy; the agent network is the
+#   allowlist), and its record reaches the verifier (the task.toml artifact, tests/Dockerfile's og_assets.py,
+#   `og_assets.py verdict` in tests/test.sh);
 # - the file's top level holds `services:` and `volumes:` only, and a top-level volume is a bare name: `name:`,
 #   `external:` and `driver_opts:` alias one volume under two names or bind a path, `secrets:` / `configs:` /
 #   `include:` hand a container files of the task;
@@ -244,7 +249,16 @@ def named_volumes(services: dict) -> dict:
 KEY_DIRS = ("RCB_BEHAVIOR_DATA", "RCB_MANIGUARD_DATA")
 KEY_FILE = "omnigibson.key"
 OG_SERVICE, OG_URL, OG_INSTALL = "og_assets", "RCB_OG_ASSETS_URL", "/opt/og_assets/og_assets.py install"
-OG_COPY = re.compile(r"^COPY --from=ghcr\.io/mll-lab-nu/efe:og-assets-files-[0-9.]+@sha256:[0-9a-f]{64} /og_assets\.py /opt/og_assets/og_assets\.py$")
+OG_FILES = r"ghcr\.io/mll-lab-nu/efe:og-assets-files-[0-9.]+@sha256:[0-9a-f]{64}"
+OG_COPY = re.compile(rf"^COPY --from={OG_FILES} /og_assets\.py /opt/og_assets/og_assets\.py$")
+OG_TEST_COPY = re.compile(rf"^COPY --from={OG_FILES} /og_assets\.py /tests/og_assets\.py$")
+# og_assets holds the key: what it runs is pinned. Its keys (the monitor adds the caps), its one command, its healthcheck.
+OG_KEYS = ("build", "working_dir", "volumes", "restart", "command", "healthcheck", "cpus", "mem_limit", "pids_limit")
+OG_COMMAND = '["python", "/opt/og_assets/og_assets.py", "serve", "--root", "{root}", "--port", "{port}"]'
+OG_HEALTH = ('    healthcheck:\n      test: ["CMD", "python", "/opt/og_assets/og_assets.py", "ready", "--port", "{port}"]\n'
+             "      interval: 10s\n      timeout: 10s\n      retries: 3\n      start_period: 120s")
+OG_DEPENDS = "    depends_on:\n      og_assets:\n        condition: service_healthy"
+OG_RECORD = "/var/og-assets/"   # og_assets.py STATUS: the service's record, collected for the verifier's `verdict`
 
 
 def key_dir_of(src: str):
@@ -277,6 +291,15 @@ def key_dir_problems(services: dict) -> None:
             fail(f"the agent container mounts ${{{var}}} whole: it holds the BEHAVIOR Data Bundle key ({KEY_FILE}); mount its key-free subdirectories (behavior-1k-assets/, omnigibson-robot-assets/, ...) and let the {OG_SERVICE} service decrypt (docs/protocol/invariants.md H.1)")
         elif KEY_FILE in sub.split("/"):
             fail(f"the agent container mounts the BEHAVIOR Data Bundle key (${{{var}}}{sub}) (docs/protocol/invariants.md H.1)")
+        elif "ro" not in rest.split(":")[1:]:
+            fail(f"the agent container mounts ${{{var}}}{sub} writable (the licensed dataset's parts are read-only: `:ro`)")
+    # the key's directory whole: og_assets only (and a standard mode's simulator sidecar, where the agent's code never runs)
+    for svc, info in services.items():
+        if svc in ("main", OG_SERVICE) or (sidecar_mode and svc == "sim"): continue
+        for kind, src, rest in info["mounts"]:
+            k = key_dir_of(src) if kind == "bind" else None
+            if k and not k[1].strip("/"):
+                fail(f"service {svc}: mounts ${{{k[0]}}} whole, with the BEHAVIOR Data Bundle key: only {OG_SERVICE} (and a standard mode's sim) may (docs/protocol/invariants.md H.1)")
     if KEY_FILE in service_text(env_c, "main"):
         fail(f"main's compose service names {KEY_FILE} (the BEHAVIOR Data Bundle key never reaches the agent's container, docs/protocol/invariants.md H.1)")
     dfile = t / "environment/Dockerfile"
@@ -296,12 +319,50 @@ def key_dir_problems(services: dict) -> None:
     b = {k: v.strip("'\"") for k, v in og["build"].items()}
     if b.get("context") != "." or b.get("dockerfile") != "Dockerfile":
         fail(f"service {OG_SERVICE}: built from main's own Dockerfile (`context: .`, `dockerfile: Dockerfile`), not {b}")
-    if not any(kind == "bind" and (key_dir_of(src) or ("", "x"))[1] == "" for kind, src, _ in og["mounts"]):
+    for k in og["keys"]:
+        if k not in OG_KEYS:
+            fail(f"service {OG_SERVICE}: `{k}` is not allowed (the service that holds the key runs only its pinned command: {', '.join(OG_KEYS)})")
+    roots = [(src, rest) for kind, src, rest in og["mounts"] if kind == "bind" and key_dir_of(src) and not key_dir_of(src)[1].strip("/")]
+    others = [(kind, src, rest) for kind, src, rest in og["mounts"]
+              if (src, rest) not in roots and not (kind == "volume" and src == "rcb_observe")]
+    if not roots:
         fail(f"service {OG_SERVICE}: does not mount the data directory whole (it holds the key the service decrypts with)")
-    if not re.search(rf"^      {OG_URL}:\s*http://127\.0\.0\.1:\d+\s*$", service_text(env_c, "main"), re.M):
+    for kind, src, rest in others:
+        fail(f"service {OG_SERVICE}: mounts {src}:{rest} (only the data directory, read-only, and the monitor's beacon)")
+    if len(roots) > 1:
+        fail(f"service {OG_SERVICE}: mounts {len(roots)} data directories (one)")
+    target = roots[0][1].split(":")[0] if roots else ""
+    if roots and roots[0][1].split(":")[1:] != ["ro"]:
+        fail(f"service {OG_SERVICE}: mounts the data directory `{roots[0][1]}` (read-only: `<target>:ro`)")
+    url = re.search(rf"^      {OG_URL}:\s*http://127\.0\.0\.1:(\d+)\s*$", service_text(env_c, "main"), re.M)
+    if not url:
         fail(f"main: no `{OG_URL}: http://127.0.0.1:<port>` (OmniGibson's decrypt_file() asks the {OG_SERVICE} service there)")
+    port = url.group(1) if url else "<port of main's RCB_OG_ASSETS_URL>"
+    want = OG_COMMAND.format(root=target, port=port)
+    if og["keys"].get("command", "") != want:
+        fail(f"service {OG_SERVICE}: command `{og['keys'].get('command', '')}` is not the service's own (`{want}`: --root its data directory's mount, --port main's {OG_URL})")
+    og_text = service_text(env_c, OG_SERVICE)
+    if OG_HEALTH.format(port=port) not in og_text:
+        fail(f"service {OG_SERVICE}: no healthcheck `{OG_HEALTH.format(port=port).strip()}` (main starts once the service answers)")
+    if og["keys"].get("restart", "").strip("'\"") != "unless-stopped":
+        fail(f"service {OG_SERVICE}: `restart: unless-stopped` (a crashed service comes back; its record counts the restart)")
+    if OG_DEPENDS not in service_text(env_c, "main"):
+        fail(f"main: no `depends_on: og_assets: condition: service_healthy` (the agent starts once the service answers)")
+    if ((d.get("agent") or {}).get("network_mode") or "public") == "public":
+        fail(f"[agent] network_mode is public: Harbor then gives each service its own network namespace, where {OG_SERVICE} on 127.0.0.1 is out of main's reach and its port on the compose network within reach of more than main (the allowlist keeps the trial's services in one namespace)")
     if not any(OG_COPY.match(ln) for ln in final) or not any(ln.startswith("RUN ") and OG_INSTALL in ln for ln in final):
         fail(f"environment/Dockerfile: the final stage does not install og_assets (COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-<version>@sha256:... /og_assets.py /opt/og_assets/og_assets.py, then RUN python {OG_INSTALL})")
+    # the verifier reads the service's record: a restart or a failed request is not the agent's 0 (og_assets.py verdict)
+    arts = [a for a in d.get("artifacts") or [] if isinstance(a, dict)]
+    if not any(a.get("source") == OG_RECORD and a.get("service") == OG_SERVICE for a in arts):
+        fail(f'task.toml: no artifact {{ source = "{OG_RECORD}", service = "{OG_SERVICE}" }} (the service\'s record, for the verifier)')
+    tdf, tsh = t / "tests/Dockerfile", t / "tests/test.sh"
+    tdl = [ln.strip() for ln in (tdf.read_text().splitlines() if tdf.is_file() else [])]
+    if not any(OG_TEST_COPY.match(ln) for ln in tdl):
+        fail("tests/Dockerfile: no `COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-<version>@sha256:... /og_assets.py /tests/og_assets.py`")
+    tcmds = [uncomment(ln).strip() for ln in (tsh.read_text().splitlines() if tsh.is_file() else [])]
+    if not any(re.search(r"/tests/og_assets\.py verdict$", ln) for ln in tcmds):
+        fail("tests/test.sh: does not run `/tests/og_assets.py verdict` after the grader (a restarted or failing og_assets service is not the agent's 0)")
 
 
 env_c, test_c = t / "environment/docker-compose.yaml", t / "tests/docker-compose.yaml"

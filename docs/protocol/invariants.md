@@ -26,7 +26,13 @@ held by the reviewer and the runner.
 - No dataset key reaches the agent's container: no file, environment variable, image layer or process of it holds
   one. The BEHAVIOR Data Bundle key (`omnigibson.key` at the root of `$RCB_BEHAVIOR_DATA` and `$RCB_MANIGUARD_DATA`)
   stays with the task's `og_assets` service, which decrypts the assets the simulator in `main` loads
-  (`embodied_first_exam/og_assets/og_assets.py`); `main` mounts only the directory's key-free subdirectories.
+  (`embodied_first_exam/og_assets/og_assets.py`); `main` mounts only the directory's key-free subdirectories,
+  read-only. No other service mounts the directory whole (a standard mode's `sim` excepted). What `og_assets` runs is
+  pinned: its command (`serve`, `--root` its read-only mount of the directory, `--port` that of main's
+  `RCB_OG_ASSETS_URL`) and healthcheck, no entrypoint, environment or other mount; the task's agent network is the
+  allowlist (one network namespace for the trial). A restart of the service or a request it failed (5xx) during the
+  trial makes an episode that did not succeed not a result (`infra_error=1`): the verifier reads the service's own
+  record (`og_assets.py verdict`, after the grader).
 - No service widens its container (`privileged`, `cap_add`, `devices`, host namespaces, `volumes_from`, OOM
   settings). No service takes files by another road (`secrets`, `configs`, `env_file`, `build`, `include`) or sets
   its own network. Sidecars publish no port.

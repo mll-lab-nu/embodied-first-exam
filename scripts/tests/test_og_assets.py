@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """embodied_first_exam/og_assets/og_assets.py: the `og_assets` service answers only the plaintext of a
 `*.encrypted.usd` under behavior-1k-assets/ and never the key, whatever path the agent sends (`..`, absolute paths,
-symlinks out of the directory or onto the key); the patched decrypt_file() writes what OmniGibson's own would.
-Standard library + the openssl binary (a throwaway key made here; no BEHAVIOR data)."""
+symlinks out of the directory or onto the key); the patched decrypt_file() writes what OmniGibson's own would; at most
+CONCURRENT decrypts run at once and a silent connection is dropped; the service refuses to start without `cryptography`;
+its record (starts, 5xx) reaches the verifier's `verdict`, which makes a failed episode of an unhealthy service
+infra_error=1 and lets a success stand. Standard library + the openssl binary for this test's own Fernet (a throwaway
+key made here; the service itself takes `cryptography` only; no BEHAVIOR data)."""
 from __future__ import annotations
 
 import base64
 import hashlib
 import hmac
+import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -32,6 +37,24 @@ def fernet_encrypt(plain: bytes, key: bytes) -> bytes:
                         input=plain, capture_output=True, check=True).stdout
     body = b"\x80" + int(time.time()).to_bytes(8, "big") + iv + ct
     return base64.urlsafe_b64encode(body + hmac.new(k[:16], body, hashlib.sha256).digest())
+
+
+def fernet_decrypt(token: bytes, key: bytes) -> bytes:
+    """This test's stand-in for cryptography's Fernet (CI has no `cryptography`): HMAC-SHA256 + openssl AES-128-CBC."""
+    k = base64.urlsafe_b64decode(key.strip())
+    data = base64.urlsafe_b64decode(token.strip())
+    body, mac = data[:-32], data[-32:]
+    if data[:1] != b"\x80" or not hmac.compare_digest(hmac.new(k[:16], body, hashlib.sha256).digest(), mac):
+        raise ValueError("wrong key or a corrupted file")
+    return subprocess.run(["openssl", "enc", "-d", "-aes-128-cbc", "-K", k[16:].hex(), "-iv", body[9:25].hex()],
+                          input=body[25:], capture_output=True, check=True).stdout
+
+
+def server(assets, key, **kw):
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), og_assets.make_handler(str(assets), key, decrypt=kw.pop("decrypt", fernet_decrypt), **kw))
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_address[1]}"
 
 
 def main() -> int:
@@ -78,9 +101,8 @@ def main() -> int:
                 pass
 
         # the service over HTTP
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), og_assets.make_handler(str(assets), key))
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        status = og_assets.Status(str(Path(td) / "rec/status.json"))
+        srv, url = server(assets, key, status=status)
 
         def get(path: str) -> tuple[int, bytes]:
             try:
@@ -101,7 +123,90 @@ def main() -> int:
             st, body = get(p)
             check(st != 200, f"{p} is refused (got {st})")
             check(key not in body and key.decode() not in body.decode(errors="replace"), f"{p}: the answer holds the key")
+        rec = json.loads((Path(td) / "rec/status.json").read_text())
+        check(rec["served"] == 1 and rec["errors"] == 0 and rec["refused"] >= len(bad) - 1, f"the record counts requests ({rec})")
+        check(og_assets.ready(srv.server_address[1]) == 0, "ready() answers 0 when the service is up")
         srv.shutdown()
+        srv.server_close()
+        check(og_assets.ready(srv.server_address[1]) == 1, "ready() answers 1 when nothing listens")
+
+        # a decryption that fails is a 5xx, recorded as the service's error (not a refusal)
+        status = og_assets.Status(str(Path(td) / "rec5/status.json"))
+        srv, url = server(assets, key, status=status, decrypt=lambda t, k: (_ for _ in ()).throw(ValueError("x")))
+        st, body = get("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/abc.encrypted.usd"))
+        rec = json.loads((Path(td) / "rec5/status.json").read_text())
+        check(st == 500 and rec["errors"] == 1 and key not in body, f"a failed decryption is a 500 in the record ({st}, {rec})")
+        srv.shutdown()
+
+        # at most CONCURRENT decrypts at once (the 2 GiB cap and 60 MB assets)
+        live, peak, lock = [0], [0], threading.Lock()
+
+        def slow(t, k):
+            with lock:
+                live[0] += 1; peak[0] = max(peak[0], live[0])
+            time.sleep(0.3)
+            with lock:
+                live[0] -= 1
+            return fernet_decrypt(t, k)
+        srv, url = server(assets, key, decrypt=slow, concurrent=og_assets.CONCURRENT)
+        ts = [threading.Thread(target=get, args=("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/abc.encrypted.usd"),))
+              for _ in range(3 * og_assets.CONCURRENT)]
+        [t.start() for t in ts]; [t.join() for t in ts]
+        check(1 < peak[0] <= og_assets.CONCURRENT, f"at most {og_assets.CONCURRENT} decrypts at once (saw {peak[0]})")
+        srv.shutdown()
+
+        # a connection that sends nothing is dropped after the handler's timeout
+        old_t, og_assets.TIMEOUT_S = og_assets.TIMEOUT_S, 1
+        srv, url = server(assets, key)
+        og_assets.TIMEOUT_S = old_t
+        c = socket.create_connection(srv.server_address, timeout=10)
+        t0 = time.time()
+        try:
+            closed = c.recv(1) == b""
+        except OSError:
+            closed = True
+        check(closed and time.time() - t0 < 8, "a silent connection is dropped (handler timeout)")
+        c.close()
+        srv.shutdown()
+
+        # the service does not start without `cryptography` (no fallback that puts the key on a command line)
+        saved = {m: sys.modules.pop(m) for m in list(sys.modules) if m == "cryptography" or m.startswith("cryptography.")}
+        sys.modules["cryptography"] = None
+        try:
+            og_assets.serve(str(root), 0, status_path=str(Path(td) / "never.json"))
+            check(False, "serve() without cryptography is refused")
+        except SystemExit as e:
+            check("cryptography" in str(e), f"serve() without cryptography says why ({e})")
+        finally:
+            del sys.modules["cryptography"]
+            sys.modules.update(saved)
+        check(not (Path(td) / "never.json").exists(), "a refused start leaves no record")
+
+        # the verifier's step: an unhealthy service makes a failed episode not a result; a success stands
+        def verdict(rec, reward):
+            d = Path(tempfile.mkdtemp(dir=td))
+            st_p = d / "status.json"
+            if rec is not None:
+                st_p.write_text(json.dumps(rec))
+            if reward is not None:
+                (d / "reward.json").write_text(json.dumps(reward))
+                (d / "reward.txt").write_text(f"{reward.get('success', 0)}\n")
+            og_assets.verdict(str(st_p), str(d))
+            out = json.loads((d / "reward.json").read_text()) if (d / "reward.json").exists() else None
+            return out, ((d / "reward.txt").read_text().strip() if (d / "reward.txt").exists() else None)
+        healthy = {"starts": 1, "served": 9, "errors": 0}
+        out, txt = verdict(healthy, {"success": 0})
+        check(not out.get("infra_error") and out["og_assets_starts"] == 1, f"a healthy service leaves a 0 alone ({out})")
+        for rec, what in [({"starts": 2, "served": 9, "errors": 0}, "a restart"), ({"starts": 1, "served": 9, "errors": 1}, "a 5xx"),
+                          (None, "no record")]:
+            out, txt = verdict(rec, {"success": 0, "reward": 0})
+            check(out.get("infra_error") == 1 and out.get("og_assets_unhealthy") == 1 and txt == "0", f"{what} + a 0: infra_error ({out})")
+            out, txt = verdict(rec, {"success": 1, "reward": 1})
+            check(not out.get("infra_error") and out["success"] == 1 and txt == "1", f"{what} + a success: the success stands ({out})")
+        out, txt = verdict({"starts": 2}, None)
+        check(out == {**out, "success": 0, "infra_error": 1} and txt == "0", f"a restart and no grade at all: infra_error ({out})")
+        out, txt = verdict(healthy, None)
+        check(out is None, "a healthy service and no grade: nothing written (the grader's own failure stands)")
 
         # the patched decrypt_file(), on a stand-in for OmniGibson's asset_utils.py, against the service
         stub = Path(td) / "asset_utils.py"
@@ -121,8 +226,7 @@ def main() -> int:
             check(False, "install twice is refused")
         except SystemExit:
             pass
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), og_assets.make_handler(str(assets), key))
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        srv, url = server(assets, key)
         # the agent's view: a data directory without the key, the assets reached through a symlink (iSpatialGym's /data)
         agent = Path(td) / "agent_data"
         agent.mkdir()
@@ -147,7 +251,8 @@ def main() -> int:
     if fails:
         print("FAIL test_og_assets.py:\n  " + "\n  ".join(fails))
         return 1
-    print("test_og_assets.py: the service answers *.encrypted.usd under behavior-1k-assets/ only; traversal, symlinks and the key are refused")
+    print("test_og_assets.py: the service answers *.encrypted.usd under behavior-1k-assets/ only; traversal, symlinks and the key are "
+          "refused; decrypts capped, silent connections dropped, no start without cryptography; restarts and 5xx make a 0 infra_error")
     return 0
 
 
