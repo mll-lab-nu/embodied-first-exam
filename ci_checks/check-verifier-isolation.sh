@@ -25,8 +25,14 @@
 #   docker.py _egress_controlled_service_names routes only services without either key through the allowlist): not
 #   allowed on any service but the generated rcb_monitor (`network_mode: none`, ci_checks/check-monitor.py);
 # - a volume source with a variable is a runner-named directory only as the whole source `${RCB_NAME}` or
-#   `${RCB_NAME:?message}`: a default (`${V:-rcb_x_trusted}`, `${D:-./sim}`), a variable the runner does not own
-#   (`${PWD}`, `${CONTEXT_DIR}`) or a path after it resolves to a trusted volume, a task file or a host path;
+#   `${RCB_NAME:?message}`, or a fixed subdirectory of it (`${RCB_NAME:?message}/sub/dir`: plain names, no `.`, `..`,
+#   variable or glob): a default (`${V:-rcb_x_trusted}`, `${D:-./sim}`), a variable the runner does not own
+#   (`${PWD}`, `${CONTEXT_DIR}`) or any other path after it resolves to a trusted volume, a task file or a host path;
+# - the BEHAVIOR Data Bundle key (omnigibson.key, at the root of $RCB_BEHAVIOR_DATA and $RCB_MANIGUARD_DATA, KEY_DIRS)
+#   never reaches the agent's container (docs/protocol/invariants.md H.1): main mounts such a directory only by key-free
+#   subdirectories, never whole and never the key, and neither main's compose service nor its Dockerfile names the key;
+#   a task whose main mounts one has the og_assets service (the only one that mounts the key, built from main's
+#   Dockerfile, embodied_first_exam/og_assets/og_assets.py) and main's Dockerfile installs its decrypt_file();
 # - the file's top level holds `services:` and `volumes:` only, and a top-level volume is a bare name: `name:`,
 #   `external:` and `driver_opts:` alias one volume under two names or bind a path, `secrets:` / `configs:` /
 #   `include:` hand a container files of the task;
@@ -109,8 +115,9 @@ def uncomment(line: str) -> str:
 BIND = (".", "/", "$", "~")     # a volume source that is a host path (bind mount), not a named volume
 # A source with a variable: the whole source is one variable of the runner's (RCB_*), without a default. Anything else
 # (a default, another variable, a path or a name around it) resolves to something this reader cannot see.
-RUNNER_DIR = re.compile(r"^\$\{RCB_[A-Z0-9_]+(:?\?[^}]*)?\}$")
-VAR_RULE = "a variable in a volume source must be the whole source, `${RCB_NAME}` or `${RCB_NAME:?message}` (no default, no path after it)"
+RUNNER_DIR = re.compile(r"^\$\{RCB_[A-Z0-9_]+(:?\?[^}]*)?\}(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$")
+VAR_RULE = ("a variable in a volume source must be the whole source, `${RCB_NAME}` or `${RCB_NAME:?message}`, or a fixed "
+            "subdirectory of it, `${RCB_NAME:?message}/sub/dir` (no default; plain names after it: no `.`, `..`, variable or glob)")
 TOP_LEVEL = ("services", "volumes")
 LONG_KEYS = r"(type|source|target|read_only|bind|volume|tmpfs|consistency)"
 
@@ -208,7 +215,7 @@ def compose_services(compose: pathlib.Path):
             if not body or body.startswith(("{", "[", "*", "&")):
                 bad.append(f"line {n}: service {svc}: volume entry `{text}` not understood"); continue
             if "$" in body:                          # ${RCB_VAR:?message with : in it}:/target -> a bind named by the runner
-                m = re.match(r"^(\$\{[^}]*\})(?::(.*))?$", body)
+                m = re.match(r"^(\$\{[^}]*\}(?:/[^:]*)?)(?::(.*))?$", body)
                 if m and RUNNER_DIR.match(m.group(1)) and "$" not in (m.group(2) or ""):
                     out[svc]["mounts"].append(("bind", m.group(1), m.group(2) or ""))
                 else: bad.append(f"line {n}: service {svc}: volume entry `{body}`: {VAR_RULE}")
@@ -227,6 +234,74 @@ def compose_services(compose: pathlib.Path):
 
 def named_volumes(services: dict) -> dict:
     return {s: [src for kind, src, _ in v["mounts"] if kind == "volume"] for s, v in services.items()}
+
+
+# The BEHAVIOR Data Bundle key (docs/protocol/invariants.md H.1): `omnigibson.key` at the root of these runner directories.
+# In privileged mode the simulator runs in the agent's container, where the agent is root: whatever main can read (a
+# file, an environment variable, a process's memory) can be sent to the model's provider. main mounts only key-free
+# subdirectories; the og_assets service, built from main's own Dockerfile, holds the key and decrypts
+# (embodied_first_exam/og_assets/og_assets.py).
+KEY_DIRS = ("RCB_BEHAVIOR_DATA", "RCB_MANIGUARD_DATA")
+KEY_FILE = "omnigibson.key"
+OG_SERVICE, OG_URL, OG_INSTALL = "og_assets", "RCB_OG_ASSETS_URL", "/opt/og_assets/og_assets.py install"
+OG_COPY = re.compile(r"^COPY --from=ghcr\.io/mll-lab-nu/efe:og-assets-files-[0-9.]+@sha256:[0-9a-f]{64} /og_assets\.py /opt/og_assets/og_assets\.py$")
+
+
+def key_dir_of(src: str):
+    """(variable, path after it) when a mount source is a key-holding runner directory or a path in one, else None."""
+    m = re.match(r"^\$\{(RCB_[A-Z0-9_]+)(:?\?[^}]*)?\}(.*)$", src)
+    return (m.group(1), m.group(3)) if m and m.group(1) in KEY_DIRS else None
+
+
+def service_text(compose: pathlib.Path, svc: str) -> str:
+    """The service's lines in the compose file, comments removed."""
+    out, cur = [], None
+    for raw in compose.read_text().splitlines():
+        line = uncomment(raw)
+        m = re.match(r"^  ['\"]?([A-Za-z0-9_.-]+)['\"]?\s*:\s*$", line)
+        if m: cur = m.group(1)
+        elif line.strip() and not line.startswith("  "): cur = None
+        elif cur == svc: out.append(line)
+    return "\n".join(out)
+
+
+def key_dir_problems(services: dict) -> None:
+    main = services.get("main", {"mounts": [], "keys": {}, "build": {}})
+    used = []
+    for kind, src, rest in main["mounts"]:
+        k = key_dir_of(src) if kind == "bind" else None
+        if not k: continue
+        var, sub = k
+        used.append(var)
+        if not sub.strip("/"):
+            fail(f"the agent container mounts ${{{var}}} whole: it holds the BEHAVIOR Data Bundle key ({KEY_FILE}); mount its key-free subdirectories (behavior-1k-assets/, omnigibson-robot-assets/, ...) and let the {OG_SERVICE} service decrypt (docs/protocol/invariants.md H.1)")
+        elif KEY_FILE in sub.split("/"):
+            fail(f"the agent container mounts the BEHAVIOR Data Bundle key (${{{var}}}{sub}) (docs/protocol/invariants.md H.1)")
+    if KEY_FILE in service_text(env_c, "main"):
+        fail(f"main's compose service names {KEY_FILE} (the BEHAVIOR Data Bundle key never reaches the agent's container, docs/protocol/invariants.md H.1)")
+    dfile = t / "environment/Dockerfile"
+    dlines = [ln.strip() for ln in (dfile.read_text().splitlines() if dfile.is_file() else []) if ln.strip() and not ln.strip().startswith("#")]
+    froms = [i for i, ln in enumerate(dlines) if ln.upper().startswith("FROM ")]
+    final = dlines[froms[-1]:] if froms else dlines
+    for ln in dlines:
+        if re.match(r"^(ENV|ARG|LABEL)\s", ln, re.I) and KEY_FILE in ln:
+            fail(f"environment/Dockerfile: `{ln[:80]}` names {KEY_FILE} in the agent's image (docs/protocol/invariants.md H.1)")
+    for ln in final:
+        if re.match(r"^(COPY|ADD)\s", ln, re.I) and re.search(r"\.key(\s|$)", ln):
+            fail(f"environment/Dockerfile: `{ln[:80]}` copies a key into the agent's image (docs/protocol/invariants.md H.1)")
+    if not used: return
+    og = services.get(OG_SERVICE)
+    if og is None:
+        fail(f"main mounts parts of ${{{used[0]}}} but there is no {OG_SERVICE} service to decrypt the assets (embodied_first_exam/og_assets/og_assets.py)"); return
+    b = {k: v.strip("'\"") for k, v in og["build"].items()}
+    if b.get("context") != "." or b.get("dockerfile") != "Dockerfile":
+        fail(f"service {OG_SERVICE}: built from main's own Dockerfile (`context: .`, `dockerfile: Dockerfile`), not {b}")
+    if not any(kind == "bind" and (key_dir_of(src) or ("", "x"))[1] == "" for kind, src, _ in og["mounts"]):
+        fail(f"service {OG_SERVICE}: does not mount the data directory whole (it holds the key the service decrypts with)")
+    if not re.search(rf"^      {OG_URL}:\s*http://127\.0\.0\.1:\d+\s*$", service_text(env_c, "main"), re.M):
+        fail(f"main: no `{OG_URL}: http://127.0.0.1:<port>` (OmniGibson's decrypt_file() asks the {OG_SERVICE} service there)")
+    if not any(OG_COPY.match(ln) for ln in final) or not any(ln.startswith("RUN ") and OG_INSTALL in ln for ln in final):
+        fail(f"environment/Dockerfile: the final stage does not install og_assets (COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-<version>@sha256:... /og_assets.py /opt/og_assets/og_assets.py, then RUN python {OG_INSTALL})")
 
 
 env_c, test_c = t / "environment/docker-compose.yaml", t / "tests/docker-compose.yaml"
@@ -303,6 +378,7 @@ if env_c.is_file():
                 continue
             if svc == "main" and src.endswith("_trusted"): fail(f"the agent container mounts trusted volume {src}")
             if svc != "main" and not src.endswith("_trusted"): fail(f"sidecar {svc} mounts {src}, which is not a *_trusted volume")
+    key_dir_problems(services)
     if sidecar_mode:
         # the verifier's evidence comes from a sidecar (a channel the agent cannot write), never from the agent's container
         sidecars = [s for s in services if s not in ("main", "rcb_monitor")]

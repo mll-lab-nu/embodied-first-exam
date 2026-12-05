@@ -1,0 +1,7 @@
+{
+ "image": "ghcr.io/mll-lab-nu/efe:og-assets-files-0.1.0@sha256:1a4fda1ab7d4afece1ee427424e49f7cf109a3ae1c8bd9e884d7b4c0c4b5796b",
+ "source": "embodied_first_exam/og_assets",
+ "files": {
+  "og_assets.py": "d2a3ee43907243f7d36a068c1bb05269191692e72a708bc5c188098ad7cae9bc"
+ }
+}
