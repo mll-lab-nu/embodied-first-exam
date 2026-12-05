@@ -1,0 +1,564 @@
+{
+ "entities": {
+  "goal_region": {
+   "collision": false,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "goal_region",
+     "name": "goal_region",
+     "parent": null
+    }
+   ],
+   "root": "goal_region"
+  },
+  "ground": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "ground",
+     "name": "ground",
+     "parent": null
+    }
+   ],
+   "root": "ground"
+  },
+  "piece_0": {
+   "collision": true,
+   "free_joint": "piece_0::root",
+   "joints": [],
+   "kind": "rigid",
+   "links": [
+    {
+     "body": "piece_0::piece_0",
+     "name": "piece_0",
+     "parent": null
+    }
+   ],
+   "root": "piece_0::piece_0"
+  },
+  "piece_1": {
+   "collision": true,
+   "free_joint": "piece_1::root",
+   "joints": [],
+   "kind": "rigid",
+   "links": [
+    {
+     "body": "piece_1::piece_1",
+     "name": "piece_1",
+     "parent": null
+    }
+   ],
+   "root": "piece_1::piece_1"
+  },
+  "robot": {
+   "collision": true,
+   "free_joint": null,
+   "home": {
+    "left": [
+     -0.43439869603856746,
+     1.1760966703633335,
+     0.6561749627623825,
+     0.5119862549535013,
+     1.1366288440475085,
+     0.007267472718519712,
+     0.0145,
+     0.0145
+    ],
+    "right": [
+     -0.03893974617207578,
+     0.7822866520453066,
+     0.49250271425083814,
+     0.2871288715389219,
+     -0.562858490336908,
+     -1.5770152191698577,
+     0.0125,
+     0.0125
+    ]
+   },
+   "joints": [
+    {
+     "mj": "left/joint1",
+     "name": "left/joint1"
+    },
+    {
+     "mj": "left/joint2",
+     "name": "left/joint2"
+    },
+    {
+     "mj": "left/joint3",
+     "name": "left/joint3"
+    },
+    {
+     "mj": "left/joint4",
+     "name": "left/joint4"
+    },
+    {
+     "mj": "left/joint5",
+     "name": "left/joint5"
+    },
+    {
+     "mj": "left/joint6",
+     "name": "left/joint6"
+    },
+    {
+     "mj": "left/left_finger",
+     "name": "left/left_finger"
+    },
+    {
+     "mj": "left/right_finger",
+     "name": "left/right_finger"
+    },
+    {
+     "mj": "right/joint1",
+     "name": "right/joint1"
+    },
+    {
+     "mj": "right/joint2",
+     "name": "right/joint2"
+    },
+    {
+     "mj": "right/joint3",
+     "name": "right/joint3"
+    },
+    {
+     "mj": "right/joint4",
+     "name": "right/joint4"
+    },
+    {
+     "mj": "right/joint5",
+     "name": "right/joint5"
+    },
+    {
+     "mj": "right/joint6",
+     "name": "right/joint6"
+    },
+    {
+     "mj": "right/left_finger",
+     "name": "right/left_finger"
+    },
+    {
+     "mj": "right/right_finger",
+     "name": "right/right_finger"
+    }
+   ],
+   "kind": "robot",
+   "links": [
+    {
+     "body": "robot",
+     "name": "robot",
+     "parent": null
+    },
+    {
+     "body": "station",
+     "name": "station",
+     "parent": "robot"
+    },
+    {
+     "body": "left/arm",
+     "name": "left/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "right/arm",
+     "name": "right/arm",
+     "parent": "robot"
+    },
+    {
+     "body": "left/link_1",
+     "name": "left/link_1",
+     "parent": "left/arm"
+    },
+    {
+     "body": "left/link_2",
+     "name": "left/link_2",
+     "parent": "left/link_1"
+    },
+    {
+     "body": "left/link_3",
+     "name": "left/link_3",
+     "parent": "left/link_2"
+    },
+    {
+     "body": "left/link_4",
+     "name": "left/link_4",
+     "parent": "left/link_3"
+    },
+    {
+     "body": "left/link_5",
+     "name": "left/link_5",
+     "parent": "left/link_4"
+    },
+    {
+     "body": "left/link_6",
+     "name": "left/link_6",
+     "parent": "left/link_5"
+    },
+    {
+     "body": "left/left_finger",
+     "name": "left/left_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/right_finger",
+     "name": "left/right_finger",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/wrist_camera",
+     "name": "left/wrist_camera",
+     "parent": "left/link_6"
+    },
+    {
+     "body": "left/left_pad",
+     "name": "left/left_pad",
+     "parent": "left/left_finger"
+    },
+    {
+     "body": "left/right_pad",
+     "name": "left/right_pad",
+     "parent": "left/right_finger"
+    },
+    {
+     "body": "right/link_1",
+     "name": "right/link_1",
+     "parent": "right/arm"
+    },
+    {
+     "body": "right/link_2",
+     "name": "right/link_2",
+     "parent": "right/link_1"
+    },
+    {
+     "body": "right/link_3",
+     "name": "right/link_3",
+     "parent": "right/link_2"
+    },
+    {
+     "body": "right/link_4",
+     "name": "right/link_4",
+     "parent": "right/link_3"
+    },
+    {
+     "body": "right/link_5",
+     "name": "right/link_5",
+     "parent": "right/link_4"
+    },
+    {
+     "body": "right/link_6",
+     "name": "right/link_6",
+     "parent": "right/link_5"
+    },
+    {
+     "body": "right/left_finger",
+     "name": "right/left_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/right_finger",
+     "name": "right/right_finger",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/wrist_camera",
+     "name": "right/wrist_camera",
+     "parent": "right/link_6"
+    },
+    {
+     "body": "right/left_pad",
+     "name": "right/left_pad",
+     "parent": "right/left_finger"
+    },
+    {
+     "body": "right/right_pad",
+     "name": "right/right_pad",
+     "parent": "right/right_finger"
+    }
+   ],
+   "root": "robot"
+  },
+  "table": {
+   "collision": true,
+   "free_joint": null,
+   "joints": [],
+   "kind": "static",
+   "links": [
+    {
+     "body": "table",
+     "name": "table",
+     "parent": null
+    }
+   ],
+   "root": "table"
+  }
+ },
+ "files": {
+  "meshes/goal_region_6b2b14ab43d4628a.obj": "6b2b14ab43d4628a44d1567ed15a6d82c308bb42d6091320cf39a479b3570c2c",
+  "scene.xml": "55a21ad8d064cb0e9043370574ec2779c98fd70bdc875d43b5ddf1b9db095ba2"
+ },
+ "format": "robotangle-mujoco-scene/1",
+ "hulls": [],
+ "mujoco_version": "3.14.0",
+ "profile": {
+  "coacd": null,
+  "collision": {
+   "ccd_iterations": 500,
+   "ccd_tolerance": 1e-10
+  },
+  "contact": {
+   "condim": 3,
+   "friction": 0.3,
+   "margin": 0.0,
+   "rolling_friction": 0.0001,
+   "solimp": [
+    0.9,
+    0.99,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.00125,
+    2.0
+   ],
+   "table_friction": 1.0,
+   "torsional_friction": 0.005
+  },
+  "memory": "256M",
+  "name": "claws_v6",
+  "robot": {
+   "armature": 0.1,
+   "coupling": {
+    "solimp": [
+     0.9,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.00125,
+     2.0
+    ]
+   },
+   "maxhullvert": 64,
+   "self_contact": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "solver": {
+   "cone": "elliptic",
+   "impratio": 10.0,
+   "integrator": "implicitfast",
+   "iterations": 100,
+   "ls_iterations": 50,
+   "solver": "Newton",
+   "tolerance": 1e-08
+  },
+  "static_contact": {
+   "soft": {
+    "solimp": [
+     0.95,
+     0.95,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     2.0
+    ]
+   }
+  },
+  "weld": {
+   "solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "solref": [
+    0.0025,
+    1.0
+   ]
+  }
+ },
+ "robot": {
+  "actuators": [
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "left",
+    "joint": "left/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "left/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "left/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "left",
+    "joint": "left/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "left/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "left",
+    "joint": "left/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "left/drive/left_finger"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint1",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint1"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint2",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint2"
+   },
+   {
+    "force": 28.0,
+    "group": "right",
+    "joint": "right/joint3",
+    "kp": 80.0,
+    "kv": 5.0,
+    "name": "right/drive/joint3"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint4",
+    "kp": 40.0,
+    "kv": 1.5,
+    "name": "right/drive/joint4"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint5",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint5"
+   },
+   {
+    "force": 10.0,
+    "group": "right",
+    "joint": "right/joint6",
+    "kp": 10.0,
+    "kv": 1.5,
+    "name": "right/drive/joint6"
+   },
+   {
+    "force": 30.0,
+    "group": "right",
+    "joint": "right/left_finger",
+    "kp": 2000.0,
+    "kv": 150.0,
+    "name": "right/drive/left_finger"
+   }
+  ],
+  "mount_body": "robot",
+  "source_sha256": "ede9c65b7458b1e7e1c45431f8f0c11bf1302c496cf5834c183f1154b48cb695",
+  "source_xml": "yam_bimanual.xml"
+ },
+ "welds": [
+  {
+   "body": "piece_0::piece_0",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/piece_0/piece_0",
+   "target": [
+    "piece_0",
+    "piece_0"
+   ]
+  },
+  {
+   "body": "piece_1::piece_1",
+   "hand": "left",
+   "hand_body": "left/link_6",
+   "name": "grasp/left/piece_1/piece_1",
+   "target": [
+    "piece_1",
+    "piece_1"
+   ]
+  },
+  {
+   "body": "piece_0::piece_0",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/piece_0/piece_0",
+   "target": [
+    "piece_0",
+    "piece_0"
+   ]
+  },
+  {
+   "body": "piece_1::piece_1",
+   "hand": "right",
+   "hand_body": "right/link_6",
+   "name": "grasp/right/piece_1/piece_1",
+   "target": [
+    "piece_1",
+    "piece_1"
+   ]
+  }
+ ],
+ "xml": "scene.xml"
+}

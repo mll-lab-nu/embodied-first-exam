@@ -20,7 +20,7 @@ Rules:
   no scene layout, no success signal.
 
 ## Robot Interface
-Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table (RoboARC, MuJoCo). The robot runs
+Two 6-DoF I2RT YAM arms with linear parallel-jaw grippers on fixed bases, at a table (RoboARC, MuJoCo). The robot runs
 as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
@@ -32,32 +32,32 @@ from rcb_client import Robot
 r = Robot()                                   # connects to the existing service; retries until ready (default timeout 3600 s)
 spec = r.spec()                               # actions, cameras (intrinsics, mounting), robot_spec, world, kinematics, budget
 
-obs = r.get_obs()                             # current frames from 4 cameras: obs.last[cam] -> uint8 (480,848,3)
+obs = r.get_obs()                             # current frames from 3 cameras: obs.last[cam] -> uint8 (480,640,3)
 obs.meta["proprio"]                           # {"layout": [72 names], "now": [...]}: groups in spec["proprio_groups"]
 obs.meta["cameras"]                           # per camera: intrinsic_cv, extrinsic_cv, cam2world_gl of the LAST frame
-obs = r.get_obs(depth=True)                   # + obs.last_depth[cam]: float32 (480,848) z-depth in metres, 0 = no reading
+obs = r.get_obs(depth=True)                   # + obs.last_depth[cam]: float32 (480,640) z-depth in metres, 0 = no reading
 obs = r.hold(2.0)                             # hold the last command for 2 s of robot time: obs.video[cam] = mp4 bytes
 obs = r.get_obs(last_s=1.0)                   # the frames recorded over the last 1 s (reading moves no time)
 
 res = r.submit("joint_position", A, dt=0.1)   # A: (T, 14) rows dt seconds apart; streamed at 40 Hz with linear interpolation
 res = r.submit("ee_pose", P)                  # P: (T, 16) tool-frame targets; inverse kinematics per row
 res.meta["done"], res.meta["reason"], res.meta["plan"], res.meta["clipped"], res.meta["control_steps_chunk"]
-res.video["cam_high"]                          # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
-res.frames["cam_high"]                         # uint8 (N,480,848,3) at video_fps if requested
-res.last["cam_right_wrist"]; res.proprio              # last frame per camera; float32 (N, 72) proprio, one row per frame
+res.video["top"]                          # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
+res.frames["top"]                         # uint8 (N,480,640,3) at video_fps if requested
+res.last["right_wrist"]; res.proprio              # last frame per camera; float32 (N, 72) proprio, one row per frame
 res.frame_step, res.frame_time_s              # per frame: control steps since the episode start, simulated time (s)
-res.extrinsic_cv["cam_right_wrist"]                    # (N,3,4) world -> camera at every frame
-res = r.submit("joint_position", A, dt=0.1, depth="frames")   # + res.depth[cam]: (N,480,848) z-depth per frame (1 mm steps)
+res.extrinsic_cv["right_wrist"]                    # (N,3,4) world -> camera at every frame
+res = r.submit("joint_position", A, dt=0.1, depth="frames")   # + res.depth[cam]: (N,480,640) z-depth per frame (1 mm steps)
 res.group("tcp_pose"); res.group("joint_effort", now=True)   # proprio columns by group name
 r.fk(q)["poses"]["left_tcp"]                   # forward kinematics of the 12 arm joints (spec["kinematics"]); moves nothing
 r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q", "error"}; moves nothing
 ```
 
-- One control step takes about 0.061 s of wall clock here. A request returns when all of its steps have run, or earlier.
-  If a call has run for 900 s (`spec["max_call_wall_s"]`), the service stops it at the next control step and returns
-  what it executed. Then `res.stopped` is `"max_call_wall_s"`, `res.meta["executed_rows"]` (for a hold,
+- One control step takes about 0.0256 s of wall clock here. A request returns when all of its steps have run, or
+  earlier. If a call has run for 900 s (`spec["max_call_wall_s"]`), the service stops it at the next control step and
+  returns what it executed. Then `res.stopped` is `"max_call_wall_s"`, `res.meta["executed_rows"]` (for a hold,
   `res.meta["duration_s"]`) says how far it got, and the robot holds its last target. Check `res.stopped` before you
-  send the next rows. A `submit` of the maximum 10 s chunk, or a 10 s `hold(s)`, takes about 24 s here and fits (with a
+  send the next rows. A `submit` of the maximum 10 s chunk, or a 10 s `hold(s)`, takes about 10 s here and fits (with a
   2x margin).
 - The client waits longer than that (1800 s for `submit`, 1020 s for `get_obs`), so a client timeout or a connection
   error means the connection or the service failed, not that the call is still on its way. Do NOT send the request again
@@ -87,19 +87,19 @@ r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q",
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- `joint_position` (14): `left/waist`, `left/shoulder`, `left/elbow`, `left/forearm_roll`, `left/wrist_angle`,
-  `left/wrist_rotate`, `left_native_gripper`, `right/waist`, `right/shoulder`, `right/elbow`, `right/forearm_roll`,
-  `right/wrist_angle`, `right/wrist_rotate`, `right_native_gripper`. arm `left`: 6 joint targets (rad), then
-  `left_native_gripper` = native drive target (m, limits 0.002 .. 0.037; open/closed targets in robot_spec); arm
-  `right`: 6 joint targets (rad), then `right_native_gripper` = native drive target (m, limits 0.002 .. 0.037;
-  open/closed targets in robot_spec). Absolute targets tracked by PD controllers. Rows are `dt` apart (`1/40 ≤ dt ≤ 0.5`
-  s, a multiple of the control period). A chunk may cover at most 10 s. Out-of-limit values are clipped and listed in
-  `meta["clipped"]`; the limits are in the spec. The gripper command is not interpolated: it switches to its new value
-  at the start of its row. Use `obs.meta["proprio"]["now"][:14]` as the starting row to move smoothly. An arm joint
-  target moves at most 0.04 rad per control step (1.6 rad/s, the same speed as `ee_pose` rows): a row that asks for more
-  takes the control steps it needs, and `meta["clipped"]` says so. The proprio group `gripper_opening`
-  (`res.group("gripper_opening")`) is the measured gap between each gripper's finger pads in metres (0 = the pads
-  touch); the gripper entries of `joint_pos` are in the unit of the gripper command above.
+- `joint_position` (14): `left/joint1`, `left/joint2`, `left/joint3`, `left/joint4`, `left/joint5`, `left/joint6`,
+  `left_native_gripper`, `right/joint1`, `right/joint2`, `right/joint3`, `right/joint4`, `right/joint5`, `right/joint6`,
+  `right_native_gripper`. arm `left`: 6 joint targets (rad), then `left_native_gripper` = native drive target (m, limits
+  0 .. 0.04695: 0 = closed, 0.04695 = open, one finger's travel; open/closed targets in robot_spec); arm `right`: 6
+  joint targets (rad), then `right_native_gripper` = native drive target (m, limits 0 .. 0.04695: 0 = closed, 0.04695 =
+  open, one finger's travel; open/closed targets in robot_spec). Absolute targets tracked by PD controllers. Rows are
+  `dt` apart (`1/40 ≤ dt ≤ 0.5` s, a multiple of the control period). A chunk may cover at most 10 s. Out-of-limit
+  values are clipped and listed in `meta["clipped"]`; the limits are in the spec. The gripper command is not
+  interpolated: it switches to its new value at the start of its row. Use `obs.meta["proprio"]["now"][:14]` as the
+  starting row to move smoothly. An arm joint target moves at most 0.04 rad per control step (1.6 rad/s, the same speed
+  as `ee_pose` rows): a row that asks for more takes the control steps it needs, and `meta["clipped"]` says so. The
+  proprio group `gripper_opening` (`res.group("gripper_opening")`) is the measured gap between each gripper's finger
+  pads in metres (0 = the pads touch); the gripper entries of `joint_pos` are in the unit of the gripper command above.
 - `ee_pose` (16): per arm, in the order ['left', 'right'], `x y z qw qx qy qz gripper`. Poses are in the world frame
   (origin at the robot's root link on its mounting, +z up), which is also the frame of the proprio TCP pose and the
   camera extrinsics. Quaternions are wxyz. The service solves each row by inverse kinematics (with no collision
@@ -113,14 +113,19 @@ r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q",
   gripper lower is stopped at that height and listed in `meta["clipped"]`.
 
 ### Observations
-- Cameras: `cam_high` (static); `cam_low` (static); `cam_left_wrist` (on the robot link `left/gripper_base`; it moves,
-  so use the pose that comes with each frame); `cam_right_wrist` (on the robot link `right/gripper_base`; it moves, so
-  use the pose that comes with each frame). Resolution 848×480. `spec["cameras"][cam]` gives the intrinsics and the
-  mounting. The mounting is either a static pose, or the parent link and the fixed offset (world_T_cam = FK(link) ·
-  `link_T_cam_cv`). A point (X, Y, Z) in a camera's OpenCV frame (x right, y down, z forward) appears at u = fx·X/Z +
-  cx, v = fy·Y/Z + cy; depth is that Z. `spec["robot_spec"]` lists the joints with their position, velocity and effort
-  limits, the grippers, the PD gains and the tool frames. `spec["world"]` gives the frame conventions: the world frame
-  has its origin at the robot's root link on its mounting, with +z up. No positions of the scene are given.
+- Cameras: `top` (static; it is fixed above and behind the two arm bases and looks down and forward over the whole table
+  top: the far edge of the table is towards the top of its image, the arm bases are at the bottom, the left arm is on
+  the left); `left_wrist` (on the robot link `left/link_6`; it sits above the left gripper and looks along its fingers,
+  whose tips are at the lower edge of its image: it shows what the left gripper is about to take or is holding; it
+  moves, so use the pose that comes with each frame); `right_wrist` (on the robot link `right/link_6`; it sits above the
+  right gripper and looks along its fingers, whose tips are at the lower edge of its image: it shows what the right
+  gripper is about to take or is holding; it moves, so use the pose that comes with each frame). Resolution 640×480.
+  `spec["cameras"][cam]` gives the intrinsics and the mounting. The mounting is either a static pose, or the parent link
+  and the fixed offset (world_T_cam = FK(link) · `link_T_cam_cv`). A point (X, Y, Z) in a camera's OpenCV frame (x
+  right, y down, z forward) appears at u = fx·X/Z + cx, v = fy·Y/Z + cy; depth is that Z. `spec["robot_spec"]` lists the
+  joints with their position, velocity and effort limits, the grippers, the PD gains and the tool frames.
+  `spec["world"]` gives the frame conventions: the world frame has its origin at the robot's root link on its mounting,
+  with +z up. No positions of the scene are given.
 - The safety readings (`meta["safety"]`, in every response) cover the time since the previous call and show each value
   next to its limit. They report forcing (the arms' pressing loads and forcing events); for rigid families, the deepest
   task contact, the longest time above its sustained limit and the review events; for soft families, the lowest rope /
@@ -131,17 +136,17 @@ r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q",
   all of this has held for 0.02 s: both fingers touch the same part inside its grasp region, the tool frame is within 6
   cm of it, and the penetration is at most 2 mm. The part then follows the gripper rigidly. Any command that opens the
   gripper by more than 0.2 % of its travel releases the part. A hold is lost if the fingers open more than 15 %, the
-  part drifts 1 cm / 0.15 rad from its held pose, or the hold has to push or pull its part with more than 60 N averaged
-  over 20 ms. The gripper must then open before it can take hold again. That force is reached when, for example, two
-  held parts that hook into each other are pulled apart, or a held part is pressed into another object. Two grippers
-  never hold the same part. Objects that are not graspable parts are grasped physically (by friction). The grippers
-  start closed on their parts; they can take hold after the same both-finger contact check, without another close
-  command.
+  part drifts 1 cm / 0.15 rad from its held pose, the hold has to push or pull its part with more than 30 N averaged
+  over 20 ms, or no finger has touched the part for 0.2 s. The gripper must then open before it can take hold again.
+  That force is reached when, for example, two held parts that hook into each other are pulled apart, or a held part is
+  pressed into another object. Two grippers never hold the same part. Objects that are not graspable parts are grasped
+  physically (by friction). The grippers start closed on their parts; they can take hold after the same both-finger
+  contact check, without another close command.
 - Grasp regions (one sphere per graspable part): piece_0: radius 30 mm; piece_1: radius 30 mm. Both finger contacts must
   lie inside the part's sphere; a part touched elsewhere is grasped physically.
 
 ### Safety
-- The fingertips reach about 16 mm beyond the tool frame (TCP) along its approach axis, open or closed. Arm drive
+- The fingertips reach about 14.4 mm beyond the tool frame (TCP) along its approach axis, open or closed. Arm drive
   torques are capped (the effort limits in robot_spec), so an arm pushing against an obstacle stalls at that torque. If
   any part of an arm is more than 5 mm deep in a fixed object (a fixture, the table), the arm is stopped where it is.
   For that control step its joint targets are set to its measured joints, so it stops pushing. The response does not
