@@ -86,6 +86,6 @@ RUN --mount=type=bind,source=scrub,target=/tmp/scrub sh /tmp/scrub/scrub.sh \
 ENV PYTHONPATH=/opt/tools OMNIGIBSON_HEADLESS=1
 # The BEHAVIOR assets come decrypted from the task's og_assets service: OmniGibson's decrypt_file() asks it, and the
 # data directory's key never enters this container (embodied_first_exam/og_assets/og_assets.py).
-COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.1.0@sha256:1a4fda1ab7d4afece1ee427424e49f7cf109a3ae1c8bd9e884d7b4c0c4b5796b /og_assets.py /opt/og_assets/og_assets.py
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.2.0@sha256:c066388f86a71cc32af03aecfe4f34b1c6d0623f32529ff662aaaca5bc59684a /og_assets.py /opt/og_assets/og_assets.py
 RUN python /opt/og_assets/og_assets.py install && rm -f /data/omnigibson.key
 WORKDIR /app
