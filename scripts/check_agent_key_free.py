@@ -215,8 +215,11 @@ def scan_image(container: str, sc: Scanner, summary: dict) -> None:
             try:
                 with tarfile.open(fileobj=f, mode="r|*") as inner:
                     for im in inner:
-                        if os.path.basename(im.name) == "omnigibson.key" and not im.isdir():
-                            summary["key_named_files"].append(f"image layer {m.name}: /{im.name}")
+                        if os.path.basename(im.name) == "omnigibson.key":
+                            if im.isfile():
+                                summary["key_named_files"].append(f"image layer {m.name}: /{im.name}")
+                            elif im.issym():   # a link (iSpatialGym's base stage: /data/omnigibson.key -> /bdata/...)
+                                summary["key_named_links"].append(f"image layer {m.name}: /{im.name} -> {im.linkname}")
                         if not im.isfile():
                             continue
                         files += 1
