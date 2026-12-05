@@ -121,3 +121,23 @@ replay its committed reference, and compare success and hashes with the recorded
 - `trace_edit.py --stop K:B --arms A [--back A:R0:R1]`: ends the motion of one source arm early (holds the row-K pose until row B, then carries on from
   there, fading back to its own path over rows R0..R1). knot-untying-04: the right hand stops pulling before the rope end reaches the station table edge,
   while the left hand, with free table on its side, pulls on as in the source.
+
+## One source arm on both YAM arms; per-hold grasp turns (hedgehog-in-cage-08)
+
+- `QN_TOOL_ROT_SEG="0=x:30,y:15,z:270;699=x:30,y:15,z:270;700=z:330,y:30,x:-8"` (yamkin): grasp-turn keyframes by source row,
+  interpolated between keyframes, so each hold gets its own turn. Keep one turn across a whole hold; change it only while the hand
+  is empty.
+- A spike or rod held between the pads must stay in the pad plane: the turn's out-of-plane angle is
+  `asin(M[2,1])` (M = the turn matrix). For the turn order `x,y,z` with `z:270` that is the `y` part, for `z:0` the `x` part. Use the
+  order `z:..,y:..,x:..` (turn about the spike, then tilt about the closing axis, then a small x) to search in-plane hands. At 13 degrees
+  out of plane the hedgehog-08 spike held only after moving the pads 3 mm / 2 mm (`--tool-shift-arm right:-0.003,0.002`).
+- `retarget_windows.py`: `retarget.py` plus `--assign "arm:right@0:700,arm:left@700:2962"`. One source arm is split between the
+  two YAM arms between two holds. Outside its window an arm stays at home, ramps to its first pose (`--win-ramp`), and at the end
+  backs off along its own approach axis before it ramps home (`--win-retreat`). Use it when no single arm reaches every hold at a
+  mount that keeps the goal square. Also adds `--lock-object` per window (`--lock-arms`, `--lock-tail`), and
+  `--final-pick arm:row` with `QN_FP_DROP / QN_FP_IN / QN_FP_Z`. That is a scripted finish: carry the held part on and let it
+  fall, pick it by a spike where it lies, and carry it over the goal centre. Use it where the source lets the part fall and
+  the YAM run cannot reproduce the fall.
+- After a hand-over between arms (a release in the fixture, a regrasp by the other arm), the part does not settle exactly as in
+  the source (hedgehog-08: 5 mm / 10 degrees). Lock the next hold to the source part path (`--lock-object` with `--src-obj` from
+  `trace_parts.py`), or the part catches the fixture and the hold slips.

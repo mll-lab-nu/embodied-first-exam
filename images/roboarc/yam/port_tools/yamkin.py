@@ -180,7 +180,47 @@ def working_rows(tr, arm, pad=80):
 
 def source_tool(tr, arm, i):
     """Canonical tool rotation of the source reference at row i (world)."""
-    return q2m(tr[f"{arm}__tcp_quat_wxyz"][i]) @ SRC_TO_CANON[str(tr["robot"])] @ TOOL_ROT
+    return q2m(tr[f"{arm}__tcp_quat_wxyz"][i]) @ SRC_TO_CANON[str(tr["robot"])] @ (TOOL_ROT if not SEG else _seg_turn(int(i)))
+
+
+def _rot_of(v):
+    M = np.eye(3)
+    for part in [x for x in v.split(",") if x]:
+        ax, deg = part.split(":"); k = "xyz".index(ax); c, s_ = np.cos(np.deg2rad(float(deg))), np.sin(np.deg2rad(float(deg)))
+        i, j = [(1, 2), (2, 0), (0, 1)][k]
+        T = np.eye(3); T[i, i] = c; T[j, j] = c; T[i, j] = -s_; T[j, i] = s_
+        M = M @ T
+    return M
+
+
+def _expm(v):
+    th = float(np.linalg.norm(v))
+    if th < 1e-12:
+        return np.eye(3)
+    k = v / th; Kx = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + np.sin(th) * Kx + (1 - np.cos(th)) * Kx @ Kx
+
+
+def _seg_parse():
+    """QN_TOOL_ROT_SEG="0=y:-45;700=y:-45;900=y:-45,z:90": grasp turn keyframes by source row (Lane H). Between two keyframes the
+    turn is interpolated (shortest rotation, linear in the row); before the first and after the last it is constant. A hold keeps
+    one turn when its rows lie between two keyframes with the same turn; the hand changes its turn only while it is empty."""
+    import os
+    v = os.environ.get("QN_TOOL_ROT_SEG", "")
+    out = []
+    for part in [x for x in v.split(";") if x.strip()]:
+        r, spec = part.split("="); out.append((int(r), _rot_of(spec.strip())))
+    return sorted(out, key=lambda t: t[0])
+
+
+def _seg_turn(i):
+    if i <= SEG[0][0]:
+        return SEG[0][1]
+    for (ra, Ma), (rb, Mb) in zip(SEG, SEG[1:]):
+        if ra <= i <= rb:
+            u = (i - ra) / max(1, rb - ra)
+            return Ma @ _expm(u * rotvec(Ma.T @ Mb))
+    return SEG[-1][1]
 
 
 def _tool_rot():
@@ -199,3 +239,4 @@ def _tool_rot():
 
 
 TOOL_ROT = _tool_rot()
+SEG = _seg_parse()
