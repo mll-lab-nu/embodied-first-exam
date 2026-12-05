@@ -14,7 +14,11 @@ The key is read from its host path into this process's memory only: never printe
 command line. Findings name the place (a path, a layer, a pid), never the content.
 
     python3 scripts/check_agent_key_free.py --container <main> --key <behavior_data>/omnigibson.key [--no-image] [--no-memory]
-Exit 0 and `ok: true` in the JSON summary when nothing holds the key. Standard library + the docker CLI."""
+Exit 0 and `ok: true` in the JSON summary only for a complete check that found nothing: a part skipped (--no-image,
+--no-memory: `skipped`), a file it could not read (`unreadable`, tar's `files_errors`), or a process it could not read
+(`memory_errors`: not opened, a read error, the reader failing, a large process read as nothing) is not ok. A process
+that exits during the scan and a file that changes or vanishes while tar reads it are races, counted, not failures.
+Standard library + the docker CLI."""
 from __future__ import annotations
 
 import argparse
@@ -23,21 +27,32 @@ import json
 import os
 import subprocess
 import sys
+import re
 import tarfile
+import threading
 import time
 
 CHUNK = 8 << 20
 KEY_PATHS = ("/data/omnigibson.key", "/bdata/omnigibson.key")
 MEMSCRIPT = r'''
-import os, re, sys
+import errno, os, sys
 out = sys.stdout.buffer
 me = os.getpid()
+GONE = (errno.ENOENT, errno.ESRCH)
+def note(kind, pid, what):   # to stderr: the findings about the scan itself, apart from the memory on stdout
+    sys.stderr.write(f"@@{kind} {pid} {what}\n"); sys.stderr.flush()
 for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
     try:
         maps = open(f"/proc/{pid}/maps").read().splitlines()
         mem = open(f"/proc/{pid}/mem", "rb", 0)
-    except OSError:
+        rss = 0
+        for ln in open(f"/proc/{pid}/status"):
+            if ln.startswith("VmRSS:"):
+                rss = int(ln.split()[1]) * 1024
+    except OSError as e:
+        note("GONE" if e.errno in GONE else "ERR", pid, f"open {e.errno}")
         continue
+    got = 0
     for ln in maps:
         f = ln.split()
         if len(f) < 2 or not f[1].startswith("rw") or f[1][3] != "p":
@@ -51,13 +66,22 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
             n = min(8 << 20, b - pos)
             try:
                 mem.seek(pos); data = mem.read(n)
-            except (OSError, ValueError, OverflowError):
+            except (OSError, ValueError, OverflowError) as e:
+                if not os.path.exists(f"/proc/{pid}"):
+                    note("GONE", pid, "exited")
+                else:
+                    note("ERR", pid, f"read {pos:x} {getattr(e, 'errno', None) or type(e).__name__}")
                 break
             if not data:
+                note("ERR", pid, f"short read at {pos:x}")
                 break
             out.write(f"\n@@{pid} {pos:x} {len(data)}\n".encode()); out.write(data)
-            pos += len(data)
+            got += len(data); pos += len(data)
+    note("PID", pid, f"{got} {rss}")
 '''
+TAR_RACES = ("file changed as we read it", "File removed before we read it", "socket ignored", "Cannot stat: No such file or directory",
+             "Removing leading")
+RSS_FLOOR = 64 << 20   # a process this large whose private writable memory reads as nothing was not checked
 
 
 def forms(key: bytes) -> list[bytes]:
@@ -102,9 +126,12 @@ def scan_files(container: str, sc: Scanner, summary: dict) -> None:
     ms = mounts(container)
     binds = [m for m in ms if m.get("Type") == "bind"]
     excl = ["./proc", "./sys", "./dev"] + ["." + m["Destination"] for m in binds]
-    cmd = ["docker", "exec", container, "tar", "-C", "/", "-cf", "-", "--ignore-failed-read", "--warning=none"]
+    cmd = ["docker", "exec", container, "tar", "-C", "/", "-cf", "-"]
     cmd += [f"--exclude={e}" for e in excl] + ["."]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    err_lines: list[str] = []
+    th = threading.Thread(target=lambda: err_lines.extend(p.stderr.read().decode(errors="replace").splitlines()), daemon=True)
+    th.start()
     n = size = 0
     with tarfile.open(fileobj=p.stdout, mode="r|") as t:
         for m in t:
@@ -119,9 +146,17 @@ def scan_files(container: str, sc: Scanner, summary: dict) -> None:
             if f is not None and sc.stream(f.read):
                 summary["hits"]["files"].append("/" + m.name.lstrip("./"))
     p.wait()
+    th.join(60)
+    # a file that changed, vanished or is a socket while tar walked a live container is a race, not a file left unread;
+    # anything else tar says (Cannot open, Read error, ...) is a file this scan did not check
+    races = [ln for ln in err_lines if any(x in ln for x in TAR_RACES)]
+    failed = [ln for ln in err_lines if ln not in races]
+    summary["files_changed_during_scan"] = len(races)
+    if failed or p.returncode not in (0, 1) or (p.returncode == 1 and not races):
+        summary["files_errors"] = [f"tar exited {p.returncode}"] + failed[:20]
     for m in binds:
         src = m["Source"]
-        for root, dirs, files in os.walk(src):
+        for root, dirs, files in os.walk(src, onerror=lambda e, m=m: summary["unreadable"].append(f"{m['Destination']} (walk: {e})")):
             for fn in files:
                 fp = os.path.join(root, fn)
                 if fn == "omnigibson.key":
@@ -163,13 +198,20 @@ def _reader(b: bytes):
 
 
 def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
+    """Every process's private writable memory, read in main by MEMSCRIPT. Fails (memory_errors) when a process could not
+    be opened or read (other than one that exited during the scan), the reader exits non-zero, or a process with more
+    than RSS_FLOOR resident memory reads as nothing."""
+    errs = summary.setdefault("memory_errors", [])
     py = docker("exec", container, "sh", "-c", "command -v python3 || command -v python").stdout.decode().strip().splitlines()
     if not py:
-        summary["memory"] = "skipped: no python in main"; return
+        errs.append("no python in main: memory not read"); return
     # --privileged: CAP_SYS_PTRACE for this one reader (Yama's ptrace_scope 1 lets a process read only its descendants'
     # memory, and the agent's own processes are descendants of its shell)
     p = subprocess.Popen(["docker", "exec", "--privileged", "-i", container, py[0], "-c", MEMSCRIPT], stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE)
+    err_lines: list[str] = []
+    t = threading.Thread(target=lambda: err_lines.extend(p.stderr.read().decode(errors="replace").splitlines()), daemon=True)
+    t.start()
     total, regions = 0, 0
     hit_pids: set[str] = set()
     pending = b""
@@ -191,12 +233,31 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
             cur = buf[h + 3:buf.find(b" ", h + 3)].decode(errors="replace")
             regions += buf.count(b"\n@@")
         pending = buf[-sc.keep:]
-    err = p.stderr.read()[-300:].decode(errors="replace")
     p.wait()
-    if total == 0 and summary.get("processes", 0) > 1:   # the reader never ran: the memory was not checked
-        summary["memory_error"] = f"rc {p.returncode}: {err.strip()}"
+    t.join(60)
+    gone, pids, other = [], 0, []
+    for ln in err_lines:
+        m = re.match(r"^@@(ERR|GONE|PID) (\d+) (.*)$", ln)
+        if not m:
+            other.append(ln); continue
+        kind, pid, what = m.groups()
+        if kind == "ERR":
+            errs.append(f"pid {pid}: {what}")
+        elif kind == "GONE":
+            gone.append(pid)
+        else:
+            pids += 1
+            got, rss = (int(x) for x in what.split())
+            if got == 0 and rss > RSS_FLOOR:
+                errs.append(f"pid {pid}: {rss >> 20} MiB resident, 0 bytes read")
+    if p.returncode != 0:
+        errs.append(f"the memory reader exited {p.returncode}: {' | '.join(other)[-300:]}")
+    if pids == 0 and summary.get("processes", 0) > 1:
+        errs.append(f"the memory reader read no process: {' | '.join(other)[-300:]}")
     summary["memory_bytes_scanned"] = total
     summary["memory_regions"] = regions
+    summary["memory_processes_read"] = pids
+    summary["memory_processes_exited"] = len(gone)   # exited during the scan (short-lived: docker exec, the scan's own)
     summary["hits"]["memory"] = sorted(f"pid {x}" for x in hit_pids)
 
 
@@ -233,6 +294,8 @@ def scan_image(container: str, sc: Scanner, summary: dict) -> None:
                 if f is not None and sc.stream(f.read):
                     summary["hits"]["image"].append(m.name)
     p.wait()
+    if p.returncode != 0:
+        summary["image_errors"] = [f"docker save exited {p.returncode}"]
     summary["image_layers"] = layers
     summary["image_files"] = files
 
@@ -259,13 +322,20 @@ def main() -> int:
     s["cat_key"] = cat
     scan_env(a.container, sc, s)
     scan_files(a.container, sc, s)
-    if not a.no_memory:
+    s["skipped"] = []
+    if a.no_memory:
+        s["memory"] = "skipped"; s["skipped"].append("memory")
+    else:
         scan_memory(a.container, sc, s)
-    if not a.no_image:
+    if a.no_image:
+        s["image"] = "skipped"; s["skipped"].append("image")
+    else:
         scan_image(a.container, sc, s)
     s["wall_s"] = round(time.time() - t0, 1)
+    # ok only for a complete check: every part ran, and read everything it was meant to
     s["ok"] = (all(v == "fails" for v in cat.values()) and not any(s["hits"].values()) and not s["key_named_files"]
-               and "memory_error" not in s)
+               and not s["unreadable"] and not s.get("files_errors") and not s.get("memory_errors") and not s.get("image_errors")
+               and not s["skipped"])
     print(json.dumps(s, indent=1))
     return 0 if s["ok"] else 1
 

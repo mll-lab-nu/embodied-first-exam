@@ -19,21 +19,29 @@ The verifier and the standard-mode `sim` sidecar keep the stock OmniGibson and t
 code never runs there. What the agent can obtain is what OmniGibson gives it today when its code loads an object (the
 decrypted USD in OmniGibson's temporary directory), never the key.
 
-    python og_assets.py serve [--root /data] [--port 8767]
-    python og_assets.py install [--file F]           patch the installed OmniGibson (run once in the image build)
+A dead or failing service must not be charged to the agent. The service keeps its own record, /var/og-assets/status.json
+(how many times it started, how many requests it failed with a 5xx), in its own container: the agent cannot reach it.
+The task collects it as an artifact (task.toml), and the verifier's test.sh runs `verdict` after the grader: a trial
+whose service restarted or failed a request, or left no record, and whose episode did not end in a success, is not a
+result (infra_error=1, as rcb_limits.py does for a benchmark service the kernel OOM-killed). A success stands.
+
+    python og_assets.py serve [--root /data] [--port 8767]   the task's og_assets service (needs `cryptography`)
+    python og_assets.py ready [--port 8767]                  its healthcheck: exit 0 when it answers /ready
+    python og_assets.py install [--file F]                   patch the installed OmniGibson (run once in the image build)
+    python og_assets.py verdict [--status F] [--logs D]      the verifier, after the grader (Python 3.8+, standard library)
 """
 from __future__ import annotations
 
 import argparse
-import base64
-import hashlib
-import hmac
 import importlib.util
+import json
 import os
 import re
-import subprocess
 import sys
+import threading
+import time
 import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -41,6 +49,9 @@ PORT = 8767
 ASSETS = "behavior-1k-assets"
 SUFFIX = ".encrypted.usd"
 MARK = "# efe og_assets: the key is not in this container"
+STATUS = "/var/og-assets/status.json"   # the service's record (its own container; task.toml collects /var/og-assets/)
+CONCURRENT = 4                          # decrypts at once: a 60 MB asset takes ~4x its size while it is decrypted
+TIMEOUT_S = 120                         # a connection that sends or reads nothing for this long is dropped
 
 
 class Refused(Exception):
@@ -66,30 +77,53 @@ def resolve(base: str, rel: str) -> str:
 
 
 def fernet_decrypt(token: bytes, key: bytes) -> bytes:
-    """A Fernet token (github.com/fernet/spec): `cryptography` when installed (the simulator images), else the standard
-    library's HMAC-SHA256 and openssl's AES-128-CBC."""
-    try:
-        from cryptography.fernet import Fernet
-    except ImportError:
-        Fernet = None
-    if Fernet is not None:
-        return Fernet(key).decrypt(token)
-    k = base64.urlsafe_b64decode(key.strip())
-    data = base64.urlsafe_b64decode(token.strip())
-    body, mac = data[:-32], data[-32:]
-    if data[:1] != b"\x80" or not hmac.compare_digest(hmac.new(k[:16], body, hashlib.sha256).digest(), mac):
-        raise ValueError("wrong key or a corrupted file")
-    return subprocess.run(["openssl", "enc", "-d", "-aes-128-cbc", "-K", k[16:].hex(), "-iv", body[9:25].hex()],
-                          input=body[25:], capture_output=True, check=True).stdout
+    """A Fernet token, with `cryptography` (in every simulator image). The key never leaves this process: no fallback
+    that would hand it to another program on a command line."""
+    from cryptography.fernet import Fernet
+    return Fernet(key).decrypt(token)
 
 
-def make_handler(base: str, key: bytes):
+class Status:
+    """The service's record, /var/og-assets/status.json: written whole (a temporary file, then a rename) on every
+    change, so a reader never sees half of it. `starts` counts the service's starts in this container (Docker's
+    `restart:` keeps the container, so the record survives a restart)."""
+
+    def __init__(self, path: str | None):
+        self.path, self.lock = path, threading.Lock()
+        self.d = {"format": "og-assets-status/1", "starts": 0, "served": 0, "refused": 0, "errors": 0, "last_error": None}
+        if path:
+            try:
+                with open(path) as f:
+                    old = json.load(f)
+                self.d.update({k: old[k] for k in ("starts", "served", "refused", "errors", "last_error") if k in old})
+            except (OSError, ValueError):
+                pass
+
+    def bump(self, field: str, note: str | None = None) -> None:
+        with self.lock:
+            self.d[field] += 1
+            if note:
+                self.d["last_error"] = {"t": round(time.time(), 3), "what": note[:200]}
+            self.d["updated"] = round(time.time(), 3)
+            if self.path:
+                os.makedirs(os.path.dirname(self.path), exist_ok=True)
+                tmp = self.path + ".tmp"
+                with open(tmp, "w") as f:
+                    json.dump(self.d, f)
+                os.replace(tmp, self.path)
+
+
+def make_handler(base: str, key: bytes, decrypt=fernet_decrypt, status: Status | None = None, concurrent: int = CONCURRENT):
+    status = status or Status(None)
+    slots = threading.BoundedSemaphore(concurrent)
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "og_assets"
         sys_version = ""
+        timeout = TIMEOUT_S
 
-        def _send(self, status: int, body: bytes, ctype: str = "text/plain; charset=utf-8"):
-            self.send_response(status)
+        def _send(self, status_: int, body: bytes, ctype: str = "text/plain; charset=utf-8"):
+            self.send_response(status_)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -100,6 +134,7 @@ def make_handler(base: str, key: bytes):
             if u.path == "/ready":
                 return self._send(200, b"ok\n")
             if u.path != "/decrypt":
+                status.bump("refused")
                 return self._send(404, b"unknown endpoint\n")
             q = urllib.parse.parse_qs(u.query, keep_blank_values=True)
             rel = q.get("rel", [""])
@@ -107,15 +142,21 @@ def make_handler(base: str, key: bytes):
                 if len(rel) != 1:
                     raise Refused(400, "one rel")
                 path = resolve(base, rel[0])
-                with open(path, "rb") as f:
-                    token = f.read()
-                try:
-                    plain = fernet_decrypt(token, key)
-                except Exception:  # noqa: BLE001 - never say more than that it failed
-                    raise Refused(500, "decryption failed") from None
+                with slots:   # at most `concurrent` assets in memory at once (the service's 2 GiB cap)
+                    with open(path, "rb") as f:
+                        token = f.read()
+                    try:
+                        plain = decrypt(token, key)
+                    except Exception:  # noqa: BLE001 - never say more than that it failed
+                        raise Refused(500, "decryption failed") from None
             except Refused as e:
-                status, reason = e.args
-                return self._send(status, f"refused: {reason}\n".encode())
+                code, reason = e.args
+                status.bump("errors" if code >= 500 else "refused", f"{code} {reason}: {rel[0][:120]}" if code >= 500 else None)
+                return self._send(code, f"refused: {reason}\n".encode())
+            except Exception as e:  # noqa: BLE001 - the service's own failure (an unreadable file, memory): a 500
+                status.bump("errors", f"500 {type(e).__name__}: {rel[0][:120]}")
+                return self._send(500, b"refused: the service failed\n")
+            status.bump("served")
             return self._send(200, plain, "application/octet-stream")
 
         def log_message(self, fmt, *args):  # the path and status only, to stderr (the service's log)
@@ -124,16 +165,85 @@ def make_handler(base: str, key: bytes):
     return Handler
 
 
-def serve(root: str, port: int, host: str = "127.0.0.1") -> None:
+def serve(root: str, port: int, host: str = "127.0.0.1", status_path: str = STATUS) -> None:
+    try:
+        import cryptography.fernet  # noqa: F401
+    except ImportError:
+        raise SystemExit("og_assets: the `cryptography` package is missing: the service does not start without it") from None
     base = os.path.join(root, ASSETS)
     if not os.path.isdir(base):
         raise SystemExit(f"og_assets: {base} is not a directory (the data directory mounted at {root})")
     with open(os.path.join(root, "omnigibson.key"), "rb") as f:
         key = f.read().strip()
-    httpd = ThreadingHTTPServer((host, port), make_handler(base, key))
+    status = Status(status_path)
+    status.bump("starts")
+    httpd = ThreadingHTTPServer((host, port), make_handler(base, key, status=status))
     httpd.daemon_threads = True
-    print(f"og_assets: serving {base} on {host}:{port}", file=sys.stderr, flush=True)
+    print(f"og_assets: serving {base} on {host}:{port} (start {status.d['starts']})", file=sys.stderr, flush=True)
     httpd.serve_forever()
+
+
+def ready(port: int) -> int:
+    """The compose healthcheck: 0 when the service answers /ready on 127.0.0.1:<port>."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/ready", timeout=5) as r:
+            return 0 if r.status == 200 else 1
+    except OSError:
+        return 1
+
+
+def verdict(status_path: str = STATUS, logs: str = "/logs/verifier") -> int:
+    """The verifier's step after the grader (tests/test.sh): the og_assets service's record decides whether the grade
+    is a result. Adds og_assets_starts / og_assets_errors / og_assets_record_missing to reward.json and, when the service
+    restarted, failed a request (5xx) or left no record and the episode did not end in a success, infra_error=1 and
+    og_assets_unhealthy=1 (not the agent's 0: the simulator in its container could not load its assets). A success
+    stands. Never raises: a failure of this step is itself reported (og_assets_step_error=1, infra_error=1 unless a
+    success)."""
+    rj, rt = os.path.join(logs, "reward.json"), os.path.join(logs, "reward.txt")
+    try:
+        reward = None
+        try:
+            with open(rj) as f:
+                reward = json.load(f)
+        except (OSError, ValueError):
+            pass
+        rec = None
+        try:
+            with open(status_path) as f:
+                rec = json.load(f)
+        except (OSError, ValueError):
+            pass
+        add = {"og_assets_record_missing": int(not isinstance(rec, dict))}
+        why = []
+        if isinstance(rec, dict):
+            starts, errors = int(rec.get("starts", 0)), int(rec.get("errors", 0))
+            add.update({"og_assets_starts": starts, "og_assets_errors": errors, "og_assets_served": int(rec.get("served", 0))})
+            if starts != 1:
+                why.append(f"the og_assets service started {starts} times")
+            if errors:
+                why.append(f"the og_assets service failed {errors} request(s) ({(rec.get('last_error') or {}).get('what')})")
+        else:
+            why.append(f"no og_assets record ({status_path})")
+        success = isinstance(reward, dict) and bool(reward.get("success"))
+        if why and not success:
+            add["og_assets_unhealthy"] = 1
+            add["infra_error"] = 1
+        if isinstance(reward, dict) or add.get("infra_error"):
+            out = dict(reward) if isinstance(reward, dict) else {"success": 0}
+            out.update(add)
+            os.makedirs(logs, exist_ok=True)
+            with open(rj + ".tmp", "w") as f:
+                json.dump(out, f, indent=1)
+            os.replace(rj + ".tmp", rj)
+            if add.get("infra_error") and not os.path.exists(rt):
+                with open(rt, "w") as f:
+                    f.write("0\n")
+        print("og_assets: " + ("; ".join(why) + (" -> not a result (infra_error=1)" if add.get("infra_error") else " (the success stands)")
+                               if why else "the service ran once and failed no request"), file=sys.stderr)
+        return 0
+    except Exception as e:  # noqa: BLE001
+        print(f"og_assets verdict: step failed: {type(e).__name__}: {e}", file=sys.stderr)
+        return 0
 
 
 # --------------------------------------------------------------------------- the agent's side
@@ -207,13 +317,22 @@ def main() -> None:
     s = sub.add_parser("serve")
     s.add_argument("--root", default="/data")
     s.add_argument("--port", type=int, default=PORT)
+    r = sub.add_parser("ready")
+    r.add_argument("--port", type=int, default=PORT)
     i = sub.add_parser("install")
     i.add_argument("--file", help="the asset_utils.py to patch (default: the installed OmniGibson's)")
+    v = sub.add_parser("verdict")
+    v.add_argument("--status", default=STATUS)
+    v.add_argument("--logs", default=os.environ.get("RCB_VERIFIER_LOGS", "/logs/verifier"))
     a = ap.parse_args()
     if a.cmd == "serve":
         serve(a.root, a.port)
-    else:
+    elif a.cmd == "ready":
+        sys.exit(ready(a.port))
+    elif a.cmd == "install":
         install(a.file)
+    else:
+        sys.exit(verdict(a.status, a.logs))
 
 
 if __name__ == "__main__":
