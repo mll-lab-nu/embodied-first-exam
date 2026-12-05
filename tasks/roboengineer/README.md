@@ -45,7 +45,7 @@ docker build -f images/quadrotor-landing/Dockerfile -t ghcr.io/mll-lab-nu/efe-pr
 | `ghcr.io/mll-lab-nu/efe:control-transfer-0.2.0-nominal` | python 3.12, MuJoCo 3.5.0, OSMesa, ffmpeg; public assets (Unitree mjlab G1 subset, Menagerie Go2, Skydio X2) | the agent's container (FROM) |
 | `ghcr.io/mll-lab-nu/efe:control-transfer-0.2.0-train` | nominal + libEGL and the G1 training stack, pinned: torch 2.11.0+cu128 (CUDA 12.8 wheels: NVIDIA driver >= 570), mujoco-warp 3.5.0, warp-lang 1.12.0, mjlab 1.2.0, rsl-rl-lib 5.0.1; 4.7 GB | the G1 agent's container (FROM) |
 | `ghcr.io/mll-lab-nu/efe-private:control-transfer-0.2.0` | nominal + the Neural Fly force surrogate (`/opt/private-fly/forces.npz`) and the evaluator Go2 assets | the `sim` sidecar |
-| `ghcr.io/mll-lab-nu/efe:roboengineer-files-0.3.1` | files only (`images/roboengineer-files/FILES.json`): the public client code and graders under `standard/`, the sidecars' shared service files, and AnyCar's `circuits.json` and `compact_routes.json` with F1DB's attribution | the agents' and verifiers' containers and the `sim` sidecars (`COPY --from`) |
+| `ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0` | files only (`images/roboengineer-files/FILES.json`): the public client code and graders under `standard/`, the sidecars' shared service files, and AnyCar's `circuits.json` and `compact_routes.json` with F1DB's attribution | the agents' and verifiers' containers and the `sim` sidecars (`COPY --from`) |
 | `ghcr.io/mll-lab-nu/efe-private:quadrotor-landing-0.1.0` | python 3.12, MuJoCo, OSMesa, ffmpeg; the Neural Lander residual (`/opt/landing/residual.npz`) | the landing `sim` sidecar |
 
 `BUILD_TRAIN=1 bash images/control-transfer/build.sh` also builds the training image (`TRAIN_ONLY=1` builds it alone
