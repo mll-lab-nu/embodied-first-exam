@@ -10,6 +10,7 @@
   "topogym/robot/yam/layout.py": "2925d1b1a6f2327d4bcfd347522d4e5098afd6f6d7a142e29137b12f46552da2",
   "topogym/simulator/config.py": "1c1d815b64396216f7e62fe437627a19ea11e99d3571a577969f9917e87244d7",
   "topogym/tasks/cast_keyhole/cast_keyhole_double_maze.py": "ff380a9d08b48e18a4f124a239dca1c1aa1bdcbbc074d5e41284bba09b077e07",
+  "topogym/tasks/hedgehog_in_cage/cast_cage.py": "ba619384bf7b8a65a5c6d8fd8bca1972cde5522dfd548a400f888f656f8c1c30",
   "topogym/tasks/interlocked_claws/common.py": "f50470c135d504e4324e9777add8568aea91575f19200c2ae566e7b08e2089d2"
  },
  "overlay": {
@@ -17,10 +18,11 @@
   "topogym/robot/yam/pregrasp.py": "9fa188f159f9ed8ea50e384ed04d806c4e89d0c738f3eff4d633b966ae7f5309",
   "topogym/simulator/config.py": "2eac6ff04381aae453d42574d71a8009d4738b6e2845ef147f42bcaf0dee518c",
   "topogym/tasks/cast_keyhole/cast_keyhole_double_maze.py": "2ecb4ffb1b196eaf6e9914a77a6a242666135d6507218d5c776cd7ea54fa7344",
+  "topogym/tasks/hedgehog_in_cage/cast_cage.py": "2ea2f8cb1ec18546dd0cb98cf97df18a73e98c5f2667a573dd4d64e8f99029e2",
   "topogym/tasks/interlocked_claws/common.py": "68c984862cea98f214c8bc7f4e36a327b37f8345b92ffb2f34eaf5a587aa6dc1"
  },
  "result": {
   "files": 452,
-  "sha256": "244edf9e12bb50cdecd6918592fdbce94a77bce5a60c6bd0e460fcf111330be4"
+  "sha256": "1fd71d980350fe9a21de5bd5e322d05daa7c5cd17ded695b13e09ff1912f645b"
  }
 }
