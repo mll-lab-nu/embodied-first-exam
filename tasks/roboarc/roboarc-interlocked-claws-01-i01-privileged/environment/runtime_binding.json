@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "instance_sha256": "152b586522dac61e39ad4c33fcd126289ea1c72a710ca96a1e4eb91c05ecd531",
+  "instance_sha256": "e7032a78992ddebb872b593306b64de381fc9d5b6bbbbe1df397eba79c930683",
   "asset_files": {
-    "instance_assets/mujoco/meshes/goal_region_8edd71f2836a6428.obj": "8edd71f2836a64281d231478411a87b0655a392f115f33f19a2a629c0080e043",
-    "instance_assets/mujoco/scene.json": "b8989bde55f994d51fd7f7efe7d9685426a265ce6ae1b4a478da56837c9e71e1",
-    "instance_assets/mujoco/scene.xml": "6a57272c1cabd7f58d723742da37ac21eae0466b2e1fefa5a73c6d620f77257a"
+    "instance_assets/mujoco/meshes/goal_region_2c959f7b5196bfe9.obj": "2c959f7b5196bfe9fb0f9c98db7b3f260ac5855c8e271e07673a625a3a201ee2",
+    "instance_assets/mujoco/scene.json": "ff061dfc19ca675b549108e25c62d409a7ce183cef6ee2feb5d8e33c29bbbb78",
+    "instance_assets/mujoco/scene.xml": "33e894b449ae2e5d6469544fcb5ba7f8dcfd94a993223a31f9146f9998f7a1aa"
   },
   "tooling_sha256": "d8692e15964ac9f4c536d52b1c86d0418a4f4e37ec94f98e5d91d0b4ad0dd766",
   "creation_source": {
-    "sha256": "d601866b4c91c858aa4e249b5bf5145b8fe3263b2885048a86016e34c314c208",
-    "files": 444
+    "sha256": "244edf9e12bb50cdecd6918592fdbce94a77bce5a60c6bd0e460fcf111330be4",
+    "files": 452
   },
   "runtime": {
     "dependencies": {
@@ -24,14 +24,14 @@
     },
     "python": "3.11.15",
     "source": {
-      "sha256": "c9171f7932cebdee016b7ee1e8abd9a1afba7563a32364d91dffe85b14a51565",
-      "files": 443
+      "sha256": "244edf9e12bb50cdecd6918592fdbce94a77bce5a60c6bd0e460fcf111330be4",
+      "files": 452
     },
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
-    "reference": "eai-roboarc:0.2.0-noinst",
-    "id": "sha256:9d0bd3a6996a9f2ce79759e331e6775a9263e7f1fcc17b52ec543aaed055e6c4",
+    "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-claws-0.1.0",
+    "id": "sha256:4fca61610778f3c266c729c084dddc2a6c4bdcad56ff91d59d9d148ac0ff2e0a",
     "repo_digests": []
   },
   "uipc_builds": {
