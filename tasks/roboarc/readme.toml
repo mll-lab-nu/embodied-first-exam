@@ -1898,6 +1898,14 @@ Failures:
 vars = { max_rows = "200,000" }   # roboarc-interlocked-claws-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-interlocked-claws-03-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the puzzle. The puzzle is in front of the arms and the goal square lies beyond
+  it, farther from the arms. In the reference both pieces start in the hands, each gripper already closed on the handle
+  of its piece: the left arm holds the brown piece, the right arm the blue one. The two arms turn and draw the
+  interlocked pieces apart until they are fully separated, then hold both still.
+"""
 vars = { max_rows = "192,000" }   # roboarc-interlocked-claws-03-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-interlocked-claws-04-i01"]

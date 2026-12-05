@@ -1,0 +1,336 @@
+{
+ "task": "interlocked_claws",
+ "topogym_task": "interlocked_claws",
+ "variation_id": "interlocked_claws_easy",
+ "seed": 0,
+ "eval_index": null,
+ "text": "Completely separate the two claw pieces and briefly hold both still.\n\n## Success requirements\n\n- Leave at least 10 mm between the complete pieces, with a plane separating all of their geometry; a gap inside the interlock is insufficient.\n- Keep both pieces' linear speed at most 1 mm/s and angular speed at most 0.02 rad/s. Holding both pieces is allowed; release and transport into the green region are not required.\n- Keep all final conditions satisfied together for at least 0.5 s of simulation time. If any final condition stops holding, the confirmation interval starts again. A brief qualifying pose is not enough; let the simulation advance through the full interval.\n\n## Task failure conditions\n\n- A task piece falling more than 100 mm below the tabletop ends the episode in failure. Contact penetration never ends the episode by itself: a success with a task contact deeper than 3 mm, or deeper than 2 mm for at least 0.25 s, is held for review instead of credited automatically (a finger contact with a held movable piece: 4 mm, or 2 mm for 0.25 s; holding requires both fingers of the same hand to contact the same piece, or an active assisted grasp by that hand). A task contact deeper than 10 mm ends the episode as a simulator breakdown.",
+ "simulator": {
+  "task_id": "interlocked_claws",
+  "robot_id": "yam",
+  "variation_id": "interlocked_claws_easy",
+  "task_parameters": {},
+  "compute_backend": "cpu",
+  "precision": "64",
+  "physics_dt_s": 0.0025,
+  "solver_substeps": 4,
+  "terminal_contract_version": 1,
+  "control_decimation": 10,
+  "max_physics_steps": null,
+  "history_storage": "segment",
+  "reset_physics_steps": 0,
+  "rigid_options": {},
+  "ipc_options": {},
+  "ipc_settled_state": null,
+  "enable_rgb": true,
+  "enable_depth": true,
+  "observation_mode": "JOINT",
+  "control_mode": "JOINT_ABS",
+  "enable_privileged": true,
+  "seed": 0,
+  "render_backend": "nyx",
+  "asset_root": null,
+  "work_dir": null,
+  "grasp_assist": {
+   "model": "contact_weld_v1",
+   "targets": [
+    {
+     "entity": "piece_0",
+     "link": "piece_0",
+     "center_m": [
+      2.7755575615628914e-16,
+      0.0,
+      -0.13000000000000334
+     ],
+     "radius_m": 0.03
+    },
+    {
+     "entity": "piece_1",
+     "link": "piece_1",
+     "center_m": [
+      -3.885780586188048e-16,
+      1.6697321535362098e-17,
+      -0.13000000000000334
+     ],
+     "radius_m": 0.03
+    }
+   ],
+   "stable_time_s": 0.02,
+   "max_tcp_distance_m": 0.06,
+   "max_penetration_m": 0.002,
+   "max_translation_error_m": 0.01,
+   "max_rotation_error_rad": 0.15,
+   "max_finger_opening_fraction": 0.15,
+   "intent_deadband": 0.002,
+   "initial_intent": "close"
+  },
+  "physics_engine": "mujoco",
+  "mujoco_scene": "instance_assets/mujoco",
+  "mujoco_birth": null,
+  "mujoco_settled_state": null,
+  "mujoco_profile": null,
+  "robot_mount": [
+   0.08,
+   -0.299,
+   90.0
+  ],
+  "robot_home": [
+   [
+    0.35819391318753985,
+    0.5331837650612784,
+    0.446775985863409,
+    0.08652724787579956,
+    0.35900146846911124,
+    -1.568208737715897,
+    0.0095,
+    0.0095
+   ],
+   [
+    0.6643109499602314,
+    1.667716898458155,
+    1.0663508087140834,
+    0.596969145457176,
+    -0.9072531395114372,
+    1.5673742427082702,
+    0.0095,
+    0.0095
+   ]
+  ]
+ },
+ "state_sha": "86e011ffe51ae1ca",
+ "action_dim": 14,
+ "action_layout": [
+  "left/joint1",
+  "left/joint2",
+  "left/joint3",
+  "left/joint4",
+  "left/joint5",
+  "left/joint6",
+  "left_native_gripper",
+  "right/joint1",
+  "right/joint2",
+  "right/joint3",
+  "right/joint4",
+  "right/joint5",
+  "right/joint6",
+  "right_native_gripper"
+ ],
+ "gripper_space": "native",
+ "control_hz": 40.0,
+ "backend": "cuda",
+ "reset_joint_targets": [
+  0.358194,
+  0.533184,
+  0.446776,
+  0.086527,
+  0.359001,
+  -1.568209,
+  0.0095,
+  0.664311,
+  1.667717,
+  1.066351,
+  0.596969,
+  -0.907253,
+  1.567374,
+  0.0095
+ ],
+ "objects": {
+  "goal_region": {
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "orientation_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "euler_xyz": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds": [
+    [
+     -0.29494,
+     0.0903,
+     0.91984
+    ],
+    [
+     0.02358,
+     0.40881,
+     0.92004
+    ]
+   ],
+   "size": [
+    0.31852,
+    0.31852,
+    0.0002
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": true
+  },
+  "piece_0": {
+   "position": [
+    -0.13568,
+    -0.019,
+    1.20493
+   ],
+   "orientation_wxyz": [
+    0.707107,
+    0.0,
+    0.707107,
+    0.0
+   ],
+   "euler_xyz": [
+    -0.0,
+    1.5708,
+    0.0
+   ],
+   "bounds": [
+    [
+     -0.28668,
+     -0.0943,
+     1.12963
+    ],
+    [
+     -0.09502,
+     0.0563,
+     1.28023
+    ]
+   ],
+   "size": [
+    0.19166,
+    0.15059,
+    0.15059
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  },
+  "piece_1": {
+   "position": [
+    -0.13568,
+    -0.019,
+    1.20493
+   ],
+   "orientation_wxyz": [
+    -0.707107,
+    0.0,
+    0.707107,
+    0.0
+   ],
+   "euler_xyz": [
+    0.0,
+    -1.5708,
+    0.0
+   ],
+   "bounds": [
+    [
+     -0.17634,
+     -0.0943,
+     1.12963
+    ],
+    [
+     0.01532,
+     0.0563,
+     1.28023
+    ]
+   ],
+   "size": [
+    0.19166,
+    0.15059,
+    0.15059
+   ],
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fixed": false
+  }
+ },
+ "instance_contract_version": 2,
+ "soft_state": {},
+ "asset_identity": {
+  "family/piece_0.obj": "489f4855849433008f5d5f24c775503b45290d0a17d26ce105db203e65bd3ba2",
+  "family/piece_0.urdf": "8ae86c300968ff7475eda2c2c7ba0e95da380079f752a1ec71546625bfd3be3f",
+  "family/piece_1.obj": "489f4855849433008f5d5f24c775503b45290d0a17d26ce105db203e65bd3ba2",
+  "family/piece_1.urdf": "1620d93aff6e9ced40a040dc223debfa05c25dd1dd858bd482b2ba8aba69432d",
+  "goal_region.obj": "ca5c39f4c7bd5c1eba5a2ced2485be8b0a48c3f544e7cf9cd6fc41a6f1554586"
+ },
+ "physics_engine": "mujoco",
+ "mujoco_version": "3.14.0",
+ "topogym_source": {
+  "sha256": "244edf9e12bb50cdecd6918592fdbce94a77bce5a60c6bd0e460fcf111330be4",
+  "files": 452
+ },
+ "resolved_variation_id": "interlocked_claws_easy",
+ "scene_variation": null,
+ "effective_task_parameters": {
+  "center_xy_m": [
+   -0.1356786,
+   0.05
+  ],
+  "initial_floor_clearance_m": 0.001,
+  "stable_duration_s": 0.5,
+  "minimum_separation_m": 0.01,
+  "sdf_cell_size_m": 0.001,
+  "sdf_max_res": 128,
+  "initial_finger_position_m": null,
+  "target_shade": 1.0,
+  "other_rgb": null
+ },
+ "public_goal": {
+  "schema_version": 1,
+  "task_id": "interlocked_claws",
+  "variation_id": "interlocked_claws_easy",
+  "seed": 0,
+  "terminal_revision": "claws_separation_v1_grasp_contact_2mm",
+  "summary": "Completely separate the two claw pieces and briefly hold both still.",
+  "stable_duration_s": 0.5,
+  "success_conditions": [
+   "Leave at least 10 mm between the complete pieces, with a plane separating all of their geometry; a gap inside the interlock is insufficient.",
+   "Keep both pieces' linear speed at most 1 mm/s and angular speed at most 0.02 rad/s. Holding both pieces is allowed; release and transport into the green region are not required."
+  ],
+  "failure_conditions": [
+   "A task piece falling more than 100 mm below the tabletop ends the episode in failure. Finger contact with a held movable piece may penetrate at most 2 mm; holding requires both fingers of the same hand to contact the same piece, or an active assisted grasp by that hand. All other task contacts, including piece-piece, table, arm and gripper-housing contacts, may penetrate at most 1 mm. Exceeding either limit ends the episode in failure."
+  ]
+ },
+ "evaluable_for_task_success": true,
+ "success_rule": "task-native success (goal_complete True; frozen parameters; terminal revision claws_separation_v1_grasp_contact_2mm)",
+ "yamlab_station": {
+  "frames": "table frame: origin at the centre of the YAMLab table top, x away from the arm bases, y towards the left arm, z up. station frame: the same axes, origin midway between the two arm bases on the plane of the table top. Metres and degrees.",
+  "puzzle_in_table_frame": [
+   -0.099,
+   0.08,
+   -90.0
+  ],
+  "puzzle_in_station_frame": [
+   0.299,
+   0.08,
+   -90.0
+  ],
+  "table_top_in_station_frame": {
+   "x": [
+    0.047,
+    0.749
+   ],
+   "y": [
+    -0.55,
+    0.55
+   ]
+  },
+  "arm_base_height_above_table_top_m": 0.0083,
+  "use": "checks only (port_tools/fit_check.py); never quoted in a text an agent reads"
+ }
+}

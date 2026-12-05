@@ -3,14 +3,14 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/roboarc-interlocked-claws-03-i01-privileged"
-description = "RoboARC interlocked_claws (ALOHA 2, MuJoCo): produce one replayable trajectory. Pull the two claw pieces completely apart and keep both still for a moment. Frozen scene instance (variation interlocked_claws_easy, seed 0)."
-keywords = ["robotics", "roboarc", "mujoco", "aloha", "code-as-policy", "trajectory", "interlocked_claws"]
+description = "RoboARC interlocked_claws (two I2RT YAM arms, MuJoCo): produce one replayable trajectory. Pull the two claw pieces completely apart and keep both still for a moment. Frozen scene instance (variation interlocked_claws_easy, seed 0)."
+keywords = ["robotics", "roboarc", "mujoco", "yam", "code-as-policy", "trajectory", "interlocked_claws"]
 
 [metadata]
 tooling_version = "19"
 task_type = "trajectory"          # trajectory | policy   (see docs/protocol/README.md)
 simulator = "roboarc"             # RoboARC on MuJoCo 3.14.0 (CPU float64 physics, Nyx RGB)
-robot = "aloha-2"
+robot = "i2rt-yam-bimanual"
 family = "interlocked_claws"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
