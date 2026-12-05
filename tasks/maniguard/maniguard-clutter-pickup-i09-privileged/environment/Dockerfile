@@ -146,4 +146,8 @@ COPY instance /app/instance
 COPY --from=ghcr.io/mll-lab-nu/efe:maniguard-files-0.10.1@sha256:7e7443b54e3af8cdca397d1635f1f684a9ffb78e0ba88c062e60de240f19ac0c /privileged/environment/rcb_maniguard.py /opt/tools/rcb_maniguard.py
 ENV PYTHONPATH=/opt/tools
 RUN mkdir -p /app/output
+# The BEHAVIOR assets come decrypted from the task's og_assets service: OmniGibson's decrypt_file() asks it, and the
+# data directory's key never enters this container (embodied_first_exam/og_assets/og_assets.py).
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.1.0@sha256:1a4fda1ab7d4afece1ee427424e49f7cf109a3ae1c8bd9e884d7b4c0c4b5796b /og_assets.py /opt/og_assets/og_assets.py
+RUN python /opt/og_assets/og_assets.py install
 WORKDIR /app

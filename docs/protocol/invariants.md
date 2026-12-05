@@ -21,7 +21,12 @@ held by the reviewer and the runner.
 - No writable volume crosses the trust boundary. A named volume mounted by a trusted container (the verifier, a
   sidecar) is named `*_trusted` and is never mounted by the agent's container.
 - The agent's container binds no task file, host path or socket. The one exception is a directory the runner names
-  as a whole `${RCB_*}` variable.
+  as a whole `${RCB_*}` variable, or a fixed subdirectory of one (`${RCB_X:?message}/sub/dir`: plain names, no `.`,
+  `..`, variable or glob).
+- No dataset key reaches the agent's container: no file, environment variable, image layer or process of it holds
+  one. The BEHAVIOR Data Bundle key (`omnigibson.key` at the root of `$RCB_BEHAVIOR_DATA` and `$RCB_MANIGUARD_DATA`)
+  stays with the task's `og_assets` service, which decrypts the assets the simulator in `main` loads
+  (`embodied_first_exam/og_assets/og_assets.py`); `main` mounts only the directory's key-free subdirectories.
 - No service widens its container (`privileged`, `cap_add`, `devices`, host namespaces, `volumes_from`, OOM
   settings). No service takes files by another road (`secrets`, `configs`, `env_file`, `build`, `include`) or sets
   its own network. Sidecars publish no port.
@@ -35,7 +40,8 @@ held by the reviewer and the runner.
   reward without solving the task.
 
 *CI:* `check-verifier-isolation.sh`, `check-monitor.py --tier invariants`, the benchmarks' `invariant-*` hooks;
-review.
+review. The runner: `scripts/check_agent_key_free.py` on a live trial (no key content in `main`'s files, mounts,
+environment, processes or image layers).
 
 ## H.2 No answer in reach
 
