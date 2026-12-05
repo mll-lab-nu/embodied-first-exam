@@ -50,16 +50,21 @@ BREAKDOWN_DEPTH_M = 0.010         # a contact of a part deeper than this is a si
 _BAD_WARNINGS = ("mjWARN_BADQACC", "mjWARN_BADQPOS", "mjWARN_BADQVEL")
 # Speed clamp (the robots' real limits; clamp, not fail): every control tick a target moves at most limit x control
 # tick from the target applied on the previous tick, in both modes, in the tooling and in the grader's replay
-# (Session.step) - THE one table, the standard service reads it too. A row within limit + SPEED_TOL of the previous
-# target is applied unchanged (bit for bit), so rows already within the limits (up to floating-point round-off) are never
-# touched. Arm joints (rad/s): Franka Panda (Franka datasheet) j1-j4 2.1750, j5-j7 2.6100; ViperX 300 s (Interbotix
-# vx300s) 3.14159 (the value the standard references were made with). Grippers: see GRIPPER_SPEED_LIMITS. The Franka
-# Hand rule (318.75 units/s = 0.1 m/s of finger width, the hand's 0.05 m/s per finger, over the command's 255 units for
-# 0.08 m) stops the instant-close finger slam (~2.5 m/s, 11.6 kN pad contacts; stress reproducer eket__mutate__s420015).
+# (Session.step) - THE one table, the standard service reads it too (and tells the robot kind from it: a scene's arm
+# actuators, without their `left_` / `right_` prefix, are exactly one entry's keys). A row within limit + SPEED_TOL of
+# the previous target is applied unchanged (bit for bit), so rows already within the limits (up to floating-point
+# round-off) are never touched. Arm joints (rad/s): Franka Panda (Franka datasheet) j1-j4 2.1750, j5-j7 2.6100;
+# ViperX 300 s (Interbotix vx300s) 3.14159 (the value the standard references were made with); I2RT YAM
+# (images/pandadyn/panda_dynamics/robots/yam_limits.py VELOCITY, the values images/roboarc/yam/topogym/world/mujoco/
+# robot.py uses too) j1-j3 5.5 (DM4340 no-load speed 52.5 rpm), j4-j6 12.5 (DM4310 rated speed 120 rpm); the YAM
+# gripper (linear_4310, finger rail position) is not limited. Grippers: see GRIPPER_SPEED_LIMITS. The Franka Hand rule
+# (318.75 units/s = 0.1 m/s of finger width, the hand's 0.05 m/s per finger, over the command's 255 units for 0.08 m) stops
+# the instant-close finger slam (~2.5 m/s, 11.6 kN pad contacts; stress reproducer eket__mutate__s420015).
 SPEED_TOL = 1e-9
 JOINT_SPEED_LIMITS_RAD_S = {
     "panda": {f"actuator{i}": v for i, v in zip(range(1, 8), (2.175, 2.175, 2.175, 2.175, 2.61, 2.61, 2.61))},
     "viperx": {j: 3.14159 for j in ("waist", "shoulder", "elbow", "forearm_roll", "wrist_angle", "wrist_rotate")},
+    "yam": {f"joint{i}": v for i, v in zip(range(1, 7), (5.5, 5.5, 5.5, 12.5, 12.5, 12.5))},
 }
 # The Franka Hand slew (318.75 command units/s = 0.1 m/s of finger width) is the long-term rule. It is off until the
 # references are retimed for it in both modes; the current ones close faster and lose lack's and ikea365's goals under

@@ -10,9 +10,9 @@ HTTP (rcb_limited.py): GET /spec, GET /status, POST /observe, POST /submit (RCB1
 a scratch copy of the robot's MuJoCo model). Nothing about the furniture parts ever leaves this process.
 
 Frame (the robot frame; called the world frame in every text the agent sees): origin at the LEFT arm's base link (Panda
-left_link0, ViperX left_base_link) on its mounting, the axes of that link (+z up, x the arm's forward direction). Every
-pose this service gives or takes (proprio tcp_pose, /kinematics in and out, camera extrinsic_cv / cam2world_gl, static
-camera mounts, robot_spec.base) is in it. The scene's MuJoCo world frame, and so every position of the scene (parts,
+left_link0, ViperX left_base_link, YAM left_arm) on its mounting, the axes of that link (+z up, x the arm's forward
+direction). Every pose this service gives or takes (proprio tcp_pose, /kinematics in and out, camera extrinsic_cv /
+cam2world_gl, static camera mounts, robot_spec.base) is in it. The scene's MuJoCo world frame, and so every position of the scene (parts,
 table, work surface), stays in this process; physics, the recorded rows, the grader and the state hashes do not depend
 on the frame. The right arm's base pose in it is rig geometry (robot_spec.base), like ALOHA's fixed rig.
 
@@ -203,12 +203,20 @@ def _limit_words() -> str:
 
 
 SPEED_WORDS = _limit_words()
-ROBOT_KIND = "viperx" if TASK == "svallet" else "panda"
+# The robot kind, from the model: each arm's actuators but its gripper, without the arm prefix, are exactly the joints of
+# one entry of rcb_ikea's speed table (panda: actuator1-7; viperx: waist .. wrist_rotate; yam: joint1-6).
+_ARM_ACT = {a: {ACT[i].split(SEP, 1)[1] for i in range(NU) if ACT[i].startswith(a + SEP) and i != GRIP[a]} for a in ARMS}
+_KINDS = [k for k, t in R.JOINT_SPEED_LIMITS_RAD_S.items() if set(t) == _ARM_ACT["left"] == _ARM_ACT["right"]]
+assert len(_KINDS) == 1, ("the robot kind from the arm actuators", _ARM_ACT)
+ROBOT_KIND = _KINDS[0]
 GRIP_RULE = ("the gripper command slews at its limit from the row's first control step" if np.isfinite(STEP_LIMIT[GRIP_COLS]).all()
              else "the gripper switches at the row")
-TCP = {a: f"{a}{SEP}tcp" if ROBOT_KIND == "panda" else f"{a}{SEP}gripper" for a in ARMS}
-EE = {a: f"{a}{SEP}hand" if ROBOT_KIND == "panda" else f"{a}{SEP}gripper_link" for a in ARMS}
-BASE = {a: f"{a}{SEP}link0" if ROBOT_KIND == "panda" else f"{a}{SEP}base_link" for a in ARMS}
+# per kind, the names (after the arm prefix) of the tcp site, the end-effector body and the fixed base body
+_TCP, _EE, _BASE = {"panda": ("tcp", "hand", "link0"), "viperx": ("gripper", "gripper_link", "base_link"),
+                    "yam": ("tcp", "link_6", "arm")}[ROBOT_KIND]
+TCP = {a: f"{a}{SEP}{_TCP}" for a in ARMS}
+EE = {a: f"{a}{SEP}{_EE}" for a in ARMS}
+BASE = {a: f"{a}{SEP}{_BASE}" for a in ARMS}
 JN = [m.joint(j).name for a in ARMS for j in ARM_JOINTS[a]]
 QADR = np.array([m.jnt_qposadr[j] for a in ARMS for j in ARM_JOINTS[a]])
 VADR = np.array([m.jnt_dofadr[j] for a in ARMS for j in ARM_JOINTS[a]])
@@ -282,7 +290,9 @@ PROPRIO_GROUPS = {
     "joint_pos": [0, NJ, "measured arm joint positions (rad), left arm then right arm (kinematics.joint_names)"],
     "joint_vel": [NJ, NJ, "measured arm joint velocities (rad/s), same order"],
     "gripper_opening": [2 * NJ, 2, "measured opening of each gripper (m): the sum of its two finger joint positions"
-                                   + (" (0 = closed, 0.08 = fully open)" if ROBOT_KIND == "panda" else " (finger rail travel)")
+                                   + {"panda": " (0 = closed, 0.08 = fully open)", "viperx": " (finger rail travel)",
+                                      "yam": " (0 = pads touching, 0.0939 = fully open: each finger's rail travel, 0 .. "
+                                             "0.04695 m)"}[ROBOT_KIND]
                                    + "; a gripper closed on something stops above 0"],
     "tcp_pose": [2 * NJ + 2, 14, f"measured tool-frame pose per arm (sites {TCP['left']}, {TCP['right']}: between the fingertips): "
                                  "x y z (m) + qw qx qy qz, world frame (spec world.frame; kinematics tcp_frames)"],
@@ -300,12 +310,18 @@ if ROBOT_KIND == "panda":
     GRIP_WORDS = ("Menagerie Panda hand, tendon-coupled fingers: command 0 = closed .. 255 = open (the hand squeezes at its "
                   "tendon force limit, about 70 N per finger, at any width when commanded 0)")
     ARM_WORDS = "7 joint position targets (rad) per arm (joint7 is not limited)"
-else:
+elif ROBOT_KIND == "viperx":
     GRIP_WORDS = "ViperX parallel gripper: finger rail position target, 0.002 m = closed .. 0.037 m = open"
     ARM_WORDS = "6 joint position targets (rad) per arm: waist, shoulder, elbow, forearm_roll, wrist_angle, wrist_rotate (not limited)"
+else:
+    GRIP_WORDS = (f"I2RT linear_4310 parallel gripper: finger rail position target, 0 m = closed (pads touching) .. 0.04695 m "
+                  f"= open; one drive moves one finger (force limit {float(m.actuator_forcerange[GRIP['left'], 1]):g} N), "
+                  "the other finger follows it")
+    ARM_WORDS = "6 joint position targets (rad) per arm: joint1, joint2, joint3, joint4, joint5, joint6"
 TEXTS = json.load(open(os.path.join(HERE, "task_text.json")))
 R_SPEC = {
-    "name": "dual Franka Panda (MuJoCo Menagerie) with Panda hands" if ROBOT_KIND == "panda" else "dual ViperX 300 s (MuJoCo Menagerie ALOHA)",
+    "name": {"panda": "dual Franka Panda (MuJoCo Menagerie) with Panda hands", "viperx": "dual ViperX 300 s (MuJoCo Menagerie ALOHA)",
+             "yam": "dual I2RT YAM (MuJoCo Menagerie i2rt_yam) with linear_4310 grippers"}[ROBOT_KIND],
     "arms": ARMS,
     "base": {a: {"link": BASE[a], "type": "fixed", "pose": [round(float(v), 6) for v in to_robot(link_pose(d, BASE[a]))],
                  "note": "x y z qw qx qy qz in the world frame (spec world.frame)"
