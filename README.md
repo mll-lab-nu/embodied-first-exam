@@ -105,8 +105,8 @@ git clone --recurse-submodules https://github.com/mll-lab-nu/embodied-first-exam
 cd embodied-first-exam
 # Harbor 0.23.0 with this benchmark's flags
 uv tool install --force -e . --with-executables-from harbor
-# then set OPENAI_API_KEY or ANTHROPIC_API_KEY in .env
 cp .env.example .env
+# then set OPENAI_API_KEY or ANTHROPIC_API_KEY in .env
 ```
 
 Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. Tasks are cloned on first use; API keys go in the shell or `./.env`.
@@ -178,7 +178,7 @@ A built image may not be redistributed; building it accepts the licences in the 
 | [ManiGuard](tasks/maniguard/README.md#others) | Data root `RCB_MANIGUARD_DATA` (3.4 GB, needs a BEHAVIOR key); NVIDIA driver 580.x | Builds Isaac Sim image: about 20 min, 50 GB |
 | [RoboARC](images/roboarc/README.md#host) | NVIDIA driver 580+, one GPU per container; knot_untying and rope_threading need a 24 GB GPU each | Pulls public images |
 | [RoboDojo](tasks/robodojo/README.md#before-you-run) | Nothing | Builds Isaac Sim image with 41 GB of assets (cuRobo licence): 30-90 min, 150 GB |
-| [roboEngineer](tasks/roboengineer/README.md#getting-the-images) | Build two evaluator images; Neural Fly tasks: `fetch_assets.sh --fit-fly` | Pulls public images |
+| [roboEngineer](tasks/roboengineer/README.md#getting-the-images) | Build two evaluator images; Neural Fly tasks: run `images/control-transfer/fetch_assets.sh --fit-fly` before the control-transfer build | Pulls public images |
 | [RoboLab](tasks/robolab/README.md#others) | Nothing | Builds Isaac Sim image: 20-60 min, 60 GB |
 | [RoboWits](tasks/robowits/README.md#overview) | BlenderKit models for 12 of 15 tasks in `RCB_ROBOWITS_BLENDERKIT` (gated dataset or own key) | Pulls public images |
 | [VLABench](tasks/vlabench/README.md#others) | Nothing | Builds image (CPU; assets state no licence): 5-20 min, 40 GB |

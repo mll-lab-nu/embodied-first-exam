@@ -18,12 +18,12 @@ Every task that uses a GPU needs the NVIDIA driver and the NVIDIA Container Tool
 | [BiGym 2.0](bigym2/README.md) | any NVIDIA GPU |
 | [DexHand](dexhand/README.md) | none |
 | [DexJoCo](dexjoco/README.md) | none |
-| [DexToolBench](dextoolbench/README.md) | any NVIDIA GPU |
+| [DexToolBench](dextoolbench/README.md) | an NVIDIA GPU with 8 GB+ |
 | [Embodied Olympics - Fun](embodied-olympics-fun/README.md) | any NVIDIA GPU, for some of its tasks |
 | [Embodied Olympics - Match](embodied-olympics-match/README.md) | any NVIDIA GPU, for some of its tasks |
 | [Embodied Safety Exam](embodied-safety-exam/README.md) | none |
 | [EmbodiedSWE](embodiedswe/README.md) | an RTX-class GPU (with RT cores; not A100 or H100) |
-| [HumanCLAW](humanclaw/README.md) | any NVIDIA GPU |
+| [HumanCLAW](humanclaw/README.md) | an NVIDIA GPU of compute capability 8.0-9.0 |
 | [HumanoidBench](humanoidbench/README.md) | any NVIDIA GPU, for some of its tasks |
 | [iSpatialGym](ispatialgym/README.md) | an RTX-class GPU (with RT cores; not A100 or H100) |
 | [KinDER](kinder/README.md) | any NVIDIA GPU, for some of its tasks |
@@ -35,7 +35,7 @@ Every task that uses a GPU needs the NVIDIA driver and the NVIDIA Container Tool
 | [MuJoCo Playground](mujoco-playground/README.md) | any NVIDIA GPU, for some of its tasks |
 | [MyoSuite](myosuite/README.md) | any NVIDIA GPU, for some of its tasks |
 | [Panda Dynamic Scenes](pandadyn/README.md) | any NVIDIA GPU |
-| [RoboARC](roboarc/README.md) | an RTX-class GPU (with RT cores; not A100 or H100) |
+| [RoboARC](roboarc/README.md) | an RTX-class GPU (with RT cores; not A100 or H100); knot_untying and rope_threading: 24 GB, not RTX 20xx; privileged IKEA tasks: none |
 | [RoboCasa](robocasa/README.md) | none |
 | [RoboCasa-GR1](robocasa-gr1/README.md) | none |
 | [RoboCasa365](robocasa365/README.md) | none |
