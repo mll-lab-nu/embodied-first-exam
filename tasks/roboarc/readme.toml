@@ -1573,6 +1573,16 @@ episode runs. A task failure (above) ends the episode at once and scores 0, even
 error caused by the agent's actions."""
 
 [tasks."roboarc-horseshoe-ring-01-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The puzzle lies near
+  the middle of the table, a little toward the left arm, with the horseshoe that carries the ring nearer the arms and
+  the other horseshoe farther out; the goal square lies in front of the right arm. In the reference the right arm takes
+  the far horseshoe by one side and turns it up on its eye end; the left arm takes its round end from above and lays it
+  over, face down, onto the near horseshoe. The right arm then tips the pair up onto their round ends so that the ring
+  drops to the table, lifts the pair clear of the ring, lays it down farther out, and finally sets the ring inside the
+  goal square.
+"""
 vars = { max_rows = "192,000" }   # roboarc-horseshoe-ring-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-horseshoe-ring-02-i01"]
