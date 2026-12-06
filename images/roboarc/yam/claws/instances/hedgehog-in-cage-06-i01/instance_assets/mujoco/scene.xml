@@ -1,0 +1,875 @@
+<mujoco model="robotangle">
+  <compiler angle="radian" autolimits="true" balanceinertia="false" inertiafromgeom="auto" boundmass="0" boundinertia="0" />
+  <option timestep="0.00062500000000000001" gravity="0 0 -9.8100000000000005" integrator="implicitfast" solver="Newton" iterations="100" ls_iterations="50" tolerance="1e-08" cone="elliptic" impratio="10" ccd_iterations="500" ccd_tolerance="1e-10" />
+  <size memory="256M" />
+  <default>
+    <default class="yam">
+      <position inheritrange="1" />
+      <joint frictionloss="0.1" axis="0 0 1" />
+      <default class="dm4340">
+        <joint armature="0.032" />
+        <position kp="80" kv="5" forcerange="-28 28" />
+      </default>
+      <default class="dm4310">
+        <joint armature="0.0018" />
+        <position kp="10" kv="1.5" forcerange="-10 10" />
+      </default>
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" density="0" group="2" material="black" />
+      </default>
+      <default class="collision">
+        <geom group="3" type="capsule" />
+        <default class="finger_body_collision">
+          <geom type="box" rgba="0.381493 0.492734 0.780446 1" />
+        </default>
+        <default class="finger_collision">
+          <geom type="box" condim="6" friction="1 5e-3 5e-4" solref=".01 1" rgba="0.381493 0.492734 0.780446 1" />
+        </default>
+      </default>
+      <default class="finger">
+        <joint type="slide" axis="0 0 -1" range="-0.005 0.0475" armature="0.1" frictionloss="0.1" />
+        <position ctrlrange="-0.005 0.0475" kp="2000" kv="150" forcerange="-100 100" inheritrange="0" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="black" rgba="0.25 0.25 0.25 1" />
+    <material name="white" rgba="0.9 0.9 0.9 1" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2.stl" name="model2" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__2.stl" name="model2__2" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__3.stl" name="model2__3" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__4.stl" name="model2__4" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__5.stl" name="model2__5" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__6.stl" name="model2__6" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__7.stl" name="model2__7" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__8.stl" name="model2__8" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__9.stl" name="model2__9" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__10.stl" name="model2__10" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/model2__11.stl" name="model2__11" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/gripper.stl" name="gripper" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/tip_left.stl" name="tip_left" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/tip_right.stl" name="tip_right" />
+    <mesh file="@robot-assets@/robots/i2rt_yam/assets/linear_4310/d405_wrist_linear_4310.stl" name="d405_wrist_linear_4310" />
+    <mesh name="hedgehog_cage_cage_0_cfb975a8664e57a5" file="meshes/hedgehog_cage_cage_0_cfb975a8664e57a5.obj" />
+    <mesh name="hedgehog_cage_cage_1_ea7dc79a0fd0af01" file="meshes/hedgehog_cage_cage_1_ea7dc79a0fd0af01.obj" />
+    <mesh name="hedgehog_cage_cage_2_91569fbd775c5c88" file="meshes/hedgehog_cage_cage_2_91569fbd775c5c88.obj" />
+    <mesh name="hedgehog_cage_cage_3_6d3119f052c268de" file="meshes/hedgehog_cage_cage_3_6d3119f052c268de.obj" />
+    <mesh name="hedgehog_cage_cage_4_2e7fd7107e3ab5dc" file="meshes/hedgehog_cage_cage_4_2e7fd7107e3ab5dc.obj" />
+    <mesh name="hedgehog_cage_cage_5_986d953147489b82" file="meshes/hedgehog_cage_cage_5_986d953147489b82.obj" />
+    <mesh name="hedgehog_cage_cage_6_1c70410fd05e2fb1" file="meshes/hedgehog_cage_cage_6_1c70410fd05e2fb1.obj" />
+    <mesh name="hedgehog_cage_cage_7_1822b2720b1ee9b5" file="meshes/hedgehog_cage_cage_7_1822b2720b1ee9b5.obj" />
+    <mesh name="hedgehog_cage_cage_8_bf26588c1ab1cda4" file="meshes/hedgehog_cage_cage_8_bf26588c1ab1cda4.obj" />
+    <mesh name="hedgehog_cage_cage_9_483361d90238c397" file="meshes/hedgehog_cage_cage_9_483361d90238c397.obj" />
+    <mesh name="hedgehog_cage_cage_10_71687a5a6bb44726" file="meshes/hedgehog_cage_cage_10_71687a5a6bb44726.obj" />
+    <mesh name="hedgehog_cage_cage_11_0293395d9ed89e3c" file="meshes/hedgehog_cage_cage_11_0293395d9ed89e3c.obj" />
+    <mesh name="hedgehog_cage_cage_12_08a07f2dcba54cea" file="meshes/hedgehog_cage_cage_12_08a07f2dcba54cea.obj" />
+    <mesh name="hedgehog_cage_cage_13_2e4f5d3187442127" file="meshes/hedgehog_cage_cage_13_2e4f5d3187442127.obj" />
+    <mesh name="hedgehog_cage_cage_14_66f129092f7f637e" file="meshes/hedgehog_cage_cage_14_66f129092f7f637e.obj" />
+    <mesh name="hedgehog_cage_cage_15_f3f8667fffd3fa2e" file="meshes/hedgehog_cage_cage_15_f3f8667fffd3fa2e.obj" />
+    <mesh name="hedgehog_cage_cage_16_b029f338dc3a55b0" file="meshes/hedgehog_cage_cage_16_b029f338dc3a55b0.obj" />
+    <mesh name="hedgehog_cage_cage_17_1ac16158616c0585" file="meshes/hedgehog_cage_cage_17_1ac16158616c0585.obj" />
+    <mesh name="hedgehog_cage_cage_18_68badc21c471e0b2" file="meshes/hedgehog_cage_cage_18_68badc21c471e0b2.obj" />
+    <mesh name="hedgehog_cage_cage_19_00214d8ab7696fda" file="meshes/hedgehog_cage_cage_19_00214d8ab7696fda.obj" />
+    <mesh name="hedgehog_cage_cage_20_e94cb7118900e2f3" file="meshes/hedgehog_cage_cage_20_e94cb7118900e2f3.obj" />
+    <mesh name="hedgehog_cage_cage_21_d2a25734ec2f01c1" file="meshes/hedgehog_cage_cage_21_d2a25734ec2f01c1.obj" />
+    <mesh name="hedgehog_cage_cage_22_1f43c10bd68c91e3" file="meshes/hedgehog_cage_cage_22_1f43c10bd68c91e3.obj" />
+    <mesh name="hedgehog_cage_cage_23_8c734d20273408a9" file="meshes/hedgehog_cage_cage_23_8c734d20273408a9.obj" />
+    <mesh name="hedgehog_cage_cage_24_87d0af6f2cea3577" file="meshes/hedgehog_cage_cage_24_87d0af6f2cea3577.obj" />
+    <mesh name="hedgehog_cage_cage_25_1ee5652f4b24b743" file="meshes/hedgehog_cage_cage_25_1ee5652f4b24b743.obj" />
+    <mesh name="hedgehog_cage_cage_26_938616e61fd2110e" file="meshes/hedgehog_cage_cage_26_938616e61fd2110e.obj" />
+    <mesh name="hedgehog_cage_cage_27_ea6d7e3417e40d26" file="meshes/hedgehog_cage_cage_27_ea6d7e3417e40d26.obj" />
+    <mesh name="hedgehog_cage_cage_28_0f0748ca48fe6bf7" file="meshes/hedgehog_cage_cage_28_0f0748ca48fe6bf7.obj" />
+    <mesh name="hedgehog_cage_cage_29_d398bcaed3207ec4" file="meshes/hedgehog_cage_cage_29_d398bcaed3207ec4.obj" />
+    <mesh name="hedgehog_cage_cage_30_50e3be26e80f86cf" file="meshes/hedgehog_cage_cage_30_50e3be26e80f86cf.obj" />
+    <mesh name="hedgehog_cage_cage_31_443e661029c98b7c" file="meshes/hedgehog_cage_cage_31_443e661029c98b7c.obj" />
+    <mesh name="hedgehog_cage_cage_32_1dc72dfdf94bb915" file="meshes/hedgehog_cage_cage_32_1dc72dfdf94bb915.obj" />
+    <mesh name="hedgehog_cage_cage_33_ca66610313ecdee4" file="meshes/hedgehog_cage_cage_33_ca66610313ecdee4.obj" />
+    <mesh name="hedgehog_cage_cage_34_c1ce11b5900f981e" file="meshes/hedgehog_cage_cage_34_c1ce11b5900f981e.obj" />
+    <mesh name="hedgehog_cage_cage_35_4c860b1a35e1e26d" file="meshes/hedgehog_cage_cage_35_4c860b1a35e1e26d.obj" />
+    <mesh name="hedgehog_cage_cage_36_0dd716d1c4c4bff1" file="meshes/hedgehog_cage_cage_36_0dd716d1c4c4bff1.obj" />
+    <mesh name="hedgehog_cage_cage_37_50d01268a76c7818" file="meshes/hedgehog_cage_cage_37_50d01268a76c7818.obj" />
+    <mesh name="hedgehog_cage_cage_38_664f0c9f96eb05f5" file="meshes/hedgehog_cage_cage_38_664f0c9f96eb05f5.obj" />
+    <mesh name="hedgehog_cage_cage_39_335644d62733bb59" file="meshes/hedgehog_cage_cage_39_335644d62733bb59.obj" />
+    <mesh name="hedgehog_cage_cage_40_fa67faa36ea5d762" file="meshes/hedgehog_cage_cage_40_fa67faa36ea5d762.obj" />
+    <mesh name="hedgehog_cage_cage_41_50703b12ca53b920" file="meshes/hedgehog_cage_cage_41_50703b12ca53b920.obj" />
+    <mesh name="hedgehog_cage_cage_42_cba5362ff833ac7a" file="meshes/hedgehog_cage_cage_42_cba5362ff833ac7a.obj" />
+    <mesh name="hedgehog_cage_cage_43_903b2ff6b7cc7e21" file="meshes/hedgehog_cage_cage_43_903b2ff6b7cc7e21.obj" />
+    <mesh name="hedgehog_cage_cage_44_45afcd6c80ba3a79" file="meshes/hedgehog_cage_cage_44_45afcd6c80ba3a79.obj" />
+    <mesh name="hedgehog_cage_cage_45_cc38ad46555abcf8" file="meshes/hedgehog_cage_cage_45_cc38ad46555abcf8.obj" />
+    <mesh name="hedgehog_cage_cage_46_fd1a12f662e2882b" file="meshes/hedgehog_cage_cage_46_fd1a12f662e2882b.obj" />
+    <mesh name="hedgehog_cage_cage_47_0026ed271cf6532c" file="meshes/hedgehog_cage_cage_47_0026ed271cf6532c.obj" />
+    <mesh name="hedgehog_cage_cage_48_1846753139d862ba" file="meshes/hedgehog_cage_cage_48_1846753139d862ba.obj" />
+    <mesh name="hedgehog_cage_cage_49_1e9327fd8ebf6a0f" file="meshes/hedgehog_cage_cage_49_1e9327fd8ebf6a0f.obj" />
+    <mesh name="hedgehog_cage_cage_50_6b892918d02db733" file="meshes/hedgehog_cage_cage_50_6b892918d02db733.obj" />
+    <mesh name="hedgehog_cage_cage_51_9cf0ab1ec5e8f025" file="meshes/hedgehog_cage_cage_51_9cf0ab1ec5e8f025.obj" />
+    <mesh name="hedgehog_cage_cage_52_c9287c556a92b563" file="meshes/hedgehog_cage_cage_52_c9287c556a92b563.obj" />
+    <mesh name="hedgehog_cage_cage_53_58f24ae254066241" file="meshes/hedgehog_cage_cage_53_58f24ae254066241.obj" />
+    <mesh name="hedgehog_cage_cage_54_988dc123e22028d6" file="meshes/hedgehog_cage_cage_54_988dc123e22028d6.obj" />
+    <mesh name="hedgehog_cage_cage_55_c6b2a1e9afb49087" file="meshes/hedgehog_cage_cage_55_c6b2a1e9afb49087.obj" />
+    <mesh name="hedgehog_cage_cage_56_4d43d86470c09e70" file="meshes/hedgehog_cage_cage_56_4d43d86470c09e70.obj" />
+    <mesh name="hedgehog_cage_cage_57_096ec7eb55f3480b" file="meshes/hedgehog_cage_cage_57_096ec7eb55f3480b.obj" />
+    <mesh name="hedgehog_cage_cage_58_1900c839168007c0" file="meshes/hedgehog_cage_cage_58_1900c839168007c0.obj" />
+    <mesh name="hedgehog_cage_cage_59_f972e1ec014924bb" file="meshes/hedgehog_cage_cage_59_f972e1ec014924bb.obj" />
+    <mesh name="hedgehog_cage_cage_60_9e409c96fad99f58" file="meshes/hedgehog_cage_cage_60_9e409c96fad99f58.obj" />
+    <mesh name="hedgehog_cage_cage_61_e8d0825cbd9a810a" file="meshes/hedgehog_cage_cage_61_e8d0825cbd9a810a.obj" />
+    <mesh name="hedgehog_cage_cage_62_9a795cef9193103b" file="meshes/hedgehog_cage_cage_62_9a795cef9193103b.obj" />
+    <mesh name="hedgehog_cage_cage_63_03827b8cc568c71b" file="meshes/hedgehog_cage_cage_63_03827b8cc568c71b.obj" />
+    <mesh name="hedgehog_cage_cage_64_a6fc5ada41ee0e2a" file="meshes/hedgehog_cage_cage_64_a6fc5ada41ee0e2a.obj" />
+    <mesh name="hedgehog_cage_cage_65_8be5fbfdc154667e" file="meshes/hedgehog_cage_cage_65_8be5fbfdc154667e.obj" />
+    <mesh name="hedgehog_cage_cage_66_08cf763d0e14ce6a" file="meshes/hedgehog_cage_cage_66_08cf763d0e14ce6a.obj" />
+    <mesh name="hedgehog_cage_cage_67_f5345ad4fe8d4286" file="meshes/hedgehog_cage_cage_67_f5345ad4fe8d4286.obj" />
+    <mesh name="hedgehog_cage_cage_68_bcd0068c9796dffc" file="meshes/hedgehog_cage_cage_68_bcd0068c9796dffc.obj" />
+    <mesh name="hedgehog_cage_cage_69_b507d4817d481cfb" file="meshes/hedgehog_cage_cage_69_b507d4817d481cfb.obj" />
+    <mesh name="hedgehog_cage_cage_70_110e90005ea9384c" file="meshes/hedgehog_cage_cage_70_110e90005ea9384c.obj" />
+    <mesh name="hedgehog_cage_cage_71_91eedcfa497641c1" file="meshes/hedgehog_cage_cage_71_91eedcfa497641c1.obj" />
+    <mesh name="hedgehog_cage_cage_72_e2232c3ee73ccf68" file="meshes/hedgehog_cage_cage_72_e2232c3ee73ccf68.obj" />
+    <mesh name="hedgehog_cage_cage_73_cb2524536cf2c995" file="meshes/hedgehog_cage_cage_73_cb2524536cf2c995.obj" />
+    <mesh name="hedgehog_cage_cage_74_fe14d2f6b41babc6" file="meshes/hedgehog_cage_cage_74_fe14d2f6b41babc6.obj" />
+    <mesh name="hedgehog_cage_cage_75_26cb6391c8bece15" file="meshes/hedgehog_cage_cage_75_26cb6391c8bece15.obj" />
+    <mesh name="hedgehog_cage_cage_76_9527f3fc63a9864c" file="meshes/hedgehog_cage_cage_76_9527f3fc63a9864c.obj" />
+    <mesh name="hedgehog_cage_cage_77_18c4802b69aaf700" file="meshes/hedgehog_cage_cage_77_18c4802b69aaf700.obj" />
+    <mesh name="hedgehog_cage_cage_78_f480df656224d116" file="meshes/hedgehog_cage_cage_78_f480df656224d116.obj" />
+    <mesh name="hedgehog_cage_cage_79_1233dc062b218b11" file="meshes/hedgehog_cage_cage_79_1233dc062b218b11.obj" />
+    <mesh name="hedgehog_cage_cage_80_f04f97d447fafe5f" file="meshes/hedgehog_cage_cage_80_f04f97d447fafe5f.obj" />
+    <mesh name="hedgehog_cage_cage_81_6486cd724eb9937a" file="meshes/hedgehog_cage_cage_81_6486cd724eb9937a.obj" />
+    <mesh name="hedgehog_cage_cage_82_e0b877be6eaec4b4" file="meshes/hedgehog_cage_cage_82_e0b877be6eaec4b4.obj" />
+    <mesh name="hedgehog_cage_cage_83_2e2780c0dbd19f06" file="meshes/hedgehog_cage_cage_83_2e2780c0dbd19f06.obj" />
+    <mesh name="hedgehog_cage_cage_84_05538652df6de901" file="meshes/hedgehog_cage_cage_84_05538652df6de901.obj" />
+    <mesh name="hedgehog_cage_cage_85_39035ba40fb57b15" file="meshes/hedgehog_cage_cage_85_39035ba40fb57b15.obj" />
+    <mesh name="hedgehog_cage_cage_86_deacd5e6f01757ad" file="meshes/hedgehog_cage_cage_86_deacd5e6f01757ad.obj" />
+    <mesh name="hedgehog_cage_cage_87_dba14a22aa1bd59a" file="meshes/hedgehog_cage_cage_87_dba14a22aa1bd59a.obj" />
+    <mesh name="hedgehog_cage_cage_88_e508202061df91fb" file="meshes/hedgehog_cage_cage_88_e508202061df91fb.obj" />
+    <mesh name="hedgehog_cage_cage_89_f684732adc37114b" file="meshes/hedgehog_cage_cage_89_f684732adc37114b.obj" />
+    <mesh name="hedgehog_cage_cage_90_576ac997dc72cf99" file="meshes/hedgehog_cage_cage_90_576ac997dc72cf99.obj" />
+    <mesh name="hedgehog_cage_cage_91_c6b97b7aa8b4f5cb" file="meshes/hedgehog_cage_cage_91_c6b97b7aa8b4f5cb.obj" />
+    <mesh name="hedgehog_cage_cage_92_0d90ed11f10af60a" file="meshes/hedgehog_cage_cage_92_0d90ed11f10af60a.obj" />
+    <mesh name="hedgehog_cage_cage_93_9aff326b5459e9cc" file="meshes/hedgehog_cage_cage_93_9aff326b5459e9cc.obj" />
+    <mesh name="hedgehog_cage_cage_94_a567f4553b9ee6ad" file="meshes/hedgehog_cage_cage_94_a567f4553b9ee6ad.obj" />
+    <mesh name="hedgehog_cage_cage_95_f7d214e8dfa727db" file="meshes/hedgehog_cage_cage_95_f7d214e8dfa727db.obj" />
+    <mesh name="hedgehog_cage_cage_96_77c15797d868fd0d" file="meshes/hedgehog_cage_cage_96_77c15797d868fd0d.obj" />
+    <mesh name="hedgehog_cage_cage_97_0ea5647c7083849e" file="meshes/hedgehog_cage_cage_97_0ea5647c7083849e.obj" />
+    <mesh name="hedgehog_cage_cage_98_fad58563312565d4" file="meshes/hedgehog_cage_cage_98_fad58563312565d4.obj" />
+    <mesh name="hedgehog_cage_cage_99_4935ee7422de919f" file="meshes/hedgehog_cage_cage_99_4935ee7422de919f.obj" />
+    <mesh name="hedgehog_cage_cage_100_4e8934015894cffe" file="meshes/hedgehog_cage_cage_100_4e8934015894cffe.obj" />
+    <mesh name="hedgehog_cage_cage_101_1dc23409dafcb671" file="meshes/hedgehog_cage_cage_101_1dc23409dafcb671.obj" />
+    <mesh name="hedgehog_cage_cage_102_52547640bc585277" file="meshes/hedgehog_cage_cage_102_52547640bc585277.obj" />
+    <mesh name="hedgehog_cage_cage_103_a2a42aaaa08855a3" file="meshes/hedgehog_cage_cage_103_a2a42aaaa08855a3.obj" />
+    <mesh name="hedgehog_cage_cage_104_dbd5f87a3ed41989" file="meshes/hedgehog_cage_cage_104_dbd5f87a3ed41989.obj" />
+    <mesh name="hedgehog_cage_cage_105_984c7b9239fb7f99" file="meshes/hedgehog_cage_cage_105_984c7b9239fb7f99.obj" />
+    <mesh name="hedgehog_cage_cage_106_813da09f97ea6a8a" file="meshes/hedgehog_cage_cage_106_813da09f97ea6a8a.obj" />
+    <mesh name="hedgehog_cage_cage_107_e75bea4ee46382fc" file="meshes/hedgehog_cage_cage_107_e75bea4ee46382fc.obj" />
+    <mesh name="hedgehog_cage_cage_108_1c84e3c697493178" file="meshes/hedgehog_cage_cage_108_1c84e3c697493178.obj" />
+    <mesh name="hedgehog_cage_cage_109_6130315cdc7ea2d1" file="meshes/hedgehog_cage_cage_109_6130315cdc7ea2d1.obj" />
+    <mesh name="hedgehog_cage_cage_110_529f4146f84a2a3c" file="meshes/hedgehog_cage_cage_110_529f4146f84a2a3c.obj" />
+    <mesh name="hedgehog_cage_cage_111_818d843ff2b1e6d9" file="meshes/hedgehog_cage_cage_111_818d843ff2b1e6d9.obj" />
+    <mesh name="hedgehog_cage_cage_112_c808053506530e0b" file="meshes/hedgehog_cage_cage_112_c808053506530e0b.obj" />
+    <mesh name="hedgehog_cage_cage_113_489d92df2fa4299e" file="meshes/hedgehog_cage_cage_113_489d92df2fa4299e.obj" />
+    <mesh name="hedgehog_cage_cage_114_88bd9619ee514b86" file="meshes/hedgehog_cage_cage_114_88bd9619ee514b86.obj" />
+    <mesh name="hedgehog_cage_cage_115_01d74d9b4c4898f4" file="meshes/hedgehog_cage_cage_115_01d74d9b4c4898f4.obj" />
+    <mesh name="hedgehog_cage_cage_116_3aa9d9b75378cac9" file="meshes/hedgehog_cage_cage_116_3aa9d9b75378cac9.obj" />
+    <mesh name="hedgehog_cage_cage_117_1d1f69df8d41d466" file="meshes/hedgehog_cage_cage_117_1d1f69df8d41d466.obj" />
+    <mesh name="hedgehog_cage_cage_118_8e80d0dda68e2429" file="meshes/hedgehog_cage_cage_118_8e80d0dda68e2429.obj" />
+    <mesh name="hedgehog_cage_cage_119_fb80a24680588213" file="meshes/hedgehog_cage_cage_119_fb80a24680588213.obj" />
+    <mesh name="hedgehog_cage_cage_120_03836616d332646b" file="meshes/hedgehog_cage_cage_120_03836616d332646b.obj" />
+    <mesh name="hedgehog_cage_cage_121_126143d3e8e1bc5a" file="meshes/hedgehog_cage_cage_121_126143d3e8e1bc5a.obj" />
+    <mesh name="hedgehog_cage_cage_122_4dd5d3d2d7cd2356" file="meshes/hedgehog_cage_cage_122_4dd5d3d2d7cd2356.obj" />
+    <mesh name="hedgehog_cage_cage_123_5642d85f87c57968" file="meshes/hedgehog_cage_cage_123_5642d85f87c57968.obj" />
+    <mesh name="hedgehog_cage_cage_124_6325bb43c76ca123" file="meshes/hedgehog_cage_cage_124_6325bb43c76ca123.obj" />
+    <mesh name="hedgehog_cage_cage_125_db47bf3ca86cea5d" file="meshes/hedgehog_cage_cage_125_db47bf3ca86cea5d.obj" />
+    <mesh name="hedgehog_cage_cage_126_adf06ec923227b93" file="meshes/hedgehog_cage_cage_126_adf06ec923227b93.obj" />
+    <mesh name="hedgehog_cage_cage_127_f012646f6e49da07" file="meshes/hedgehog_cage_cage_127_f012646f6e49da07.obj" />
+    <mesh name="hedgehog_cage_cage_128_c9dcea17e55dcae8" file="meshes/hedgehog_cage_cage_128_c9dcea17e55dcae8.obj" />
+    <mesh name="hedgehog_cage_cage_129_53c8650f9bb98e36" file="meshes/hedgehog_cage_cage_129_53c8650f9bb98e36.obj" />
+    <mesh name="hedgehog_cage_cage_130_0c0277b712fcc131" file="meshes/hedgehog_cage_cage_130_0c0277b712fcc131.obj" />
+    <mesh name="hedgehog_cage_cage_131_fbddd70ad2f036c7" file="meshes/hedgehog_cage_cage_131_fbddd70ad2f036c7.obj" />
+    <mesh name="hedgehog_cage_cage_132_549f36beb4a5fb45" file="meshes/hedgehog_cage_cage_132_549f36beb4a5fb45.obj" />
+    <mesh name="hedgehog_cage_cage_133_c9d1f73c8cdb991a" file="meshes/hedgehog_cage_cage_133_c9d1f73c8cdb991a.obj" />
+    <mesh name="hedgehog_cage_cage_134_e47dd93c20b30877" file="meshes/hedgehog_cage_cage_134_e47dd93c20b30877.obj" />
+    <mesh name="hedgehog_cage_cage_135_ed2526e6a776185e" file="meshes/hedgehog_cage_cage_135_ed2526e6a776185e.obj" />
+    <mesh name="hedgehog_cage_cage_136_33e52dd77fe9321d" file="meshes/hedgehog_cage_cage_136_33e52dd77fe9321d.obj" />
+    <mesh name="hedgehog_cage_cage_137_ea6fccbfae61c2e8" file="meshes/hedgehog_cage_cage_137_ea6fccbfae61c2e8.obj" />
+    <mesh name="hedgehog_cage_cage_138_ac8486db615f13ea" file="meshes/hedgehog_cage_cage_138_ac8486db615f13ea.obj" />
+    <mesh name="hedgehog_cage_cage_139_356cb1513179f470" file="meshes/hedgehog_cage_cage_139_356cb1513179f470.obj" />
+    <mesh name="hedgehog_cage_cage_140_e5b2571557ab4e33" file="meshes/hedgehog_cage_cage_140_e5b2571557ab4e33.obj" />
+    <mesh name="hedgehog_cage_cage_141_0b962eb16f9bafdd" file="meshes/hedgehog_cage_cage_141_0b962eb16f9bafdd.obj" />
+    <mesh name="hedgehog_cage_cage_142_05ff324995bb66dc" file="meshes/hedgehog_cage_cage_142_05ff324995bb66dc.obj" />
+    <mesh name="hedgehog_cage_cage_143_66005708fe133dd7" file="meshes/hedgehog_cage_cage_143_66005708fe133dd7.obj" />
+    <mesh name="hedgehog_cage_cage_144_0fe9f04592ca4e62" file="meshes/hedgehog_cage_cage_144_0fe9f04592ca4e62.obj" />
+    <mesh name="hedgehog_cage_cage_145_62899ccc13e1d1e7" file="meshes/hedgehog_cage_cage_145_62899ccc13e1d1e7.obj" />
+    <mesh name="hedgehog_cage_cage_146_7a0554ed18242097" file="meshes/hedgehog_cage_cage_146_7a0554ed18242097.obj" />
+    <mesh name="hedgehog_cage_cage_147_70a53076f06ffeab" file="meshes/hedgehog_cage_cage_147_70a53076f06ffeab.obj" />
+    <mesh name="hedgehog_cage_cage_148_1c18556014e2c0f8" file="meshes/hedgehog_cage_cage_148_1c18556014e2c0f8.obj" />
+    <mesh name="hedgehog_cage_cage_149_591518e7a83766aa" file="meshes/hedgehog_cage_cage_149_591518e7a83766aa.obj" />
+    <mesh name="hedgehog_cage_cage_150_04e5b0bd220efed6" file="meshes/hedgehog_cage_cage_150_04e5b0bd220efed6.obj" />
+    <mesh name="hedgehog_cage_cage_151_b70048263b62797b" file="meshes/hedgehog_cage_cage_151_b70048263b62797b.obj" />
+    <mesh name="hedgehog_cage_cage_152_6c8c35688ee267ea" file="meshes/hedgehog_cage_cage_152_6c8c35688ee267ea.obj" />
+    <mesh name="hedgehog_cage_cage_153_d0139c2b2ce2ad0f" file="meshes/hedgehog_cage_cage_153_d0139c2b2ce2ad0f.obj" />
+    <mesh name="hedgehog_cage_cage_154_d29117c05bd570d6" file="meshes/hedgehog_cage_cage_154_d29117c05bd570d6.obj" />
+    <mesh name="hedgehog_cage_cage_155_53b4c53c5593a543" file="meshes/hedgehog_cage_cage_155_53b4c53c5593a543.obj" />
+    <mesh name="hedgehog_cage_cage_156_18041cd0be275efd" file="meshes/hedgehog_cage_cage_156_18041cd0be275efd.obj" />
+    <mesh name="hedgehog_cage_cage_157_a9784a734ab1786f" file="meshes/hedgehog_cage_cage_157_a9784a734ab1786f.obj" />
+    <mesh name="hedgehog_cage_cage_158_2796f9632ffafb76" file="meshes/hedgehog_cage_cage_158_2796f9632ffafb76.obj" />
+    <mesh name="hedgehog_cage_cage_159_e3e8f735054273a4" file="meshes/hedgehog_cage_cage_159_e3e8f735054273a4.obj" />
+    <mesh name="hedgehog_cage_cage_160_14f44c31236a421b" file="meshes/hedgehog_cage_cage_160_14f44c31236a421b.obj" />
+    <mesh name="hedgehog_cage_cage_161_0fcb29453df26543" file="meshes/hedgehog_cage_cage_161_0fcb29453df26543.obj" />
+    <mesh name="hedgehog_cage_cage_162_a8eeba516b4adedf" file="meshes/hedgehog_cage_cage_162_a8eeba516b4adedf.obj" />
+    <mesh name="hedgehog_cage_cage_163_7f971be3cf220467" file="meshes/hedgehog_cage_cage_163_7f971be3cf220467.obj" />
+    <mesh name="hedgehog_cage_cage_164_c666874f1df6d288" file="meshes/hedgehog_cage_cage_164_c666874f1df6d288.obj" />
+    <mesh name="hedgehog_cage_cage_165_1b72841c2f401340" file="meshes/hedgehog_cage_cage_165_1b72841c2f401340.obj" />
+    <mesh name="hedgehog_cage_cage_166_ac3510cdb1f525d0" file="meshes/hedgehog_cage_cage_166_ac3510cdb1f525d0.obj" />
+    <mesh name="hedgehog_cage_cage_167_5d8150d6548d3004" file="meshes/hedgehog_cage_cage_167_5d8150d6548d3004.obj" />
+    <mesh name="hedgehog_cage_cage_168_2b94f76aef90689e" file="meshes/hedgehog_cage_cage_168_2b94f76aef90689e.obj" />
+    <mesh name="hedgehog_cage_cage_169_a514374505536bac" file="meshes/hedgehog_cage_cage_169_a514374505536bac.obj" />
+    <mesh name="hedgehog_cage_cage_170_b446130ea2598de1" file="meshes/hedgehog_cage_cage_170_b446130ea2598de1.obj" />
+    <mesh name="hedgehog_cage_cage_171_16e7a18fc5af3753" file="meshes/hedgehog_cage_cage_171_16e7a18fc5af3753.obj" />
+    <mesh name="hedgehog_cage_cage_172_6777313b598b4da8" file="meshes/hedgehog_cage_cage_172_6777313b598b4da8.obj" />
+    <mesh name="hedgehog_cage_cage_173_8ef356ab2d3e7820" file="meshes/hedgehog_cage_cage_173_8ef356ab2d3e7820.obj" />
+    <mesh name="hedgehog_cage_cage_174_faa63c952b7cb0e9" file="meshes/hedgehog_cage_cage_174_faa63c952b7cb0e9.obj" />
+    <mesh name="hedgehog_cage_cage_175_666fa22d1b375bfb" file="meshes/hedgehog_cage_cage_175_666fa22d1b375bfb.obj" />
+    <mesh name="hedgehog_cage_cage_176_9b9c7cfeb903b541" file="meshes/hedgehog_cage_cage_176_9b9c7cfeb903b541.obj" />
+    <mesh name="hedgehog_cage_cage_177_7b339f3974b7b706" file="meshes/hedgehog_cage_cage_177_7b339f3974b7b706.obj" />
+    <mesh name="hedgehog_cage_cage_178_123d1820e0754315" file="meshes/hedgehog_cage_cage_178_123d1820e0754315.obj" />
+    <mesh name="hedgehog_cage_cage_179_1f1a4c72847dbf40" file="meshes/hedgehog_cage_cage_179_1f1a4c72847dbf40.obj" />
+    <mesh name="hedgehog_cage_cage_180_1d8f4bd9554ef208" file="meshes/hedgehog_cage_cage_180_1d8f4bd9554ef208.obj" />
+    <mesh name="hedgehog_cage_cage_181_f156b6f797dde9e4" file="meshes/hedgehog_cage_cage_181_f156b6f797dde9e4.obj" />
+    <mesh name="hedgehog_cage_cage_182_268d18e086d4781e" file="meshes/hedgehog_cage_cage_182_268d18e086d4781e.obj" />
+    <mesh name="hedgehog_cage_cage_183_d1db82c5a7420fbb" file="meshes/hedgehog_cage_cage_183_d1db82c5a7420fbb.obj" />
+    <mesh name="hedgehog_cage_cage_184_deec03d288f55482" file="meshes/hedgehog_cage_cage_184_deec03d288f55482.obj" />
+    <mesh name="hedgehog_cage_cage_185_a394725e706f67ff" file="meshes/hedgehog_cage_cage_185_a394725e706f67ff.obj" />
+    <mesh name="hedgehog_cage_cage_186_87f0661a60f5f011" file="meshes/hedgehog_cage_cage_186_87f0661a60f5f011.obj" />
+    <mesh name="hedgehog_cage_cage_187_c673f438d18d6d9f" file="meshes/hedgehog_cage_cage_187_c673f438d18d6d9f.obj" />
+    <mesh name="hedgehog_cage_cage_188_76fc6b11860a6af8" file="meshes/hedgehog_cage_cage_188_76fc6b11860a6af8.obj" />
+    <mesh name="hedgehog_cage_cage_189_d0c247a0585ec96a" file="meshes/hedgehog_cage_cage_189_d0c247a0585ec96a.obj" />
+    <mesh name="hedgehog_cage_cage_190_3de32279a46a717a" file="meshes/hedgehog_cage_cage_190_3de32279a46a717a.obj" />
+    <mesh name="hedgehog_cage_cage_191_79fee4d785904d86" file="meshes/hedgehog_cage_cage_191_79fee4d785904d86.obj" />
+    <mesh name="hedgehog_cage_cage_192_e53ae6143841ce67" file="meshes/hedgehog_cage_cage_192_e53ae6143841ce67.obj" />
+    <mesh name="hedgehog_cage_cage_193_a6a48b77b96b27c9" file="meshes/hedgehog_cage_cage_193_a6a48b77b96b27c9.obj" />
+    <mesh name="hedgehog_cage_cage_194_f0e5eafcb98768ff" file="meshes/hedgehog_cage_cage_194_f0e5eafcb98768ff.obj" />
+    <mesh name="hedgehog_cage_cage_195_cf79d62be465c971" file="meshes/hedgehog_cage_cage_195_cf79d62be465c971.obj" />
+    <mesh name="hedgehog_cage_cage_196_2f1e1eb515b58dfe" file="meshes/hedgehog_cage_cage_196_2f1e1eb515b58dfe.obj" />
+    <mesh name="hedgehog_cage_cage_197_6f267bfa737cb347" file="meshes/hedgehog_cage_cage_197_6f267bfa737cb347.obj" />
+    <mesh name="hedgehog_cage_cage_198_e39aa7ab3db5b4f4" file="meshes/hedgehog_cage_cage_198_e39aa7ab3db5b4f4.obj" />
+    <mesh name="hedgehog_cage_cage_199_58e4a1eb6144472c" file="meshes/hedgehog_cage_cage_199_58e4a1eb6144472c.obj" />
+    <mesh name="hedgehog_cage_cage_200_9ca30303f75778a4" file="meshes/hedgehog_cage_cage_200_9ca30303f75778a4.obj" />
+    <mesh name="hedgehog_cage_cage_201_1b2318139e8ff97a" file="meshes/hedgehog_cage_cage_201_1b2318139e8ff97a.obj" />
+    <mesh name="hedgehog_cage_cage_202_308c85dcb0f339d5" file="meshes/hedgehog_cage_cage_202_308c85dcb0f339d5.obj" />
+    <mesh name="hedgehog_cage_cage_203_e65d734b3ef8c431" file="meshes/hedgehog_cage_cage_203_e65d734b3ef8c431.obj" />
+    <mesh name="hedgehog_cage_cage_204_11c991bbb686f5b7" file="meshes/hedgehog_cage_cage_204_11c991bbb686f5b7.obj" />
+    <mesh name="hedgehog_cage_cage_205_c4eade21ad413abb" file="meshes/hedgehog_cage_cage_205_c4eade21ad413abb.obj" />
+    <mesh name="hedgehog_cage_cage_206_c6d3f83db6d008d8" file="meshes/hedgehog_cage_cage_206_c6d3f83db6d008d8.obj" />
+    <mesh name="hedgehog_cage_cage_207_e9c74b8e59bd45ae" file="meshes/hedgehog_cage_cage_207_e9c74b8e59bd45ae.obj" />
+    <mesh name="hedgehog_cage_cage_208_ef6239fea99d4e1e" file="meshes/hedgehog_cage_cage_208_ef6239fea99d4e1e.obj" />
+    <mesh name="hedgehog_cage_cage_209_5a1892d182793086" file="meshes/hedgehog_cage_cage_209_5a1892d182793086.obj" />
+    <mesh name="hedgehog_cage_cage_210_f9492c8c2e0d63c1" file="meshes/hedgehog_cage_cage_210_f9492c8c2e0d63c1.obj" />
+    <mesh name="hedgehog_cage_cage_211_66ba1efd590ac84e" file="meshes/hedgehog_cage_cage_211_66ba1efd590ac84e.obj" />
+    <mesh name="hedgehog_cage_cage_212_f24f7dec192c29df" file="meshes/hedgehog_cage_cage_212_f24f7dec192c29df.obj" />
+    <mesh name="hedgehog_cage_cage_213_dd461ced3637cdab" file="meshes/hedgehog_cage_cage_213_dd461ced3637cdab.obj" />
+    <mesh name="hedgehog_cage_cage_214_e281aab410cc7bd7" file="meshes/hedgehog_cage_cage_214_e281aab410cc7bd7.obj" />
+    <mesh name="hedgehog_cage_cage_215_bd0d3eefb14449b4" file="meshes/hedgehog_cage_cage_215_bd0d3eefb14449b4.obj" />
+    <mesh name="hedgehog_cage_cage_216_0afb17f2e1dd208b" file="meshes/hedgehog_cage_cage_216_0afb17f2e1dd208b.obj" />
+    <mesh name="hedgehog_cage_cage_217_bd954b44785fda3c" file="meshes/hedgehog_cage_cage_217_bd954b44785fda3c.obj" />
+    <mesh name="hedgehog_cage_cage_218_4beec101dcc82609" file="meshes/hedgehog_cage_cage_218_4beec101dcc82609.obj" />
+    <mesh name="hedgehog_cage_cage_219_8a671dc533af89a0" file="meshes/hedgehog_cage_cage_219_8a671dc533af89a0.obj" />
+    <mesh name="hedgehog_cage_cage_220_4acfabab67b50179" file="meshes/hedgehog_cage_cage_220_4acfabab67b50179.obj" />
+    <mesh name="hedgehog_cage_cage_221_71274ba2c969f4d9" file="meshes/hedgehog_cage_cage_221_71274ba2c969f4d9.obj" />
+    <mesh name="hedgehog_cage_cage_222_f3855261724c45bc" file="meshes/hedgehog_cage_cage_222_f3855261724c45bc.obj" />
+    <mesh name="hedgehog_cage_cage_223_f89585465f57bd9d" file="meshes/hedgehog_cage_cage_223_f89585465f57bd9d.obj" />
+    <mesh name="hedgehog_cage_cage_224_6d71d0679379a181" file="meshes/hedgehog_cage_cage_224_6d71d0679379a181.obj" />
+    <mesh name="hedgehog_cage_cage_225_13b234d8dbb8d0b6" file="meshes/hedgehog_cage_cage_225_13b234d8dbb8d0b6.obj" />
+    <mesh name="hedgehog_cage_cage_226_7c2a11a3fda2f1e4" file="meshes/hedgehog_cage_cage_226_7c2a11a3fda2f1e4.obj" />
+    <mesh name="hedgehog_cage_cage_227_f94b71a201f802ca" file="meshes/hedgehog_cage_cage_227_f94b71a201f802ca.obj" />
+    <mesh name="hedgehog_cage_cage_228_ef0d603179cd3a88" file="meshes/hedgehog_cage_cage_228_ef0d603179cd3a88.obj" />
+    <mesh name="hedgehog_cage_cage_229_d1b89cdae74d9ef7" file="meshes/hedgehog_cage_cage_229_d1b89cdae74d9ef7.obj" />
+    <mesh name="hedgehog_cage_cage_230_1fc5dfac9a4715e2" file="meshes/hedgehog_cage_cage_230_1fc5dfac9a4715e2.obj" />
+    <mesh name="hedgehog_cage_cage_231_b38bb5dbbb6ef727" file="meshes/hedgehog_cage_cage_231_b38bb5dbbb6ef727.obj" />
+    <mesh name="hedgehog_cage_cage_232_1c282cdb43c7f6b9" file="meshes/hedgehog_cage_cage_232_1c282cdb43c7f6b9.obj" />
+    <mesh name="hedgehog_cage_cage_233_981803458917b48f" file="meshes/hedgehog_cage_cage_233_981803458917b48f.obj" />
+    <mesh name="hedgehog_cage_cage_234_1d595f47a6f81dca" file="meshes/hedgehog_cage_cage_234_1d595f47a6f81dca.obj" />
+    <mesh name="hedgehog_cage_cage_235_f8a1893171497022" file="meshes/hedgehog_cage_cage_235_f8a1893171497022.obj" />
+    <mesh name="hedgehog_cage_cage_236_5be66843b64d1421" file="meshes/hedgehog_cage_cage_236_5be66843b64d1421.obj" />
+    <mesh name="hedgehog_cage_cage_237_2c5b73e73ed1a1fd" file="meshes/hedgehog_cage_cage_237_2c5b73e73ed1a1fd.obj" />
+    <mesh name="hedgehog_cage_cage_238_0d87f697ec456bd6" file="meshes/hedgehog_cage_cage_238_0d87f697ec456bd6.obj" />
+    <mesh name="hedgehog_cage_cage_239_1940e9a22e6f5ba1" file="meshes/hedgehog_cage_cage_239_1940e9a22e6f5ba1.obj" />
+    <mesh name="hedgehog_cage_cage_240_ef5bed9eff96a735" file="meshes/hedgehog_cage_cage_240_ef5bed9eff96a735.obj" />
+    <mesh name="hedgehog_cage_cage_241_69fce4323f4c417b" file="meshes/hedgehog_cage_cage_241_69fce4323f4c417b.obj" />
+    <mesh name="hedgehog_cage_cage_242_ad03caf56417ea15" file="meshes/hedgehog_cage_cage_242_ad03caf56417ea15.obj" />
+    <mesh name="hedgehog_cage_cage_243_d7cd249b67acb5b6" file="meshes/hedgehog_cage_cage_243_d7cd249b67acb5b6.obj" />
+    <mesh name="hedgehog_cage_cage_244_f93fb6773a15f6d2" file="meshes/hedgehog_cage_cage_244_f93fb6773a15f6d2.obj" />
+    <mesh name="hedgehog_cage_cage_245_8effe56523346b0a" file="meshes/hedgehog_cage_cage_245_8effe56523346b0a.obj" />
+    <mesh name="hedgehog_cage_cage_246_966fbbd919edce0d" file="meshes/hedgehog_cage_cage_246_966fbbd919edce0d.obj" />
+    <mesh name="hedgehog_cage_cage_247_8e23d641e8adc5f7" file="meshes/hedgehog_cage_cage_247_8e23d641e8adc5f7.obj" />
+    <mesh name="hedgehog_cage_cage_248_98664d30cb2d4559" file="meshes/hedgehog_cage_cage_248_98664d30cb2d4559.obj" />
+    <mesh name="hedgehog_cage_cage_249_b80372794a855204" file="meshes/hedgehog_cage_cage_249_b80372794a855204.obj" />
+    <mesh name="hedgehog_cage_cage_250_75a5c0d7e52b6d26" file="meshes/hedgehog_cage_cage_250_75a5c0d7e52b6d26.obj" />
+    <mesh name="hedgehog_cage_cage_251_7cdde5255f401943" file="meshes/hedgehog_cage_cage_251_7cdde5255f401943.obj" />
+    <mesh name="hedgehog_cage_cage_252_015aea8df9673695" file="meshes/hedgehog_cage_cage_252_015aea8df9673695.obj" />
+    <mesh name="hedgehog_cage_cage_253_0f42627802169786" file="meshes/hedgehog_cage_cage_253_0f42627802169786.obj" />
+    <mesh name="hedgehog_cage_cage_254_3bb198a0cacdd296" file="meshes/hedgehog_cage_cage_254_3bb198a0cacdd296.obj" />
+    <mesh name="hedgehog_cage_cage_255_09c635f4e2c0dc9d" file="meshes/hedgehog_cage_cage_255_09c635f4e2c0dc9d.obj" />
+    <mesh name="hedgehog_cage_cage_256_43d427ee3ceda9c5" file="meshes/hedgehog_cage_cage_256_43d427ee3ceda9c5.obj" />
+    <mesh name="hedgehog_cage_cage_257_fa72cda2fc89b5a5" file="meshes/hedgehog_cage_cage_257_fa72cda2fc89b5a5.obj" />
+    <mesh name="hedgehog_cage_cage_258_a09684e61e460916" file="meshes/hedgehog_cage_cage_258_a09684e61e460916.obj" />
+    <mesh name="hedgehog_cage_cage_259_2d21ff8844c65522" file="meshes/hedgehog_cage_cage_259_2d21ff8844c65522.obj" />
+    <mesh name="hedgehog_cage_cage_260_2cc305fdc11626e5" file="meshes/hedgehog_cage_cage_260_2cc305fdc11626e5.obj" />
+    <mesh name="hedgehog_cage_cage_261_f0eeb322b236ec84" file="meshes/hedgehog_cage_cage_261_f0eeb322b236ec84.obj" />
+    <mesh name="hedgehog_ball_hedgehog_0_72b9c608ef1dd6ed" file="meshes/hedgehog_ball_hedgehog_0_72b9c608ef1dd6ed.obj" />
+    <mesh name="hedgehog_ball_hedgehog_1_609ba8c19be3679f" file="meshes/hedgehog_ball_hedgehog_1_609ba8c19be3679f.obj" />
+    <mesh name="hedgehog_ball_hedgehog_2_50404e5fbcafe620" file="meshes/hedgehog_ball_hedgehog_2_50404e5fbcafe620.obj" />
+    <mesh name="hedgehog_ball_hedgehog_3_b4820466fda26c18" file="meshes/hedgehog_ball_hedgehog_3_b4820466fda26c18.obj" />
+    <mesh name="hedgehog_ball_hedgehog_4_74e1aa929b6a773e" file="meshes/hedgehog_ball_hedgehog_4_74e1aa929b6a773e.obj" />
+    <mesh name="hedgehog_ball_hedgehog_5_a045385cb97c1668" file="meshes/hedgehog_ball_hedgehog_5_a045385cb97c1668.obj" />
+    <mesh name="hedgehog_ball_hedgehog_6_39be0702f9469669" file="meshes/hedgehog_ball_hedgehog_6_39be0702f9469669.obj" />
+    <mesh name="goal_region_5d0489e393032bc1" file="meshes/goal_region_5d0489e393032bc1.obj" />
+  </asset>
+  <worldbody>
+    <body name="ground">
+      <geom name="ground" type="plane" size="0 0 1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" />
+    </body>
+    <body name="table" pos="-0.42999999999999999 -0.044999999999999998 0.91964290000000004" quat="1 0 0 0">
+      <geom name="table" type="box" pos="0.39800000000000008 0 -0.45982145000000002" size="0.35100000000000003 0.55000000000000004 0.45982145000000002" rgba="0.82999999999999996 0.83999999999999997 0.81999999999999995 1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" />
+      <geom name="table_cabinet" type="box" pos="-0.2525 0 -0.46067145000000004" size="0.29749999999999999 0.65000000000000002 0.45897145" rgba="0.29999999999999999 0.31 0.33000000000000002 1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" />
+      <geom name="table_gate_left" type="box" pos="-0.2525 0.57499999999999996 0.44829999999999992" size="0.014999999999999999 0.014999999999999958 0.44999999999999996" rgba="0.71999999999999997 0.72999999999999998 0.75 1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" />
+      <geom name="table_gate_right" type="box" pos="-0.2525 -0.57499999999999996 0.44829999999999992" size="0.014999999999999999 0.014999999999999958 0.44999999999999996" rgba="0.71999999999999997 0.72999999999999998 0.75 1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" />
+      <geom name="table_gate_bar" type="box" pos="-0.2525 0 0.9133" size="0.014999999999999999 0.58999999999999997 0.015000000000000013" rgba="0.71999999999999997 0.72999999999999998 0.75 1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="1 0.0050000000000000001 0.0001" condim="3" />
+    </body>
+    <body name="robot" pos="-0.42999999999999999 -0.044999999999999998 0.91964290000000004" quat="1 0 0 0">
+      <body name="station" gravcomp="1">
+        <geom name="station/table" type="box" pos="0.39800000000000008 0 -0.45982145000000002" size="0.35100000000000003 0.55000000000000004 0.45982145000000002" rgba="0.82999999999999996 0.83999999999999997 0.81999999999999995 1" contype="0" conaffinity="0" density="0" group="2" />
+        <geom name="station/table_cabinet" type="box" pos="-0.2525 0 -0.46067145000000004" size="0.29749999999999999 0.65000000000000002 0.45897145" rgba="0.29999999999999999 0.31 0.33000000000000002 1" contype="0" conaffinity="0" density="0" group="2" />
+        <geom name="station/table_gate_left" type="box" pos="-0.2525 0.57499999999999996 0.44829999999999992" size="0.014999999999999999 0.014999999999999958 0.44999999999999996" rgba="0.71999999999999997 0.72999999999999998 0.75 1" contype="0" conaffinity="0" density="0" group="2" />
+        <geom name="station/table_gate_right" type="box" pos="-0.2525 -0.57499999999999996 0.44829999999999992" size="0.014999999999999999 0.014999999999999958 0.44999999999999996" rgba="0.71999999999999997 0.72999999999999998 0.75 1" contype="0" conaffinity="0" density="0" group="2" />
+        <geom name="station/table_gate_bar" type="box" pos="-0.2525 0 0.9133" size="0.014999999999999999 0.58999999999999997 0.015000000000000013" rgba="0.71999999999999997 0.72999999999999998 0.75 1" contype="0" conaffinity="0" density="0" group="2" />
+      </body>
+      <body name="left/arm" childclass="yam" pos="0 0.30499999999999999 0.0082999999999999741" quat="1 0 0 0" gravcomp="1">
+        <geom class="visual" pos="0 0 -0.0006" quat="1 0 0 1" mesh="model2" />
+        <geom class="collision" size="0.033 0.01" pos="0.0 0.0 0.026" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+        <body name="left/link_1" pos="0 0 0.0631" quat="1 0 0 1" gravcomp="1">
+          <inertial pos="-0.00192861 -0.00795735 0.0208176" quat="0.297851 0.642634 0.360045 0.607185" mass="0.12415" diaginertia="0.000180751 0.000145532 5.89179e-05" />
+          <joint name="left/joint1" range="-2.61799 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+          <geom class="visual" pos="5.26159e-07 2.34355e-07 -0.0632" quat="1 0 0 0" mesh="model2__2" />
+          <body name="left/link_2" pos="2.5e-05 -0.02 0.0409" quat="1 1 1 1" gravcomp="1">
+            <inertial pos="0.132008 2.10599e-06 0.000293073" quat="1 1 1 1" mass="1.24434" diaginertia="0.0121902 0.0121318 0.000683304" />
+            <joint name="left/joint2" range="0 3.66519" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__3" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__4" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__5" material="white" />
+            <geom class="collision" size="0.032 0.11" pos="0.13 0 0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.02" pos="0 0.0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.025" pos="0.265 0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <body name="left/link_3" pos="0.264 0 0" quat="0 1 0 0" gravcomp="1">
+              <inertial pos="-0.121816 -0.054846 -0.000111108" quat="1 1 1 1" mass="0.853698" diaginertia="0.00699732 0.00696112 0.000788244" />
+              <joint name="left/joint3" range="0 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__6" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__7" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__8" material="white" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__9" />
+              <geom class="collision" size="0.034 0.12" pos="-0.14 -0.06 0.0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <geom class="collision" size="0.034 0.015" pos="-0.24 -0.06 0.0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <body name="left/link_4" pos="-0.245 -0.06 0" quat="1 0 0 0" gravcomp="1">
+                <inertial pos="-0.0769778 -0.0527104 0.000154878" quat="0.667 0.667 -0.236 -0.236" mass="0.463511" diaginertia="0.000791532 0.000744733 0.000282116" />
+                <joint name="left/joint4" range="-1.69297 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                <geom class="visual" pos="0.00100023 0.164101 2.44738e-05" quat="1 1 1 -1" mesh="model2__10" />
+                <geom class="collision" size="0.03 0.015" pos="-0.073 -0.06 0.0" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                <body name="left/link_5" pos="-0.074 -0.0395 2.5e-05" quat="1 -1 1 1" gravcomp="1">
+                  <inertial pos="3.64861e-05 0.00025665 0.0353526" quat="1 0 0 0" mass="0.350962" diaginertia="0.000197802 0.0001775 0.000147402" />
+                  <joint name="left/joint5" range="-1.5708 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                  <geom class="visual" pos="0 -0.0749971 0.203601" quat="1.32679e-06 1 0 0" mesh="model2__11" />
+                  <geom class="collision" size="0.030 0.015" pos="0 0.025 0.0395" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                  <body name="left/link_6" pos="0 0.0353 0.0395" quat="1 -1 0 0" gravcomp="1">
+                    <inertial pos="-0.000249374 3.57092e-05 0.0293138" quat="-0.529232 -0.466094 0.478578 0.523107" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <joint name="left/joint6" range="-2.0944 2.0944" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                    <geom class="collision" size="0.030 0.005" pos="0 0.0 0.03" quat="1 0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <site name="left/tcp_site" pos="0 0 0" quat="1 0 0 -1" size="0.005" rgba="1 0 0 1" group="4" />
+                    <site name="left/grasp_site" pos="0 0 0.1347" quat="1 0 0 -1" size="0.005" rgba="0 1 0 1" group="4" />
+                    <geom class="visual" pos="0.046399499999999996 0.013999999999999986 -0.073099999999999971" mesh="gripper" quat="0 0.70710678118654746 -0.70710678118654746 0" />
+                    <geom name="left/gripper_housing" class="collision" type="box" pos="0 0 0.053999999999999979" size="0.0325 0.051 0.0095" quat="0 0.70710678118654746 -0.70710678118654746 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <body name="left/left_finger" pos="-0.045061900000000002 0.023898100000000002 0.054559899999999981" quat="0 0.70710678118371906 2.8284271247347448e-06 -0.70710678118371906" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="left/left_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="tip_left" />
+                      <geom name="left/left_rail_base" class="finger_body_collision" pos="-0.0066401047993224077 9.8161200380794678e-05 -0.02156189520067758" size="0.01 0.0247 0.0102" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_rail_lip" class="finger_body_collision" pos="-0.0022401559993576112 0.012898178800175998 -0.021561844000642386" size="0.0028 0.0247 0.0058" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_carriage" class="finger_body_collision" pos="-0.01404015759955201 0.013298276000169603 -0.057661842400447985" size="0.0232 0.0104 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_base_plate" class="finger_body_collision" pos="-0.019840199999506404 0.023898253200000004 -0.057761800000493586" size="0.0335 0.0101 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_base_web" class="finger_body_collision" pos="-0.026640199999412008 0.023898206000000005 -0.052761800000587986" size="0.0215 0.0053 0.0038" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_top" class="finger_body_collision" pos="-0.048140273199213622 0.042198106799707202 -0.049461726800786379" quat="0.37980982980513689 0.41485153799307711 0.59644251858026331 0.57262467344483492" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_tip_bevel_top" class="finger_body_collision" pos="-0.069440238799052034 0.033598025999844808 -0.050561761200947977" quat="-0.53643478847317261 0.62289237909671102 -0.46069259716901062 0.33467167895215372" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_top_back" class="finger_body_collision" pos="-0.039840283999344021 0.044898171999664012 -0.057461716000655985" quat="-0.49664871327069388 0.64407740143983616 -0.50332616172902267 0.29183408210865663" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_bot" class="finger_body_collision" pos="-0.048140126799213624 0.0055981068002928028 -0.049461873200786377" quat="0.57262076842627951 0.59644314966326206 0.41485240451719463 0.37981377970390562" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_tip_bevel_bot" class="finger_body_collision" pos="-0.069440161199052025 0.014198026000155205 -0.050561838800947979" quat="-0.33467566745634142 0.46069375004444019 -0.62289268205550996 0.53643095820835751" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/left_strut_bot_back" class="finger_body_collision" pos="-0.039840115999344013 0.002898172000336003 -0.05746188400065598" quat="-0.29183808200348721 0.50332757069424672 -0.64407737471973714 0.49664496961681343" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="left/left_pad" gravcomp="1" pos="0.054559799999999999 0.0238985 -0.045061799999999999" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999">
+                        <geom name="left/left_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" />
+                        <geom name="left/left_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000231 -0.0016999999999999828 -0.13400000000000006" quat="0.98236175366464984 -5.5511151231257827e-17 0.18699033380609223 5.5511151231257827e-17" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/left_pad_edge_b" class="finger_body_collision" pos="-0.0077999999999999788 -0.0016999999999999815 -0.13400000000000006" quat="0.98236175366464984 2.7755575615628914e-17 -0.18699033380609226 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="left/right_finger" pos="0.045061900000000002 -0.023898100000000002 0.054559899999999981" quat="-0.50000106065946848 0.49999893933828143 -0.49999893933828143 0.50000106065946848" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="left/right_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="tip_right" />
+                      <geom name="left/right_rail_base" class="finger_body_collision" pos="-9.8099999999996801e-05 -0.0066402002973534116 -0.021561840350498192" size="0.01 0.0247 0.0102" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_rail_lip" class="finger_body_collision" pos="-0.012898099999999999 -0.0022402002973930177 -0.021561859018124636" size="0.0028 0.0247 0.0058" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_carriage" class="finger_body_collision" pos="-0.013298099999999998 -0.014040353456676508 -0.057661808954619725" size="0.0232 0.0104 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_base_plate" class="finger_body_collision" pos="-0.023898099999999999 -0.019840353880888548 -0.057761784347293052" size="0.0335 0.0101 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_base_web" class="finger_body_collision" pos="-0.023898099999999999 -0.026640332667615479 -0.05276175549736991" size="0.0215 0.0053 0.0038" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_top" class="finger_body_collision" pos="-0.042198100000000002 -0.048140318666702153 -0.049461664280588562" quat="-0.13633817870504275 -0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_tip_bevel_top" class="finger_body_collision" pos="-0.033598099999999999 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 0.11469196257842987 -0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_top_back" class="finger_body_collision" pos="-0.044898099999999996 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 0.099525341252428623 -0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_bot" class="finger_body_collision" pos="-0.0055980999999999982 -0.048140318666702153 -0.049461664280588562" quat="0.13633817870504275 0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_tip_bevel_bot" class="finger_body_collision" pos="-0.014198099999999998 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 -0.11469196257842987 0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/right_strut_bot_back" class="finger_body_collision" pos="-0.0028980999999999972 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 -0.099525341252428623 0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="left/right_pad" gravcomp="1" pos="-0.023898099999999999 0.054559700000000003 -0.045062100000000001" quat="0 0 0.70710828118555302 0.70710528118436011">
+                        <geom name="left/right_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" />
+                        <geom name="left/right_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="left/right_pad_edge_b" class="finger_body_collision" pos="-0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 -0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="left/wrist_camera" pos="0 0.070435 0.077006" quat="0 0 0.216440 -0.976296" gravcomp="1">
+                      <inertial pos="0.0015 0.0067 -0.0195" quat="0.104 0.4652 -0.2063 0.8546" mass="0.1087" diaginertia="6.605e-05 4.486e-05 3.812e-05" />
+                      <geom class="visual" mesh="d405_wrist_linear_4310" />
+                      <geom name="left/d405" class="collision" type="box" pos="0.009 0 -0.0115" size="0.021 0.021 0.0115" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_base" class="collision" type="box" pos="-0.0003 0.0417 -0.0191" quat="0.3799 0.5964 0.5964 -0.3799" size="0.003 0.027 0.017" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_arm" class="collision" type="box" pos="0.0017 0.0078 -0.0254" quat="0.5 0.5 0.5 -0.5" size="0.0025 0.0265 0.018" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="left/bracket_clamp" class="collision" type="box" pos="0.001 -0.0002 -0.029" quat="0.5 0.5 0.5 -0.5" size="0.006 0.0281 0.0099" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <camera name="left/wrist_cam" quat="0 1 0 0" focal="1.93e-3 1.93e-3" resolution="1280 720" sensorsize="3896e-6 2140e-6" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right/arm" childclass="yam" pos="0 -0.30499999999999999 0.0082999999999999741" quat="1 0 0 0" gravcomp="1">
+        <geom class="visual" pos="0 0 -0.0006" quat="1 0 0 1" mesh="model2" />
+        <geom class="collision" size="0.033 0.01" pos="0.0 0.0 0.026" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+        <body name="right/link_1" pos="0 0 0.0631" quat="1 0 0 1" gravcomp="1">
+          <inertial pos="-0.00192861 -0.00795735 0.0208176" quat="0.297851 0.642634 0.360045 0.607185" mass="0.12415" diaginertia="0.000180751 0.000145532 5.89179e-05" />
+          <joint name="right/joint1" range="-2.61799 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+          <geom class="visual" pos="5.26159e-07 2.34355e-07 -0.0632" quat="1 0 0 0" mesh="model2__2" />
+          <body name="right/link_2" pos="2.5e-05 -0.02 0.0409" quat="1 1 1 1" gravcomp="1">
+            <inertial pos="0.132008 2.10599e-06 0.000293073" quat="1 1 1 1" mass="1.24434" diaginertia="0.0121902 0.0121318 0.000683304" />
+            <joint name="right/joint2" range="0 3.66519" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__3" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__4" />
+            <geom class="visual" pos="0.0199992 -0.1041 -2.44738e-05" quat="1 -1 -1 -1" mesh="model2__5" material="white" />
+            <geom class="collision" size="0.032 0.11" pos="0.13 0 0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.02" pos="0 0.0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <geom class="collision" size="0.033 0.025" pos="0.265 0 0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+            <body name="right/link_3" pos="0.264 0 0" quat="0 1 0 0" gravcomp="1">
+              <inertial pos="-0.121816 -0.054846 -0.000111108" quat="1 1 1 1" mass="0.853698" diaginertia="0.00699732 0.00696112 0.000788244" />
+              <joint name="right/joint3" range="0 3.14159" class="dm4340" armature="0.10000000000000001" actuatorfrclimited="false" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__6" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__7" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__8" material="white" />
+              <geom class="visual" pos="-0.244001 0.104101 2.44738e-05" quat="1 1 1 -1" mesh="model2__9" />
+              <geom class="collision" size="0.034 0.12" pos="-0.14 -0.06 0.0" quat="1 0 1 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <geom class="collision" size="0.034 0.015" pos="-0.24 -0.06 0.0" quat="1 0 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+              <body name="right/link_4" pos="-0.245 -0.06 0" quat="1 0 0 0" gravcomp="1">
+                <inertial pos="-0.0769778 -0.0527104 0.000154878" quat="0.667 0.667 -0.236 -0.236" mass="0.463511" diaginertia="0.000791532 0.000744733 0.000282116" />
+                <joint name="right/joint4" range="-1.69297 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                <geom class="visual" pos="0.00100023 0.164101 2.44738e-05" quat="1 1 1 -1" mesh="model2__10" />
+                <geom class="collision" size="0.03 0.015" pos="-0.073 -0.06 0.0" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                <body name="right/link_5" pos="-0.074 -0.0395 2.5e-05" quat="1 -1 1 1" gravcomp="1">
+                  <inertial pos="3.64861e-05 0.00025665 0.0353526" quat="1 0 0 0" mass="0.350962" diaginertia="0.000197802 0.0001775 0.000147402" />
+                  <joint name="right/joint5" range="-1.5708 1.5708" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                  <geom class="visual" pos="0 -0.0749971 0.203601" quat="1.32679e-06 1 0 0" mesh="model2__11" />
+                  <geom class="collision" size="0.030 0.015" pos="0 0.025 0.0395" quat="1 1 0 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                  <body name="right/link_6" pos="0 0.0353 0.0395" quat="1 -1 0 0" gravcomp="1">
+                    <inertial pos="-0.000249374 3.57092e-05 0.0293138" quat="-0.529232 -0.466094 0.478578 0.523107" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <joint name="right/joint6" range="-2.0944 2.0944" class="dm4310" armature="0.10000000000000001" actuatorfrclimited="false" />
+                    <geom class="collision" size="0.030 0.005" pos="0 0.0 0.03" quat="1 0 0 1" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <site name="right/tcp_site" pos="0 0 0" quat="1 0 0 -1" size="0.005" rgba="1 0 0 1" group="4" />
+                    <site name="right/grasp_site" pos="0 0 0.1347" quat="1 0 0 -1" size="0.005" rgba="0 1 0 1" group="4" />
+                    <geom class="visual" pos="0.046399499999999996 0.013999999999999986 -0.073099999999999971" mesh="gripper" quat="0 0.70710678118654746 -0.70710678118654746 0" />
+                    <geom name="right/gripper_housing" class="collision" type="box" pos="0 0 0.053999999999999979" size="0.0325 0.051 0.0095" quat="0 0.70710678118654746 -0.70710678118654746 0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                    <body name="right/left_finger" pos="-0.045061900000000002 0.023898100000000002 0.054559899999999981" quat="0 0.70710678118371906 2.8284271247347448e-06 -0.70710678118371906" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="right/left_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="tip_left" />
+                      <geom name="right/left_rail_base" class="finger_body_collision" pos="-0.0066401047993224077 9.8161200380794678e-05 -0.02156189520067758" size="0.01 0.0247 0.0102" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_rail_lip" class="finger_body_collision" pos="-0.0022401559993576112 0.012898178800175998 -0.021561844000642386" size="0.0028 0.0247 0.0058" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_carriage" class="finger_body_collision" pos="-0.01404015759955201 0.013298276000169603 -0.057661842400447985" size="0.0232 0.0104 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_base_plate" class="finger_body_collision" pos="-0.019840199999506404 0.023898253200000004 -0.057761800000493586" size="0.0335 0.0101 0.0032" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_base_web" class="finger_body_collision" pos="-0.026640199999412008 0.023898206000000005 -0.052761800000587986" size="0.0215 0.0053 0.0038" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_top" class="finger_body_collision" pos="-0.048140273199213622 0.042198106799707202 -0.049461726800786379" quat="0.37980982980513689 0.41485153799307711 0.59644251858026331 0.57262467344483492" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_tip_bevel_top" class="finger_body_collision" pos="-0.069440238799052034 0.033598025999844808 -0.050561761200947977" quat="-0.53643478847317261 0.62289237909671102 -0.46069259716901062 0.33467167895215372" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_top_back" class="finger_body_collision" pos="-0.039840283999344021 0.044898171999664012 -0.057461716000655985" quat="-0.49664871327069388 0.64407740143983616 -0.50332616172902267 0.29183408210865663" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_bot" class="finger_body_collision" pos="-0.048140126799213624 0.0055981068002928028 -0.049461873200786377" quat="0.57262076842627951 0.59644314966326206 0.41485240451719463 0.37981377970390562" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_tip_bevel_bot" class="finger_body_collision" pos="-0.069440161199052025 0.014198026000155205 -0.050561838800947979" quat="-0.33467566745634142 0.46069375004444019 -0.62289268205550996 0.53643095820835751" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/left_strut_bot_back" class="finger_body_collision" pos="-0.039840115999344013 0.002898172000336003 -0.05746188400065598" quat="-0.29183808200348721 0.50332757069424672 -0.64407737471973714 0.49664496961681343" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="right/left_pad" gravcomp="1" pos="0.054559799999999999 0.0238985 -0.045061799999999999" quat="0.49999799999800004 0.49999999999800004 0.49999999999800004 0.50000199999799999">
+                        <geom name="right/left_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" />
+                        <geom name="right/left_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000231 -0.0016999999999999828 -0.13400000000000006" quat="0.98236175366464984 -5.5511151231257827e-17 0.18699033380609223 5.5511151231257827e-17" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/left_pad_edge_b" class="finger_body_collision" pos="-0.0077999999999999788 -0.0016999999999999815 -0.13400000000000006" quat="0.98236175366464984 2.7755575615628914e-17 -0.18699033380609226 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="right/right_finger" pos="0.045061900000000002 -0.023898100000000002 0.054559899999999981" quat="-0.50000106065946848 0.49999893933828143 -0.49999893933828143 0.50000106065946848" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint class="finger" name="right/right_finger" armature="0.10000000000000001" actuatorfrclimited="false" />
+                      <geom class="visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="tip_right" />
+                      <geom name="right/right_rail_base" class="finger_body_collision" pos="-9.8099999999996801e-05 -0.0066402002973534116 -0.021561840350498192" size="0.01 0.0247 0.0102" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_rail_lip" class="finger_body_collision" pos="-0.012898099999999999 -0.0022402002973930177 -0.021561859018124636" size="0.0028 0.0247 0.0058" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_carriage" class="finger_body_collision" pos="-0.013298099999999998 -0.014040353456676508 -0.057661808954619725" size="0.0232 0.0104 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_base_plate" class="finger_body_collision" pos="-0.023898099999999999 -0.019840353880888548 -0.057761784347293052" size="0.0335 0.0101 0.0032" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_base_web" class="finger_body_collision" pos="-0.023898099999999999 -0.026640332667615479 -0.05276175549736991" size="0.0215 0.0053 0.0038" quat="0 0 0.70710828118555302 0.70710528118436011" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_top" class="finger_body_collision" pos="-0.042198100000000002 -0.048140318666702153 -0.049461664280588562" quat="-0.13633817870504275 -0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_tip_bevel_top" class="finger_body_collision" pos="-0.033598099999999999 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 0.11469196257842987 -0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_top_back" class="finger_body_collision" pos="-0.044898099999999996 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 0.099525341252428623 -0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_bot" class="finger_body_collision" pos="-0.0055980999999999982 -0.048140318666702153 -0.049461664280588562" quat="0.13633817870504275 0.12840384131824367 0.7150948433143427 0.67347139481001472" size="0.0052 0.0026 0.0295" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_tip_bevel_bot" class="finger_body_collision" pos="-0.014198099999999998 -0.06944032333341707 -0.050561573912296084" quat="-0.61596372081984863 0.76621210608616386 -0.11469196257842987 0.14266554188268718" size="0.0052 0.0012 0.0189" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/right_strut_bot_back" class="finger_body_collision" pos="-0.0028980999999999972 -0.039840352607915838 -0.057461699494448265" quat="-0.55753990095043038 0.81133851169803317 -0.099525341252428623 0.14482328794911628" size="0.0052 0.0035 0.0227" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <body name="right/right_pad" gravcomp="1" pos="-0.023898099999999999 0.054559700000000003 -0.045062100000000001" quat="0 0 0.70710828118555302 0.70710528118436011">
+                        <geom name="right/right_pad" class="finger_collision" pos="0 -0.0017 -0.1362" size="0.0072 0.0017 0.0082" />
+                        <geom name="right/right_pad_edge_a" class="finger_body_collision" pos="0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                        <geom name="right/right_pad_edge_b" class="finger_body_collision" pos="-0.0078000000000000014 -0.001699999999999973 -0.13400000000000004" quat="0.98236175366465006 0 -0.18699033380609234 0" size="0.003 0.0017 0.0088" mass="0" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      </body>
+                    </body>
+                    <body name="right/wrist_camera" pos="0 0.070435 0.077006" quat="0 0 0.216440 -0.976296" gravcomp="1">
+                      <inertial pos="0.0015 0.0067 -0.0195" quat="0.104 0.4652 -0.2063 0.8546" mass="0.1087" diaginertia="6.605e-05 4.486e-05 3.812e-05" />
+                      <geom class="visual" mesh="d405_wrist_linear_4310" />
+                      <geom name="right/d405" class="collision" type="box" pos="0.009 0 -0.0115" size="0.021 0.021 0.0115" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_base" class="collision" type="box" pos="-0.0003 0.0417 -0.0191" quat="0.3799 0.5964 0.5964 -0.3799" size="0.003 0.027 0.017" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_arm" class="collision" type="box" pos="0.0017 0.0078 -0.0254" quat="0.5 0.5 0.5 -0.5" size="0.0025 0.0265 0.018" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <geom name="right/bracket_clamp" class="collision" type="box" pos="0.001 -0.0002 -0.029" quat="0.5 0.5 0.5 -0.5" size="0.006 0.0281 0.0099" solref="0.0050000000000000001 2" solimp="0.94999999999999996 0.94999999999999996 0.001 0.5 2" solmix="0" />
+                      <camera name="right/wrist_cam" quat="0 1 0 0" focal="1.93e-3 1.93e-3" resolution="1280 720" sensorsize="3896e-6 2140e-6" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="hedgehog_mount" pos="0.050000000000000003 0.050000000000000003 1.0396429" quat="1 0 0 0">
+      <geom type="box" size="0.050000000000000003 0.050000000000000003 0.12" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" />
+    </body>
+    <body name="hedgehog_cage::cage" pos="0.050000000000000003 0.050000000000000003 1.2896429" quat="0.50000000000000011 0 0 0.8660254037844386">
+      <inertial pos="-0.0015659514961699999 -9.8608137826199999e-05 -4.4476256419900001e-05" mass="3.2172122760023307" fullinertia="0.032877883372759556 0.032598265784399214 0.011002845675932361 1.3152762389115939e-06 -1.1323279312296512e-05 -1.5154335725490417e-05" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_0_cfb975a8664e57a5" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_1_ea7dc79a0fd0af01" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_2_91569fbd775c5c88" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_3_6d3119f052c268de" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_4_2e7fd7107e3ab5dc" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_5_986d953147489b82" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_6_1c70410fd05e2fb1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_7_1822b2720b1ee9b5" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_8_bf26588c1ab1cda4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_9_483361d90238c397" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_10_71687a5a6bb44726" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_11_0293395d9ed89e3c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_12_08a07f2dcba54cea" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_13_2e4f5d3187442127" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_14_66f129092f7f637e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_15_f3f8667fffd3fa2e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_16_b029f338dc3a55b0" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_17_1ac16158616c0585" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_18_68badc21c471e0b2" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_19_00214d8ab7696fda" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_20_e94cb7118900e2f3" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_21_d2a25734ec2f01c1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_22_1f43c10bd68c91e3" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_23_8c734d20273408a9" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_24_87d0af6f2cea3577" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_25_1ee5652f4b24b743" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_26_938616e61fd2110e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_27_ea6d7e3417e40d26" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_28_0f0748ca48fe6bf7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_29_d398bcaed3207ec4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_30_50e3be26e80f86cf" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_31_443e661029c98b7c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_32_1dc72dfdf94bb915" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_33_ca66610313ecdee4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_34_c1ce11b5900f981e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_35_4c860b1a35e1e26d" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_36_0dd716d1c4c4bff1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_37_50d01268a76c7818" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_38_664f0c9f96eb05f5" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_39_335644d62733bb59" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_40_fa67faa36ea5d762" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_41_50703b12ca53b920" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_42_cba5362ff833ac7a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_43_903b2ff6b7cc7e21" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_44_45afcd6c80ba3a79" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_45_cc38ad46555abcf8" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_46_fd1a12f662e2882b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_47_0026ed271cf6532c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_48_1846753139d862ba" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_49_1e9327fd8ebf6a0f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_50_6b892918d02db733" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_51_9cf0ab1ec5e8f025" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_52_c9287c556a92b563" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_53_58f24ae254066241" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_54_988dc123e22028d6" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_55_c6b2a1e9afb49087" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_56_4d43d86470c09e70" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_57_096ec7eb55f3480b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_58_1900c839168007c0" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_59_f972e1ec014924bb" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_60_9e409c96fad99f58" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_61_e8d0825cbd9a810a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_62_9a795cef9193103b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_63_03827b8cc568c71b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_64_a6fc5ada41ee0e2a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_65_8be5fbfdc154667e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_66_08cf763d0e14ce6a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_67_f5345ad4fe8d4286" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_68_bcd0068c9796dffc" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_69_b507d4817d481cfb" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_70_110e90005ea9384c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_71_91eedcfa497641c1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_72_e2232c3ee73ccf68" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_73_cb2524536cf2c995" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_74_fe14d2f6b41babc6" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_75_26cb6391c8bece15" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_76_9527f3fc63a9864c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_77_18c4802b69aaf700" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_78_f480df656224d116" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_79_1233dc062b218b11" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_80_f04f97d447fafe5f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_81_6486cd724eb9937a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_82_e0b877be6eaec4b4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_83_2e2780c0dbd19f06" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_84_05538652df6de901" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_85_39035ba40fb57b15" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_86_deacd5e6f01757ad" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_87_dba14a22aa1bd59a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_88_e508202061df91fb" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_89_f684732adc37114b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_90_576ac997dc72cf99" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_91_c6b97b7aa8b4f5cb" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_92_0d90ed11f10af60a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_93_9aff326b5459e9cc" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_94_a567f4553b9ee6ad" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_95_f7d214e8dfa727db" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_96_77c15797d868fd0d" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_97_0ea5647c7083849e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_98_fad58563312565d4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_99_4935ee7422de919f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_100_4e8934015894cffe" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_101_1dc23409dafcb671" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_102_52547640bc585277" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_103_a2a42aaaa08855a3" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_104_dbd5f87a3ed41989" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_105_984c7b9239fb7f99" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_106_813da09f97ea6a8a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_107_e75bea4ee46382fc" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_108_1c84e3c697493178" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_109_6130315cdc7ea2d1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_110_529f4146f84a2a3c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_111_818d843ff2b1e6d9" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_112_c808053506530e0b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_113_489d92df2fa4299e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_114_88bd9619ee514b86" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_115_01d74d9b4c4898f4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_116_3aa9d9b75378cac9" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_117_1d1f69df8d41d466" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_118_8e80d0dda68e2429" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_119_fb80a24680588213" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_120_03836616d332646b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_121_126143d3e8e1bc5a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_122_4dd5d3d2d7cd2356" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_123_5642d85f87c57968" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_124_6325bb43c76ca123" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_125_db47bf3ca86cea5d" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_126_adf06ec923227b93" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_127_f012646f6e49da07" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_128_c9dcea17e55dcae8" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_129_53c8650f9bb98e36" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_130_0c0277b712fcc131" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_131_fbddd70ad2f036c7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_132_549f36beb4a5fb45" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_133_c9d1f73c8cdb991a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_134_e47dd93c20b30877" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_135_ed2526e6a776185e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_136_33e52dd77fe9321d" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_137_ea6fccbfae61c2e8" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_138_ac8486db615f13ea" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_139_356cb1513179f470" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_140_e5b2571557ab4e33" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_141_0b962eb16f9bafdd" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_142_05ff324995bb66dc" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_143_66005708fe133dd7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_144_0fe9f04592ca4e62" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_145_62899ccc13e1d1e7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_146_7a0554ed18242097" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_147_70a53076f06ffeab" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_148_1c18556014e2c0f8" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_149_591518e7a83766aa" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_150_04e5b0bd220efed6" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_151_b70048263b62797b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_152_6c8c35688ee267ea" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_153_d0139c2b2ce2ad0f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_154_d29117c05bd570d6" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_155_53b4c53c5593a543" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_156_18041cd0be275efd" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_157_a9784a734ab1786f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_158_2796f9632ffafb76" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_159_e3e8f735054273a4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_160_14f44c31236a421b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_161_0fcb29453df26543" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_162_a8eeba516b4adedf" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_163_7f971be3cf220467" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_164_c666874f1df6d288" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_165_1b72841c2f401340" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_166_ac3510cdb1f525d0" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_167_5d8150d6548d3004" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_168_2b94f76aef90689e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_169_a514374505536bac" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_170_b446130ea2598de1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_171_16e7a18fc5af3753" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_172_6777313b598b4da8" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_173_8ef356ab2d3e7820" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_174_faa63c952b7cb0e9" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_175_666fa22d1b375bfb" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_176_9b9c7cfeb903b541" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_177_7b339f3974b7b706" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_178_123d1820e0754315" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_179_1f1a4c72847dbf40" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_180_1d8f4bd9554ef208" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_181_f156b6f797dde9e4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_182_268d18e086d4781e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_183_d1db82c5a7420fbb" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_184_deec03d288f55482" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_185_a394725e706f67ff" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_186_87f0661a60f5f011" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_187_c673f438d18d6d9f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_188_76fc6b11860a6af8" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_189_d0c247a0585ec96a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_190_3de32279a46a717a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_191_79fee4d785904d86" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_192_e53ae6143841ce67" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_193_a6a48b77b96b27c9" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_194_f0e5eafcb98768ff" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_195_cf79d62be465c971" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_196_2f1e1eb515b58dfe" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_197_6f267bfa737cb347" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_198_e39aa7ab3db5b4f4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_199_58e4a1eb6144472c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_200_9ca30303f75778a4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_201_1b2318139e8ff97a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_202_308c85dcb0f339d5" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_203_e65d734b3ef8c431" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_204_11c991bbb686f5b7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_205_c4eade21ad413abb" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_206_c6d3f83db6d008d8" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_207_e9c74b8e59bd45ae" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_208_ef6239fea99d4e1e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_209_5a1892d182793086" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_210_f9492c8c2e0d63c1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_211_66ba1efd590ac84e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_212_f24f7dec192c29df" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_213_dd461ced3637cdab" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_214_e281aab410cc7bd7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_215_bd0d3eefb14449b4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_216_0afb17f2e1dd208b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_217_bd954b44785fda3c" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_218_4beec101dcc82609" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_219_8a671dc533af89a0" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_220_4acfabab67b50179" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_221_71274ba2c969f4d9" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_222_f3855261724c45bc" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_223_f89585465f57bd9d" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_224_6d71d0679379a181" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_225_13b234d8dbb8d0b6" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_226_7c2a11a3fda2f1e4" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_227_f94b71a201f802ca" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_228_ef0d603179cd3a88" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_229_d1b89cdae74d9ef7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_230_1fc5dfac9a4715e2" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_231_b38bb5dbbb6ef727" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_232_1c282cdb43c7f6b9" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_233_981803458917b48f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_234_1d595f47a6f81dca" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_235_f8a1893171497022" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_236_5be66843b64d1421" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_237_2c5b73e73ed1a1fd" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_238_0d87f697ec456bd6" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_239_1940e9a22e6f5ba1" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_240_ef5bed9eff96a735" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_241_69fce4323f4c417b" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_242_ad03caf56417ea15" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_243_d7cd249b67acb5b6" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_244_f93fb6773a15f6d2" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_245_8effe56523346b0a" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_246_966fbbd919edce0d" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_247_8e23d641e8adc5f7" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_248_98664d30cb2d4559" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_249_b80372794a855204" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_250_75a5c0d7e52b6d26" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_251_7cdde5255f401943" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_252_015aea8df9673695" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_253_0f42627802169786" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_254_3bb198a0cacdd296" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_255_09c635f4e2c0dc9d" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_256_43d427ee3ceda9c5" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_257_fa72cda2fc89b5a5" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_258_a09684e61e460916" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_259_2d21ff8844c65522" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_260_2cc305fdc11626e5" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_cage_cage_261_f0eeb322b236ec84" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+    </body>
+    <body name="hedgehog_ball::hedgehog" pos="0.054925904216961585 0.054554083623004755 1.2528869" quat="0.59424431305518777 -0.35583148236970202 -0.17926414626500456 0.69865729683445488">
+      <freejoint name="hedgehog_ball::root" />
+      <inertial pos="0.00182704257295 0.0031306492647499998 0.0014673923373899999" mass="0.36643841664918037" fullinertia="0.00025614375080043985 0.0003035779210078444 0.0002139260458325964 2.0959652609698262e-06 9.8241709731126596e-07 1.6833780498115424e-06" />
+      <geom type="mesh" mesh="hedgehog_ball_hedgehog_0_72b9c608ef1dd6ed" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_ball_hedgehog_1_609ba8c19be3679f" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_ball_hedgehog_2_50404e5fbcafe620" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_ball_hedgehog_3_b4820466fda26c18" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_ball_hedgehog_4_74e1aa929b6a773e" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_ball_hedgehog_5_a045385cb97c1668" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+      <geom type="mesh" mesh="hedgehog_ball_hedgehog_6_39be0702f9469669" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" />
+    </body>
+    <body name="push_rod::push_rod" pos="-0.25 0.25 0.92810334668722749" quat="0.91979429882116059 -0.0030171151594517139 0.0070735274999821334 0.39232551545994454">
+      <freejoint name="push_rod::root" />
+      <inertial pos="0.065038232055800005 0 0" mass="0.05" fullinertia="1.3728174203944625e-06 0.00029922783526230317 0.00029922783526230317 0 0 0" />
+      <geom type="box" size="0.029999999999999999 0.0080000000000000002 0.0080000000000000002" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" pos="0 0 0" quat="1 0 0 0" />
+      <geom type="capsule" size="0.0050000000000000001 0.097500000000000003" solref="0.00125 2" solimp="0.90000000000000002 0.98999999999999999 0.001 0.5 2" friction="0.29999999999999999 0.0050000000000000001 0.0001" condim="3" mass="0" pos="0.1275 0 0" quat="0.70710678118827863 0 0.70710678118481629 0" />
+    </body>
+    <body name="goal_region" pos="0 0 0" quat="1 0 0 0">
+      <geom type="mesh" mesh="goal_region_5d0489e393032bc1" contype="0" conaffinity="0" group="2" />
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="left/arm" body2="left/link_1" />
+    <exclude body1="left/link_6" body2="left/left_finger" />
+    <exclude body1="left/link_6" body2="left/right_finger" />
+    <exclude body1="left/link_6" body2="left/wrist_camera" />
+    <exclude body1="left/left_finger" body2="left/right_finger" />
+    <exclude body1="left/left_finger" body2="left/right_pad" />
+    <exclude body1="left/right_finger" body2="left/left_pad" />
+    <exclude body1="right/arm" body2="right/link_1" />
+    <exclude body1="right/link_6" body2="right/left_finger" />
+    <exclude body1="right/link_6" body2="right/right_finger" />
+    <exclude body1="right/link_6" body2="right/wrist_camera" />
+    <exclude body1="right/left_finger" body2="right/right_finger" />
+    <exclude body1="right/left_finger" body2="right/right_pad" />
+    <exclude body1="right/right_finger" body2="right/left_pad" />
+  </contact>
+  <equality>
+    <joint joint1="left/left_finger" joint2="left/right_finger" polycoef="0 1 0 0 0" />
+    <joint joint1="right/left_finger" joint2="right/right_finger" polycoef="0 1 0 0 0" />
+    <weld name="grasp/left/hedgehog_ball/hedgehog" body1="left/link_6" body2="hedgehog_ball::hedgehog" active="false" solref="0.00125 1" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+    <weld name="grasp/left/push_rod/push_rod" body1="left/link_6" body2="push_rod::push_rod" active="false" solref="0.00125 1" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+    <weld name="grasp/right/hedgehog_ball/hedgehog" body1="right/link_6" body2="hedgehog_ball::hedgehog" active="false" solref="0.00125 1" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+    <weld name="grasp/right/push_rod/push_rod" body1="right/link_6" body2="push_rod::push_rod" active="false" solref="0.00125 1" solimp="0.90000000000000002 0.94999999999999996 0.001 0.5 2" />
+  </equality>
+  <actuator>
+    <general name="left/drive/joint1" joint="left/joint1" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="-2.6179899999999998 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint2" joint="left/joint2" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.6651899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint3" joint="left/joint3" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="left/drive/joint4" joint="left/joint4" gaintype="fixed" gainprm="40" biastype="affine" biasprm="0 -40 -1.5" ctrllimited="true" ctrlrange="-1.6929700000000001 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/joint5" joint="left/joint5" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/joint6" joint="left/joint6" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-2.0943999999999998 2.0943999999999998" forcelimited="true" forcerange="-10 10" />
+    <general name="left/drive/left_finger" joint="left/left_finger" gaintype="fixed" gainprm="2000" biastype="affine" biasprm="0 -2000 -150" ctrllimited="true" ctrlrange="0 0.046949999999999999" forcelimited="true" forcerange="-30 30" />
+    <general name="right/drive/joint1" joint="right/joint1" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="-2.6179899999999998 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint2" joint="right/joint2" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.6651899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint3" joint="right/joint3" gaintype="fixed" gainprm="80" biastype="affine" biasprm="0 -80 -5" ctrllimited="true" ctrlrange="0 3.1415899999999999" forcelimited="true" forcerange="-28 28" />
+    <general name="right/drive/joint4" joint="right/joint4" gaintype="fixed" gainprm="40" biastype="affine" biasprm="0 -40 -1.5" ctrllimited="true" ctrlrange="-1.6929700000000001 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/joint5" joint="right/joint5" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/joint6" joint="right/joint6" gaintype="fixed" gainprm="10" biastype="affine" biasprm="0 -10 -1.5" ctrllimited="true" ctrlrange="-2.0943999999999998 2.0943999999999998" forcelimited="true" forcerange="-10 10" />
+    <general name="right/drive/left_finger" joint="right/left_finger" gaintype="fixed" gainprm="2000" biastype="affine" biasprm="0 -2000 -150" ctrllimited="true" ctrlrange="0 0.046949999999999999" forcelimited="true" forcerange="-30 30" />
+  </actuator>
+</mujoco>

@@ -1348,6 +1348,14 @@ Failures:
 vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-05-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-hedgehog-in-cage-06-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The cage stands on the
+  table in front of the two arms, toward the far edge; the push rod lies in front of the left arm and the goal square in
+  front of the right arm, closer to the arms. In the reference the right arm takes the push rod, turns the star inside
+  the cage with it and lays the rod back down; the left arm then takes the star by a spike, works it out through a
+  window and sets it down on the table; the right arm picks it up there and holds it over the goal square.
+"""
 success = """
 Success needs all of these:
 - Put every part of the whole star, including every spike inside the fixed goal volume, leaving at least 1 mm inside
