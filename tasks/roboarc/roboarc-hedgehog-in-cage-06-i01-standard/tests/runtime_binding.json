@@ -299,7 +299,7 @@
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
-    "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-claws-0.1.0",
+    "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-claws-0.2.0",
     "id": "sha256:04d3c975823f1ab4fab96b001f65bc86796d989f1f88d0c1b66e464c93a2a5be",
     "repo_digests": []
   },

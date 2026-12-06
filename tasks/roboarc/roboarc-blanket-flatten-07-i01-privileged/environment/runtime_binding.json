@@ -33,7 +33,7 @@
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
-    "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-0.1.1",
+    "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-0.1.2",
     "id": "sha256:c243600825cda63ab0cd2fd1b3a4e4cf71cb1ccf587b7ac170360feb810f24bb",
     "repo_digests": []
   },
