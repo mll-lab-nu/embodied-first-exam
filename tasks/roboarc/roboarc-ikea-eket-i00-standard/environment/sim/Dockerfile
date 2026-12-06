@@ -3,7 +3,7 @@
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 FROM ghcr.io/mll-lab-nu/efe:ikea-mujoco-sim-0.4.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.8.0@sha256:2c981adc092ceba0d37d0c823ee21649f65146c9ea38b716d04a67cb77dabea9 \
+COPY --from=ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.9.0@sha256:f87de91ca30f2e8a2acd5fa71834dbb923b70c14bd239f71a7fce8be50e3b403 \
      /sim/finalize.sh \
      /sim/ikea_nyx.py \
      /sim/ikea_rig.py \
