@@ -82,6 +82,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.8.0@sha256:3fb821c292d069
 RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV OMNIGIBSON_HEADLESS=1
 WORKDIR /tests
+# The og_assets service's record (embodied_first_exam/og_assets/og_assets.py verdict, run by test.sh after the grader)
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.4.0@sha256:c259dff6087e6aee386b6f4b437fa5f3907bdb177ceeeeaad194b6df13cc795b /og_assets.py /tests/og_assets.py
 # resources (docs/protocol/resources.md) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py
 COPY rcb_limits.json /tests/rcb_limits.json

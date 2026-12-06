@@ -8,3 +8,8 @@ p=$(command -v python3 || command -v python); "$p" /tests/rcb_limits.py sanitize
 mkdir -p /logs/verifier
 python /tests/grade.py --family re_shelving_library_books --instance /tests/instance.json --traj /app/output/trajectory.npz --repeat 3 \
   2> /logs/verifier/grade.log
+rc=$?
+# The og_assets service (embodied_first_exam/og_assets/og_assets.py): a restart or a failed request during the trial
+# makes an episode that did not succeed not a result (infra_error=1); a success stands.
+p=$(command -v python3 || command -v python); "$p" /tests/og_assets.py verdict
+exit $rc

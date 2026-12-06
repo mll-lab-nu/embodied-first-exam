@@ -21,7 +21,23 @@ held by the reviewer and the runner.
 - No writable volume crosses the trust boundary. A named volume mounted by a trusted container (the verifier, a
   sidecar) is named `*_trusted` and is never mounted by the agent's container.
 - The agent's container binds no task file, host path or socket. The one exception is a directory the runner names
-  as a whole `${RCB_*}` variable.
+  as a whole `${RCB_*}` variable, or a fixed subdirectory of one (`${RCB_X:?message}/sub/dir`: plain names, no `.`,
+  `..`, variable or glob). The runner's directories are registered (`RUNNER_DIRS` in
+  `ci_checks/check-verifier-isolation.sh`: `RCB_BEHAVIOR_DATA`, `RCB_MANIGUARD_DATA`, `RCB_ROBOWITS_BLENDERKIT`).
+- No dataset key reaches the agent's container: no file, environment variable, image layer or process of it holds
+  one. The BEHAVIOR Data Bundle key (`omnigibson.key` at the root of `$RCB_BEHAVIOR_DATA` and `$RCB_MANIGUARD_DATA`)
+  stays with the task's `og_assets` service, which decrypts the assets the simulator in `main` loads
+  (`embodied_first_exam/og_assets/og_assets.py`); `main` mounts only the directory's key-free subdirectories,
+  read-only. No other service mounts the directory whole or the key file, or names the key (a standard mode's `sim`
+  excepted). What `og_assets` runs is pinned: its command (`serve`, `--root` its read-only mount of the directory,
+  `--port` that of main's `RCB_OG_ASSETS_URL`) and healthcheck, no entrypoint, environment or other mount; the task's
+  agent network is the allowlist (one network namespace for the trial). The service bounds what a client can make it
+  hold (16 connections, more get `503 busy`; 2 assets decrypted and sent at once; a 300 s deadline per request), so
+  no load from `main` can make it fail or restart. A restart of the service, a valid request it failed (5xx) or a
+  missing record during the trial makes an episode that did not succeed not a result (`infra_error=1`): the verifier
+  reads the service's own record (`og_assets.py verdict`, after the grader; only a task with the service runs it).
+  What a client can cause (refused requests, a file that does not decrypt among them; busy, dropped ones) is recorded
+  and counts for nothing.
 - No service widens its container (`privileged`, `cap_add`, `devices`, host namespaces, `volumes_from`, OOM
   settings). No service takes files by another road (`secrets`, `configs`, `env_file`, `build`, `include`) or sets
   its own network. Sidecars publish no port.
@@ -35,7 +51,8 @@ held by the reviewer and the runner.
   reward without solving the task.
 
 *CI:* `check-verifier-isolation.sh`, `check-monitor.py --tier invariants`, the benchmarks' `invariant-*` hooks;
-review.
+review. The runner: `scripts/check_agent_key_free.py` on a live trial (no key content in `main`'s files, mounts,
+environment, processes or image layers).
 
 ## H.2 No answer in reach
 

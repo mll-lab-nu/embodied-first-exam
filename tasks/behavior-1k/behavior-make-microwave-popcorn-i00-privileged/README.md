@@ -49,6 +49,7 @@ Caps per container.
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
 | `main` (the agent's) | 8 | 29 GiB | 8192 | 22 GiB | 32 GiB |
+| `og_assets` | 1 | 2 GiB | 256 | no GPU | — |
 | verifier | no cap | no cap | no cap | 22 GiB | no cap |
 
 - GPU: an RTX-class NVIDIA GPU (ray-tracing cores), one of the models in `gpu_types`: L40S, L40, L4, RTX 4090, RTX 6000 Ada, held by `main`.
