@@ -65,6 +65,7 @@ All on the station, each with a frozen instance in `instances/`:
 | family | bases |
 |---|---|
 | `blanket_flatten` | 01 |
+| `buzz_wire_3d` | 01 |
 | `cast_coil` | 01, 02, 03, 04, 05 |
 | `fiber_bundling` | 01, 02, 03, 08 |
 | `hedgehog_in_cage` | 01, 02, 03, 04, 08 |

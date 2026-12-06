@@ -170,7 +170,7 @@ The verdict comes from the simulated state only. Each task's README states its c
 |---|---:|---|---|
 | `blanket_flatten` | 8 | ALOHA 2; two I2RT YAM in 01 | unfold the blanket flat on the table |
 | `blanket_fold` | 5 | ALOHA 2 | fold the blanket as the target images show |
-| `buzz_wire_3d` | 10 | Franka + Robotiq 2F-85 | guide the loop along the whole wire without a metal touch |
+| `buzz_wire_3d` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01 | guide the loop along the whole wire without a metal touch |
 | `cast_coil` | 8 | ALOHA 2; two I2RT YAM in 01-05 | fit the gold and silver pieces together |
 | `cast_keyhole` | 6 | ALOHA 2 | take the keyhole piece out and into the goal square |
 | `fiber_bundling` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01, 02, 03, 08 | feed every fine fiber and the sheath through the ring |
