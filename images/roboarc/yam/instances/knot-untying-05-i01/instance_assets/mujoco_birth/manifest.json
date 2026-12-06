@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "codec": "soft_state_birth_v1",
+    "source": "released instance soft_state at reset",
+    "released_state_sha": "03de1494d1e7453e",
+    "task": "knot_untying",
+    "variation_id": "knot_untying_hard",
+    "seed": 0
+  },
+  "tree": {
+    "kind": "dict",
+    "items": {
+      "fem": {
+        "kind": "dict",
+        "items": {
+          "rope": {
+            "kind": "array",
+            "key": "a0",
+            "dtype": "<f8",
+            "shape": [
+              40769,
+              3
+            ]
+          }
+        }
+      }
+    }
+  },
+  "arrays": {
+    "path": "arrays.npz",
+    "sha256": "909fcf3fa9f6c7b91505f8d77c8043d26e7ec2529b04e9fe04b5dbe63e98abc2"
+  }
+}

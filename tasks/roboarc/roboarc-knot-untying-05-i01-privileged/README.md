@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-knot-untying-05-i01-privileged` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | privileged |
 | Instance | `knot_untying`, seed 0 |
 | Time limit | 3 h |
@@ -71,6 +71,14 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `main`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The rope lies on the
+  table close to the arms, in front of the left arm, with one end toward the left edge of the table and the other end
+  toward the middle. In the reference the left arm holds one end of the rope on the table while the right arm takes the
+  rope near its other end and drags it out of the figure-eight, which leaves one small curl; both arms then take the
+  rope on either side of the curl and pull the two points apart until it opens, and both let go together.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
