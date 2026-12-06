@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-blanket-flatten-04-i01-standard` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | standard |
 | Instance | `blanket_flatten`, seed 0 |
 | Time limit | 3 h |
@@ -69,6 +69,15 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `sim`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The blanket lies on the
+  table between the two arms and close to them, folded in half, with its fold toward the far side of the table. In the
+  reference both arms take the top layer of the folded blanket by its two free corners near the arms and turn it over
+  forward like a page, so the blanket lies open; the left arm then takes the rolled near-left corner and lays it out at
+  the near edge, and the right arm lays the folded flap near its corner back out and drags the near-right corner out to
+  the near edge; each arm lets go and lifts away.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License
