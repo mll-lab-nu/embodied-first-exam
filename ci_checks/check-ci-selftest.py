@@ -356,6 +356,8 @@ MUTATIONS = [
     ("... with `.` after it", PRIV, COMPOSE, in_service("main", "      - ${RCB_BEHAVIOR_DATA:?x}/./omnigibson.key:/k:ro", VOL), ISOLATION, VAR),
     ("... with a variable after it", PRIV, COMPOSE, in_service("main", "      - ${RCB_BEHAVIOR_DATA:?x}/${SUB}:/s:ro", VOL), ISOLATION, VAR),
     ("... with a glob after it", PRIV, COMPOSE, in_service("main", "      - ${RCB_BEHAVIOR_DATA:?x}/*:/s:ro", VOL), ISOLATION, VAR),
+    ("a variable the runner does not register as one of its directories", PRIV, COMPOSE,
+     in_service("main", "      - ${RCB_OTHER_DATA:?x}:/o:ro", VOL), ISOLATION, VAR),
     ("... long form, `..`", PRIV, COMPOSE, in_service("main", "      - type: bind\n        source: ${RCB_BEHAVIOR_DATA}/../tests\n        target: /t", VOL), ISOLATION, VAR),
     # ---- the BEHAVIOR Data Bundle key (invariants.md H.1: never in the agent's container; the og_assets service decrypts)
     ("the agent container mounts the BEHAVIOR data directory whole (its key with it)",
@@ -367,7 +369,7 @@ MUTATIONS = [
     ("the agent container mounts the key file itself", PRIV, COMPOSE, in_service("main", "      - ${RCB_BEHAVIOR_DATA:?x}/omnigibson.key:/k:ro", VOL),
      ISOLATION, "mounts the BEHAVIOR Data Bundle key"),
     ("the agent container is told where the key is", PRIV, COMPOSE, in_service("main", "      OG_KEY: /data/omnigibson.key", r"^    environment:"),
-     ISOLATION, "main's compose service names omnigibson.key"),
+     ISOLATION, "service main: its compose service names omnigibson.key"),
     ("the agent's image copies the key in", PRIV, "environment/Dockerfile", sub(r"^(WORKDIR /app\n)\Z", r"COPY omnigibson.key /data/omnigibson.key\n\1"),
      ISOLATION, "copies a key into the agent's image"),
     ("... names it in an ENV", PRIV, "environment/Dockerfile", sub(r"^(WORKDIR /app\n)\Z", r"ENV OG_KEY=/data/omnigibson.key\n\1"),
@@ -401,6 +403,14 @@ MUTATIONS = [
          "      - ${RCB_BEHAVIOR_DATA:?x}:/data:ro\n"
          '    command: ["python", "-m", "http.server", "8000", "--directory", "/data"]\n\\1'),
      ISOLATION, "service files: mounts ${RCB_BEHAVIOR_DATA} whole"),
+    ("a sidecar holding the key file alone, serving it with http.server (review 2026-12-05, round 2)", PRIV, COMPOSE,
+     sub(r"^(  # >>> rcb_monitor)", "  leak:\n    build:\n      context: .\n      dockerfile: Dockerfile\n"
+         '    command: ["python", "-m", "http.server", "--directory", "/k", "8768"]\n    volumes:\n'
+         "      - ${RCB_BEHAVIOR_DATA:?x}/omnigibson.key:/k/omnigibson.key:ro\n\\1"),
+     ISOLATION, "service leak: mounts the BEHAVIOR Data Bundle key"),
+    ("og_assets' verdict in a task without the service (its missing record would void a failed episode)", STD, "tests/test.sh",
+     sub(r"\Z", 'p=$(command -v python3 || command -v python); "$p" /tests/og_assets.py verdict\n', flags=0), ISOLATION,
+     "runs `og_assets.py verdict` but the task has no og_assets service"),
     ("the agent container mounts a part of the data directory writable", PRIV, COMPOSE,
      sub(r"\}/behavior-1k-assets:/data/behavior-1k-assets:ro", "}/behavior-1k-assets:/data/behavior-1k-assets"), ISOLATION,
      "behavior-1k-assets writable"),
