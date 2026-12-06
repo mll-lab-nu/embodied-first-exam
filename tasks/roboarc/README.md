@@ -179,7 +179,7 @@ The verdict comes from the simulated state only. Each task's README states its c
 | `interlocked_claws` | 12 | ALOHA 2; two I2RT YAM in 01 to 03 | separate the pieces, or move one into the goal square |
 | `knot_untying` | 7 | ALOHA 2; two I2RT YAM in 01 to 04 | untangle the rope flat on the table |
 | `lock_picking` | 5 | Franka + Robotiq 2F-85; two I2RT YAM in 01, 02 | pass the key through every rotor plate and the END plate |
-| `orbits` | 1 | ALOHA 2 | free the cord and handle into the goal square |
+| `orbits` | 1 | ALOHA 2; two I2RT YAM in 01 | free the cord and handle into the goal square |
 | `rope_threading` | 8 | ALOHA 2 | thread the rope through the holes in order and direction |
 | `slotted_post_ring` | 5 | ALOHA 2; two I2RT YAM in 01, 02 | free the metal ring into the goal square |
 

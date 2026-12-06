@@ -72,6 +72,7 @@ All on the station, each with a frozen instance in `instances/`:
 | `interlocked_claws` | 01, 02, 03 (claws image, `claws/`) |
 | `knot_untying` | 01, 02, 03, 04 |
 | `lock_picking` | 01, 02 |
+| `orbits` | 01 |
 | `slotted_post_ring` | 01, 02 |
 
 ## Build and check (from the repository root)
