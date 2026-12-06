@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/roboarc-ikea-ikea365-i00-privileged"
-description = "IKEA MuJoCo IKEA 365+ serving stand (dual Franka Panda + Menagerie Panda hand, MuJoCo 3.14.0 CPU): produce one replayable trajectory. Rebuild the IKEA 365+ serving stand: take the screw out of member A and set it down by itself, away from both members, lay member B across member A, and screw the screw back in through both members until it seats. After that, lift the stand about a hand's width off the bench, turn it upside down in the air, set it down and put the bowl on it. Then let go of everything and move both arms clear. Frozen scene (the scene's keyframe 'home'); physical grasps, no assist."
-keywords = ["robotics", "roboarc", "ikea", "furniture-assembly", "mujoco", "panda", "bimanual", "code-as-policy", "trajectory"]
+description = "IKEA MuJoCo IKEA 365+ serving stand (two I2RT YAM arms with linear parallel-jaw grippers on the YAMLab station, MuJoCo 3.14.0 CPU): produce one replayable trajectory. Rebuild the IKEA 365+ serving stand: take the screw out of member A and set it down by itself, away from both members, lay member B across member A, and screw the screw back in through both members until it seats. After that, lift the stand about a hand's width off the bench, turn it upside down in the air, set it down and put the bowl on it. Then let go of everything and move both arms clear. Frozen scene (the scene's keyframe 'home'); physical grasps, no assist."
+keywords = ["robotics", "roboarc", "ikea", "furniture-assembly", "mujoco", "yam", "bimanual", "code-as-policy", "trajectory"]
 
 [metadata]
 task_type = "trajectory"          # trajectory | policy   (see docs/protocol/README.md)
 simulator = "mujoco"              # plain MuJoCo 3.14.0, CPU float64, the scene's own runtime and mechanism
-robot = "franka-panda-bimanual"            # both arms (docs/TAXONOMY.md)
+robot = "i2rt-yam-bimanual"            # both arms (docs/TAXONOMY.md)
 family = "ikea_ikea365"
 suite = "ikea"                    # RoboARC's IKEA furniture-assembly suite (tasks/roboarc/README.md, IKEA suite)
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): only the robot and gravity do work; springs, latches and threads are passive
 oracle = "full"
 grasp = "physical (finger friction; no assisted grasp, no welds to a gripper)"
 success_rule = "the scene's success.py (port of the source assembly grader) + the terminal rules (released, at rest, no breakdown), after the last row and after a 1.0 s hold"
-instance_seed = 0                 # one frozen scene: images/ikea-mujoco scene ikea365, digest 25535efa33fd
+instance_seed = 0                 # one frozen scene: images/ikea-mujoco/yam scene ikea365, digest e46f7ab347ab
 expert_time_estimate_hours = 8
 
 [verifier]

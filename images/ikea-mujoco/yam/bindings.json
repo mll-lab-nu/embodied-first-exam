@@ -1,0 +1,35 @@
+{
+ "image": {
+  "id": "sha256:c42ffe97ba71ced59a696674980e092c3dbffacf4abc90e9208390b025c40934",
+  "reference": "ghcr.io/mll-lab-nu/efe:ikea-mujoco-yam-0.1.0"
+ },
+ "note": "per scene, what this image's scene builds to: python /opt/tools/rcb_ikea.py info --task <t> inside the image (images/ikea-mujoco/yam/port_task_dir.py)",
+ "runtime": {
+  "mujoco": "3.14.0",
+  "numpy": "2.5.4",
+  "python": "3.12.15"
+ },
+ "tasks": {
+  "ikea365": {
+   "actuators": [
+    "left_joint1",
+    "left_joint2",
+    "left_joint3",
+    "left_joint4",
+    "left_joint5",
+    "left_joint6",
+    "left_gripper",
+    "right_joint1",
+    "right_joint2",
+    "right_joint3",
+    "right_joint4",
+    "right_joint5",
+    "right_joint6",
+    "right_gripper"
+   ],
+   "initial_state_sha256": "27658666657f02d0010e0e2bc1f0e3e48631c478242607eab9ba431a7bc607e4",
+   "nu": 14,
+   "timestep": 0.000625
+  }
+ }
+}

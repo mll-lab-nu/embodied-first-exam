@@ -28,6 +28,7 @@ services:
     environment:
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_TASK: ikea365
+      RCB_LIVE_CAMERA: top   # the live video's camera (the station's)
       RCB_DATA: /data
       RCB_WALL_CLOCK_S: "10800"   # the agent's wall clock, from its first request (= [agent] timeout_sec), server.py
       RCB_STARTUP_TIMEOUT_S: "900"

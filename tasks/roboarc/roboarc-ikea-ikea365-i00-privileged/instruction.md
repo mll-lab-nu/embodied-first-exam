@@ -13,7 +13,7 @@ touches any part and everything is still. Forcing parts deep into each other bre
 at once, without success. Your trajectory is replayed from the fixed start. What counts is the state after its last
 action. End your rows with the parts released, the arms clear of them and everything at rest.
 
-Deliverable: `/app/output/trajectory.npz`, written with `s.save_trajectory()`: `ctrl` (N, 16) float64, `substeps` = 4,
+Deliverable: `/app/output/trajectory.npz`, written with `s.save_trajectory()`: `ctrl` (N, 14) float64, `substeps` = 4,
 `timestep` = 0.000625, at most 495,000 rows (a longer one is refused). Leave the script that produced it at
 `/app/output/gen.py`. It is replayed once from the fixed start; `s.final_check()` gives the grader's verdict on the
 state now. Save a valid one early and overwrite it when you have a better one.
@@ -22,9 +22,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two 7-DoF Franka Panda arms, each with the MuJoCo Menagerie Panda hand (two-finger, tendon-coupled), at a table
-(RoboARC's IKEA furniture-assembly suite, MuJoCo). The scene is one fixed instance. You have the full simulator to
-develop with; you hand in a trajectory of robot actions.
+Two 6-DoF I2RT YAM arms with linear parallel-jaw grippers (MuJoCo Menagerie `i2rt_yam`), side by side and facing the
+same way at a table (RoboARC's IKEA furniture-assembly suite, MuJoCo). The scene is one fixed instance. You have the
+full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_ikea.py`, importable as `rcb_ikea`:
@@ -33,7 +33,7 @@ from rcb_ikea import Session
 s = Session("ikea365")                   # builds the frozen scene /opt/ikea/scenes/ikea365 (scene.py load())
 s.model, s.data                       # the MuJoCo MjModel / MjData (privileged: read anything; mujoco is importable)
 s.S                                   # the scene object: s.S.mech (mechanism state), s.S.success(), s.S.task (task.json)
-s.actuators                           # the 16 actuator names, in action order
+s.actuators                           # the 14 actuator names, in action order
 s.step(row)                           # one control tick: data.ctrl[:] = s.applied(row) (ctrlrange + speed rule), 4 physics steps (+ the mechanism)
 s.run(rows)                           # several ticks
 s.hold_action()                       # the current ctrl row (repeating it holds the targets)
@@ -53,18 +53,17 @@ s.save_trajectory(path="/app/output/trajectory.npz")   # the rows recorded since
   `python /opt/tools/rcb_ikea.py replay --task ikea365 --traj /app/output/trajectory.npz`
 
 ### Actions
-- Action: one row of 16 actuator controls per control tick, float64: per arm (`left_`, then `right_`):
-  `actuator1`..`actuator7` = joint position targets (rad; joint 7, the wrist, has no joint limit in these scenes, unlike
-  the real Panda), `actuator8` = gripper command (0 = closed, 255 = open). Commanded 0, the hand squeezes at its tendon
-  force limit, about 70 N per finger, at any width. Out-of-range values are clamped to each actuator's ctrlrange. Speed
-  rule (the robot's real limits; clamp, not fail; `rcb_ikea.JOINT_SPEED_LIMITS_RAD_S`): from the target applied on the
-  previous tick, each arm joint target moves at most 0.0054375 rad per control tick on joints 1-4
-  (`actuator1`..`actuator4`: 2.175 rad/s) and 0.006525 rad on joints 5-7 (`actuator5`..`actuator7`: 2.61 rad/s). These
-  are the Franka Panda's joint velocity limits. A target that asks for more is moved by the limit only, so a fast row is
-  spread over the ticks after it. This holds in `s.step` and in the grader's replay alike (`Session.applied()`). A row
-  within the limit (+1e-9) is applied unchanged. The gripper command is not limited. The arms are position servos; the
-  actuators' gains and force limits are in the model.
-- Each row is applied for 4 physics steps of 0.625 ms: a 2.5 ms control tick (400 Hz). One control tick takes about 4.0
+- Action: one row of 14 actuator controls per control tick, float64: per arm (`left_`, then `right_`):
+  `joint1`..`joint6` = joint position targets (rad), `gripper` = finger position target (m): one finger's travel, 0 =
+  closed (the pads touching) .. 0.04695 = open; one drive moves one finger, with a force limit of 30 N, and the other
+  finger follows it. Out-of-range values are clamped to each actuator's ctrlrange. Speed rule (the robot's real limits;
+  clamp, not fail; `rcb_ikea.JOINT_SPEED_LIMITS_RAD_S`): from the target applied on the previous tick, each arm joint
+  target moves at most 0.01375 rad per control tick on joints 1-3 (`joint1`..`joint3`: 5.5 rad/s) and 0.03125 rad on
+  joints 4-6 (`joint4`..`joint6`: 12.5 rad/s). These are the I2RT YAM's joint speed limits. A target that asks for more
+  is moved by the limit only, so a fast row is spread over the ticks after it. This holds in `s.step` and in the
+  grader's replay alike (`Session.applied()`). A row within the limit (+1e-9) is applied unchanged. The gripper command
+  is not limited. The arms are position servos; the actuators' gains and force limits are in the model.
+- Each row is applied for 4 physics steps of 0.625 ms: a 2.5 ms control tick (400 Hz). One control tick takes about 4.9
   ms of wall clock here: budget your experiments.
 - World frame: MuJoCo's, +z up, metres; quaternions are MuJoCo's **WXYZ**. Tool frames (sites): `left_tcp` / `right_tcp`
   (between the fingertips).

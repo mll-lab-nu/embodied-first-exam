@@ -20,7 +20,7 @@ Every image is public: Harbor pulls it.
 | robots | ALOHA 2 (two ViperX 300 s arms), a Franka Panda with a Robotiq 2F-85, two Franka Pandas with the Panda hand, two I2RT YAM arms (the bases ported to the YAM, `images/roboarc/yam/`) |
 | time limit | 3 h in every task (`[agent] timeout_sec` = 10800) |
 | puzzle image | `ghcr.io/mll-lab-nu/efe:roboarc-<images/roboarc/VERSION>` (`images/roboarc/`); the shared task files come from `ghcr.io/mll-lab-nu/efe:roboarc-files-<version>` (`images/roboarc-files/`, built from `embodied_first_exam/benchmarks/roboarc/`); the bases ported to the YAM use `ghcr.io/mll-lab-nu/efe:roboarc-yam-<images/roboarc/yam/VERSION>` (`images/roboarc/yam/`), built `FROM` the puzzle image |
-| IKEA images | `ghcr.io/mll-lab-nu/efe:ikea-mujoco-<images/ikea-mujoco/VERSION>` (privileged agent and verifier) and `ghcr.io/mll-lab-nu/efe:ikea-mujoco-sim-<images/ikea-mujoco/sim/VERSION>` (the standard `sim` service) |
+| IKEA images | `ghcr.io/mll-lab-nu/efe:ikea-mujoco-<images/ikea-mujoco/VERSION>` (privileged agent and verifier) and `ghcr.io/mll-lab-nu/efe:ikea-mujoco-sim-<images/ikea-mujoco/sim/VERSION>` (the standard `sim` service); ikea365 runs on the YAM pair: `ghcr.io/mll-lab-nu/efe:ikea-mujoco-yam-<images/ikea-mujoco/yam/VERSION>` and `ghcr.io/mll-lab-nu/efe:ikea-mujoco-yam-sim-<images/ikea-mujoco/yam/sim/VERSION>` (`images/ikea-mujoco/yam/`) |
 | GPU | an NVIDIA GPU with RT cores (Nyx rendering); see Interface |
 
 Code identifiers keep the simulator's name: the package `topogym`, the tooling `rcb_topogym.py`, `TOPOGYM_*` variables,
@@ -202,7 +202,7 @@ scenes, the graders and the sim service (source `embodied_first_exam/benchmarks/
 | `gladom` | two Franka Panda | GLADOM tray table | threads (SDF meshes), latched welds |
 | `variera` | two Franka Panda | VARIERA box: screws driven with a screwdriver | threads (SDF meshes) |
 | `eket` | two Franka Panda | EKET cabinet: dowels and panels | latched retention welds |
-| `ikea365` | two Franka Panda | IKEA 365+ stand and bowl: a screw driven with a screwdriver | threads (exact convex pieces), latched welds |
+| `ikea365` | two I2RT YAM (YAMLab station) | IKEA 365+ stand and bowl: a screw driven with a screwdriver | threads (exact convex pieces), latched welds |
 | `vesken` | two Franka Panda | VESKEN shelf unit: 23 snap connections | spring jaws and snaps |
 | `stegesund` | two Franka Panda | STEGESUND stand: bolts driven with a hex key | capsule helices, seat welds |
 

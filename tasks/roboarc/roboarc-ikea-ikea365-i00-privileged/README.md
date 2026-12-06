@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-ikea-ikea365-i00-privileged` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | Two 7-DoF Franka Panda arms, each with the Panda hand (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | privileged |
 | Instance | `ikea_ikea365`, seed 0 |
 | Time limit | 3 h |
@@ -58,6 +58,15 @@ Caps per container.
 | verifier | 4 | 8 GiB | no cap | no GPU | no cap |
 
 - GPU: not needed.
+
+## Others
+- Robot of this task: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License) on the
+  YAMLab station, in place of the suite's original robot. The scene's parts, mechanism and success rule are unchanged.
+  The stand lies in the middle of the table between the two arms with the screw in its crossing, the second member
+  stands on the left arm side, the bowl on the right arm side, and the screwdriver lies farther forward just right of
+  centre. The right arm hands the screwdriver to the left arm, which turns the screw out and later back in, the right
+  arm pulls, parks and returns the screw, the left arm lays the second member across and lifts the assembled stand, and
+  the right arm turns the stand over, sets it down and puts the bowl on it.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License

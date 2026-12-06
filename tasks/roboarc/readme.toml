@@ -3339,6 +3339,15 @@ vars = { max_rows = "476,000" }   # roboarc-ikea-eket-i00-privileged/tests/test.
 vars = { max_rows = "337,000" }   # roboarc-ikea-gladom-i00-privileged/tests/test.sh --max-rows
 
 [tasks."roboarc-ikea-ikea365-i00"]
+others = """
+- Robot of this task: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License) on the
+  YAMLab station, in place of the suite's original robot. The scene's parts, mechanism and success rule are unchanged.
+  The stand lies in the middle of the table between the two arms with the screw in its crossing, the second member
+  stands on the left arm side, the bowl on the right arm side, and the screwdriver lies farther forward just right of
+  centre. The right arm hands the screwdriver to the left arm, which turns the screw out and later back in, the right
+  arm pulls, parks and returns the screw, the left arm lays the second member across and lifts the assembled stand, and
+  the right arm turns the stand over, sets it down and puts the bowl on it.
+"""
 vars = { max_rows = "495,000" }   # roboarc-ikea-ikea365-i00-privileged/tests/test.sh --max-rows
 
 [tasks."roboarc-ikea-lack-i00"]
