@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """embodied_first_exam/og_assets/og_assets.py: the `og_assets` service answers only the plaintext of a
 `*.encrypted.usd` under behavior-1k-assets/ and never the key, whatever path the agent sends (`..`, absolute paths,
-symlinks out of the directory or onto the key); the patched decrypt_file() writes what OmniGibson's own would; at most
-CONCURRENT decrypts run at once and a silent connection is dropped; the service refuses to start without `cryptography`;
-its record (starts, 5xx) reaches the verifier's `verdict`, which makes a failed episode of an unhealthy service
-infra_error=1 and lets a success stand. Standard library + the openssl binary for this test's own Fernet (a throwaway
+symlinks out of the directory or onto the key); the patched decrypt_file() writes what OmniGibson's own would, and
+retries a busy service and a short answer; at most CONCURRENT assets are decrypted and sent at once (a client that does
+not read holds its slot only until the request's deadline), at most CONNECTIONS connections are open (one more gets 503
+busy), a silent or trickling connection is dropped; the service refuses to start without `cryptography`; its record
+(starts, 5xx; busy and dropped apart) reaches the verifier's `verdict`, which makes a failed episode of an unhealthy
+service infra_error=1, leaves what a client can cause (busy, dropped, refused) alone, and lets a success stand. Standard library + the openssl binary for this test's own Fernet (a throwaway
 key made here; the service itself takes `cryptography` only; no BEHAVIOR data)."""
 from __future__ import annotations
 
@@ -22,7 +24,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,9 +51,9 @@ def fernet_decrypt(token: bytes, key: bytes) -> bytes:
                           input=body[25:], capture_output=True, check=True).stdout
 
 
-def server(assets, key, **kw):
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), og_assets.make_handler(str(assets), key, decrypt=kw.pop("decrypt", fernet_decrypt), **kw))
-    srv.daemon_threads = True
+def server(assets, key, connections=og_assets.CONNECTIONS, **kw):
+    srv = og_assets.Server(("127.0.0.1", 0), og_assets.make_handler(str(assets), key, decrypt=kw.pop("decrypt", fernet_decrypt), **kw),
+                           status=kw.get("status"), connections=connections)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_address[1]}"
 
@@ -123,7 +124,7 @@ def main() -> int:
             st, body = get(p)
             check(st != 200, f"{p} is refused (got {st})")
             check(key not in body and key.decode() not in body.decode(errors="replace"), f"{p}: the answer holds the key")
-        rec = json.loads((Path(td) / "rec/status.json").read_text())
+        time.sleep(1.5); rec = json.loads((Path(td) / "rec/status.json").read_text())
         check(rec["served"] == 1 and rec["errors"] == 0 and rec["refused"] >= len(bad) - 1, f"the record counts requests ({rec})")
         check(og_assets.ready(srv.server_address[1]) == 0, "ready() answers 0 when the service is up")
         srv.shutdown()
@@ -169,6 +170,64 @@ def main() -> int:
         c.close()
         srv.shutdown()
 
+        # the slot is held until the answer is sent, and a client that does not read loses it at the request's deadline
+        status = og_assets.Status(str(Path(td) / "recd/status.json"))
+        big = b"x" * (48 << 20)          # more than the loopback socket buffers hold: the send blocks on a client that does not read
+        srv, url = server(assets, key, status=status, decrypt=lambda t, k: big, concurrent=1, deadline_s=3.0)
+        req = ("GET /decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/abc.encrypted.usd") + " HTTP/1.0\r\n\r\n").encode()
+        a = socket.create_connection(srv.server_address, timeout=10)
+        a.sendall(req)                   # and never reads
+        time.sleep(0.5)
+        t0 = time.time()
+        got = {}
+
+        def fetch_c():
+            got["c"] = get("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/abc.encrypted.usd"))
+        tc = threading.Thread(target=fetch_c); tc.start(); tc.join(30)
+        waited = time.time() - t0
+        check(got.get("c", (0,))[0] == 200 and len(got["c"][1]) == len(big) and waited > 1.5,
+              f"a second request waits for the slot a non-reading client holds, then is served (waited {waited:.1f} s, {got.get('c', (None,))[0]})")
+        a.close()
+        time.sleep(1.5); rec = json.loads((Path(td) / "recd/status.json").read_text())
+        check(rec["dropped"] == 1 and rec["errors"] == 0 and rec["served"] == 1, f"the cut-off client is dropped, not an error ({rec})")
+        # a request trickled a byte at a time is cut off at the deadline, not kept alive by the per-operation timeout
+        b = socket.create_connection(srv.server_address, timeout=10)
+        t0 = time.time()
+        closed = False
+        for ch in b"GET /ready HTTP/1.0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx":
+            try:
+                b.send(bytes([ch]))
+            except OSError:
+                closed = True; break
+            time.sleep(0.25)
+            if time.time() - t0 > 6:
+                break
+        if not closed:
+            try:
+                b.settimeout(2); closed = b.recv(1) == b""
+            except OSError:
+                closed = True
+        check(closed and time.time() - t0 < 7, f"a trickling client is cut off at the deadline ({time.time() - t0:.1f} s)")
+        b.close()
+        srv.shutdown(); srv.server_close()
+
+        # at most CONNECTIONS connections: one more is answered 503 busy at once, counted apart from the service's errors
+        status = og_assets.Status(str(Path(td) / "recc/status.json"))
+        srv, url = server(assets, key, status=status, connections=2)
+        idle = [socket.create_connection(srv.server_address, timeout=10) for _ in range(2)]
+        time.sleep(0.3)
+        t0 = time.time()
+        st, body = get("/ready")
+        check(st == 503 and body == b"busy\n" and time.time() - t0 < 2, f"a connection over the cap gets 503 busy at once ({st} {body!r})")
+        time.sleep(1.5); rec = json.loads((Path(td) / "recc/status.json").read_text())
+        check(rec["busy"] == 1 and rec["errors"] == 0, f"busy is counted apart ({rec})")
+        # the patched client retries a busy service (below, with decrypt_file()); here: the slots come back
+        for c in idle:
+            c.close()
+        time.sleep(0.5)
+        check(get("/ready")[0] == 200, "the connections come back once the clients go")
+        busy_srv = (srv, idle)
+
         # the service does not start without `cryptography` (no fallback that puts the key on a command line)
         saved = {m: sys.modules.pop(m) for m in list(sys.modules) if m == "cryptography" or m.startswith("cryptography.")}
         sys.modules["cryptography"] = None
@@ -197,6 +256,9 @@ def main() -> int:
         healthy = {"starts": 1, "served": 9, "errors": 0}
         out, txt = verdict(healthy, {"success": 0})
         check(not out.get("infra_error") and out["og_assets_starts"] == 1, f"a healthy service leaves a 0 alone ({out})")
+        out, txt = verdict({"starts": 1, "served": 9, "errors": 0, "busy": 500, "dropped": 7, "refused": 40}, {"success": 0})
+        check(not out.get("infra_error") and out["og_assets_busy"] == 500 and out["og_assets_dropped"] == 7 and txt == "0",
+              f"what a client can cause (busy, dropped, refused) leaves a 0 alone ({out})")
         for rec, what in [({"starts": 2, "served": 9, "errors": 0}, "a restart"), ({"starts": 1, "served": 9, "errors": 1}, "a 5xx"),
                           (None, "no record")]:
             out, txt = verdict(rec, {"success": 0, "reward": 0})
@@ -248,11 +310,41 @@ def main() -> int:
         except RuntimeError as e:
             check("403" in str(e), f"refusal is a 403 ({e})")
         srv.shutdown()
+
+        # the patched decrypt_file() retries a busy service (503) until it is served
+        srv, idle = busy_srv
+        idle = [socket.create_connection(srv.server_address, timeout=10) for _ in range(2)]
+        time.sleep(0.3)
+        os.environ["RCB_OG_ASSETS_URL"] = f"http://127.0.0.1:{srv.server_address[1]}"
+        threading.Timer(2.0, lambda: [c.close() for c in idle]).start()
+        out.unlink(missing_ok=True)
+        t0 = time.time()
+        ns["decrypt_file"](str(agent / "behavior-1k-assets/objects/apple/abc/usd/abc.encrypted.usd"), str(out))
+        check(out.read_bytes() == plain and time.time() - t0 > 1.5, "the patched decrypt_file() waits out a busy service")
+        srv.shutdown(); srv.server_close()
+
+        # ... and a short answer (http.client.IncompleteRead: the connection lost mid-body)
+        ls = socket.socket(); ls.bind(("127.0.0.1", 0)); ls.listen(4)
+
+        def short_then_full():
+            for i in range(2):
+                c, _ = ls.accept()
+                c.recv(65536)
+                head = b"HTTP/1.0 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: %d\r\n\r\n" % len(plain)
+                c.sendall(head + (plain[:10] if i == 0 else plain))
+                c.close()
+        threading.Thread(target=short_then_full, daemon=True).start()
+        os.environ["RCB_OG_ASSETS_URL"] = f"http://127.0.0.1:{ls.getsockname()[1]}"
+        out.unlink(missing_ok=True)
+        ns["decrypt_file"](str(agent / "behavior-1k-assets/objects/apple/abc/usd/abc.encrypted.usd"), str(out))
+        check(out.read_bytes() == plain, "the patched decrypt_file() retries a short answer (IncompleteRead)")
+        ls.close()
     if fails:
         print("FAIL test_og_assets.py:\n  " + "\n  ".join(fails))
         return 1
     print("test_og_assets.py: the service answers *.encrypted.usd under behavior-1k-assets/ only; traversal, symlinks and the key are "
-          "refused; decrypts capped, silent connections dropped, no start without cryptography; restarts and 5xx make a 0 infra_error")
+          "refused; slots held through the send, connections capped (503 busy), a whole-request deadline, the client retries busy and short answers; "
+          "no start without cryptography; restarts and 5xx make a 0 infra_error, busy/dropped/refused do not")
     return 0
 
 

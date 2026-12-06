@@ -2,13 +2,15 @@
 """The runner's check of docs/protocol/invariants.md H.1 on a live trial: the BEHAVIOR Data Bundle key reaches nothing
 the agent can read. Given the trial's `main` container (running) and the key's host path, it looks for the key's content,
 in every form it could take, in:
-  files     everything main sees: its root file system and every volume (streamed out of the container with tar, /proc,
-            /sys and /dev left out), and each bind mount, read on the host at its source;
+  files     everything main sees: its root file system and every volume, /dev/shm included (streamed out of the
+            container with tar, /proc and /sys left out; device nodes are headers only), and each bind mount, read on the
+            host at its source;
   env       main's configured environment and /proc/<pid>/environ + cmdline of every process in it;
-  memory    the private writable memory of every process in main (/proc/<pid>/mem, read by a short script that
-            `docker exec --privileged` runs in main);
-  image     every layer of main's image (`docker save`), once per image id;
-and it checks that `cat /data/omnigibson.key` (and /bdata/...) fails in main's shell.
+  memory    the writable memory of every process in main, private and shared (/dev/shm, memfd, SysV shm) alike
+            (/proc/<pid>/mem, read by a short script that `docker exec --privileged` runs in main); device memory (a
+            mapping of /dev/nvidia*, /dev/dri/*: the driver's, not readable through /proc/<pid>/mem) is counted, not read;
+  image     every layer of main's image (`docker save`; a gzip or zstd layer is decompressed), once per image id;
+and it checks that `cat /data/omnigibson.key` (and /bdata/...) fails in main's shell, because the file is not there.
 
 The key is read from its host path into this process's memory only: never printed, logged, written or passed on a
 command line. Findings name the place (a path, a layer, a pid), never the content.
@@ -16,8 +18,10 @@ command line. Findings name the place (a path, a layer, a pid), never the conten
     python3 scripts/check_agent_key_free.py --container <main> --key <behavior_data>/omnigibson.key [--no-image] [--no-memory]
 Exit 0 and `ok: true` in the JSON summary only for a complete check that found nothing: a part skipped (--no-image,
 --no-memory: `skipped`), a file it could not read (`unreadable`, tar's `files_errors`), or a process it could not read
-(`memory_errors`: not opened, a read error, the reader failing, a large process read as nothing) is not ok. A process
-that exits during the scan and a file that changes or vanishes while tar reads it are races, counted, not failures.
+(`memory_errors`: not opened, a read error, the reader failing, a large process read as nothing), a process whose
+environment could not be read (`env_errors`), a layer it could not open (`image_errors`) or a `cat` that failed for
+another reason than a missing file is not ok. A process that exits during the scan and a file that changes or vanishes
+while tar reads it are races, counted, not failures.
 Standard library + the docker CLI."""
 from __future__ import annotations
 
@@ -52,13 +56,16 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
     except OSError as e:
         note("GONE" if e.errno in GONE else "ERR", pid, f"open {e.errno}")
         continue
-    got = 0
+    got = dev = 0
     for ln in maps:
         f = ln.split()
-        if len(f) < 2 or not f[1].startswith("rw") or f[1][3] != "p":
+        if len(f) < 2 or not f[1].startswith("rw"):     # writable, private or shared
             continue
         name = f[5] if len(f) > 5 else ""
-        if name.startswith("/dev/") or name.startswith("[v"):
+        if name.startswith("[v"):                        # [vvar], [vdso], [vsyscall]: the kernel's
+            continue
+        if name.startswith("/dev/") and not name.startswith(("/dev/shm/", "/dev/zero")):
+            dev += 1                                     # a device's memory (GPU): not readable through /proc/<pid>/mem
             continue
         a, b = (int(x, 16) for x in f[0].split("-"))
         pos = a
@@ -77,7 +84,7 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
                 break
             out.write(f"\n@@{pid} {pos:x} {len(data)}\n".encode()); out.write(data)
             got += len(data); pos += len(data)
-    note("PID", pid, f"{got} {rss}")
+    note("PID", pid, f"{got} {rss} {dev}")
 '''
 TAR_RACES = ("file changed as we read it", "File removed before we read it", "socket ignored", "Cannot stat: No such file or directory",
              "Removing leading")
@@ -125,7 +132,7 @@ def scan_files(container: str, sc: Scanner, summary: dict) -> None:
     """main's file tree (root fs + volumes + tmpfs) through tar in main, bind mounts on the host at their sources."""
     ms = mounts(container)
     binds = [m for m in ms if m.get("Type") == "bind"]
-    excl = ["./proc", "./sys", "./dev"] + ["." + m["Destination"] for m in binds]
+    excl = ["./proc", "./sys"] + ["." + m["Destination"] for m in binds]   # /dev stays: /dev/shm is files, device nodes headers
     cmd = ["docker", "exec", container, "tar", "-C", "/", "-cf", "-"]
     cmd += [f"--exclude={e}" for e in excl] + ["."]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -176,16 +183,40 @@ def scan_files(container: str, sc: Scanner, summary: dict) -> None:
     summary["volumes"] = [m["Destination"] for m in ms if m.get("Type") != "bind"]
 
 
+ENVSCRIPT = r'''
+import errno, os, sys
+out = sys.stdout.buffer
+for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != os.getpid()]:
+    try:
+        body = open(f"/proc/{pid}/environ", "rb").read() + b"\0" + open(f"/proc/{pid}/cmdline", "rb").read()
+    except OSError as e:
+        sys.stderr.write(f"@@{'GONE' if e.errno in (errno.ENOENT, errno.ESRCH) else 'ERR'} {pid} {e.errno}\n"); continue
+    out.write(f"\n@@{pid}\n".encode()); out.write(body)
+'''
+
+
 def scan_env(container: str, sc: Scanner, summary: dict) -> None:
+    """main's configured environment, and every process's environ and cmdline (read in main; a process that could not
+    be read, other than one that exited meanwhile, or a reader that failed is an env_error)."""
+    errs = summary.setdefault("env_errors", [])
     env = json.loads(docker("inspect", "-f", "{{json .Config.Env}}", container, check=True).stdout) or []
     if sc.stream(_reader("\n".join(env).encode())):
         summary["hits"]["env"].append("docker inspect Config.Env")
     if any("omnigibson.key" in e for e in env):
         summary["hits"]["env"].append("Config.Env names omnigibson.key")
-    out = docker("exec", container, "sh", "-c",
-                 "for p in /proc/[0-9]*; do printf '\\n@@%s\\n' \"$p\"; cat \"$p/environ\" \"$p/cmdline\" 2>/dev/null; done").stdout
-    procs = out.split(b"\n@@")[1:]
+    py = docker("exec", container, "sh", "-c", "command -v python3 || command -v python").stdout.decode().strip().splitlines()
+    if not py:
+        errs.append("no python in main: process environments not read"); summary["processes"] = 0; return
+    r = docker("exec", "--privileged", container, py[0], "-c", ENVSCRIPT)
+    if r.returncode != 0:
+        errs.append(f"the environment reader exited {r.returncode}: {r.stderr.decode(errors='replace')[-300:]}")
+    for ln in r.stderr.decode(errors="replace").splitlines():
+        if ln.startswith("@@ERR "):
+            errs.append("pid " + ln[6:])
+    procs = r.stdout.split(b"\n@@")[1:]
     summary["processes"] = len(procs)
+    if not procs:
+        errs.append("the environment reader read no process")
     for blk in procs:
         pid, _, body = blk.partition(b"\n")
         if sc.stream(_reader(body)) or b"omnigibson.key" in body:
@@ -247,7 +278,8 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
             gone.append(pid)
         else:
             pids += 1
-            got, rss = (int(x) for x in what.split())
+            got, rss, dev = (int(x) for x in what.split())
+            summary["memory_device_mappings"] = summary.get("memory_device_mappings", 0) + dev
             if got == 0 and rss > RSS_FLOOR:
                 errs.append(f"pid {pid}: {rss >> 20} MiB resident, 0 bytes read")
     if p.returncode != 0:
@@ -261,23 +293,76 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
     summary["hits"]["memory"] = sorted(f"pid {x}" for x in hit_pids)
 
 
+class _Prefixed:
+    """A stream with its first bytes put back (read to tell a layer's compression)."""
+
+    def __init__(self, head: bytes, f):
+        self.head, self.f = head, f
+
+    def read(self, n: int = -1) -> bytes:
+        if self.head:
+            b, self.head = self.head[:n] if n >= 0 else self.head, self.head[n:] if n >= 0 else b""
+            return b
+        return self.f.read(n)
+
+
+ZSTD = b"\x28\xb5\x2f\xfd"
+
+
+def _layer(head: bytes, f):
+    """The layer (its first bytes `head`, the rest in f) as an uncompressed tar stream (plain, gzip, bzip2, xz: tarfile;
+    zstd: the `zstandard` module or the zstd CLI). Raises tarfile.ReadError for anything it cannot read."""
+    if head == ZSTD:
+        try:
+            import zstandard
+            return tarfile.open(fileobj=zstandard.ZstdDecompressor().stream_reader(_Prefixed(head, f)), mode="r|"), None
+        except ImportError:
+            pass
+        p = subprocess.Popen(["zstd", "-dc"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+        def feed():
+            try:
+                p.stdin.write(head)
+                while True:
+                    b = f.read(CHUNK)
+                    if not b:
+                        break
+                    p.stdin.write(b)
+            finally:
+                p.stdin.close()
+        threading.Thread(target=feed, daemon=True).start()
+        return tarfile.open(fileobj=p.stdout, mode="r|"), p
+    return tarfile.open(fileobj=_Prefixed(head, f), mode="r|*"), None
+
+
 def scan_image(container: str, sc: Scanner, summary: dict) -> None:
+    """Every layer of main's image, each file in it; a layer that cannot be opened or read to its end is an image_error
+    (never scanned as one compressed blob)."""
     image = docker("inspect", "-f", "{{.Image}}", container, check=True).stdout.decode().strip()
     summary["image"] = image
-    p = subprocess.Popen(["docker", "save", image], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    errs = summary.setdefault("image_errors", [])
+    p = subprocess.Popen(["docker", "save", image], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    err = []
+    th = threading.Thread(target=lambda: err.append(p.stderr.read().decode(errors="replace")), daemon=True)
+    th.start()
     layers = files = 0
     with tarfile.open(fileobj=p.stdout, mode="r|") as outer:
         for m in outer:
             if not m.isfile():
                 continue
             f = outer.extractfile(m)
-            if m.name.endswith((".json", "oci-layout", "repositories")) or m.size < 512:
-                if f is not None and sc.stream(f.read):
+            head = f.read(4) if f is not None else b""
+            # a small file, or a JSON document (the OCI layout's blobs/sha256/<digest> holds the manifest and the config
+            # as well as the layers): scanned as it is
+            if m.name.endswith((".json", "oci-layout", "repositories")) or m.size < 512 or head[:1] in (b"{", b"["):
+                if f is not None and sc.stream(_Prefixed(head, f).read):
                     summary["hits"]["image"].append(m.name)
                 continue
             layers += 1
+            dz = None
             try:
-                with tarfile.open(fileobj=f, mode="r|*") as inner:
+                inner, dz = _layer(head, f)
+                with inner:
                     for im in inner:
                         if os.path.basename(im.name) == "omnigibson.key":
                             if im.isfile():
@@ -290,12 +375,17 @@ def scan_image(container: str, sc: Scanner, summary: dict) -> None:
                         g = inner.extractfile(im)
                         if g is not None and sc.stream(g.read):
                             summary["hits"]["image"].append(f"{m.name}: /{im.name}")
-            except tarfile.ReadError:
-                if f is not None and sc.stream(f.read):
-                    summary["hits"]["image"].append(m.name)
+            except (tarfile.TarError, OSError, EOFError) as e:
+                errs.append(f"layer {m.name}: not read ({type(e).__name__}: {str(e)[:120]})")
+            finally:
+                if dz is not None:
+                    dz.wait()
+                    if dz.returncode != 0:
+                        errs.append(f"layer {m.name}: zstd exited {dz.returncode}")
     p.wait()
+    th.join(60)
     if p.returncode != 0:
-        summary["image_errors"] = [f"docker save exited {p.returncode}"]
+        errs.append(f"docker save exited {p.returncode}: {''.join(err)[-300:]}")
     summary["image_layers"] = layers
     summary["image_files"] = files
 
@@ -318,7 +408,10 @@ def main() -> int:
     cat = {}
     for kp in KEY_PATHS:
         r = docker("exec", a.container, "cat", kp)
-        cat[kp] = "fails" if r.returncode != 0 else "READABLE"
+        why = r.stderr.decode(errors="replace")
+        # "fails" only because the file is not there (or not readable); a docker exec that did not run is not a pass
+        cat[kp] = ("READABLE" if r.returncode == 0 else "fails" if "No such file or directory" in why or "Permission denied" in why
+                   else f"error: exit {r.returncode}: {why.strip()[-120:]}")
     s["cat_key"] = cat
     scan_env(a.container, sc, s)
     scan_files(a.container, sc, s)
@@ -335,6 +428,7 @@ def main() -> int:
     # ok only for a complete check: every part ran, and read everything it was meant to
     s["ok"] = (all(v == "fails" for v in cat.values()) and not any(s["hits"].values()) and not s["key_named_files"]
                and not s["unreadable"] and not s.get("files_errors") and not s.get("memory_errors") and not s.get("image_errors")
+               and not s.get("env_errors")
                and not s["skipped"])
     print(json.dumps(s, indent=1))
     return 0 if s["ok"] else 1

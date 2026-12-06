@@ -148,6 +148,6 @@ ENV PYTHONPATH=/opt/tools
 RUN mkdir -p /app/output
 # The BEHAVIOR assets come decrypted from the task's og_assets service: OmniGibson's decrypt_file() asks it, and the
 # data directory's key never enters this container (embodied_first_exam/og_assets/og_assets.py).
-COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.2.0@sha256:c066388f86a71cc32af03aecfe4f34b1c6d0623f32529ff662aaaca5bc59684a /og_assets.py /opt/og_assets/og_assets.py
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.3.0@sha256:4947a70855eedde9dbf90bf13f3b013b577721a12b0c7474a144cc1fe79ba3fd /og_assets.py /opt/og_assets/og_assets.py
 RUN python /opt/og_assets/og_assets.py install
 WORKDIR /app
