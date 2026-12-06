@@ -3,14 +3,14 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/roboarc-blanket-flatten-07-i01-privileged"
-description = "RoboARC blanket_flatten (ALOHA 2, MuJoCo): produce one replayable trajectory. Unfold the blanket and spread it flat on the table, with no part folded over another and without stretching it. Then let go of it and move both arms clear of it. Frozen scene instance (variation blanket_flatten_easy, seed 0)."
-keywords = ["robotics", "roboarc", "mujoco", "aloha", "code-as-policy", "trajectory", "blanket_flatten"]
+description = "RoboARC blanket_flatten (two I2RT YAM arms, MuJoCo): produce one replayable trajectory. Unfold the blanket and spread it flat on the table, with no part folded over another and without stretching it. Then let go of it and move both arms clear of it. Frozen scene instance (variation blanket_flatten_easy, seed 0)."
+keywords = ["robotics", "roboarc", "mujoco", "yam", "code-as-policy", "trajectory", "blanket_flatten"]
 
 [metadata]
 tooling_version = "19"
 task_type = "trajectory"          # trajectory | policy   (see docs/protocol/README.md)
 simulator = "roboarc"             # RoboARC on MuJoCo 3.14.0 (CPU physics, CUDA cloth step, Nyx RGB)
-robot = "aloha-2"
+robot = "i2rt-yam-bimanual"
 family = "blanket_flatten"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"

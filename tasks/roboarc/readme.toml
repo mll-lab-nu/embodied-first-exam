@@ -201,6 +201,13 @@ Failures:
 vars = { max_rows = "37,000" }   # roboarc-blanket-flatten-06-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-blanket-flatten-07-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The blanket lies on the
+  table in front of the two arms, from near the arm bases to the middle of the table. In the reference both arms take
+  the near edge of the blanket, the left arm at its middle and the right arm near its right corner, draw it a few
+  centimetres toward the arm bases until the fold opens, lay it down, let go and move clear.
+"""
 vars = { max_rows = "27,000" }   # roboarc-blanket-flatten-07-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-blanket-flatten-08-i01"]
