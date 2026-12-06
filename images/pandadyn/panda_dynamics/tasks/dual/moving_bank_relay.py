@@ -122,7 +122,9 @@ class MovingBankRelay(PandaDynamicEnv):
     # Both paddles: 100 mm wide, 0.2 kg (config tool_half / tool_mass).
     # YAM bases clamped on the table edges on the lane axis (y = 0), facing each
     # other: every paddle pose of the course stays within reach with the TCP
-    # pointing down (joint4 >= -1.5 rad).
+    # pointing down (joint4 >= -1.5 rad). The right paddle starts square across
+    # the incoming lane, 0.13 m ahead of the puck, so it can meet the puck at a
+    # matched speed and absorb it softly.
     ARM_SETUPS = (
         ArmSetup(
             "paddle",
@@ -131,7 +133,7 @@ class MovingBankRelay(PandaDynamicEnv):
         ),
         ArmSetup(
             "paddle",
-            (0.27, -0.11, 0.045),
+            (0.25, -0.01, 0.04),
             base=(0.68, 0.0, 0),
             yaw=np.pi,
             quaternion=(0, 0, 0, 1),

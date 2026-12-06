@@ -12,16 +12,18 @@ class PlateCatchTransportRelease(PandaDynamicEnv):
     TOOL = "plate"
     REFERENCE_ACCELERATION = 0.55
     REFERENCE_JERK = 0.05
-    # YAM layout: the arm stands on an 80 mm riser block clamped to the table top, 0.25 m behind the table origin.
-    # With the plate held level the YAM's TCP points straight down, which limits the plate to ~0.10-0.15 m above
-    # the base at 0.25-0.45 m reach; the riser lifts that band above the basin rim (z = 0.105).
-    ARM_BASE = (-0.25, 0.0, 0.08)
-    TOOL_START = (0.02, -0.04, 0.20)
+    # YAM layout: the arm stands on a 160 mm riser block clamped to the table top, 0.25 m behind the table origin.
+    # With the plate held level the YAM's TCP points straight down, which limits the plate to a band ~0.0-0.10 m
+    # above the base; the riser puts that band (and the catch, transport and release heights, z = 0.16-0.245 m) in
+    # the well-conditioned middle of the reach, above the basin rim (z = 0.105).
+    ARM_BASE = (-0.25, 0.0, 0.16)
+    TOOL_START = (0.152, -0.015, 0.245)
     ARM_SETUPS = (ArmSetup(TOOL, TOOL_START, base=ARM_BASE),)
-    # The ball is thrown in from the far (+x) side on a low arc (apex ~0.35 m) so its flight stays clear of the YAM
-    # wrist, which hangs ~0.12 m behind the plate centre at z ~0.37-0.48 m.
-    BALL_START = (0.21, 0.30)          # x, z of the thrown ball at reset (y is drawn per episode)
-    WAYPOINTS = ((0.02, 0.07, 0.22), (0.15, 0.10, 0.21))
+    # The ball is tossed up from just above the plate (as in the original task) on a short arc towards the arm
+    # (apex ~0.35 m, ~0.25 s of flight), well clear of the YAM wrist, which hangs ~0.12 m behind the plate centre.
+    # A short toss of a light ball (25 g) lets the plate meet it moving along with it (soft catch).
+    BALL_START = (0.15, 0.30)          # x, z of the tossed ball at reset (y is drawn per episode)
+    WAYPOINTS = ((0.07, 0.08, 0.21), (0.18, 0.11, 0.20))
     BASIN_ORIGIN = (0.17, -0.20, 0.045)
     PHASES = (
         "airborne_plate_catch",
@@ -65,7 +67,7 @@ class PlateCatchTransportRelease(PandaDynamicEnv):
         self.events.flags.update(
             waypoints=[list(w) for w in self.WAYPOINTS],
             waypoint_index=0,
-            target=[0.11, y, 0.20],
+            target=[0.135, y, 0.21],
         )
         self.events.emit("release", 0.0, object="ball")
 

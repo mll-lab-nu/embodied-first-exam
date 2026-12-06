@@ -1,67 +1,33 @@
 import numpy as np
-import panda_dynamics.base_env as base_env_module
 from panda_dynamics.base_env import PandaDynamicEnv
-from panda_dynamics.props.primitives import ball, set_initial, position, velocity, add_box, material
+from panda_dynamics.props.primitives import ball, set_initial, position, velocity
 from panda_dynamics.props.fixtures import single_axis
 from panda_dynamics.robots.arm import ArmSetup
-from panda_dynamics.robots.tooled_yam import TooledYAM
 from panda_dynamics.tasks.predicates import cup_catch, free_interval, containment
-
-
-class LongAdapterYAM(TooledYAM):
-    """The stock tooled YAM, plus a straight extension of the cup's adapter bar back to the TCP.
-
-    The shared adapter bar ends 0.142 m behind the cup centre; this task mounts the cup further out (MOUNT x), so a
-    second bar of the same 12 x 12 mm section continues it to just behind the TCP. It is part of the same fixed tool
-    link (one rigid assembly; density-integrated COM/inertia, then scaled to the declared tool mass)."""
-
-    def _load_articulation(self, initial_pose=None):
-        spec = self.tool_spec
-        if spec:
-            # Build exactly like the stock agent, but add the extension records before the link is finalised.
-            import panda_dynamics.robots.tooled_yam as tooled
-            stock_shapes = tooled.tool_shapes
-
-            def shapes_with_extension(link, kind, half, mu, restitution, **kw):
-                stock_shapes(link, kind, half, mu, restitution, **kw)
-                mount = np.asarray(kw.get("mount"))
-                start = -half - 0.082  # hand-side end of the stock bar
-                end = -abs(float(mount[0])) - 0.022  # same overhang behind the TCP as the stock 0.12 m mount
-                if end < start - 1e-6:
-                    add_box(
-                        link,
-                        [(start - end) / 2, 0.006, 0.006],
-                        [(start + end) / 2, 0, 0.035],
-                        mat=material(mu, restitution),
-                        color=[0.25, 0.27, 0.3, 1],
-                    )
-
-            tooled.tool_shapes = shapes_with_extension
-            try:
-                return super()._load_articulation(initial_pose)
-            finally:
-                tooled.tool_shapes = stock_shapes
-        return super()._load_articulation(initial_pose)
 
 
 class TossRecatchDelivery(PandaDynamicEnv):
     TASK = "S09-TossRecatchDelivery"
     NAMESPACE = "PandaMultiStage"
-    TOOL = "toss_cup"  # Permanently open +x pouring lip; unchanged for all stages.
-    # YAM layout: the arm stands on a 0.15 m riser clamped to the table. The tray sits 0.24 m out on a straight
-    # adapter bar: the long lever lets the wrist add to the shoulder/elbow, so the tray floor can be decelerated
-    # faster than gravity (about 13-14 m/s^2 at the launch pose) within the YAM's joint, torque and Cartesian limits.
+    TOOL = "toss_cup"  # Open +x pouring lip; the same tray for all stages.
+    # YAM layout: the arm stands on a riser clamped to the table (base 0.19 m up). The tray hangs 0.40 m to the side
+    # of the TCP on the stock side adapter bar (the open lip at right angles to the bar). The long lever lets the
+    # wrist add to the shoulder and elbow, so the tray floor under the ball (resting in the far back corner) can be
+    # decelerated faster than gravity (about 14 m/s^2 at the launch pose) with every joint at about 60 % of its
+    # acceleration limit.
     ARM_BASE = (-0.40, 0.0, 0.19)
-    MOUNT = (0.24, 0, 0.04)
-    TOOL_START = (0.02, 0.06, 0.20)
-    ARM_SETUPS = (ArmSetup(TOOL, TOOL_START, base=ARM_BASE, mount=MOUNT),)
+    MOUNT = (0.06, 0.40, 0.04)
+    TOOL_START = (0.04, 0.12, 0.21)
+    # The tray starts turned 60 deg (its bar points back towards the arm, clear of the riser) ready for the catch.
+    TOOL_QUAT = (float(np.cos(np.radians(30))), 0.0, 0.0, float(np.sin(np.radians(30))))
+    ARM_SETUPS = (ArmSetup(TOOL, TOOL_START, base=ARM_BASE, mount=MOUNT, quaternion=TOOL_QUAT),)
     CART_ORIGIN = (0.22, -0.25, 0.065)
     # The catch point announced at reset (the ball arrives above it) and the launch pose of the self toss.
     CATCH = (0.06, 0.15, 0.20)
-    LAUNCH_REGION = (0.083, 0.178, 0.088)
-    # A real self toss needs a sustained > g downward tray acceleration: the full acceleration fraction, and a jerk
-    # fraction high enough that the reversal is short but the servo still tracks without overshoot.
-    REFERENCE_ACCELERATION = 1.0
+    LAUNCH_REGION = (0.210, 0.211, 0.176)
+    # A real self toss needs a sustained > g downward tray acceleration; 60 % of the joint acceleration limits is
+    # enough on the long side bar, and the jerk fraction keeps the reversal short while the servo tracks cleanly.
+    REFERENCE_ACCELERATION = 0.6
     REFERENCE_JERK = 0.1
     PHASES = (
         "initial_catch",
@@ -74,14 +40,6 @@ class TossRecatchDelivery(PandaDynamicEnv):
         "接住来球后到达发射区，用同一浅杯自然抛起、侧移并再接住，最后把球放入沿导轨往复移动的容器，"
         "并在容器移动中让球稳定留在其中。"
     )
-
-    def _load_agent(self, options):
-        stock = base_env_module.TooledYAM
-        base_env_module.TooledYAM = LongAdapterYAM
-        try:
-            super()._load_agent(options)
-        finally:
-            base_env_module.TooledYAM = stock
 
     def build_task(self):
         self.objects["ball"] = ball(
