@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `roboarc-horseshoe-ring-05-i01-privileged` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
-| Robot | ALOHA 2: two 6-DoF ViperX 300 s arms with parallel-jaw grippers (MuJoCo Menagerie) |
+| Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
 | Mode | privileged |
 | Instance | `horseshoe_ring`, seed 0 |
 | Time limit | 3 h |
@@ -84,6 +84,16 @@ Caps per container.
 
 - GPU: any NVIDIA GPU, held by `main`.
 - Recommended GPU: L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer).
+
+## Others
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The puzzle lies near
+  the middle of the table, a little toward the left arm, with the horseshoe that carries the ring nearer the arms and
+  the other horseshoe farther out; the goal square lies in front of the left arm. In the reference the left arm first
+  draws the ring a little outward over the round end of the near horseshoe; the right arm takes the far horseshoe by one
+  side and turns it up on its eye end, and the left arm takes its round end from above and lays it over, face down, onto
+  the near horseshoe. The right arm then tips the pair up onto their round ends so that the ring drops to the table,
+  lifts the pair clear of the ring and lays it down farther out, and the left arm sets the ring inside the goal square.
 
 ## License
 RoboARC ([mll-lab-nu/RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c`) is released under the MIT License

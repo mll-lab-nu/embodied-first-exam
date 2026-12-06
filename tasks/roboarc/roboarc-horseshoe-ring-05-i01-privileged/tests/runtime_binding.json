@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "instance_sha256": "1d28e1a7c27775c7fe806a4783fd207aaaaebd44cee54d61fcfeacca9009e193",
+  "instance_sha256": "07b5073cc441eceb52400da8582d6e4965c7d69466847d13ac8d18a136d79d47",
   "asset_files": {
     "instance_assets/mujoco/meshes/cyl0_prism32_fbd5cae3b193cd57.obj": "fbd5cae3b193cd572f59b86d4e92b994aa26022e84c17fae8e3ae33fdc869e57",
     "instance_assets/mujoco/meshes/cyl10_prism32_208803c39f306def.obj": "208803c39f306defd151128c717a5d9cbbf64a62b002e62660f9b50e0677cb30",
@@ -31,7 +31,7 @@
     "instance_assets/mujoco/meshes/cyl91_prism32_124c65607f8a94ed.obj": "124c65607f8a94edabab870f52f08e90c8014be03783093c1a8df0b125bf4eb1",
     "instance_assets/mujoco/meshes/cyl95_prism32_9e322fbf12b25147.obj": "9e322fbf12b251477d89602e757b109a364d52653ce0ff0089e70d11daf99169",
     "instance_assets/mujoco/meshes/cyl9_prism32_447658977611bac2.obj": "447658977611bac22c33ec16620b4b58c39fc7e11aa24c9dd3896a581b86cd9f",
-    "instance_assets/mujoco/meshes/goal_region_dc7c54d61ce6665d.obj": "dc7c54d61ce6665dc4c59455d57eb5b463501dcd608f8db2a57950ca7e77b70e",
+    "instance_assets/mujoco/meshes/goal_region_a6a55e12519c1142.obj": "a6a55e12519c1142419b257e297277ab31db1d01d23dc6c62cfa2a982b0b6dd1",
     "instance_assets/mujoco/meshes/horseshoe_left_horseshoe_left_160_39c2fd5eadb19882.obj": "39c2fd5eadb198820a79780b00d86b4a213cad2f3c3b4b70ab3c3c0742161275",
     "instance_assets/mujoco/meshes/horseshoe_left_horseshoe_left_161_69cf143d58d6b4d3.obj": "69cf143d58d6b4d372276a1f7221a040d43d5081ade075f4a7480ba632204653",
     "instance_assets/mujoco/meshes/horseshoe_left_horseshoe_left_162_e0c4fc2e308f367c.obj": "e0c4fc2e308f367c8e16f7bb688780c44f8583281d978e88116cdd0a3c6dbe80",
@@ -144,13 +144,13 @@
     "instance_assets/mujoco/meshes/horseshoe_right_horseshoe_right_213_f8a54d77e7e2ba08.obj": "f8a54d77e7e2ba08b7f3828486a9a5085b3d978f870afce4c5ea6b2c56e140bd",
     "instance_assets/mujoco/meshes/horseshoe_right_horseshoe_right_214_23e3cf1b3d2a8515.obj": "23e3cf1b3d2a85154dfdd2e6b48ab20cad5cd93594fd24d752755a0fb9afde85",
     "instance_assets/mujoco/meshes/horseshoe_right_horseshoe_right_215_590145262cf84215.obj": "590145262cf84215e38e4360da036832c922afe4082c85c1a5c47c365e3f7f48",
-    "instance_assets/mujoco/scene.json": "abe15947942f74601f782f04947d94984cf3f74aabb6398f28d41bcc9e008312",
-    "instance_assets/mujoco/scene.xml": "8c6e1f0ad97167f989a5544688ca7f1cefd8dddbd56e6f182f2141d185c28d73"
+    "instance_assets/mujoco/scene.json": "e0d39e898d1dfd55b951e371e80bd2b441ec5fb1a0b2c6ee7f40e572e67678a9",
+    "instance_assets/mujoco/scene.xml": "e2ebd5e87a7a43b668cc4c824adc1dc66b7b185d080b1838068310c2445c902d"
   },
   "tooling_sha256": "d8692e15964ac9f4c536d52b1c86d0418a4f4e37ec94f98e5d91d0b4ad0dd766",
   "creation_source": {
-    "sha256": "6fb23e0d2245fc56e46872a21470b7295de61bd9820155ba085676e34cc9533d",
-    "files": 438
+    "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+    "files": 451
   },
   "runtime": {
     "dependencies": {
@@ -165,14 +165,14 @@
     },
     "python": "3.11.15",
     "source": {
-      "sha256": "c9171f7932cebdee016b7ee1e8abd9a1afba7563a32364d91dffe85b14a51565",
-      "files": 443
+      "sha256": "91a3152e73e695d510d7c79f55d875f92dac85e86af1e9869b87223df352f709",
+      "files": 451
     },
     "uipc_build_sha256": "39781d192a00d0cdc784f76e9ef2aa6fa404da510cf813ff06a04ea33b2597c1"
   },
   "image": {
-    "reference": "eai-roboarc:0.2.0-noinst",
-    "id": "sha256:9d0bd3a6996a9f2ce79759e331e6775a9263e7f1fcc17b52ec543aaed055e6c4",
+    "reference": "ghcr.io/mll-lab-nu/efe:roboarc-yam-0.1.1",
+    "id": "sha256:c243600825cda63ab0cd2fd1b3a4e4cf71cb1ccf587b7ac170360feb810f24bb",
     "repo_digests": []
   },
   "uipc_builds": {
