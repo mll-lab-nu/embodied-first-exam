@@ -241,6 +241,22 @@ def main():
     ET.indent(tree, space="  ")
     tree.write(tmp)
     m = mujoco.MjModel.from_xml_path(tmp)
+    # agent-readable texts: the scene docstring and layout.json name the robot and its base poses
+    sp = os.path.join(a.out, "scene.py")
+    if os.path.isfile(sp):
+        txt = open(sp).read()
+        txt = re.sub(r"with two (Franka Panda|ViperX)[^\n]*arms\.", "with two I2RT YAM arms on the YAMLab station.", txt, count=1)
+        txt = re.sub(r"( *S\.data\.ctrl\[\.\.\.\] = \.\.\. *# )arms: [^\n]*\n *#[^\n]*\n",
+                     lambda mm: mm.group(1) + "arms: left_joint1..6 (joint position targets, rad),\n"
+                     + " " * (len(mm.group(1)) - 2) + "#       left_gripper (one finger\x27s opening, 0 closed .. 0.0475 m open), same for right_\n",
+                     txt, count=1)
+        open(sp, "w").write(txt)
+    lp = os.path.join(a.out, "layout.json")
+    if os.path.isfile(lp):
+        lay = json.load(open(lp))
+        lay["arms"] = {side: dict(robot="i2rt_yam", name_prefix=side + "_") for side in ("left", "right")}
+        lay["station"] = "YAMLab station: table, both arm bases and the cameras are fixed; scene.xml has the poses"
+        json.dump(lay, open(lp, "w"), indent=1)
     print(json.dumps(dict(out=a.out, nq=m.nq, nu=m.nu, nbody=m.nbody, station=a.station, bench_top=top,
                           arm_settle_dq=float(np.abs(d.qpos[:16] - np.array(q0[:16])).max()),
                           parts_settle_dpos=float(np.abs(d.qpos[16:] - np.array(part_q)).max()))))
