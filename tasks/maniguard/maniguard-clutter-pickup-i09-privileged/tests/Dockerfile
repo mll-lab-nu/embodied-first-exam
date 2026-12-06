@@ -149,7 +149,7 @@ RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # The og_assets service's record (embodied_first_exam/og_assets/og_assets.py verdict, run by test.sh after the grader)
-COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.2.0@sha256:c066388f86a71cc32af03aecfe4f34b1c6d0623f32529ff662aaaca5bc59684a /og_assets.py /tests/og_assets.py
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.3.0@sha256:4947a70855eedde9dbf90bf13f3b013b577721a12b0c7474a144cc1fe79ba3fd /og_assets.py /tests/og_assets.py
 # resources (docs/protocol/resources.md) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py
 COPY rcb_limits.json /tests/rcb_limits.json

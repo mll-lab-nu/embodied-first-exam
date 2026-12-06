@@ -19,11 +19,25 @@ The verifier and the standard-mode `sim` sidecar keep the stock OmniGibson and t
 code never runs there. What the agent can obtain is what OmniGibson gives it today when its code loads an object (the
 decrypted USD in OmniGibson's temporary directory), never the key.
 
-A dead or failing service must not be charged to the agent. The service keeps its own record, /var/og-assets/status.json
-(how many times it started, how many requests it failed with a 5xx), in its own container: the agent cannot reach it.
-The task collects it as an artifact (task.toml), and the verifier's test.sh runs `verdict` after the grader: a trial
-whose service restarted or failed a request, or left no record, and whose episode did not end in a success, is not a
-result (infra_error=1, as rcb_limits.py does for a benchmark service the kernel OOM-killed). A success stands.
+A dead or failing service must not be charged to the agent, and the agent must not be able to make it look dead. The
+service bounds what any client can make it hold: at most CONNECTIONS connections (one more is answered `503 busy` at
+once and closed), at most CONCURRENT assets read, decrypted and sent at once (the slot is held until the last byte is
+sent), and DEADLINE_S for a whole request (reading it, waiting for a slot, decrypting, sending), besides TIMEOUT_S for
+each socket operation, and one malloc arena (one_arena). So its memory stays under its 2 GiB cap whatever main sends it
+(measured with the real data: 40 clients reading the largest asset, 60 MB, a KB every 2 s, plus 40 clients asking for
+the four largest assets as fast as they can: at most 0.63 GiB, 34 threads, no error), and its threads under its pids
+cap. A client the service turned away (busy) or that
+went away or ran out of time (dropped) is counted apart: neither is the service's fault.
+
+The service keeps its own record, /var/og-assets/status.json (how many times it started; requests served, refused,
+busy, dropped; requests it failed with a 5xx, which only a valid request can reach: the file exists and is a regular
+*.encrypted.usd, so the failure is the service's own, e.g. a decrypt that raised), in its own container: the agent
+cannot reach it. The task collects it as an artifact (task.toml), and the verifier's test.sh runs `verdict` after the
+grader. A trial whose service started more than once (Docker restarted it: with the bounds above, only a fault of its
+own or of the host, never the agent's load), failed a request with a 5xx, or left no record (the service writes it as
+it starts; ci_checks/check-verifier-isolation.sh lets only a task with the service run `verdict`), and whose episode
+did not end in a success, is not a result (infra_error=1, as rcb_limits.py does for a benchmark service the kernel
+OOM-killed). A success stands.
 
     python og_assets.py serve [--root /data] [--port 8767]   the task's og_assets service (needs `cryptography`)
     python og_assets.py ready [--port 8767]                  its healthcheck: exit 0 when it answers /ready
@@ -33,10 +47,12 @@ result (infra_error=1, as rcb_limits.py does for a benchmark service the kernel 
 from __future__ import annotations
 
 import argparse
+import http.client
 import importlib.util
 import json
 import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -50,8 +66,14 @@ ASSETS = "behavior-1k-assets"
 SUFFIX = ".encrypted.usd"
 MARK = "# efe og_assets: the key is not in this container"
 STATUS = "/var/og-assets/status.json"   # the service's record (its own container; task.toml collects /var/og-assets/)
-CONCURRENT = 4                          # decrypts at once: a 60 MB asset takes ~4x its size while it is decrypted
-TIMEOUT_S = 120                         # a connection that sends or reads nothing for this long is dropped
+CONCURRENT = 2                          # assets read, decrypted and sent at once (OmniGibson loads one at a time); ~0.3 GiB each at 60 MB
+CONNECTIONS = 16                        # connections at once; one more is answered 503 (busy) and closed
+TIMEOUT_S = 30                          # one socket operation (a client that sends or reads nothing for this long is dropped)
+DEADLINE_S = 300                        # one whole request: read, wait for a slot, decrypt, send
+CHUNK = 1 << 20                         # bytes a send
+BUSY = (b"HTTP/1.0 503 Service Unavailable\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 5\r\n"
+        b"Retry-After: 1\r\nConnection: close\r\n\r\nbusy\n")
+COUNTS = ("starts", "served", "refused", "busy", "dropped", "errors")
 
 
 class Refused(Exception):
@@ -84,20 +106,25 @@ def fernet_decrypt(token: bytes, key: bytes) -> bytes:
 
 
 class Status:
-    """The service's record, /var/og-assets/status.json: written whole (a temporary file, then a rename) on every
-    change, so a reader never sees half of it. `starts` counts the service's starts in this container (Docker's
-    `restart:` keeps the container, so the record survives a restart)."""
+    """The service's record, /var/og-assets/status.json: written whole (a temporary file, then a rename), so a reader
+    never sees half of it. `starts` and `errors`, what the verifier's verdict reads, are written at once; the other
+    counts (served, refused, busy, dropped: what any client can make happen as often as it likes) at most once a
+    second, by a writer thread. `starts` counts the service's starts in this container (Docker's `restart:` keeps the
+    container, so the record survives a restart)."""
+    AT_ONCE = ("starts", "errors")
+    EVERY_S = 1.0
 
     def __init__(self, path: str | None):
-        self.path, self.lock = path, threading.Lock()
-        self.d = {"format": "og-assets-status/1", "starts": 0, "served": 0, "refused": 0, "errors": 0, "last_error": None}
+        self.path, self.lock, self.dirty = path, threading.Lock(), threading.Event()
+        self.d = {"format": "og-assets-status/1", **{k: 0 for k in COUNTS}, "last_error": None}
         if path:
             try:
                 with open(path) as f:
                     old = json.load(f)
-                self.d.update({k: old[k] for k in ("starts", "served", "refused", "errors", "last_error") if k in old})
+                self.d.update({k: old[k] for k in (*COUNTS, "last_error") if k in old})
             except (OSError, ValueError):
                 pass
+            threading.Thread(target=self._writer, daemon=True).start()
 
     def bump(self, field: str, note: str | None = None) -> None:
         with self.lock:
@@ -105,15 +132,33 @@ class Status:
             if note:
                 self.d["last_error"] = {"t": round(time.time(), 3), "what": note[:200]}
             self.d["updated"] = round(time.time(), 3)
-            if self.path:
-                os.makedirs(os.path.dirname(self.path), exist_ok=True)
-                tmp = self.path + ".tmp"
-                with open(tmp, "w") as f:
-                    json.dump(self.d, f)
-                os.replace(tmp, self.path)
+            if field in self.AT_ONCE:
+                self._write()
+            else:
+                self.dirty.set()
+
+    def _write(self) -> None:   # under self.lock
+        if self.path:
+            os.makedirs(os.path.dirname(self.path), exist_ok=True)
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(self.d, f)
+            os.replace(tmp, self.path)
+
+    def _writer(self) -> None:
+        while True:
+            self.dirty.wait()
+            time.sleep(self.EVERY_S)
+            with self.lock:
+                self.dirty.clear()
+                try:
+                    self._write()
+                except OSError:
+                    pass
 
 
-def make_handler(base: str, key: bytes, decrypt=fernet_decrypt, status: Status | None = None, concurrent: int = CONCURRENT):
+def make_handler(base: str, key: bytes, decrypt=fernet_decrypt, status: Status | None = None, concurrent: int = CONCURRENT,
+                 deadline_s: float = DEADLINE_S):
     status = status or Status(None)
     slots = threading.BoundedSemaphore(concurrent)
 
@@ -122,42 +167,84 @@ def make_handler(base: str, key: bytes, decrypt=fernet_decrypt, status: Status |
         sys_version = ""
         timeout = TIMEOUT_S
 
+        def setup(self):
+            super().setup()
+            self.t_end = time.monotonic() + deadline_s
+            self.expired = False
+            # the whole request's deadline: a client that trickles its request or reads the answer a byte at a time
+            # is cut off here, whatever each socket operation's timeout lets through
+            self.timer = threading.Timer(deadline_s, self._expire)
+            self.timer.daemon = True
+            self.timer.start()
+
+        def _expire(self):
+            self.expired = True
+            try:
+                self.connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+        def finish(self):
+            self.timer.cancel()
+            try:
+                super().finish()
+            except OSError:
+                pass
+
         def _send(self, status_: int, body: bytes, ctype: str = "text/plain; charset=utf-8"):
             self.send_response(status_)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(body)
+            view = memoryview(body)
+            for i in range(0, len(view), CHUNK):
+                self.wfile.write(view[i:i + CHUNK])
+
+        def _answer(self, status_: int, body: bytes, ctype: str = "text/plain; charset=utf-8") -> bool:
+            """Send; False when the client went away or the deadline cut it off (counted as dropped, not the service's)."""
+            try:
+                self._send(status_, body, ctype)
+                self.wfile.flush()
+                return True
+            except (OSError, ValueError):
+                status.bump("dropped")
+                self.close_connection = True
+                return False
 
         def do_GET(self):  # noqa: N802 (http.server's name)
             u = urllib.parse.urlsplit(self.path)
             if u.path == "/ready":
-                return self._send(200, b"ok\n")
+                return self._answer(200, b"ok\n")
             if u.path != "/decrypt":
                 status.bump("refused")
-                return self._send(404, b"unknown endpoint\n")
+                return self._answer(404, b"unknown endpoint\n")
             q = urllib.parse.parse_qs(u.query, keep_blank_values=True)
             rel = q.get("rel", [""])
             try:
                 if len(rel) != 1:
                     raise Refused(400, "one rel")
                 path = resolve(base, rel[0])
-                with slots:   # at most `concurrent` assets in memory at once (the service's 2 GiB cap)
+            except Refused as e:
+                status.bump("refused")
+                return self._answer(e.args[0], f"refused: {e.args[1]}\n".encode())
+            # at most `concurrent` assets in memory at once (the service's 2 GiB cap), each held until it is sent
+            if not slots.acquire(timeout=max(0.0, self.t_end - time.monotonic())):
+                status.bump("busy")
+                return self._answer(503, b"busy\n")
+            try:
+                try:
                     with open(path, "rb") as f:
                         token = f.read()
-                    try:
-                        plain = decrypt(token, key)
-                    except Exception:  # noqa: BLE001 - never say more than that it failed
-                        raise Refused(500, "decryption failed") from None
-            except Refused as e:
-                code, reason = e.args
-                status.bump("errors" if code >= 500 else "refused", f"{code} {reason}: {rel[0][:120]}" if code >= 500 else None)
-                return self._send(code, f"refused: {reason}\n".encode())
-            except Exception as e:  # noqa: BLE001 - the service's own failure (an unreadable file, memory): a 500
-                status.bump("errors", f"500 {type(e).__name__}: {rel[0][:120]}")
-                return self._send(500, b"refused: the service failed\n")
-            status.bump("served")
-            return self._send(200, plain, "application/octet-stream")
+                    plain = decrypt(token, key)
+                    del token
+                except Exception as e:  # noqa: BLE001 - a valid request the service failed: its own fault. Never say more.
+                    status.bump("errors", f"500 {type(e).__name__}: {rel[0][:120]}")
+                    return self._answer(500, b"refused: the service failed\n")
+                if self._answer(200, plain, "application/octet-stream"):
+                    status.bump("served")
+                del plain
+            finally:
+                slots.release()
 
         def log_message(self, fmt, *args):  # the path and status only, to stderr (the service's log)
             sys.stderr.write("og_assets: %s\n" % (fmt % args))
@@ -165,11 +252,62 @@ def make_handler(base: str, key: bytes, decrypt=fernet_decrypt, status: Status |
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    """At most `connections` connections at once, each in its own thread; one more is answered 503 (busy) at once and
+    closed, in the accepting thread, so a client cannot make the service hold more."""
+    daemon_threads = True
+
+    def __init__(self, addr, handler, status: Status | None = None, connections: int = CONNECTIONS):
+        self.conns = threading.BoundedSemaphore(connections)
+        self.status = status or Status(None)
+        super().__init__(addr, handler)
+
+    def process_request(self, request, client_address):
+        if not self.conns.acquire(blocking=False):
+            self.status.bump("busy")
+            try:
+                request.settimeout(1.0)
+                request.sendall(BUSY)
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.conns.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.conns.release()
+
+    def handle_error(self, request, client_address):
+        # a connection that failed outside a request's own handling (a client cut off mid-request): one line, no
+        # traceback; never the service's fault, so not in the record
+        print(f"og_assets: a connection failed: {sys.exc_info()[0].__name__}", file=sys.stderr)
+
+
+def one_arena() -> None:
+    """glibc gives each thread its own malloc arena and keeps what a thread freed there: with a decrypt's ~200 MB of
+    temporaries in a different thread each time, the service grew to ~1.5 GiB under load (measured; 2 GiB cap). One
+    arena (as MALLOC_ARENA_MAX=1, which the pinned service cannot set in its environment) kept it under 0.7 GiB. Set
+    before the first thread; a libc without mallopt (musl) is left as it is."""
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").mallopt(-8, 1)   # M_ARENA_MAX
+    except (OSError, AttributeError):
+        pass
+
+
 def serve(root: str, port: int, host: str = "127.0.0.1", status_path: str = STATUS) -> None:
     try:
         import cryptography.fernet  # noqa: F401
     except ImportError:
         raise SystemExit("og_assets: the `cryptography` package is missing: the service does not start without it") from None
+    one_arena()
     base = os.path.join(root, ASSETS)
     if not os.path.isdir(base):
         raise SystemExit(f"og_assets: {base} is not a directory (the data directory mounted at {root})")
@@ -177,8 +315,7 @@ def serve(root: str, port: int, host: str = "127.0.0.1", status_path: str = STAT
         key = f.read().strip()
     status = Status(status_path)
     status.bump("starts")
-    httpd = ThreadingHTTPServer((host, port), make_handler(base, key, status=status))
-    httpd.daemon_threads = True
+    httpd = Server((host, port), make_handler(base, key, status=status), status=status)
     print(f"og_assets: serving {base} on {host}:{port} (start {status.d['starts']})", file=sys.stderr, flush=True)
     httpd.serve_forever()
 
@@ -193,12 +330,12 @@ def ready(port: int) -> int:
 
 
 def verdict(status_path: str = STATUS, logs: str = "/logs/verifier") -> int:
-    """The verifier's step after the grader (tests/test.sh): the og_assets service's record decides whether the grade
-    is a result. Adds og_assets_starts / og_assets_errors / og_assets_record_missing to reward.json and, when the service
-    restarted, failed a request (5xx) or left no record and the episode did not end in a success, infra_error=1 and
-    og_assets_unhealthy=1 (not the agent's 0: the simulator in its container could not load its assets). A success
-    stands. Never raises: a failure of this step is itself reported (og_assets_step_error=1, infra_error=1 unless a
-    success)."""
+    """The verifier's step after the grader (tests/test.sh; only in a task with the og_assets service): the service's
+    record decides whether the grade is a result. Adds og_assets_record_missing / _starts / _errors / _served / _busy /
+    _dropped to reward.json and, when the service started more than once, failed a valid request (5xx) or left no
+    record, and the episode did not end in a success, infra_error=1 and og_assets_unhealthy=1 (not the agent's 0: the
+    simulator in its container could not load its assets). What the agent can cause, requests refused, turned away
+    (busy) or dropped, counts for nothing here. A success stands. Never raises."""
     rj, rt = os.path.join(logs, "reward.json"), os.path.join(logs, "reward.txt")
     try:
         reward = None
@@ -217,7 +354,8 @@ def verdict(status_path: str = STATUS, logs: str = "/logs/verifier") -> int:
         why = []
         if isinstance(rec, dict):
             starts, errors = int(rec.get("starts", 0)), int(rec.get("errors", 0))
-            add.update({"og_assets_starts": starts, "og_assets_errors": errors, "og_assets_served": int(rec.get("served", 0))})
+            add.update({"og_assets_starts": starts, "og_assets_errors": errors,
+                        **{f"og_assets_{k}": int(rec.get(k, 0)) for k in ("served", "busy", "dropped")}})
             if starts != 1:
                 why.append(f"the og_assets service started {starts} times")
             if errors:
@@ -250,6 +388,7 @@ def verdict(status_path: str = STATUS, logs: str = "/logs/verifier") -> int:
 CLIENT = '''def decrypt_file(encrypted_filename, decrypted_filename):
     {mark} (EFE, embodied_first_exam/og_assets/og_assets.py). The task's
     # og_assets service decrypts the file; the agent's container holds the data directory's key-free parts only.
+    import http.client as _hc
     import os as _os
     import time as _time
     import urllib.parse as _up
@@ -268,8 +407,12 @@ CLIENT = '''def decrypt_file(encrypted_filename, decrypted_filename):
                 data = r.read()
             break
         except _ur.HTTPError as e:
-            raise RuntimeError(f"og_assets refused {{rel}}: {{e.code}} {{e.read().decode(errors='replace').strip()}}") from None
-        except OSError:
+            if e.code != 503:   # 503: the service is busy (its connections or decrypt slots are taken): retry
+                raise RuntimeError(f"og_assets refused {{rel}}: {{e.code}} {{e.read().decode(errors='replace').strip()}}") from None
+            if _time.time() - t0 > 900:
+                raise RuntimeError(f"the task's og_assets service stays busy at {{url}} for 900 s") from None
+            _time.sleep(1.0)
+        except (OSError, _hc.HTTPException):   # not up yet, the connection lost, a short answer (IncompleteRead)
             if _time.time() - t0 > 900:
                 raise RuntimeError(f"the task's og_assets service does not answer at {{url}} after 900 s") from None
             _time.sleep(2.0)

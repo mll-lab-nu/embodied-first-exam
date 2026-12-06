@@ -118,11 +118,16 @@ def uncomment(line: str) -> str:
 
 
 BIND = (".", "/", "$", "~")     # a volume source that is a host path (bind mount), not a named volume
-# A source with a variable: the whole source is one variable of the runner's (RCB_*), without a default. Anything else
-# (a default, another variable, a path or a name around it) resolves to something this reader cannot see.
-RUNNER_DIR = re.compile(r"^\$\{RCB_[A-Z0-9_]+(:?\?[^}]*)?\}(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$")
+# A source with a variable: the whole source is one of the runner's directories (RUNNER_DIRS), without a default.
+# Anything else (a default, another variable, a path or a name around it) resolves to something this reader cannot see.
+# The runner's directories, each a host directory the runner sets for the tasks that need it (docs/protocol/invariants.md
+# H.1): the BEHAVIOR Data Bundle (behavior-1k, ispatialgym), ManiGuard's data directory, RoboWits' BlenderKit assets. A
+# new one is registered here, in review.
+RUNNER_DIRS = ("RCB_BEHAVIOR_DATA", "RCB_MANIGUARD_DATA", "RCB_ROBOWITS_BLENDERKIT")
+RUNNER_DIR = re.compile(r"^\$\{(" + "|".join(RUNNER_DIRS) + r")(:?\?[^}]*)?\}(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$")
 VAR_RULE = ("a variable in a volume source must be the whole source, `${RCB_NAME}` or `${RCB_NAME:?message}`, or a fixed "
-            "subdirectory of it, `${RCB_NAME:?message}/sub/dir` (no default; plain names after it: no `.`, `..`, variable or glob)")
+            "subdirectory of it, `${RCB_NAME:?message}/sub/dir` (no default; plain names after it: no `.`, `..`, variable or "
+            f"glob), and RCB_NAME one of the runner's directories ({', '.join(RUNNER_DIRS)})")
 TOP_LEVEL = ("services", "volumes")
 LONG_KEYS = r"(type|source|target|read_only|bind|volume|tmpfs|consistency)"
 
@@ -293,15 +298,20 @@ def key_dir_problems(services: dict) -> None:
             fail(f"the agent container mounts the BEHAVIOR Data Bundle key (${{{var}}}{sub}) (docs/protocol/invariants.md H.1)")
         elif "ro" not in rest.split(":")[1:]:
             fail(f"the agent container mounts ${{{var}}}{sub} writable (the licensed dataset's parts are read-only: `:ro`)")
-    # the key's directory whole: og_assets only (and a standard mode's simulator sidecar, where the agent's code never runs)
+    # the key, as its directory whole or as the file: og_assets only (and a standard mode's simulator sidecar, where the
+    # agent's code never runs). Any other service is in the trial's network namespace with main, so whatever it can read
+    # it can serve to main.
     for svc, info in services.items():
         if svc in ("main", OG_SERVICE) or (sidecar_mode and svc == "sim"): continue
         for kind, src, rest in info["mounts"]:
             k = key_dir_of(src) if kind == "bind" else None
             if k and not k[1].strip("/"):
                 fail(f"service {svc}: mounts ${{{k[0]}}} whole, with the BEHAVIOR Data Bundle key: only {OG_SERVICE} (and a standard mode's sim) may (docs/protocol/invariants.md H.1)")
-    if KEY_FILE in service_text(env_c, "main"):
-        fail(f"main's compose service names {KEY_FILE} (the BEHAVIOR Data Bundle key never reaches the agent's container, docs/protocol/invariants.md H.1)")
+            elif k and KEY_FILE in k[1].split("/"):
+                fail(f"service {svc}: mounts the BEHAVIOR Data Bundle key (${{{k[0]}}}{k[1]}): only {OG_SERVICE} (and a standard mode's sim) may hold it (docs/protocol/invariants.md H.1)")
+    for svc in services:
+        if svc != OG_SERVICE and not (sidecar_mode and svc == "sim") and KEY_FILE in service_text(env_c, svc):
+            fail(f"service {svc}: its compose service names {KEY_FILE} (the BEHAVIOR Data Bundle key is read by {OG_SERVICE} alone, and by a standard mode's sim; docs/protocol/invariants.md H.1)")
     dfile = t / "environment/Dockerfile"
     dlines = [ln.strip() for ln in (dfile.read_text().splitlines() if dfile.is_file() else []) if ln.strip() and not ln.strip().startswith("#")]
     froms = [i for i, ln in enumerate(dlines) if ln.upper().startswith("FROM ")]
@@ -312,7 +322,15 @@ def key_dir_problems(services: dict) -> None:
     for ln in final:
         if re.match(r"^(COPY|ADD)\s", ln, re.I) and re.search(r"\.key(\s|$)", ln):
             fail(f"environment/Dockerfile: `{ln[:80]}` copies a key into the agent's image (docs/protocol/invariants.md H.1)")
-    if not used: return
+    tsh = t / "tests/test.sh"
+    runs_verdict = any(re.search(r"/tests/og_assets\.py verdict$", uncomment(ln).strip())
+                       for ln in (tsh.read_text().splitlines() if tsh.is_file() else []))
+    if not used:
+        # the verdict reads the og_assets service's record, and its absence makes a failed episode infra: it belongs to a
+        # task that has the service, no other
+        if runs_verdict:
+            fail(f"tests/test.sh runs `og_assets.py verdict` but the task has no {OG_SERVICE} service (main mounts no part of {' / '.join('$' + k for k in KEY_DIRS)})")
+        return
     og = services.get(OG_SERVICE)
     if og is None:
         fail(f"main mounts parts of ${{{used[0]}}} but there is no {OG_SERVICE} service to decrypt the assets (embodied_first_exam/og_assets/og_assets.py)"); return
@@ -356,12 +374,11 @@ def key_dir_problems(services: dict) -> None:
     arts = [a for a in d.get("artifacts") or [] if isinstance(a, dict)]
     if not any(a.get("source") == OG_RECORD and a.get("service") == OG_SERVICE for a in arts):
         fail(f'task.toml: no artifact {{ source = "{OG_RECORD}", service = "{OG_SERVICE}" }} (the service\'s record, for the verifier)')
-    tdf, tsh = t / "tests/Dockerfile", t / "tests/test.sh"
+    tdf = t / "tests/Dockerfile"
     tdl = [ln.strip() for ln in (tdf.read_text().splitlines() if tdf.is_file() else [])]
     if not any(OG_TEST_COPY.match(ln) for ln in tdl):
         fail("tests/Dockerfile: no `COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-<version>@sha256:... /og_assets.py /tests/og_assets.py`")
-    tcmds = [uncomment(ln).strip() for ln in (tsh.read_text().splitlines() if tsh.is_file() else [])]
-    if not any(re.search(r"/tests/og_assets\.py verdict$", ln) for ln in tcmds):
+    if not runs_verdict:
         fail("tests/test.sh: does not run `/tests/og_assets.py verdict` after the grader (a restarted or failing og_assets service is not the agent's 0)")
 
 

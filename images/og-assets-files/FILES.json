@@ -1,7 +1,7 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:og-assets-files-0.2.0@sha256:c066388f86a71cc32af03aecfe4f34b1c6d0623f32529ff662aaaca5bc59684a",
+ "image": "ghcr.io/mll-lab-nu/efe:og-assets-files-0.3.0@sha256:4947a70855eedde9dbf90bf13f3b013b577721a12b0c7474a144cc1fe79ba3fd",
  "source": "embodied_first_exam/og_assets",
  "files": {
-  "og_assets.py": "29c0b3ea14f492d1acd3f55f4e37d1b0a3b90c1a1583a226f4e05afbfefad0aa"
+  "og_assets.py": "6c78fd95ca208644c9ef9adea7004ba28ebebebfd516a6b645de61bc4ec52e4f"
  }
 }
