@@ -8,7 +8,8 @@ in every form it could take, in:
   env       main's configured environment and /proc/<pid>/environ + cmdline of every process in it;
   memory    the writable memory of every process in main, private and shared (/dev/shm, memfd, SysV shm) alike
             (/proc/<pid>/mem, read by a short script that `docker exec --privileged` runs in main); device memory (a
-            mapping of /dev/nvidia*, /dev/dri/*: the driver's, not readable through /proc/<pid>/mem) is counted, not read;
+            mapping of /dev/nvidia*, /dev/dri/*, a driver's anon_inode or dma-buf: not readable through /proc/<pid>/mem)
+            is counted, not read (memory_device_mappings, memory_device_kinds);
   image     every layer of main's image (`docker save`; a gzip or zstd layer is decompressed), once per image id;
 and it checks that `cat /data/omnigibson.key` (and /bdata/...) fails in main's shell, because the file is not there.
 
@@ -57,6 +58,7 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
         note("GONE" if e.errno in GONE else "ERR", pid, f"open {e.errno}")
         continue
     got = dev = 0
+    kinds = set()
     for ln in maps:
         f = ln.split()
         if len(f) < 2 or not f[1].startswith("rw"):     # writable, private or shared
@@ -64,8 +66,12 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
         name = f[5] if len(f) > 5 else ""
         if name.startswith("[v"):                        # [vvar], [vdso], [vsyscall]: the kernel's
             continue
-        if name.startswith("/dev/") and not name.startswith(("/dev/shm/", "/dev/zero")):
-            dev += 1                                     # a device's memory (GPU): not readable through /proc/<pid>/mem
+        # a device's memory (GPU: /dev/nvidia*, /dev/dri/*; a driver's anon_inode or dma-buf mapping): the driver's, not
+        # readable through /proc/<pid>/mem (EIO); counted, not read
+        if ((name.startswith("/dev/") and not name.startswith(("/dev/shm/", "/dev/zero")))
+                or name.startswith(("anon_inode:", "/dmabuf")) or "dmabuf" in name):
+            dev += 1
+            kinds.add(name.split(" ")[0][:40])
             continue
         a, b = (int(x, 16) for x in f[0].split("-"))
         pos = a
@@ -84,7 +90,7 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
                 break
             out.write(f"\n@@{pid} {pos:x} {len(data)}\n".encode()); out.write(data)
             got += len(data); pos += len(data)
-    note("PID", pid, f"{got} {rss} {dev}")
+    note("PID", pid, f"{got} {rss} {dev} {','.join(sorted(kinds)) or '-'}")
 '''
 TAR_RACES = ("file changed as we read it", "File removed before we read it", "socket ignored", "Cannot stat: No such file or directory",
              "Removing leading")
@@ -278,8 +284,11 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
             gone.append(pid)
         else:
             pids += 1
-            got, rss, dev = (int(x) for x in what.split())
+            g, r, d, kinds = what.split(" ", 3)
+            got, rss, dev = int(g), int(r), int(d)
             summary["memory_device_mappings"] = summary.get("memory_device_mappings", 0) + dev
+            if kinds != "-":
+                summary["memory_device_kinds"] = sorted(set(summary.get("memory_device_kinds", [])) | set(kinds.split(",")))
             if got == 0 and rss > RSS_FLOOR:
                 errs.append(f"pid {pid}: {rss >> 20} MiB resident, 0 bytes read")
     if p.returncode != 0:

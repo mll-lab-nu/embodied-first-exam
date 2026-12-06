@@ -5,7 +5,7 @@ symlinks out of the directory or onto the key); the patched decrypt_file() write
 retries a busy service and a short answer; at most CONCURRENT assets are decrypted and sent at once (a client that does
 not read holds its slot only until the request's deadline), at most CONNECTIONS connections are open (one more gets 503
 busy), a silent or trickling connection is dropped; the service refuses to start without `cryptography`; its record
-(starts, 5xx; busy and dropped apart) reaches the verifier's `verdict`, which makes a failed episode of an unhealthy
+(starts, 5xx; busy, dropped and files that do not decrypt apart) reaches the verifier's `verdict`, which makes a failed episode of an unhealthy
 service infra_error=1, leaves what a client can cause (busy, dropped, refused) alone, and lets a success stand. Standard library + the openssl binary for this test's own Fernet (a throwaway
 key made here; the service itself takes `cryptography` only; no BEHAVIOR data)."""
 from __future__ import annotations
@@ -131,13 +131,45 @@ def main() -> int:
         srv.server_close()
         check(og_assets.ready(srv.server_address[1]) == 1, "ready() answers 1 when nothing listens")
 
-        # a decryption that fails is a 5xx, recorded as the service's error (not a refusal)
+        # a file that does not decrypt with the key (InvalidToken) is refused, as stock OmniGibson fails on it: an agent
+        # could ask for one on purpose, so it is not the service's error
         status = og_assets.Status(str(Path(td) / "rec5/status.json"))
         srv, url = server(assets, key, status=status, decrypt=lambda t, k: (_ for _ in ()).throw(ValueError("x")))
         st, body = get("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/abc.encrypted.usd"))
+        status.flush()
         rec = json.loads((Path(td) / "rec5/status.json").read_text())
-        check(st == 500 and rec["errors"] == 1 and key not in body, f"a failed decryption is a 500 in the record ({st}, {rec})")
+        check(st == 422 and rec["errors"] == 0 and rec["refused"] == 1 and key not in body,
+              f"a file that does not decrypt is refused, not an error ({st}, {rec})")
         srv.shutdown()
+        # ... and a real token of another key, through this test's Fernet
+        other = assets / "objects/apple/abc/usd/other.encrypted.usd"
+        other.write_bytes(fernet_encrypt(b"x" * 100, base64.urlsafe_b64encode(os.urandom(32))))
+        status = og_assets.Status(str(Path(td) / "rec6/status.json"))
+        srv, url = server(assets, key, status=status)
+        st, body = get("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/other.encrypted.usd"))
+        status.flush()
+        rec = json.loads((Path(td) / "rec6/status.json").read_text())
+        check(st == 422 and rec["errors"] == 0 and rec["refused"] == 1, f"another key's token is refused ({st}, {rec})")
+        srv.shutdown()
+        other.unlink()
+        # the service's own memory failing is its error (a 5xx in the record)
+        status = og_assets.Status(str(Path(td) / "rec7/status.json"))
+        srv, url = server(assets, key, status=status, decrypt=lambda t, k: (_ for _ in ()).throw(MemoryError()))
+        st, body = get("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/abc.encrypted.usd"))
+        rec = json.loads((Path(td) / "rec7/status.json").read_text())
+        check(st == 500 and rec["errors"] == 1, f"the service's own memory failing is a 500 in the record ({st}, {rec})")
+        # the slot came back after each refusal and error: a good request is still served
+        srv.shutdown()
+        srv, url = server(assets, key, concurrent=1)
+        for _ in range(3):
+            get("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/missing.encrypted.usd"))
+        check(get("/decrypt?rel=" + urllib.parse.quote("objects/apple/abc/usd/abc.encrypted.usd"))[0] == 200, "refusals give the slot back")
+        srv.shutdown()
+        # every count is in the file once the service stops (flush), not up to a second later
+        status = og_assets.Status(str(Path(td) / "rec8/status.json"))
+        status.bump("starts"); status.bump("served"); status.bump("busy"); status.flush()
+        rec = json.loads((Path(td) / "rec8/status.json").read_text())
+        check(rec["served"] == 1 and rec["busy"] == 1, f"flush writes every count ({rec})")
 
         # at most CONCURRENT decrypts at once (the 2 GiB cap and 60 MB assets)
         live, peak, lock = [0], [0], threading.Lock()
