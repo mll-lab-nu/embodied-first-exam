@@ -71,7 +71,7 @@ All on the station, each with a frozen instance in `instances/`:
 | `hedgehog_in_cage` | 01, 02, 03, 04, 08 |
 | `horseshoe_ring` | 02, 03 |
 | `interlocked_claws` | 01, 02, 03 (claws image, `claws/`) |
-| `knot_untying` | 01, 02, 03, 04 |
+| `knot_untying` | 01, 02, 03, 04, 05 |
 | `lock_picking` | 01, 02 |
 | `orbits` | 01 |
 | `slotted_post_ring` | 01, 02 |
