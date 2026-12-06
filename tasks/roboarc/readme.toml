@@ -463,6 +463,16 @@ episode runs. A task failure (above) ends the episode at once and scores 0, even
 error caused by the agent's actions."""
 
 [tasks."roboarc-buzz-wire-3d-01-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The wire board lies on
+  the left half of the table, turned at an angle: its start post is at the board's right end, toward the middle of the
+  table, and its finish post at its left end. In the reference the left arm lifts the wand off the start post, turns its
+  ring about the wire and carries it up past the first bend; there the right arm takes the wand and the left arm takes
+  it back in a new grip, carries the ring along the rest of the wire and sets the wand down at the finish post; on the
+  finish deck the left arm turns the wand part of the way about the post and the right arm turns it into the finish
+  pose.
+"""
 vars = { max_rows = "200,000" }   # roboarc-buzz-wire-3d-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-buzz-wire-3d-02-i01"]
