@@ -36,7 +36,8 @@ held by the reviewer and the runner.
   no load from `main` can make it fail or restart. A restart of the service, a valid request it failed (5xx) or a
   missing record during the trial makes an episode that did not succeed not a result (`infra_error=1`): the verifier
   reads the service's own record (`og_assets.py verdict`, after the grader; only a task with the service runs it).
-  What a client can cause (refused, busy, dropped requests) is recorded and counts for nothing.
+  What a client can cause (refused requests, a file that does not decrypt among them; busy, dropped ones) is recorded
+  and counts for nothing.
 - No service widens its container (`privileged`, `cap_add`, `devices`, host namespaces, `volumes_from`, OOM
   settings). No service takes files by another road (`secrets`, `configs`, `env_file`, `build`, `include`) or sets
   its own network. Sidecars publish no port.

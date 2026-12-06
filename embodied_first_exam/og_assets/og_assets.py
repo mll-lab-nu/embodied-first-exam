@@ -26,15 +26,18 @@ sent), and DEADLINE_S for a whole request (reading it, waiting for a slot, decry
 each socket operation, and one malloc arena (one_arena). So its memory stays under its 2 GiB cap whatever main sends it
 (measured with the real data: 40 clients reading the largest asset, 60 MB, a KB every 2 s, plus 40 clients asking for
 the four largest assets as fast as they can: at most 0.63 GiB, 34 threads, no error), and its threads under its pids
-cap. A client the service turned away (busy) or that
-went away or ran out of time (dropped) is counted apart: neither is the service's fault.
+cap. A client the service turned away (busy) or that went away or ran out of time (dropped) is counted apart: neither
+is the service's fault. Nor is a file that cannot be read or does not decrypt with the key (it vanished, or it is not
+a token of this key): stock OmniGibson fails on such a file the same way, and an agent could ask for one on purpose, so
+it is refused (422 / 403 / 404), never the service's error.
 
 The service keeps its own record, /var/og-assets/status.json (how many times it started; requests served, refused,
-busy, dropped; requests it failed with a 5xx, which only a valid request can reach: the file exists and is a regular
-*.encrypted.usd, so the failure is the service's own, e.g. a decrypt that raised), in its own container: the agent
-cannot reach it. The task collects it as an artifact (task.toml), and the verifier's test.sh runs `verdict` after the
-grader. A trial whose service started more than once (Docker restarted it: with the bounds above, only a fault of its
-own or of the host, never the agent's load), failed a request with a 5xx, or left no record (the service writes it as
+busy, dropped; requests it failed with a 5xx: only the service's own resources failing, e.g. memory, which the bounds
+above keep out of a client's reach), in its own container: the agent cannot reach it. Every count is written when the
+service stops (SIGTERM, as Docker stops it). The task collects it as an artifact (task.toml), and the verifier's
+test.sh runs `verdict` after the grader. A trial whose service started more than once (Docker restarted it: with the
+bounds above, only a fault of its own or of the host, never the agent's load), failed a request with a 5xx, or left no
+record (the service writes it as
 it starts; ci_checks/check-verifier-isolation.sh lets only a task with the service run `verdict`), and whose episode
 did not end in a success, is not a result (infra_error=1, as rcb_limits.py does for a benchmark service the kernel
 OOM-killed). A success stands.
@@ -52,6 +55,7 @@ import importlib.util
 import json
 import os
 import re
+import signal
 import socket
 import sys
 import threading
@@ -145,6 +149,11 @@ class Status:
                 json.dump(self.d, f)
             os.replace(tmp, self.path)
 
+    def flush(self) -> None:
+        with self.lock:
+            self.dirty.clear()
+            self._write()
+
     def _writer(self) -> None:
         while True:
             self.dirty.wait()
@@ -232,19 +241,36 @@ def make_handler(base: str, key: bytes, decrypt=fernet_decrypt, status: Status |
                 status.bump("busy")
                 return self._answer(503, b"busy\n")
             try:
-                try:
-                    with open(path, "rb") as f:
-                        token = f.read()
-                    plain = decrypt(token, key)
-                    del token
-                except Exception as e:  # noqa: BLE001 - a valid request the service failed: its own fault. Never say more.
-                    status.bump("errors", f"500 {type(e).__name__}: {rel[0][:120]}")
-                    return self._answer(500, b"refused: the service failed\n")
-                if self._answer(200, plain, "application/octet-stream"):
-                    status.bump("served")
-                del plain
+                return self._decrypt_and_send(path, rel[0])
             finally:
                 slots.release()
+
+        def _decrypt_and_send(self, path: str, rel: str):
+            """Within a slot: read, decrypt, send. A file that cannot be read or does not decrypt is refused (stock
+            OmniGibson fails on it alike, and an agent could ask for it on purpose); only the service's own memory
+            failing is its error."""
+            try:
+                with open(path, "rb") as f:
+                    token = f.read()
+            except OSError as e:   # gone or unreadable since resolve()
+                status.bump("refused")
+                return self._answer(404 if isinstance(e, FileNotFoundError) else 403, b"refused: the file cannot be read\n")
+            except MemoryError:
+                status.bump("errors", f"500 MemoryError: {rel[:120]}")
+                return self._answer(500, b"refused: the service failed\n")
+            try:
+                plain = decrypt(token, key)
+            except MemoryError:    # the service's own resources (the bounds keep this out of a client's reach)
+                del token
+                status.bump("errors", f"500 MemoryError: {rel[:120]}")
+                return self._answer(500, b"refused: the service failed\n")
+            except Exception:  # noqa: BLE001 - not a token of this key (InvalidToken). Never say more.
+                del token
+                status.bump("refused")
+                return self._answer(422, b"refused: the file does not decrypt\n")
+            del token
+            if self._answer(200, plain, "application/octet-stream"):
+                status.bump("served")
 
         def log_message(self, fmt, *args):  # the path and status only, to stderr (the service's log)
             sys.stderr.write("og_assets: %s\n" % (fmt % args))
@@ -317,7 +343,15 @@ def serve(root: str, port: int, host: str = "127.0.0.1", status_path: str = STAT
     status.bump("starts")
     httpd = Server((host, port), make_handler(base, key, status=status), status=status)
     print(f"og_assets: serving {base} on {host}:{port} (start {status.d['starts']})", file=sys.stderr, flush=True)
-    httpd.serve_forever()
+    def stop(signum, frame):   # Docker's stop: write every count, then end
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        status.flush()
 
 
 def ready(port: int) -> int:
