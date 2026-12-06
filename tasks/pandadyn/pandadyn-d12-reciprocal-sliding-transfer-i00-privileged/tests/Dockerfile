@@ -2,7 +2,7 @@
 # frozen instance baked in. Nothing the agent did in its container reaches this one -- Harbor uploads only the declared
 # artifacts (/app/output/), so a patched success check or a swapped interpreter in the agent container cannot influence
 # the verdict.
-FROM ghcr.io/mll-lab-nu/efe:pandadyn-0.3.0
+FROM ghcr.io/mll-lab-nu/efe:pandadyn-0.3.1
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:pandadyn-files-0.9.0@sha256:7f1df4168af9a30212b13ec2a9f0d711f1dbc1d704a4506acaa8d9845df85468 /privileged/environment/rcb_pandadyn.py /privileged/tests/grade.py /tests/
 RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier

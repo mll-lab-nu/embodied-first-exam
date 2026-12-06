@@ -139,10 +139,10 @@ while not r.status()["done"]:
   this; `r.status()` shows `running` and `lag_s`.
 
 ### Arms and tools
-One YAM, base at (-0.25, 0, 0.08) facing +x: it stands on an 80 mm riser block on the table top. Its hand carries a
+One YAM, base at (-0.25, 0, 0.16) facing +x: it stands on a 160 mm riser block on the table top. Its hand carries a
 rigid square plate with no rim, 0.22 m x 0.22 m at this instance, 8 mm thick, mounted under the hand by a fixed adapter;
 the tool frame is the centre of the plate's top surface (z up out of the plate). At the start the plate is level, its
-centre at (0.02, -0.04, 0.20). The tool's adapter runs between the gripper's fingertips. If you close the gripper to
+centre at (0.152, -0.015, 0.245). The tool's adapter runs between the gripper's fingertips. If you close the gripper to
 less than about 12 mm of aperture, the fingers touch the adapter, and the episode ends as a collision with its own tool.
 The gripper starts fully open, at 0.0939 m.
 
@@ -163,8 +163,8 @@ commanded (a catch or a strike moves the arm too). The servo's own reference mot
 speed, acceleration and jerk limits.
 
 ### Goal points
-- The waypoints are not marked. They are for the centre of the plate's top surface, in the world frame: A (0.02, 0.07,
-  0.22), then B (0.15, 0.10, 0.21), each within a few centimetres.
+- The waypoints are not marked. They are for the centre of the plate's top surface, in the world frame: A (0.07, 0.08,
+  0.21), then B (0.18, 0.11, 0.20), each within a few centimetres.
 
 ## Others
 - The ball is already in flight when the episode starts.

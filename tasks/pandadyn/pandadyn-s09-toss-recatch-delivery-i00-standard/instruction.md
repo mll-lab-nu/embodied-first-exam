@@ -98,7 +98,7 @@ if res.meta["done"]:
   and listed in `meta["clipped"]`; the limits are in `spec()["action_types"]["joint_position"]`. The service executes
   the rows as sent.
 - The servo: every control step, each arm's latest target is turned into a smooth reference motion by a jerk-limited
-  trajectory generator (Ruckig, the joints synchronised to arrive together) within 65 % (speed), 100 % (acceleration)
+  trajectory generator (Ruckig, the joints synchronised to arrive together) within 65 % (speed), 60 % (acceleration)
   and 10 % (jerk) of the YAM's joint speed, acceleration and jerk limits, and the arm tracks that reference with torque
   control (PD + inverse dynamics, within the YAM motors' torque and torque-rate limits). A new target replans from the
   current reference motion, so a target far away is reached smoothly, not in one step. `spec()["robot_spec"]["servo"]`
@@ -119,12 +119,15 @@ if res.meta["done"]:
 One YAM, base at (-0.40, 0, 0.19) (raised 0.19 m above the table top), facing +x (yaw 0). Its gripper carries a shallow
 square 'toss cup': 0.12 m x 0.12 m inside, walls 15 mm high and 5 mm thick, floor 5 mm thick. The wall on the tool
 frame's +x side is missing, giving a permanently open pouring lip. The tool frame is the centre of the floor's top
-surface, z up out of the cup, x towards the open side. A fixed adapter bar connects the closed -x wall to the gripper;
-in the tool frame the YAM TCP (`yam_tcp`, between the fingertips, 0.130 m beyond the flange; the fingers close along its
-y axis) is at (-0.24, 0, +0.04), so the cup hangs 24 cm ahead of and 4 cm below the TCP. At the start the cup is level
-(identity orientation; open side facing world +x), centre at (0.02, 0.06, 0.20). The tool's adapter runs between the
-gripper's fingertips. If you close the gripper to less than about 12 mm of aperture, the fingers touch the adapter, and
-the episode ends as a collision with its own tool. The gripper starts fully open, at 0.0939 m.
+surface, z up out of the cup, x towards the open side. The cup hangs from a rigid side adapter (part of the tool) at
+right angles to its open lip: a 12 mm post rises from the middle of the closed +y wall, a horizontal bar at tool z =
+0.035 runs from there along +y to y = 0.40, and a short bar runs from tool x = 0 to x = -0.12 at y = 0.40. In the tool
+frame the YAM TCP (`yam_tcp`, between the fingertips, 0.130 m beyond the flange; the fingers close along its y axis) is
+at (-0.06, 0.40, +0.04), so the cup hangs 40 cm from the TCP along the tool's -y axis, 6 cm along its +x axis and 4 cm
+below it. At the start the cup is level, turned 60 deg about the vertical (open side facing world (0.5, 0.87, 0); the
+adapter points back towards the arm), centre at (0.04, 0.12, 0.21). The tool's adapter runs between the gripper's
+fingertips. If you close the gripper to less than about 12 mm of aperture, the fingers touch the adapter, and the
+episode ends as a collision with its own tool. The gripper starts fully open, at 0.0939 m.
 
 ### Episode clock
 The scene is dynamic: from the episode's first control step on, things move by themselves, and they do not wait for the
@@ -142,7 +145,7 @@ The numbers are in the robot spec's `safety_limits`. The limits apply to the mot
 acceleration and jerk limits.
 
 ### Goal points
-- The launch point is not marked: it is at (0.083, 0.178, 0.088) in the world frame, for the cup's tool frame, which
+- The launch point is not marked: it is at (0.210, 0.211, 0.176) in the world frame, for the cup's tool frame, which
   must come within a few centimetres of it.
 
 ## Others

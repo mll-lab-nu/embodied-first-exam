@@ -15,7 +15,7 @@ in one episode. No language.
 | robots | `i2rt-yam` (S01-S12, one arm) · `i2rt-yam-bimanual` (D01-D13, two arms); each arm has its linear two-finger gripper and, in most tasks, a rigid task tool on it (a plate, a cup, a paddle, a scoop, a fork, a receiver, a pusher) |
 | tasks | 25 families, one frozen instance each (i00): 25 privileged, 25 standard and 19 realtime tasks, 69 task directories |
 | score | binary: every phase of the task completed in order, with no failure |
-| image | `ghcr.io/mll-lab-nu/efe:pandadyn-0.3.0` (`images/pandadyn/`) |
+| image | `ghcr.io/mll-lab-nu/efe:pandadyn-0.3.1` (`images/pandadyn/`) |
 | oracle | `full` in every mode: the benchmark's recorded reference rows for the frozen instance |
 
 | mode | the agent gets | resets | graded |
@@ -129,7 +129,7 @@ the numbers.
 
 CPU PhysX with `enable_enhanced_determinism`, one simulated scene per process, one thread for every numeric library
 (`OMP_NUM_THREADS=1`, set in the image), and the scene rebuilt on every reset. Measured in
-`ghcr.io/mll-lab-nu/efe:pandadyn-0.3.0`:
+`ghcr.io/mll-lab-nu/efe:pandadyn-0.3.1`:
 
 - For all 25 frozen instances the reference rows succeed and two fresh-process replays end in the same state hash
   (25/25). S06 is frozen with the pinned BLAS kernel.
@@ -159,7 +159,7 @@ coloured green.
 | D03 | Cooperative puck course (`CooperativePuckCourse`) | 2 | 4 | 0 | 2,203 | 25 s | 3 |
 | D04 | Shared tray transport and discharge (`SharedTrayTransportDischarge`) | 2 | 5 | 0 | 967 | 25 s | 4 |
 | D05 | Moving ramp relay (`MovingRampRelay`) | 2 | 6 | 0 | 2,774 | 32 s | – |
-| D06 | Moving bank relay (`MovingBankRelay`) | 2 | 5 | 0 | 1,588 | 25 s | 3 |
+| D06 | Moving bank relay (`MovingBankRelay`) | 2 | 5 | 0 | 2,110 | 25 s | 3 |
 | D07 | Spring gate switchyard (`SpringGateSwitchyard`) | 2 | 5 | 0 | 2,115 | 35 s | 3 |
 | D08 | Pendulum energy relay (`PendulumEnergyRelay`) | 2 | 5 | 0 | 497 | 25 s | – |
 | D09 | Lever launch, catch and reload (`LeverLaunchCatchReload`) | 2 | 6 | 0 | 1,609 | 25 s | 3 |
@@ -168,14 +168,14 @@ coloured green.
 | D12 | Reciprocal sliding transfer (`ReciprocalSlidingTransfer`) | 2 | 5 | 0 | 1,344 | 25 s | – |
 | D13 | Supported cube flip relay (`SupportedCubeFlipRelay`) | 2 | 5 | 0 | 783 | 25 s | – |
 | S01 | Cup catch, route pour, rebound recatch and cart delivery (`CupRouteDelivery`) | 1 | 5 | 0 | 1,594 | 25 s | 2 |
-| S02 | Plate catch, transport and release (`PlateCatchTransportRelease`) | 1 | 5 | 0 | 1,321 | 25 s | 2 |
+| S02 | Plate catch, transport and release (`PlateCatchTransportRelease`) | 1 | 5 | 0 | 1,118 | 25 s | 2 |
 | S03 | Clear the blocker, recover and bank into the goal (`ClearGateHockey`) | 1 | 5 | 0 | 2,233 | 35 s | 2 |
 | S04 | Impact release, interception and passage relay (`ImpactReleaseRelay`) | 1 | 5 | 0 | 437 | 25 s | 2 |
 | S05 | Sliding receive, inertial staging and moving hand-off (`SlidingReceiveAlignDeliver`) | 1 | 5 | 0 | 910 | 25 s | 2 |
 | S06 | Inertial cube flip, chute run and pocket recovery (`CubeFlipRouteRecover`) | 1 | 4 | 0 | 1,030 | 25 s | – |
 | S07 | Conveyor pick, carriage load, braking and dock unload (`ConveyorLoadBrakeUnload`) | 1 | 5 | 0 | 1,572 | 25 s | 4 |
 | S08 | Load a coasting cart, throw the switch, recover the part (`LoadSwitchRecover`) | 1 | 5 | 0 | 2,261 | 25 s | 6 |
-| S09 | Catch, self-toss, recatch and deliver (`TossRecatchDelivery`) | 1 | 5 | 0 | 1,121 | 25 s | 2 |
+| S09 | Catch, self-toss, recatch and deliver (`TossRecatchDelivery`) | 1 | 5 | 0 | 1,490 | 25 s | 2 |
 | S10 | Swinging load transit and dock (`SwingingLoadTransitDock`) | 1 | 5 | 0 | 1,412 | 25 s | 2 |
 | S11 | Cylinder rescue, guide route and oriented delivery (`CylinderRescueRouteDeliver`) | 1 | 5 | 0 | 1,392 | 25 s | 3 |
 | S12 | Spinning bridge puck relay and goal (`MovingBridgePuckRelay`) | 1 | 5 | 0 | 2,157 | 32 s | 3 |
@@ -191,7 +191,7 @@ succeeds.
 
 ## Others
 
-- Image: `images/pandadyn/` → `ghcr.io/mll-lab-nu/efe:pandadyn-0.3.0` (~2.4 GB): Python 3.11.16, ManiSkill 3.0.1,
+- Image: `images/pandadyn/` → `ghcr.io/mll-lab-nu/efe:pandadyn-0.3.1` (~2.4 GB): Python 3.11.16, ManiSkill 3.0.1,
   SAPIEN 3.0.3, torch 2.14.1 (CPU build, which reproduces the bank's physics bit for bit), Ruckig 0.12.2
   (`requirements.lock`). SAPIEN needs a Vulkan device to build a scene and render, so every container that builds one
   reserves an NVIDIA GPU (any model; its memory is capped by `x-gpu-memory-gb`). Physics runs on one CPU core.
