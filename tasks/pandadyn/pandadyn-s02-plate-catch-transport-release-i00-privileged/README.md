@@ -24,8 +24,8 @@ Phases, in order:
    some moment of this phase.
 2. `recenter`: the ball is on the plate within 35 mm of its centre horizontally (plate frame), moving at less than
    0.08 m/s relative to the plate, for 0.3 s.
-3. `turning_transport`: with the ball on the plate, the plate's origin comes within 25 mm of waypoint A (0.02, 0.07,
-   0.22), and later within 25 mm of waypoint B (0.15, 0.10, 0.21).
+3. `turning_transport`: with the ball on the plate, the plate's origin comes within 25 mm of waypoint A (0.07, 0.08,
+   0.21), and later within 25 mm of waypoint B (0.18, 0.11, 0.20).
 4. `rolling_recovery`: as phase 2 with a relative speed below 0.04 m/s, for 0.4 s.
 5. `moving_basin_release`: the ball is contained in the basin (inner half-width 0.075 m, wall height 0.06 m), does not
    touch the plate, and the basin slides at more than 0.02 m/s, for 0.7 s.

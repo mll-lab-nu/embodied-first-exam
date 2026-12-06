@@ -2,25 +2,25 @@
   "task": "S02-PlateCatchTransportRelease",
   "common": {
     "horizon": 25.0,
-    "object_mass": 0.035,
+    "object_mass": 0.025,
     "tool_mass": 0.2,
     "tool_half": 0.11,
     "radius": 0.018,
-    "incoming_speed": 0.35,
+    "incoming_speed": 0.15,
     "fixture_speed": 0.04,
     "restitution": 0.1,
     "table_friction": 0.08,
     "tool_friction": 0.3,
-    "incoming_vertical_speed": 1.0
+    "incoming_vertical_speed": 0.95
   },
   "difficulty": {
     "debug": {
-      "incoming_speed": 0.3,
+      "incoming_speed": 0.12,
       "fixture_speed": 0.025
     },
     "nominal": {},
     "hard": {
-      "incoming_speed": 0.4,
+      "incoming_speed": 0.18,
       "tool_half": 0.105,
       "fixture_speed": 0.05
     }
