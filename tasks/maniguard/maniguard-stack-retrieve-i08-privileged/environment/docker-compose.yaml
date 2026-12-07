@@ -16,6 +16,7 @@ services:
     build:
       cache_from: ["ghcr.io/mll-lab-nu/efe-private:maniguard-0.2.1"]
     environment:
+      LP_NUM_THREADS: "8"   # rcb-monitor
       RCB_OG_ASSETS_URL: http://127.0.0.1:8767   # the og_assets service (the trial's network namespace)
       OMP_NUM_THREADS: "8"   # thread pools capped (PyTorch sizes its pool to the host; uncapped it spins on large hosts)
       MKL_NUM_THREADS: "8"
@@ -38,6 +39,8 @@ services:
   # answers on 127.0.0.1:8767 of the trial's network namespace, *.encrypted.usd under behavior-1k-assets/ only. Its
   # record (/var/og-assets/: starts, failed requests) goes to the verifier: a restart or a 5xx is not the agent's 0.
   og_assets:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "1"   # rcb-monitor
     cpus: 1   # rcb-monitor
     mem_limit: 2048m   # rcb-monitor
     pids_limit: 256   # rcb-monitor

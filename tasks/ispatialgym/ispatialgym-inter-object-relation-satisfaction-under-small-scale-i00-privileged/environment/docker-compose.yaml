@@ -3,14 +3,13 @@
 # deletes it).
 services:
   main:
-    environment:   # rcb-monitor
-      LP_NUM_THREADS: "12"   # rcb-monitor
     pids_limit: 4096   # rcb-monitor
     x-gpu-memory-gb: 22   # GiB   # rcb-monitor
     depends_on:
       og_assets:
         condition: service_healthy
     environment:
+      LP_NUM_THREADS: "12"   # rcb-monitor
       RCB_OG_ASSETS_URL: http://127.0.0.1:8767   # the og_assets service (the trial's network namespace)
     build:
       cache_from: ["ghcr.io/mll-lab-nu/efe-private:ispatialgym-0.2.2"]   # our prebuilt image: its layers are reused when you can pull it, else Docker builds the recipe
@@ -33,6 +32,8 @@ services:
   # answers on 127.0.0.1:8767 of the trial's network namespace, *.encrypted.usd under behavior-1k-assets/ only. Its
   # record (/var/og-assets/: starts, failed requests) goes to the verifier: a restart or a 5xx is not the agent's 0.
   og_assets:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "1"   # rcb-monitor
     cpus: 1   # rcb-monitor
     mem_limit: 2048m   # rcb-monitor
     pids_limit: 256   # rcb-monitor
