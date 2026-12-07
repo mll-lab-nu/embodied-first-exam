@@ -8,7 +8,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa
      /rcb_limited.py \
      /run.sh \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:robowits-files-0.8.0@sha256:763b7fc62cab021d13b3d5c4f3533e2a68498484687125dd08221873a5d343ef \
+COPY --from=ghcr.io/mll-lab-nu/efe:robowits-files-0.8.1@sha256:f9f364e6f732b15655bf97e1dc95ef98f4d9c9015ab575aad5a4e2e703306f93 \
      /privileged/tests/rcb_robowits.py \
      /sim/server.py \
      /srv/

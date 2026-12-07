@@ -3,7 +3,7 @@
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 FROM ghcr.io/mll-lab-nu/efe:dexjoco-0.1.2
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:dexjoco-files-0.7.0@sha256:ee793c1cdab95349306ce1a1bbea7cc8516098696f107edf56d27f5f2efb58cf \
+COPY --from=ghcr.io/mll-lab-nu/efe:dexjoco-files-0.7.1@sha256:e1d050c8729d5d060254cfdab27f5418e99bc3715805ed309fc199403aa44ad3 \
      /sim/finalize.sh \
      /privileged/environment/rcb_dexjoco.py \
      /sim/server.py \

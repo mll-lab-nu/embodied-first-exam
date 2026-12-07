@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.8.0@sha256:2c981adc092ceba0d37d0c823ee21649f65146c9ea38b716d04a67cb77dabea9",
+ "image": "ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.8.1@sha256:460a7cf59a8199fccfe10d5fcee63c9866ee6e9b75507bc85b9e792d4355760a",
  "source": "embodied_first_exam/benchmarks/roboarc/ikea",
  "files": {
-  "privileged/environment/rcb_ikea.py": "9024f6c776ddd2cf67497c1eee48a4e703ab23272899b26fd04af1c78e679de0",
+  "privileged/environment/rcb_ikea.py": "9e86f1bec24dc24769dfcb4ea4298fbc30a195eaadc44f4fe8e8dea83aafb210",
   "privileged/tests/grade.py": "1ea11cdf28f0c71f9c3c707c97acc43c304986328191db0ba9ee6ddfb74bf854",
   "privileged/tests/render_video.py": "6718315ec42fd82c0de47274d2727c397b87ab390fe45f7d11af246eae202810",
   "sim/finalize.sh": "7aad18169115d74b56f34875e89e9a828a4451e329f501c6e72250607979e0bb",

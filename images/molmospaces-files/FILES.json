@@ -1,9 +1,9 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:molmospaces-files-0.8.0@sha256:585b6553aef9333a610c08b03e880c56c7e756820e9870c62fce3a46a7e8cad4",
+ "image": "ghcr.io/mll-lab-nu/efe:molmospaces-files-0.8.1@sha256:f5185388ef60af020f2d3e2d8427b68f5dc3fdec8559a7780d516f5eb4a8cea7",
  "source": "embodied_first_exam/benchmarks/molmospaces",
  "files": {
   "privileged/environment/rcb_molmospaces.py": "0db129e5c8cf6dcee48ec1d04851f6a218a757e97b0b58e03a975f4d63431952",
-  "privileged/tests/grade.py": "f335e6d2ee5edb7dc9d258cbed3c32ca8adb963a65241c645701e348ae06d240",
+  "privileged/tests/grade.py": "eb3e9e5060fd23ecaa975f68e034f18dab8e77fbcc7197aaac7bb2d2666edc7a",
   "sim/finalize.sh": "879d9e8fd4f146420b8b81d2d50c4dabae2d700da0029630ffca2840403e388f",
   "sim/server.py": "020e157ad1cb7cca5739d8c5f666d5d8197ffb51db09fb2e2dd537cf1b397c47",
   "standard/tests/grade.py": "1da2c237070e9fd3ef96dfb707e4a223b1306e32f5a6e5d3c5080a4a46e8d4de"
