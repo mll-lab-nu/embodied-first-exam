@@ -7,6 +7,11 @@
    "gpu_memory_gb": 18.0,
    "memory_gb": 30.0,
    "pids": 8192
+  },
+  "og_assets": {
+   "cpus": 1.0,
+   "memory_gb": 2.0,
+   "pids": 256
   }
  },
  "disk_gb": 10.0,

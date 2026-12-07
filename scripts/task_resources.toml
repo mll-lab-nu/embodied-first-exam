@@ -7,6 +7,7 @@
 [[cap]]
 match = "^behavior-.*-privileged$"
 main = { cpus = 8, memory_gb = 29, pids = 8192, gpu_memory_gb = 22, disk_gb = 32 }
+og_assets = { cpus = 1, memory_gb = 2, pids = 256 }
 gpu_types = ["L40S", "L40", "L4", "RTX 4090", "RTX 6000 Ada"]
 recommended_gpu = "L40S 48GB / L4 24GB / RTX 4090 24GB"
 measured = "GPU memory 8.3-9.0 GB with RCB_TEXTURE_BUDGET=0.1, the tasks' default (a per-container sampler every 30 s, trials on 14 GPU hosts); CPU 6-9 cores per trial; 13-16 GB of memory per Isaac process"
@@ -200,6 +201,7 @@ caps_measured = "per-container peaks in 52 past trials: the agent's container me
 [[cap]]
 match = "^maniguard-.*-privileged$"
 main = { cpus = 8, memory_gb = 30, pids = 8192, gpu_memory_gb = 18, disk_gb = 10 }
+og_assets = { cpus = 1, memory_gb = 2, pids = 256 }
 gpu_types = ["L40S", "L40", "L4", "RTX 4090", "RTX 6000 Ada"]
 recommended_gpu = "L40S 48GB / L4 24GB / RTX 4090 24GB"
 measured = "GPU memory and CPU from BEHAVIOR-1K (the same OmniGibson / Isaac Sim stack); the verifier 15.8 GB (a per-container memory sampler); the standard twin's sim service, the same simulator, in one trial: anon memory 17.5 GB, start-up CPU bursts to 29 cores, GPU memory 3.6 GB 15 min in (a per-container sampler every 30 s)"
@@ -664,6 +666,7 @@ caps_measured = "GPU memory (the sim service): one Isaac process with three came
 [[cap]]
 match = "^ispatialgym-.*-privileged$"
 main = { cpus = 12, memory_gb = 38, pids = 4096, gpu_memory_gb = 22, disk_gb = 10 }
+og_assets = { cpus = 1, memory_gb = 2, pids = 256 }
 gpu_types = ["L40S", "L40", "L4", "RTX 4090", "RTX 6000 Ada"]
 recommended_gpu = "L40S 48GB / L4 24GB / RTX 4090 24GB"
 measured = "privileged trials with an agent on an RTX 4090 (docker stats and nvidia-smi per process every 30 s, 9 trials and their verifiers): the agent container peaked at 14.2 GiB of memory, 14.6 GiB of GPU memory and 12 cores (an agent may run two Isaac processes of about 13 GiB / 4.6 GiB each), the verifier at 14.4 GiB and 12 cores"
