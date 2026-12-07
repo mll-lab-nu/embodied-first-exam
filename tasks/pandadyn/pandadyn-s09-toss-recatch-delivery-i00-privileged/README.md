@@ -20,7 +20,7 @@ the centre of its floor's top surface. The ball's radius r is 12 mm.
 
 Phases, in order:
 1. `initial_catch`: the cup catches the ball.
-2. `launch_region`: the cup's frame comes within 25 mm of the launch point (0.083, 0.178, 0.088).
+2. `launch_region`: the cup's frame comes within 25 mm of the launch point (0.210, 0.211, 0.176).
 3. `self_toss`: at some moment of this phase the ball rises faster than 0.2 m/s with its centre more than 0.06 m above
    the cup's position at the end of phase 2. A separation: the ball touches nothing, the cup touched it within the
    last 60 ms, its centre is less than 24 mm above the cup floor (cup frame), it rises faster than 0.2 m/s and moves

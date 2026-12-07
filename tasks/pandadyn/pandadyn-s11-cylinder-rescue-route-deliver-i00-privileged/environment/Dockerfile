@@ -1,6 +1,6 @@
 # Base image = ManiSkill 3.0.1 / SAPIEN 3.0.3 + the Panda Dynamic Scenes environment package (see images/pandadyn/).
 # Everything task-specific is copied here; no reference controller or recorded rollout is in the image.
-FROM ghcr.io/mll-lab-nu/efe:pandadyn-0.3.0
+FROM ghcr.io/mll-lab-nu/efe:pandadyn-0.3.1
 COPY instance.json /app/instance.json
 COPY --from=ghcr.io/mll-lab-nu/efe:pandadyn-files-0.9.0@sha256:7f1df4168af9a30212b13ec2a9f0d711f1dbc1d704a4506acaa8d9845df85468 /privileged/environment/rcb_pandadyn.py /opt/tools/rcb_pandadyn.py
 ENV PYTHONPATH=/opt/tools:/opt/pandadyn

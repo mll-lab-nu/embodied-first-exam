@@ -129,10 +129,11 @@ to -0.006, z from 0.009 to 0.021). Paddle and adapter form one rigid tool link. 
 with x normal to its faces, y along its length and z up. The YAM TCP (`yam_tcp`, between the fingertips, 0.130 m beyond
 the flange; the fingers close along its y axis) sits 0.12 m behind the paddle centre (tool -x) and 0.04 m above it. Left
 paddle start: centre (-0.10, 0.17, 0.045), orientation identity (faces normal to world x, length along world y). Right
-paddle start: centre (0.27, -0.11, 0.045), quaternion (0, 0, 0, 1) (yawed 180 deg). At the start height each paddle's
-lower edge is 0.020 m above the table. On both arms the tool's adapter runs between the fingertips. If you close a
-gripper to less than about 12 mm of aperture, its fingers touch the adapter, and the episode ends as a collision with
-its own tool. Both grippers start fully open, at 0.0939 m.
+paddle start: centre (0.25, -0.01, 0.04), quaternion (0, 0, 0, 1) (yawed 180 deg), square across the incoming puck's
+path. At the start heights the left paddle's lower edge is 0.020 m and the right paddle's 0.015 m above the table. On
+both arms the tool's adapter runs between the fingertips. If you close a gripper to less than about 12 mm of aperture,
+its fingers touch the adapter, and the episode ends as a collision with its own tool. Both grippers start fully open, at
+0.0939 m.
 
 ### Episode clock
 The scene is dynamic: from the episode's first control step on, things move by themselves, and they do not wait for the
