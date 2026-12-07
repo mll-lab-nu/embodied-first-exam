@@ -18,6 +18,17 @@ Without the table, the verifier gets a copy of `[environment]`, `storage_mb` inc
 of `main` in `tests/docker-compose.yaml`, set by hand. A GPU service there gets `x-gpu-memory-gb` equal to main's when
 main holds a GPU. Otherwise the task writes that line itself, and `normalize` keeps it.
 
+**The software rasterizer's threads.** A CPU cap is a CFS quota: the container still sees every core of the host
+(`nproc`), and Mesa's software rasterizer (llvmpipe under EGL / GLX and OSMesa, lavapipe under Vulkan) starts one thread
+per core it sees, up to Mesa's own limit (`LP_MAX_THREADS`). On a 224-core host with a 2-CPU quota that is far more
+threads than the quota can run, and rendering gets slower. So `normalize` (`images/monitor/rcb_monitor/inject.py`)
+writes `LP_NUM_THREADS` = the CPU cap rounded up (at least 1) into the environment of every service with a CPU cap: main
+from `[environment] cpus`, the other services from their `cpus`, the separate verifier's main from its own cap. A
+service whose compose environment or image (its Dockerfile, or the EFE base image it is built from) sets
+`LP_NUM_THREADS` keeps its own value. The variable only sizes the thread pool; the renderer's choice (`MUJOCO_GL`,
+`PYOPENGL_PLATFORM`, `GALLIUM_DRIVER`, the EGL vendor and Vulkan ICD) is unchanged, and the frames are byte-identical
+with and without it. BLAS / OpenMP thread counts are not touched (they can change numerics).
+
 **Settings that are not caps.** Other compose keys a task writes itself are settings: `shm_size` (the size of
 `/dev/shm`; what is stored there also counts against the container's memory cap), devices, volumes.
 

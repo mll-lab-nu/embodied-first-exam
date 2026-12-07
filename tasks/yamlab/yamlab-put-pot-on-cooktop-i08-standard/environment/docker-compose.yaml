@@ -8,6 +8,8 @@
 # watchdog, at least twice the slowest measured scene build (tasks/yamlab/README.md).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "5"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -29,6 +31,7 @@ services:
     command: sh /srv/run.sh
     restart: on-failure:6
     environment:
+      LP_NUM_THREADS: "16"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_TASK: put_pot_on_cooktop
       RCB_INSTANCE: /srv/instance.json

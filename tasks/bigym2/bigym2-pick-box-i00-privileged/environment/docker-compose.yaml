@@ -8,6 +8,7 @@ services:
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
     environment:
+      LP_NUM_THREADS: "8"   # rcb-monitor
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
     deploy:
       resources:

@@ -1,6 +1,8 @@
 # One NVIDIA GPU for the agent's container (the training kit); the verifier has none.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     x-gpu-memory-gb: 20   # GiB   # rcb-monitor
     volumes:   # rcb-monitor

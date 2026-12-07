@@ -5,6 +5,8 @@
 # compose restarts the same container (its /data record stays) and the service resumes the episode from its journal.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -23,6 +25,7 @@ services:
     command: sh /srv/run.sh
     restart: on-failure:6
     environment:
+      LP_NUM_THREADS: "3"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_TASK: robopaint_oil_cypresses
       RCB_INSTANCE: /srv/instance.json

@@ -1,6 +1,8 @@
 # The robot's cameras render over EGL on an NVIDIA GPU (physics on the CPU).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 8192   # rcb-monitor
     x-gpu-memory-gb: 5   # GiB   # rcb-monitor
     volumes:   # rcb-monitor

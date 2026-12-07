@@ -2,6 +2,8 @@
 # the prebuilt image.
 services:
   main:   # rcb-monitor
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 8192   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor

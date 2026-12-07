@@ -2,6 +2,8 @@
 # No `expose`/`ports` on sim: under Harbor's egress control it shares main's network namespace (localhost:8000).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "3"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -20,6 +22,7 @@ services:
     command: python /srv/server.py
     restart: on-failure:6          # a crash retries; mid-episode the service resumes the same episode from its journal (never a reset; server.py)
     environment:
+      LP_NUM_THREADS: "2"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_TASK: place_container_plate
       RCB_INSTANCE: /srv/instance.json

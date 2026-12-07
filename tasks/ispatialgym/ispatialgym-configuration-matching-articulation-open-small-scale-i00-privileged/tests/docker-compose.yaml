@@ -3,6 +3,8 @@
 # never reaches the grader.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "12"   # rcb-monitor
     x-gpu-memory-gb: 22   # GiB   # rcb-monitor
     volumes:
       - ${RCB_BEHAVIOR_DATA:?set RCB_BEHAVIOR_DATA to the directory holding your licensed BEHAVIOR dataset (tasks/ispatialgym/README.md)}:/bdata:ro

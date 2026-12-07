@@ -1,6 +1,8 @@
 # The verifier replays on HumanCLAW, which needs the GPU (EGL + CUDA).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     x-gpu-memory-gb: 8   # GiB   # rcb-monitor
     pids_limit: 1024
     shm_size: "4gb"

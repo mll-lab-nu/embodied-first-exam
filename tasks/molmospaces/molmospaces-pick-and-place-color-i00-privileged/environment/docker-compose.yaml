@@ -3,6 +3,8 @@
 # main service passes the device through.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "7"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     x-gpu-memory-gb: 7   # GiB   # rcb-monitor
     volumes:   # rcb-monitor

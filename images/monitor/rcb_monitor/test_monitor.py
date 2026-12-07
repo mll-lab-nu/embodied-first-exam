@@ -2140,6 +2140,223 @@ def test_real_pidfd():
         shutil.rmtree(rec, ignore_errors=True)
 
 
+def test_render_threads():
+    """inject.render_threads: LP_NUM_THREADS = ceil(cpus), at least 1, as generated lines, on every capped service but the
+    monitor; a service whose environment or image sets it keeps its own; idempotent through render_compose."""
+    d = Path(tempfile.mkdtemp(prefix="rcb-rt-"))
+    try:
+        (d / "own").mkdir()
+        (d / "own" / "Dockerfile").write_text("FROM x\nENV A=1 LP_NUM_THREADS=4\n")
+        text = ("services:\n  main:\n    pids_limit: 64\n  sim:\n    cpus: 2.5\n    environment:\n      A: \"1\"\n"
+                "  lst:\n    cpus: 0.5\n    environment:\n      - A=1\n  kept:\n    cpus: 2\n    environment:\n"
+                "      LP_NUM_THREADS: \"1\"\n  img:\n    cpus: 2\n    build:\n      context: own\n  nocap:\n    image: x\n"
+                "  rcb_monitor:\n    cpus: 0.5\n")
+        out = inject.render_threads(text, {"main": 4, "sim": 2.5, "lst": 0.5, "kept": 2, "img": 2, "rcb_monitor": 0.5}, d)
+        M = inject.MARK
+        want = ("services:\n  main:\n"
+                f"    environment:   {M}\n      LP_NUM_THREADS: \"4\"   {M}\n    pids_limit: 64\n"
+                f"  sim:\n    cpus: 2.5\n    environment:\n      LP_NUM_THREADS: \"3\"   {M}\n      A: \"1\"\n"
+                f"  lst:\n    cpus: 0.5\n    environment:\n      - LP_NUM_THREADS=1   {M}\n      - A=1\n"
+                "  kept:\n    cpus: 2\n    environment:\n      LP_NUM_THREADS: \"1\"\n  img:\n    cpus: 2\n    build:\n"
+                "      context: own\n  nocap:\n    image: x\n  rcb_monitor:\n    cpus: 0.5\n")
+        check(out == want, f"render_threads: main / sim (2.5 -> 3) / list (0.5 -> 1); kept, image ENV, no cap and the "
+                           f"monitor untouched:\n{out}")
+        check(inject.strip_generated(out.splitlines(keepends=True)) == text.splitlines(keepends=True),
+              "strip_generated removes exactly what render_threads added")
+        check(inject.render_threads_value(0.25) == 1 and inject.render_threads_value(None) is None
+              and inject.render_threads_value(16) == 16 and inject.render_threads_value("inf") is None
+              and inject.render_threads_value(True) is None and inject.render_threads_value(0) is None
+              and inject.render_threads_value(-1) is None and inject.render_threads_value("nan") is None,
+              "the value: ceil, at least 1, none without a finite cap")
+        check(inject.render_threads("services:\n  a:\n    image: x", {"a": None}, d) == "services:\n  a:\n    image: x",
+              "nothing written: the text unchanged (no newline added)")
+        check(inject.render_threads("services:\n  a: {}\n", {"a": 2}, d) == "services:\n  a: {}\n",
+              "an inline service mapping is not a service block (SERVICE_RE): left alone")
+        # indentation follows the environment's own entries (4-space steps, a list at the key's indent); a bare
+        # pass-through item counts as set; an inline environment is refused; no trailing newline at the end of the file
+        t2 = ("services:\n  a:\n    cpus: 2\n    environment:\n        A: \"1\"\n  b:\n    cpus: 2\n    environment:\n"
+              "    - A=1\n  c:\n    cpus: 2\n    environment:\n      - LP_NUM_THREADS\n  d:\n    cpus: 3\n    environment:")
+        o2 = inject.render_threads(t2, {"a": 2, "b": 2, "c": 2, "d": 3}, d)
+        check(f'        LP_NUM_THREADS: "2"   {M}\n        A: "1"' in o2 and f"    - LP_NUM_THREADS=2   {M}\n    - A=1" in o2
+              and o2.count("LP_NUM_THREADS") == 4 and o2.endswith(f'environment:\n      LP_NUM_THREADS: "3"   {M}\n'),
+              f"indentation / pass-through / end of file:\n{o2}")
+        try:
+            inject.render_threads("services:\n  a:\n    cpus: 2\n    environment: {A: 1}\n", {"a": 2}, d)
+            check(False, "an inline environment is refused")
+        except ValueError:
+            pass
+        # Dockerfiles: ENV in the final (or --target) stage, continuations, earlier stages and global ARGs followed;
+        # ARG and a mere reference are not a setting
+        cases = {"FROM x\nENV A=1 \\\n  LP_NUM_THREADS=4\n": True, "FROM x\nARG LP_NUM_THREADS=4\n": False,
+                 "FROM x\nENV B=${LP_NUM_THREADS}\n": False, "FROM x AS s\nENV LP_NUM_THREADS 2\nFROM y\n": False,
+                 "ARG BASE=s\nFROM x AS s\nENV LP_NUM_THREADS=2\nFROM ${BASE} AS t\nRUN true\n": True}
+        for k, (body, want) in enumerate(cases.items()):
+            (d / f"D{k}").write_text(body)
+            check(inject.dockerfile_sets_threads(d / f"D{k}") is want, f"Dockerfile {body!r}: sets LP_NUM_THREADS = {want}")
+        (d / "D0").write_text("FROM x AS s\nENV LP_NUM_THREADS=2\nFROM y AS t\n")
+        check(inject.dockerfile_sets_threads(d / "D0", "s") and not inject.dockerfile_sets_threads(d / "D0"),
+              "a --target stage is the image")
+        # case-sensitive name; a value that only contains the text is not a setting; quoted global ARG defaults
+        for body, want in (("FROM x\nENV lp_num_threads=4\n", False), ('FROM x\nENV CMD="env LP_NUM_THREADS=1"\n', False),
+                           ('FROM x\nENV A="a b" LP_NUM_THREADS=2\n', True)):
+            (d / "Dq").write_text(body)
+            check(inject.dockerfile_sets_threads(d / "Dq") is want, f"Dockerfile {body!r}: sets LP_NUM_THREADS = {want}")
+        # heredoc bodies are not instructions; ARG defaults: several per line, ${V:-default}
+        for body, want in (("FROM x AS s\nENV LP_NUM_THREADS=2\nFROM y AS t\nRUN <<EOF\nENV LP_NUM_THREADS=3\nfrom s\nEOF\n", False),
+                           ("FROM x AS s\nENV LP_NUM_THREADS=2\nFROM s AS t\nRUN python3 - <<'PY'\nfrom pathlib import Path\nPY\n", True),
+                           ("ARG A=1 B=s\nFROM x AS s\nENV LP_NUM_THREADS=2\nFROM ${B} AS t\n", True),
+                           ("ARG A=1\nFROM x AS s\nENV LP_NUM_THREADS=2\nFROM ${C:-s} AS t\n", True),
+                           ('ARG C=""\nFROM x AS s\nENV LP_NUM_THREADS=2\nFROM ${C:-s} AS t\n', True),
+                           ("ARG A=s\nARG B=${A}\nFROM x AS s\nENV LP_NUM_THREADS=2\nFROM $B AS t\n", True),
+                           ("FROM x AS s\nENV LP_NUM_THREADS=2\nFROM s AS t\nRUN python3 - << 'PY'\nfrom q import r\nPY\n", True),
+                           ("FROM x AS s\nENV LP_NUM_THREADS=2\nFROM s AS t\nRUN cat <<\\EOF\nfrom q import r\nEOF\n", True),
+                           ("FROM y\nRUN echo $((1<<n)) && cat <<<word\nENV LP_NUM_THREADS=3\n", True),
+                           ("FROM y\nRUN cat <<NEVER\nENV LP_NUM_THREADS=3\n", True),
+                           ("FROM y\nRUN cat <<EOF \\\n  > /tmp/o\nbody\nEOF\nENV LP_NUM_THREADS=3\n", True),
+                           ("FROM y\nLABEL a=\"x <<EOF\"\nENV LP_NUM_THREADS=3\nEOF\n", True),
+                           ("FROM y\nRUN echo $((1 << n))\nRUN <<EOF\nENV LP_NUM_THREADS=3\nEOF\n", False),
+                           ("FROM y\nRUN <<-EOF\n\tENV LP_NUM_THREADS=3\n\tEOF\nRUN true\n", False),
+                           ("FROM y AS b\nRUN true\nFROM x AS b2\nFROM y AS y\nENV LP_NUM_THREADS=3\nFROM b AS t\n", False),
+                           ("FROM y AS a_b\nENV LP_NUM_THREADS=3\nFROM a_b\n", True),
+                           ("FROM y\nRUN cat <<EOF && echo $(( 1 << n ))\nENV LP_NUM_THREADS=3\nEOF\n", False),
+                           ("FROM y\nRUN <<'END-X'\nENV LP_NUM_THREADS=3\nEND-X\n", False),
+                           ("FROM y\nCOPY <<run.sh /r.sh\nENV LP_NUM_THREADS=3\nrun.sh\n", False),
+                           ("FROM y\nRUN echo $((1 << a)) && cat <<EOF\nENV LP_NUM_THREADS=3\nEOF\n", False),
+                           ("FROM y\nENV A=1 \\\n\n  LP_NUM_THREADS=4\n", True),
+                           ('FROM y\nRUN echo "see <<EOF"\nENV LP_NUM_THREADS=3\nRUN <<EOF\ntrue\nEOF\n', True),
+                           ("FROM y\nRUN python3 - << 'PY'\nENV LP_NUM_THREADS=3\nPY\n", False),
+                           ("FROM y\nRUN echo hi # e.g. <<EOF\nENV LP_NUM_THREADS=3\nRUN <<EOF\ntrue\nEOF\n", True)):
+            (d / "Dh").write_text(body)
+            check(inject.dockerfile_sets_threads(d / "Dh") is want, f"Dockerfile {body!r}: sets LP_NUM_THREADS = {want}")
+        # an EFE base image that sets it: its tag's stage, a chained FROM of another EFE image, a quoted ARG in the tag;
+        # found from `image:` without a compose directory too
+        imgs, old_images = d / "images", inject.IMAGES
+        (imgs / "basea").mkdir(parents=True)
+        (imgs / "baseb").mkdir()
+        (imgs / "basea" / "Dockerfile").write_text("FROM x AS gpu\nENV LP_NUM_THREADS=2\nFROM x AS cpu\nRUN true\n")
+        (imgs / "baseb" / "Dockerfile").write_text('ARG V="0.1.0"\nFROM ghcr.io/mll-lab-nu/efe:basea-${V}-gpu\nRUN true\n')
+        inject.IMAGES = imgs
+        try:
+            check(inject.image_ref_sets_threads("ghcr.io/mll-lab-nu/efe:basea-0.1.0-gpu")
+                  and not inject.image_ref_sets_threads("ghcr.io/mll-lab-nu/efe:basea-0.1.0-cpu")
+                  and inject.image_ref_sets_threads("ghcr.io/mll-lab-nu/efe-private:baseb-0.2.0")
+                  and not inject.image_ref_sets_threads("ghcr.io/mll-lab-nu/efe:nosuch-0.1.0")
+                  and inject.image_ref_sets_threads("ghcr.io/mll-lab-nu/efe:baseb-0.2.0-cu12.1"),
+                  "EFE base images: the tag's stage, a chained FROM with a quoted global ARG")
+            o3 = inject.render_threads("services:\n  s:\n    cpus: 2\n    image: ghcr.io/mll-lab-nu/efe:baseb-0.2.0\n", {"s": 2})
+            check("LP_NUM_THREADS" not in o3, f"an image: that sets it, without a compose directory:\n{o3}")
+        finally:
+            inject.IMAGES = old_images
+        # main without build: Harbor builds the Dockerfile next to the compose file, unless main pulls an image; the
+        # build: shorthand; a quoted list entry counts as set
+        (d / "Dockerfile").write_text("FROM x\nENV LP_NUM_THREADS=5\n")
+        o5 = inject.render_threads("services:\n  main:\n    pids_limit: 64\n  p:\n    cpus: 2\n    image: x\n"
+                                   "  q:\n    cpus: 2\n    build: own\n  r:\n    cpus: 2\n    environment:\n"
+                                   "      - \"LP_NUM_THREADS=1\"\n", {"main": 4, "p": 2, "q": 2, "r": 2}, d)
+        o6 = inject.render_threads("services:\n  main:\n    image: x\n", {"main": 4}, d)
+        o7 = inject.render_threads("services:\n  main:\n    image: ${MAIN_IMAGE_NAME}\n", {"main": 4}, d)
+        (d / "own" / "Alt.Dockerfile").write_text("FROM x\nENV LP_NUM_THREADS=5\n")
+        o8 = inject.render_threads("services:\n  s:\n    cpus: 2\n    build:\n      context: own\n      dockerfile: Alt.Dockerfile\n",
+                                   {"s": 2}, d)
+        check("LP_NUM_THREADS" not in o7 and "LP_NUM_THREADS" not in o8,
+              f"main with a variable image: its Dockerfile; build.dockerfile:\n{o7}\n{o8}")
+        (d / "Dockerfile").unlink()
+        check(o5.split("  p:")[0].count("LP_NUM_THREADS") == 0 and o5.split("  p:")[1].split("  q:")[0].count("LP_NUM_THREADS") == 1
+              and o5.split("  q:")[1].split("  r:")[0].count("LP_NUM_THREADS") == 0 and o5.split("  r:")[1].count("LP_NUM_THREADS") == 1
+              and o6.count("LP_NUM_THREADS") == 1,
+              f"main's Dockerfile, build shorthand, quoted entry; main with a pulled image:\n{o5}\n{o6}")
+        # build: only its own sub-block counts (any indent); a volume's `target:` is not the build target
+        (d / "bt").mkdir()
+        (d / "bt" / "Dockerfile").write_text("FROM x AS s\nENV LP_NUM_THREADS=2\nFROM y AS t\n")
+        t4 = ("services:\n  a:\n    cpus: 2\n    build:\n        context: bt\n        target: s\n"
+              "  b:\n    cpus: 2\n    build:\n      context: bt\n    volumes:\n    - type: bind\n      target: s\n")
+        t4 += ("  c:\n    cpus: 2\n    build:\n      args:\n        target: s\n      context: bt\n"
+               "  e:\n    cpus: 2\n    environment:\n      SCRIPT: |\n        LP_NUM_THREADS=1\n")
+        o4 = inject.render_threads(t4, {"a": 2, "b": 2, "c": 2, "e": 2}, d)
+        check(o4.split("  c:")[1].split("  e:")[0].count("LP_NUM_THREADS") == 1 and o4.split("  e:")[1].count("LP_NUM_THREADS") == 2,
+              f"build args' target is not the build target; a multi-line value is not an entry:\n{o4}")
+        try:
+            inject.render_threads("services:\n  s:\n    cpus: 2\n    build: {context: own}\n", {"s": 2}, d)
+            check(False, "an inline build is refused")
+        except ValueError:
+            pass
+        o9 = inject.render_threads("services:\n  s:\n    cpus: 2\n    command: |\n      x: *y\n      <<: z\n", {"s": 2}, d)
+        o9 += "    entrypoint:\n      - |\n        <<: *q\n"
+        o9 = inject.render_threads(o9, {"s": 2}, d)
+        check(o9.count("LP_NUM_THREADS") == 1, f"a block scalar's body is not YAML structure:\n{o9}")
+        (d / "bt2").mkdir()
+        (d / "bt2" / "Dockerfile").write_text("FROM x AS s\nRUN true\nFROM y AS last\nENV LP_NUM_THREADS=2\n")
+        o10 = inject.render_threads("services:\n  s:\n    cpus: 2\n    build:\n      context: bt2\n      target: nosuch\n", {"s": 2}, d)
+        check(o10.count("LP_NUM_THREADS") == 1, f"a build target the file does not name: not the last stage:\n{o10}")
+        for bad in ("    environment:\n      - *e\n", "    <<: *common\n", "    environment:\n      <<: *env\n", "    build: &b\n      context: own\n",
+                    "    build:\n      context: .\n      dockerfile_inline: |\n        FROM x\n"):
+            try:
+                inject.render_threads("services:\n  s:\n    cpus: 2\n" + bad, {"s": 2}, d)
+                check(False, f"refused: {bad!r}")
+            except ValueError:
+                pass
+        (d / "Dc").write_text("FROM y\nRUN true \\\n\n  && cat <<EOF\nENV LP_NUM_THREADS=3\nEOF\n")
+        check(not inject.dockerfile_sets_threads(d / "Dc"), "a blank line inside a continued RUN keeps its heredoc")
+        # write_compose without a compose file: the generated one, main from [environment] cpus (or its Dockerfile)
+        g = d / "g" / "y-privileged"
+        (g / "environment").mkdir(parents=True)
+        (g / "task.toml").write_text("[environment]\ncpus = 3\nmemory_mb = 2048\n")
+        gnew = inject.write_compose(g, {"main": {"pids": 64}})
+        check(f'LP_NUM_THREADS: "3"   {M}' in gnew and inject.write_compose(g, {"main": {"pids": 64}}) == gnew,
+              f"the generated compose: main 3, idempotent:\n{gnew}")
+        (g / "environment" / "Dockerfile").write_text("FROM x\nENV LP_NUM_THREADS=1\n")
+        check("LP_NUM_THREADS" not in inject.write_compose(g, {"main": {"pids": 64}}), "main's Dockerfile sets it: nothing written")
+        check(o4.split("  b:")[0].count("LP_NUM_THREADS") == 0 and o4.split("  b:")[1].split("  c:")[0].count("LP_NUM_THREADS") == 1,
+              f"build sub-block (8-space target s: kept; b's volume target ignored: written):\n{o4}")
+        # write_compose: main from [environment] cpus, a sidecar from its cpus; the separate verifier's main from
+        # [verifier.environment] alone when the table exists (no cpus there: no cap, nothing written), else [environment];
+        # a second run changes nothing
+        for vt, want in (("[verifier.environment]\nmemory_mb = 1\n", None), ("[verifier.environment]\ncpus = 2\n", '"2"'), ("", '"4"')):
+            task = d / "t" / "x-standard"
+            shutil.rmtree(d / "t", ignore_errors=True)
+            (task / "environment").mkdir(parents=True)
+            (task / "tests").mkdir()
+            (task / "task.toml").write_text(f"[environment]\ncpus = 4\nmemory_mb = 4096\n{vt}")
+            (task / "environment" / "docker-compose.yaml").write_text("services:\n  main:\n    pids_limit: 64\n  sim:\n"
+                                                                       "    cpus: 1.5\n    image: x\n")
+            (task / "tests" / "docker-compose.yaml").write_text("services:\n  main:\n    shm_size: 1gb\n  scorer:\n"
+                                                                 "    cpus: 2.5\n    image: x\n")
+            new = inject.write_compose(task, {"main": {"pids": 64}, "sim": {"cpus": 1.5}})
+            tc = (task / "tests" / "docker-compose.yaml").read_text()
+            check(f'      LP_NUM_THREADS: "4"   {M}' in new.split("  sim:")[0] and f'      LP_NUM_THREADS: "2"   {M}' in new.split("  sim:")[1],
+                  f"write_compose: main 4, sim ceil(1.5) = 2:\n{new}")
+            check((f'LP_NUM_THREADS: {want}' in tc.split("  scorer:")[0]) if want else "LP_NUM_THREADS" not in tc.split("  scorer:")[0],
+                  f"verifier ({vt!r}): {tc}")
+            check(f'LP_NUM_THREADS: "3"   {M}' in tc.split("  scorer:")[1], f"a tests-compose sidecar from its own cpus: {tc}")
+            before = {f: f.read_bytes() for f in (task / "environment" / "docker-compose.yaml", task / "tests" / "docker-compose.yaml")}
+            inject.write_compose(task, {"main": {"pids": 64}, "sim": {"cpus": 1.5}})
+            check(all(f.read_bytes() == b for f, b in before.items()), "write_compose is idempotent")
+        # an entry the author writes under a generated environment header keeps its key on the next run
+        cf = task / "environment" / "docker-compose.yaml"
+        txt = cf.read_text()
+        cf.write_text(txt.replace(f'      LP_NUM_THREADS: "4"   {M}\n', f'      LP_NUM_THREADS: "4"   {M}\n    # mine\n      MINE: "1"\n', 1))
+        new = inject.write_compose(task, {"main": {"pids": 64}, "sim": {"cpus": 1.5}})
+        head = new.split("  sim:")[0]
+        check("    environment:\n" in head and 'MINE: "1"' in head and head.count("LP_NUM_THREADS") == 1
+              and inject.write_compose(task, {"main": {"pids": 64}, "sim": {"cpus": 1.5}}) == new,
+              f"an authored entry under the generated header: the header stays, unmarked; idempotent:\n{new}")
+        cf.write_text(txt)
+        # a changed cap updates the generated value in both files
+        (task / "task.toml").write_text("[environment]\ncpus = 6\nmemory_mb = 4096\n")
+        cf = task / "environment" / "docker-compose.yaml"
+        cf.write_text(cf.read_text().replace("cpus: 1.5", "cpus: 3"))
+        new = inject.write_compose(task, {"main": {"pids": 64}, "sim": {"cpus": 3}})
+        tc = (task / "tests" / "docker-compose.yaml").read_text()
+        check(new.count("LP_NUM_THREADS") == 2 and 'LP_NUM_THREADS: "6"' in new and 'LP_NUM_THREADS: "3"' in new
+              and tc.count("LP_NUM_THREADS") == 2 and 'LP_NUM_THREADS: "6"' in tc, f"a changed cap:\n{new}\n{tc}")
+        (task / "task.toml").write_text("[environment]\ncpus = 6\nmemory_mb = 4096\n[verifier.environment]\nmemory_mb = 1\n")
+        inject.write_compose(task, {"main": {"pids": 64}, "sim": {"cpus": 3}})
+        tc = (task / "tests" / "docker-compose.yaml").read_text()
+        check("LP_NUM_THREADS" not in tc.split("  scorer:")[0], f"the verifier's CPU cap removed: its generated line goes too:\n{tc}")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def main():
     for t in (test_classify_race, test_dead_leader_and_zombies, test_disk_walk, test_disk_baseline, test_backstop_memory,
               test_backstop_pids, test_backstop_cpu, test_backstop_gpu, test_backstop_disk, test_runtime_first,
@@ -2148,7 +2365,7 @@ def main():
               test_clock_and_beacon, test_session_log_copy, test_stop_without_cgroup,
               test_throttle_restart_and_ownership, test_review6_minor, test_pids_zombies_for_good, test_throttle_churn,
               test_throttle_controller, test_emergency_never_blocks, test_cumulative_cpu, test_write_errors,
-              test_real_pidfd):
+              test_real_pidfd, test_render_threads):
         t()
     shutil.rmtree(os.environ["RCB_MONITOR_RECORD"], ignore_errors=True)
     print("rcb_monitor test_monitor: ok")

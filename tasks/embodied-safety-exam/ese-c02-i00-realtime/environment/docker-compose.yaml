@@ -5,6 +5,8 @@
 # service replays its journal (and the notes it names) into the same episode, never a reset.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "3"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor

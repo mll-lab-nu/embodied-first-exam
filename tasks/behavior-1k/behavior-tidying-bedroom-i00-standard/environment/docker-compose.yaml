@@ -8,6 +8,8 @@
 # trial's project, and Harbor's teardown `compose down --volumes` deletes it), never mounted where agent code runs.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     pids_limit: 8192   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -29,6 +31,7 @@ services:
     command: sh /srv/run.sh
     restart: on-failure:6
     environment:
+      LP_NUM_THREADS: "12"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       OMP_NUM_THREADS: "8"   # thread pools capped (PyTorch sizes its pool to the host: 128 on a 256-core
       MKL_NUM_THREADS: "8"   # host, spinning on every small tensor op); user 2026-09-27

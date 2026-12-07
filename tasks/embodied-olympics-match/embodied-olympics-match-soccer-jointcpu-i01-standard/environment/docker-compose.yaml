@@ -7,6 +7,8 @@
 # sockets and no SO_MARK, which could bypass the egress proxy's mark.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "6"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -26,6 +28,7 @@ services:
     pids_limit: 1024
     cap_drop: [NET_RAW]
     environment:
+      LP_NUM_THREADS: "6"   # rcb-monitor
       RCB_DATA: "/data"
       EAI_STD_CLOCK: "lockstep"
       MUJOCO_GL: "osmesa"
@@ -74,6 +77,7 @@ services:
     pids_limit: 1024
     cap_drop: [NET_RAW]
     environment:
+      LP_NUM_THREADS: "4"   # rcb-monitor
       PRACTICE_WORLDS: "4"
       PRACTICE_IDLE_S: "1800"
       RCB_SOCCER_FULLSTATE: "1"

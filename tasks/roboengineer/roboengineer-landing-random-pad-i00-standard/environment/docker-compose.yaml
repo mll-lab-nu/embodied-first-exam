@@ -1,5 +1,7 @@
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "2"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor

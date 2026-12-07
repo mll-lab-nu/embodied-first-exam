@@ -2,6 +2,8 @@
 # sandbox rejects [environment].gpus, so the device is passed through by merging this onto the main service.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 8192   # rcb-monitor
     x-gpu-memory-gb: 6   # GiB   # rcb-monitor
     volumes:   # rcb-monitor

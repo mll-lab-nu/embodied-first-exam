@@ -8,6 +8,8 @@
 # watchdog, at least twice the slowest measured scene build (about 3.5 min per start on a warm shader cache).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "2"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -28,6 +30,7 @@ services:
     command: sh /srv/run.sh
     restart: on-failure:6
     environment:
+      LP_NUM_THREADS: "16"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_STEP_LIMIT: "700"                            # RoboDojo's step_lim for this task
       RCB_TASK: put_bottles_into_dustbin
