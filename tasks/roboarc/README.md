@@ -168,7 +168,7 @@ The verdict comes from the simulated state only. Each task's README states its c
 
 | family | bases | robot | goal |
 |---|---:|---|---|
-| `blanket_flatten` | 8 | ALOHA 2; two I2RT YAM in 01, 07 | unfold the blanket flat on the table |
+| `blanket_flatten` | 8 | ALOHA 2; two I2RT YAM in 01, 04, 07 | unfold the blanket flat on the table |
 | `blanket_fold` | 5 | ALOHA 2 | fold the blanket as the target images show |
 | `buzz_wire_3d` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01 | guide the loop along the whole wire without a metal touch |
 | `cast_coil` | 8 | ALOHA 2; two I2RT YAM in 01-05 | fit the gold and silver pieces together |
