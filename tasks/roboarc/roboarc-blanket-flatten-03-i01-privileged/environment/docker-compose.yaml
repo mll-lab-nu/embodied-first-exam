@@ -12,6 +12,7 @@ services:
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
     shm_size: "2gb"
     environment:
+      LP_NUM_THREADS: "8"   # rcb-monitor
       NVIDIA_DRIVER_CAPABILITIES: all
     deploy:
       resources:

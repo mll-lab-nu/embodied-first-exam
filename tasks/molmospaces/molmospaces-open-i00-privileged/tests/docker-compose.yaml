@@ -1,6 +1,8 @@
 # The verifier replays in MuJoCo and renders like the agent's environment (environment/docker-compose.yaml).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     x-gpu-memory-gb: 7   # GiB   # rcb-monitor
     deploy:
       resources:

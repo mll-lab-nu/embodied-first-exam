@@ -6,6 +6,8 @@
 # sockets and no SO_MARK, which could bypass the egress proxy's mark.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "2"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor

@@ -5,6 +5,8 @@
 # GPU takes ~0.5 ms a frame against ~130 ms for CPU osmesa. `graphics` is the capability that mounts the EGL ICD.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -22,6 +24,7 @@ services:
     command: python /srv/rcb_realtime.py
     restart: on-failure:6                               # a crash resumes the same episode, paused, never a reset
     environment:
+      LP_NUM_THREADS: "4"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_TASK: hurdle
       RCB_INSTANCE: /srv/instance.npz

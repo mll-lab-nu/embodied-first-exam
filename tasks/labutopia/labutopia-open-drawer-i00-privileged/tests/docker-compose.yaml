@@ -2,6 +2,8 @@
 # container cached (Kit keeps generated Python there) reaches the grader.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     x-gpu-memory-gb: 16   # GiB   # rcb-monitor
     shm_size: "8gb"
     deploy:

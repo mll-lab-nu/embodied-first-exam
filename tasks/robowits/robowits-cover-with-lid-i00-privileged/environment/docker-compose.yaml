@@ -14,6 +14,7 @@ services:
     shm_size: "2gb"
     depends_on: [blenderkit]
     environment:
+      LP_NUM_THREADS: "4"   # rcb-monitor
       RCB_BLENDERKIT_URL: http://127.0.0.1:8765
     deploy:
       resources:
@@ -23,6 +24,8 @@ services:
               count: 1
               capabilities: [gpu]
   blenderkit:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "1"   # rcb-monitor
     cpus: 1   # rcb-monitor
     mem_limit: 4096m   # rcb-monitor
     pids_limit: 1024   # rcb-monitor

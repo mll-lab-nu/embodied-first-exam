@@ -1,6 +1,8 @@
 # HumanCLAW renders with EGL and runs its motion model on CUDA: the main container gets one NVIDIA GPU.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "6"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     x-gpu-memory-gb: 8   # GiB   # rcb-monitor
     volumes:   # rcb-monitor

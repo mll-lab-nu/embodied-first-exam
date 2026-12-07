@@ -9,6 +9,8 @@
 # decision 28: RCB_SKILL_REMOTE_ONLY; step() one bounded synchronous call per due control step: TIMING sync).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "2"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor

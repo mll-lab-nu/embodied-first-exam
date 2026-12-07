@@ -2,6 +2,8 @@
 # Python there that Kit imports at startup, so a cache the agent could write must never reach the grader.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     x-gpu-memory-gb: 16   # GiB   # rcb-monitor
     shm_size: "8gb"
     volumes:

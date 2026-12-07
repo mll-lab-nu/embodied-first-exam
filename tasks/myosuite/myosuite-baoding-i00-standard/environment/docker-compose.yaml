@@ -7,6 +7,8 @@
 # results under other settings are reported separately.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -24,6 +26,7 @@ services:
     command: sh /srv/run.sh
     restart: on-failure:6          # N >= 3 (embodied_first_exam/standard/README.md#crash-recovery); a resume continues the episode
     environment:
+      LP_NUM_THREADS: "4"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_INSTANCE: /srv/instance.npz
       RCB_TOOL: /srv/rcb_myosuite.py

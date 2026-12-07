@@ -3,6 +3,8 @@
 # CPU only: MuJoCo physics and OSMesa rendering (~70 ms per 256x256 image); no GPU reservation.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "3"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -21,6 +23,7 @@ services:
     tmpfs:
       - /tmp                                            # robosuite writes its log there
     environment:
+      LP_NUM_THREADS: "3"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_INSTANCE: /srv/instance.json
       RCB_TASK_TEXT: "Pick up the black bowl next to the ramekin and put it on the plate."
