@@ -4,6 +4,8 @@
 # crashes, compose restarts the container (same /data) and the service resumes the same episode from its journal.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 8192   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -22,6 +24,7 @@ services:
     command: python /srv/rcb_realtime.py
     restart: on-failure:6          # a resume continues the episode, paused
     environment:
+      LP_NUM_THREADS: "4"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_INSTANCE: /srv/instance.npz
       RCB_DATA: /data

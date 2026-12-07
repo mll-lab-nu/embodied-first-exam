@@ -1,6 +1,8 @@
 # main is built from environment/Dockerfile, whose first stage is the VLABench image (vlabench-base).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor

@@ -17,7 +17,8 @@ What it does:
   `scripts/task_resources.toml` (a task no rule matches keeps the caps its files have): main's in `[environment]`
   (`cpus`, `memory_mb`, `storage_mb`, and `gpu_types` for a task that needs an RTX-class GPU), every other service's and
   main's processes in `environment/docker-compose.yaml` (`cpus`, `mem_limit`, `pids_limit`, and `x-gpu-memory-gb` on
-  the service that holds the GPU; images/monitor/rcb_monitor/inject.py writes them). No `[metadata.resources]`.
+  the service that holds the GPU; images/monitor/rcb_monitor/inject.py writes them), and `LP_NUM_THREADS` = a capped
+  service's CPU cap rounded up, for Mesa's software rasterizer (docs/protocol/resources.md). No `[metadata.resources]`.
 - `instruction.md` in the v2 skeleton (V2_SECTIONS) ends with `## Limits`, rendered: the Time (§2, §5), Tokens, Network
   (§5) and Resources (§6, the caps of the agent's own container) lines, then the task's own lines.
 - `[metadata] dynamics` (`dynamic` when something in the scene other than the robot does work by a force other than the

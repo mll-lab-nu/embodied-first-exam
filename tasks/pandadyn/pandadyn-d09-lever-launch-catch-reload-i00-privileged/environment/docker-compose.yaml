@@ -2,6 +2,8 @@
 # docker sandbox rejects [environment].gpus, but merging this onto the main service passes the device through.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "5"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     x-gpu-memory-gb: 3   # GiB   # rcb-monitor
     volumes:   # rcb-monitor

@@ -6,6 +6,7 @@ services:
   main:
     x-gpu-memory-gb: 18   # GiB   # rcb-monitor
     environment:
+      LP_NUM_THREADS: "8"   # rcb-monitor
       OMP_NUM_THREADS: "8"
       MKL_NUM_THREADS: "8"
     shm_size: "8gb"

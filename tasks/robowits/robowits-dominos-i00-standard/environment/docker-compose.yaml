@@ -5,6 +5,8 @@
 # container (same container, same /data) and the service replays its journal into the same episode, never a reset.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "4"   # rcb-monitor
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -23,6 +25,7 @@ services:
     command: sh /srv/run.sh
     restart: on-failure:6          # N >= 3 (embodied_first_exam/standard/README.md#crash-recovery); a resume continues the episode
     environment:
+      LP_NUM_THREADS: "4"   # rcb-monitor
       RCB_AGENT_END: "1"                               # agent-ended episodes (docs/protocol/tasks.md#modes)
       RCB_TASK: dominos
       RCB_INSTANCE: /srv/instance.json

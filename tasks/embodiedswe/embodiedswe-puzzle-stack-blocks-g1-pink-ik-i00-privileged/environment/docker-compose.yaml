@@ -1,6 +1,8 @@
 # Isaac Sim needs an RTX-class GPU even headless. The Kit cache gets a trial-scoped volume (compose down --volumes deletes it).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     pids_limit: 16384   # rcb-monitor
     x-gpu-memory-gb: 16   # GiB   # rcb-monitor
     shm_size: "8gb"

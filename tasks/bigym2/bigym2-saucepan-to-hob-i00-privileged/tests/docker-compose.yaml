@@ -3,6 +3,7 @@ services:
   main:
     x-gpu-memory-gb: 5   # GiB   # rcb-monitor
     environment:
+      LP_NUM_THREADS: "4"   # rcb-monitor
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
     deploy:
       resources:

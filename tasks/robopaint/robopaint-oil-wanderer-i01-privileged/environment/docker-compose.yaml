@@ -4,6 +4,8 @@
 # it only over HTTP (scorer:8001, or localhost:8001 when Harbor's egress control puts the services in one network namespace).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     x-gpu-memory-gb: 3   # GiB   # rcb-monitor
     volumes:   # rcb-monitor
@@ -30,6 +32,7 @@ services:
     command: sh /srv/run.sh
     restart: on-failure:6          # the service keeps no state a request needs: a restarted one replays the next request from the reset
     environment:
+      LP_NUM_THREADS: "2"   # rcb-monitor
       RCB_INSTANCE: /srv/instance.json
       RCB_TOOL_MODULE: rcb_brush_strict   # the scores with the process rules (rcb_brush_strict.py)
       RCB_SCORER_PORT: "8001"

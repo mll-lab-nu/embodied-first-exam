@@ -3,6 +3,8 @@
 # deletes it).
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "12"   # rcb-monitor
     pids_limit: 4096   # rcb-monitor
     x-gpu-memory-gb: 22   # GiB   # rcb-monitor
     build:

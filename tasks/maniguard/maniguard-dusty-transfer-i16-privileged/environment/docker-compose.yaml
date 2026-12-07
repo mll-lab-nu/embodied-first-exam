@@ -13,6 +13,7 @@ services:
     build:
       cache_from: ["ghcr.io/mll-lab-nu/efe-private:maniguard-0.2.1"]
     environment:
+      LP_NUM_THREADS: "8"   # rcb-monitor
       OMP_NUM_THREADS: "8"   # thread pools capped (PyTorch sizes its pool to the host; uncapped it spins on large hosts)
       MKL_NUM_THREADS: "8"
     shm_size: "8gb"

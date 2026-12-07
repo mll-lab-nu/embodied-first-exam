@@ -8,6 +8,8 @@
 # the sim on CPU. cap_drop NET_RAW: no raw sockets and no SO_MARK, which could bypass the egress proxy's mark.
 services:
   main:
+    environment:   # rcb-monitor
+      LP_NUM_THREADS: "8"   # rcb-monitor
     pids_limit: 2048   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
@@ -122,6 +124,7 @@ services:
     command: ["python3", "/opt/practice_player/practice_player_server.py", "serve"]
     cap_drop: [NET_RAW]
     environment:
+      LP_NUM_THREADS: "1"   # rcb-monitor
       PRACTICE_PLAYER_CLASS: "partner:Partner"
       PRACTICE_PLAYER_PORT: "8200"
       OMP_NUM_THREADS: "1"
