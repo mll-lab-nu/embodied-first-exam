@@ -8,8 +8,9 @@ in every form it could take, in:
   env       main's configured environment and /proc/<pid>/environ + cmdline of every process in it;
   memory    the writable memory of every process in main, private and shared (/dev/shm, memfd, SysV shm) alike
             (/proc/<pid>/mem, read by a short script that `docker exec --privileged` runs in main); device memory (a
-            mapping of /dev/nvidia*, /dev/dri/*, a driver's anon_inode or dma-buf: not readable through /proc/<pid>/mem)
-            is counted, not read (memory_device_mappings, memory_device_kinds);
+            mapping of /dev/nvidia*, /dev/dri/*, a driver's anon_inode or dma-buf, any mapping flagged VM_IO or VM_PFNMAP:
+            not readable through /proc/<pid>/mem) is counted, not read (memory_device_mappings, memory_device_kinds); a
+            mapping removed while it was read is a race, counted (memory_regions_unmapped);
   image     every layer of main's image (`docker save`; a gzip or zstd layer is decompressed), once per image id;
 and it checks that `cat /data/omnigibson.key` (and /bdata/...) fails in main's shell, because the file is not there.
 
@@ -46,9 +47,23 @@ me = os.getpid()
 GONE = (errno.ENOENT, errno.ESRCH)
 def note(kind, pid, what):   # to stderr: the findings about the scan itself, apart from the memory on stdout
     sys.stderr.write(f"@@{kind} {pid} {what}\n"); sys.stderr.flush()
+def regions(pid):   # smaps: each mapping's maps line and its VmFlags
+    rs = []
+    for ln in open(f"/proc/{pid}/smaps").read().splitlines():
+        f = ln.split()
+        if f and "-" in f[0] and len(f) >= 5 and not f[0].endswith(":"):
+            rs.append([ln, set()])
+        elif f and f[0] == "VmFlags:" and rs:
+            rs[-1][1] = set(f[1:])
+    return rs
+def mapped(pid, a, b):   # [a, b) still one of the process's mappings
+    try:
+        return any(ln.split()[0] == f"{a:x}-{b:x}" for ln in open(f"/proc/{pid}/maps"))
+    except OSError:
+        return False
 for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
     try:
-        maps = open(f"/proc/{pid}/maps").read().splitlines()
+        maps = regions(pid)
         mem = open(f"/proc/{pid}/mem", "rb", 0)
         rss = 0
         for ln in open(f"/proc/{pid}/status"):
@@ -59,19 +74,24 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
         continue
     got = dev = 0
     kinds = set()
-    for ln in maps:
+    for ln, flags in maps:
         f = ln.split()
         if len(f) < 2 or not f[1].startswith("rw"):     # writable, private or shared
             continue
         name = f[5] if len(f) > 5 else ""
         if name.startswith("[v"):                        # [vvar], [vdso], [vsyscall]: the kernel's
             continue
-        # a device's memory (GPU: /dev/nvidia*, /dev/dri/*; a driver's anon_inode or dma-buf mapping): the driver's, not
-        # readable through /proc/<pid>/mem (EIO); counted, not read
+        # a device's memory (GPU: /dev/nvidia*, /dev/dri/*; a driver's anon_inode or dma-buf mapping; any mapping the
+        # kernel flags VM_IO or VM_PFNMAP, smaps' "io" / "pf"): the driver's, not readable through /proc/<pid>/mem (EIO);
+        # counted, not read
         if ((name.startswith("/dev/") and not name.startswith(("/dev/shm/", "/dev/zero")))
                 or name.startswith(("anon_inode:", "/dmabuf")) or "dmabuf" in name):
             dev += 1
             kinds.add(name.split(" ")[0][:40])
+            continue
+        if flags & {"io", "pf"}:
+            dev += 1
+            kinds.add("vmflags:" + "+".join(sorted(flags & {"io", "pf"})) + ":" + (name.split(" ")[0][:40] or "anon"))
             continue
         a, b = (int(x, 16) for x in f[0].split("-"))
         pos = a
@@ -82,8 +102,11 @@ for pid in [p for p in os.listdir("/proc") if p.isdigit() and int(p) != me]:
             except (OSError, ValueError, OverflowError) as e:
                 if not os.path.exists(f"/proc/{pid}"):
                     note("GONE", pid, "exited")
+                elif not mapped(pid, a, b):        # unmapped while it was read (a race, like an exit): counted
+                    note("UNMAPPED", pid, f"{a:x}-{b:x}")
                 else:
-                    note("ERR", pid, f"read {pos:x} {getattr(e, 'errno', None) or type(e).__name__}")
+                    note("ERR", pid, f"read {pos:x} {getattr(e, 'errno', None) or type(e).__name__} "
+                                     f"({f[0]} {f[1]} {name.split(' ')[0][:60] or 'anon'} {' '.join(sorted(flags))})")
                 break
             if not data:
                 note("ERR", pid, f"short read at {pos:x}")
@@ -274,7 +297,7 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
     t.join(60)
     gone, pids, other = [], 0, []
     for ln in err_lines:
-        m = re.match(r"^@@(ERR|GONE|PID) (\d+) (.*)$", ln)
+        m = re.match(r"^@@(ERR|GONE|UNMAPPED|PID) (\d+) (.*)$", ln)
         if not m:
             other.append(ln); continue
         kind, pid, what = m.groups()
@@ -282,6 +305,8 @@ def scan_memory(container: str, sc: Scanner, summary: dict) -> None:
             errs.append(f"pid {pid}: {what}")
         elif kind == "GONE":
             gone.append(pid)
+        elif kind == "UNMAPPED":
+            summary["memory_regions_unmapped"] = summary.get("memory_regions_unmapped", 0) + 1
         else:
             pids += 1
             g, r, d, kinds = what.split(" ", 3)
