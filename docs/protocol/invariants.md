@@ -30,7 +30,8 @@ held by the reviewer and the runner.
   (`embodied_first_exam/og_assets/og_assets.py`); `main` mounts only the directory's key-free subdirectories,
   read-only. No other service mounts the directory whole or the key file, or names the key (a standard mode's `sim`
   excepted). What `og_assets` runs is pinned: its command (`serve`, `--root` its read-only mount of the directory,
-  `--port` that of main's `RCB_OG_ASSETS_URL`) and healthcheck, no entrypoint, environment or other mount; the task's
+  `--port` that of main's `RCB_OG_ASSETS_URL`) and healthcheck, no entrypoint or other mount, and no environment but
+  the monitor's generated `LP_NUM_THREADS` (`docs/protocol/resources.md`); the task's
   agent network is the allowlist (one network namespace for the trial). The service bounds what a client can make it
   hold (16 connections, more get `503 busy`; 2 assets decrypted and sent at once; a 300 s deadline per request), so
   no load from `main` can make it fail or restart. A restart of the service, a valid request it failed (5xx) or a

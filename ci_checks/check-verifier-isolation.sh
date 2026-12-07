@@ -257,11 +257,14 @@ OG_SERVICE, OG_URL, OG_INSTALL = "og_assets", "RCB_OG_ASSETS_URL", "/opt/og_asse
 OG_FILES = r"ghcr\.io/mll-lab-nu/efe:og-assets-files-[0-9.]+@sha256:[0-9a-f]{64}"
 OG_COPY = re.compile(rf"^COPY --from={OG_FILES} /og_assets\.py /opt/og_assets/og_assets\.py$")
 OG_TEST_COPY = re.compile(rf"^COPY --from={OG_FILES} /og_assets\.py /tests/og_assets\.py$")
-# og_assets holds the key: what it runs is pinned. Its keys (the monitor adds the caps), its one command, its healthcheck.
+# og_assets holds the key: what it runs is pinned. Its keys (the monitor adds the caps and LP_NUM_THREADS), its one
+# command, its healthcheck.
 OG_KEYS = ("build", "working_dir", "volumes", "restart", "command", "healthcheck", "cpus", "mem_limit", "pids_limit")
 OG_COMMAND = '["python", "/opt/og_assets/og_assets.py", "serve", "--root", "{root}", "--port", "{port}"]'
 OG_HEALTH = ('    healthcheck:\n      test: ["CMD", "python", "/opt/og_assets/og_assets.py", "ready", "--port", "{port}"]\n'
              "      interval: 10s\n      timeout: 10s\n      retries: 3\n      start_period: 120s")
+# the one environment it may have: the monitor's generated LP_NUM_THREADS (inject.py render_threads, every capped service)
+OG_ENV = re.compile(r'^    environment:   # rcb-monitor\n      LP_NUM_THREADS: "[1-9][0-9]*"   # rcb-monitor$', re.M)
 OG_DEPENDS = "    depends_on:\n      og_assets:\n        condition: service_healthy"
 OG_RECORD = "/var/og-assets/"   # og_assets.py STATUS: the service's record, collected for the verifier's `verdict`
 
@@ -338,6 +341,21 @@ def key_dir_problems(services: dict) -> None:
     if b.get("context") != "." or b.get("dockerfile") != "Dockerfile":
         fail(f"service {OG_SERVICE}: built from main's own Dockerfile (`context: .`, `dockerfile: Dockerfile`), not {b}")
     for k in og["keys"]:
+        if k == "environment":
+            raw, cur = [], None                  # the service's raw lines (the generated marks are comments)
+            for ln in env_c.read_text().splitlines():
+                m = re.match(r"^  ['\"]?([A-Za-z0-9_.-]+)['\"]?\s*:\s*(#.*)?$", ln)
+                if m: cur = m.group(1)
+                elif ln.strip() and not ln.startswith(" ") and not ln.startswith("#"): cur = None
+                elif cur == OG_SERVICE: raw.append(ln)
+            env, on = [], False
+            for ln in raw:
+                if re.match(r"^    environment\s*:", ln): on = True
+                elif on and (re.match(r"^ {0,4}\S", ln)): on = False
+                if on and ln.strip(): env.append(ln.rstrip())
+            if not OG_ENV.fullmatch("\n".join(env)):
+                fail(f"service {OG_SERVICE}: `environment` other than the monitor's generated LP_NUM_THREADS line (the service that holds the key runs only its pinned command)")
+            continue
         if k not in OG_KEYS:
             fail(f"service {OG_SERVICE}: `{k}` is not allowed (the service that holds the key runs only its pinned command: {', '.join(OG_KEYS)})")
     roots = [(src, rest) for kind, src, rest in og["mounts"] if kind == "bind" and key_dir_of(src) and not key_dir_of(src)[1].strip("/")]
