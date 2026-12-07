@@ -3,7 +3,7 @@
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 FROM ghcr.io/mll-lab-nu/efe:roboarc-0.2.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:roboarc-files-0.8.0@sha256:a28792ad62a26ce226de71861d1ef8cce2de61c1e7e3fc08f13e6d5f8d4685be \
+COPY --from=ghcr.io/mll-lab-nu/efe:roboarc-files-0.8.1@sha256:b0bad2448350e29ec8ed5a07286b0fd02100302592939bcc9c26158d89667832 \
      /standard/sim/finalize.sh \
      /nyx_direct.py \
      /rcb_topogym.py \

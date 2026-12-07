@@ -87,7 +87,7 @@ WORKDIR /app
 # their paths under /srv the files it shares with other tasks, from pinned files-only images (images/<name>/
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:yamlab-files-0.9.0@sha256:a6f82a1aafab96232565e9ee1561b73e5dfb5fc9478b10224f39bf00612d618e \
+COPY --from=ghcr.io/mll-lab-nu/efe:yamlab-files-0.9.1@sha256:4922cd59b5e7c8d7c045ceec68bab22b8e3bdaf39b439aea0f08e863fc7db373 \
      /sim/finalize.sh \
      /privileged/environment/rcb_yamlab.py \
      /sim/server.py \

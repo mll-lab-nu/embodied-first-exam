@@ -144,7 +144,7 @@ WORKDIR /app
 # their paths under /srv the files it shares with other tasks, from pinned files-only images (images/<name>/
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:maniguard-files-0.10.0@sha256:bbb42ec9b8f212e38c7bea837c30e767f0df837f82e1e4be4aa9f261112437b0 \
+COPY --from=ghcr.io/mll-lab-nu/efe:maniguard-files-0.10.1@sha256:7e7443b54e3af8cdca397d1635f1f684a9ffb78e0ba88c062e60de240f19ac0c \
      /sim/finalize.sh \
      /privileged/environment/rcb_maniguard.py \
      /sim/server.py \
