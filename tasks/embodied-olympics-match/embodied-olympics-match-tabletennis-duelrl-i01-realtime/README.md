@@ -12,7 +12,8 @@
 | Reference solution | Pipeline check only |
 
 ## Task
-Win a game of table tennis to 5 points against the other robot.
+Win a game of table tennis to 5 points against the built-in RL player, the same robot as yours with a learned shot
+policy.
 
 ## Success criteria
 The instance: a duel on seed 8, the agent's seat A against the built-in player in seat B. One game of table tennis: the first to 5 points wins, with a lead of 2 from 4:4, or the first to 7 (at 6:6 the next point wins). At 40 points played (lets included) the player ahead wins; at a level score, the player who won the last point. A player's third undue-delay fault (no toss within 5 s of the serve opening) loses it the match. There are no draws.

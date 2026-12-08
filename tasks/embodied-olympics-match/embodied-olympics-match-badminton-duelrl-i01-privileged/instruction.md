@@ -1,7 +1,8 @@
 # Embodied Olympics · robot badminton, duel against the built-in RL player (privileged)
 
 ## Task
-Win a game of singles badminton to 11 points against the other robot.
+Win a game of singles badminton to 11 points against the built-in RL player, the same robot as yours with a learned shot
+policy.
 
 ## Goal
 Success: your program wins the complete formal match.
