@@ -14,7 +14,7 @@ to three modes: 41 task directories, `tasks/embodied-olympics-match/embodied-oly
 | simulator | MuJoCo, CPU physics (the GPU tiers add one NVIDIA GPU to the agent's container only) |
 | robots | Franka Panda on a moving base (table tennis, badminton), Booster T1 humanoids (humanoid soccer), RoboCup Small Size League robots (wheeled soccer), foosball rods, Unitree G1 humanoids (fencing, G1 table tennis) |
 | score | the match's result: passed only if the match ends by its rules with the agent's side as the winner |
-| image | `ghcr.io/mll-lab-nu/efe:embodied-olympics-match-0.1.0`; humanoid soccer `...-soccer-0.1.0`; G1 table tennis `...-tabletennisg1-0.1.0` and the seat image `...-tabletennisg1-seat-0.1.1` (all public) |
+| image | `ghcr.io/mll-lab-nu/efe:embodied-olympics-match-0.1.0`; humanoid soccer `...-soccer-0.1.0`; G1 table tennis `...-tabletennisg1-0.1.1` and the seat image `...-tabletennisg1-seat-0.1.1` (all public) |
 
 Quick start:
 ```bash
