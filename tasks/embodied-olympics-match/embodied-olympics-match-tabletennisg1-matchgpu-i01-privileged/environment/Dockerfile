@@ -6,9 +6,9 @@ FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-tabletennisg1-0.1.1@sha256:4
 RUN cp -a /srv /opt/fullsim && mkdir -p /opt/fullsim/tools /app/output
 COPY g1tt_priv/ /opt/fullsim/tools/g1tt_priv/
 COPY rules/ /opt/rules/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-tabletennisg1-seat-0.1.1@sha256:3b393ae5e79e383ac0de2ffad81f0ec946df5ca32ac125baeb7193a85b31cd15 /opt/train /opt/train
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-tabletennisg1-seat-0.1.1@sha256:3b393ae5e79e383ac0de2ffad81f0ec946df5ca32ac125baeb7193a85b31cd15 /opt/robot /opt/robot
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-tabletennisg1-seat-0.1.1@sha256:3b393ae5e79e383ac0de2ffad81f0ec946df5ca32ac125baeb7193a85b31cd15 /opt/ro /opt/ro
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-tabletennisg1-seat-0.1.2@sha256:139d3d8e81d2ecca35e7ecf28f4e1c1ecacc970163caab87482a1c901698a094 /opt/train /opt/train
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-tabletennisg1-seat-0.1.2@sha256:139d3d8e81d2ecca35e7ecf28f4e1c1ecacc970163caab87482a1c901698a094 /opt/robot /opt/robot
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-tabletennisg1-seat-0.1.2@sha256:139d3d8e81d2ecca35e7ecf28f4e1c1ecacc970163caab87482a1c901698a094 /opt/ro /opt/ro
 ENV WARP_CACHE_PATH=/tmp/warp-cache
 ENV PYTHONPATH=/opt/fullsim PYTHONDONTWRITEBYTECODE=1 MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 RUN chmod -R a+rX /opt/fullsim /opt/rules
