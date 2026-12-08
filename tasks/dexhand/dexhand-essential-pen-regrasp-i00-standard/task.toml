@@ -4,19 +4,19 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 [task]
 name = "embodied-first-exam/dexhand-essential-pen-regrasp-i00-standard"
 description = "Advance and reorient a real pen mesh with a fitted shaft, physical writing tip and tail into a marked three-finger grip. Task: Keep the wrist fixed and never let go of the pen. Slide it about 3 cm along its length toward the fingertips, then swing its length about 45 degrees away from where it pointed, and hold it still by its marked grip band with the tips of the thumb, index and middle fingers, clear of the palm."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "in_hand"]
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "in_hand", "gento-luna-v3.0", "luna"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "essential_pen_regrasp"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
-oracle = "full"
-oracle_evidence = "solution/trajectory.npz is the validated Sharpa Wave actuator trajectory of this frozen instance (385 controls at 50 Hz, physical contact only). The privileged oracle hands it in; the standard oracle submits the same rows as float64 through the client's request path (the service executes the validated targets bit for bit). Both replay to success in two fresh processes with identical final state hashes; float32-rounded copies of all six oracles also score 1. Human solvability review is pending; release status stays provisional. solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (1,571 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle = "none"
+oracle_evidence = "Gento Luna V3.0 conversion (2026-12-07): the robot is locked at its start, so a converted row is the start's 25 robot targets plus the floating oracle's finger targets, copied unchanged. Neither replays to success: Sharpa Wave fails the speed invariant at control 189 (stage 1 of 2), Wuji Hand 2.2 at control 506 (stage 0 of 2). The pen slides in the grasp during the reset settle (Wuji: it moves 7 mm / 58 deg even in the floating scene's 5 s zero-motion hold) and the converted start differs from the floating one by 0.12 mm (Sharpa) / 0.08 mm (Wuji) in the pen; the replays part by 1 mm at control 20 (Sharpa) / 299 (Wuji), which this sliding regrasp does not tolerate. The old solution/ rows no longer fit the 69 / 65-wide rows and are removed."
 instance_seed = 0
 expert_time_estimate_hours = 2.0
 difficulty = "hard"

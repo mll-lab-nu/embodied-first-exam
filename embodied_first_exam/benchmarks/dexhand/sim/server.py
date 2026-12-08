@@ -175,6 +175,12 @@ def camera_spec(camera: str) -> dict:
     }
 
 
+# Units of the action columns: on the Gento Luna mobile base (luna_rig.py: base_x, base_y, base_yaw first) named per
+# joint type (base_x / base_y in m, base_yaw and every other joint in rad); every other robot keeps the string it
+# published before ("first three m; remaining rad").
+SLIDES = [JOINTS[i] for i, joint in enumerate(JIDS) if MD.jnt_type[joint] == mujoco.mjtJoint.mjJNT_SLIDE]
+UNITS = (f"m for {', '.join(SLIDES)}; rad for every other column" if JOINTS[:3] == ["base_x", "base_y", "base_yaw"]
+         else "first three m; remaining rad")
 LAYOUT = JOINTS + [f"{name}_vel" for name in JOINTS] + [f"{name}_effort" for name in JOINTS]
 LAYOUT += [f"{tcp}_{name}" for tcp in TCPS for name in ("x", "y", "z", "qw", "qx", "qy", "qz")]
 LAYOUT += [f"{name}_target" for name in JOINTS]
@@ -226,7 +232,7 @@ SPEC = {
         "joint_position": {
             "dim": N,
             "layout": JOINTS,
-            "units": "first three m; remaining rad",
+            "units": UNITS,
             "limits": dict(zip(JOINTS, LIMITS.tolist())),
             "semantics": "position targets, hold or linear interpolation",
         }

@@ -4,19 +4,19 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 [task]
 name = "embodied-first-exam/dexhand-essential-cube-layer-i00-privileged"
 description = "Keep a free cube body steady while independently turning its top layer through an ordered quarter-turn reversal. Task: Keep the wrist locked and hold the cube body steady with your other fingers. Turn only the top layer a quarter turn counter-clockwise, as seen from above, then back to where it started, then a quarter turn counter-clockwise again, and hold it still."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "essential_articulated"]
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "essential_articulated", "gento-luna-v3.0", "luna"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "essential_cube_layer"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "full"
-oracle_evidence = "solution/trajectory.npz is the validated Sharpa Wave actuator trajectory of this frozen instance (450 controls at 50 Hz, physical contact only). The privileged oracle hands it in; the standard oracle submits the same rows as float64 through the client's request path (the service executes the validated targets bit for bit). Both replay to success in two fresh processes with identical final state hashes; float32-rounded copies of all six oracles also score 1. Human solvability review is pending; release status stays provisional. solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (940 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle = "none"
+oracle_evidence = "Gento Luna V3.0 conversion (2026-12-07): the robot is locked at its start, so a converted row is the start's 25 robot targets plus the floating oracle's finger targets, copied unchanged. Sharpa Wave: the 450 converted rows end at stage 2 of 3 without a failure (also with 200 more held rows): the Luna start reproduces the floating one to 0.02 mm in the cube and the replay stays within 0.1 mm of the floating replay up to control 365, then the third quarter turn falls short; contact-rich in-hand turning is sensitive to such differences. With no Sharpa (default hand) oracle the task declares none. Wuji Hand 2.2: the 940 converted rows replay to success in two fresh processes with identical end state hashes, score 1 in the privileged grader and finish with success through the standard client path (kept as evidence that the converted scene is solvable). The old solution/ rows no longer fit the 69 / 65-wide rows and are removed."
 instance_seed = 0
 expert_time_estimate_hours = 2.0
 difficulty = "hard"
@@ -41,7 +41,7 @@ allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.
 [environment]
 build_timeout_sec = 1800.0
 cpus = 2
-memory_mb = 4096
+memory_mb = 7168
 storage_mb = 10240
 
 [verifier.env]

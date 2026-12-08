@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-drying-rack-unfold-i00-privileged"
-description = "Unfold a stored folding sweater dryer with one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2): swing the folded half open about the passive pole hinge, flip out all four passive legs, turn the open rack over and stand it on its four feet; a dropped, collapsed or fallen rack fails the episode at once. Task: Set up the folding sweater dryer on the kitchen counter with the dexterous hand."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_manipulation", "articulated-mechanism", "folding", "flip", "regrasp", "passive-hinges"]
+description = "Unfold a stored folding sweater dryer with Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each: Sharpa Wave by default, or Wuji Hand 2.2; the right hand does the task): swing the folded half open about the passive pole hinge, flip out all four passive legs, turn the open rack over and stand it on its four feet; a dropped, collapsed or fallen rack fails the episode at once. Task: Set up the folding sweater dryer on the kitchen counter with the dexterous hand."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_manipulation", "articulated-mechanism", "folding", "flip", "regrasp", "passive-hinges", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "drying_rack_unfold"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "full"
-oracle_evidence = "solution/trajectory.npz replays the recorded Sharpa Wave authoring episode (2,415 controls, success after 2,315). The rows are float32-exact, so the standard oracle submits the same rows through the client. Two fresh-process replays succeed with identical state hashes."
+oracle = "none"
+oracle_evidence = "No oracle on Gento Luna V3.0 (2026-12-07). The floating-hand authoring trajectories (solution/, 28 / 26 values per row) do not fit Luna's 69 / 65-wide rows and are removed. A conversion that tracks the old trajectory's hand-frame path with Luna (retimed to at most 1 rad/s and 0.25 m/s, whole-body inverse kinematics with base, legs, torso and right arm, servo-lag feed-forward, one round of iterative correction) did not succeed: the path runs 1.4 m along the counter, and the replay drops the rack at control 1,652 (stage 0 of 3). Completion was shown with the floating hand (a validated Sharpa Wave trajectory); on Luna it is not demonstrated."
 instance_seed = 0
 expert_time_estimate_hours = 6.0
 difficulty = "hard"

@@ -36,8 +36,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Two dexterous hands, each on its own six-axis wrist stage (no arm), above a serving tray (DexHand, MuJoCo). The robot
-runs as a service you reach through its client or its MCP tools, as if it were real hardware.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a serving tray
+(DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real
+hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -84,44 +85,47 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order (units: the six stage slides
-`l_wrist_x, l_wrist_y, l_wrist_z, r_wrist_x, r_wrist_y, r_wrist_z` in metres, every other entry in radians): the left
-wrist stage `l_wrist_x, l_wrist_y, l_wrist_z` (metres, displacement from the stage base at (0.35, 0.272, 1.15) m) and
-`l_wrist_rx, l_wrist_ry, l_wrist_rz` (radians, serial XYZ hinges), the right wrist stage `r_wrist_x ... r_wrist_rz`
-(stage base at (0.35, -0.272, 1.15) m), then the left hand's and the right hand's finger targets in radians. `D` is 56
-for `sharpa` (22 Sharpa Wave finger joints per hand, `l_hand_thumb_CMC_FE ... l_hand_pinky_DIP`,
-`r_hand_thumb_CMC_FE ... r_hand_pinky_DIP`) and 52 for `wuji` (20 Wuji Hand 2.2 finger joints per hand,
-`l_wuji_l_THJ0..3 ... l_wuji_l_LFJ0..3`, `r_wuji_r_THJ0..3 ... r_wuji_r_LFJ0..3`). Actuator targets are clipped to the
-published joint limits and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk
-covers at most 10 s. Hold interpolation holds each row for `dt`; linear interpolation starts from the previous target.
-The robot has no scalar gripper opening.
-
-Every row holds both stages' targets and both hands' finger targets (layout below).
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `l_hand_thumb_CMC_FE` ... `r_hand_pinky_DIP`) and 65 for `wuji` (20 + 20 Wuji Hand
+2.2 finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits
+and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
+interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
+gripper opening. At the start the robot stands with its chassis centre at (base_x, base_y) = (-0.220, -0.003) m,
+base_yaw = -0.262 rad (facing the source counter, turned 15 degrees from +x toward -y), legs in the `stand_lean10`
+posture. Both hands start open where they started before: the left hand above the +y end of the tray at (0.35, 0.272,
+1.15) m, the right hand above the -y end at (0.35, -0.272, 1.15) m, fingers pointing down and palms facing the tray.
+Both hands do the task (the right hand is `r_wrist_stage`, the left hand `l_wrist_stage`).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
-both wrist poses and current targets; object poses, contacts are not served (`r.status()` reports whether the episode is
-done and why it ended). Quaternions in measured poses use WXYZ; world z is up and both counter tops are at z = 0.88 m.
-Cameras are overview, side, top and handle_left, at 640 x 480.
+both palm poses (`l_hand_palm`, `r_hand_palm`) and current targets; object poses, contacts are not served (`r.status()`
+reports whether the episode is done and why it ended). Quaternions in measured poses use WXYZ; world z is up and both
+counter tops are at z = 0.88 m. Cameras are overview, side, top and handle_left, at 640 x 480.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
 `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`56` for `sharpa`, `52` for `wuji`)
-and the exact order. Two hands of the selected model, each on its own six-axis wrist stage (no arm): the left hand at
-the +y end of the tray, the right hand at the -y end.
+`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
+and the exact order. Two hands of the selected model, one on each of Luna's arms: the left hand starts at the +y end of
+the tray, the right hand at the -y end.
 
 ### Robot
-You control two dexterous hands, each mounted on its own six-DoF wrist positioning stage (three prismatic and three
-serial revolute joints, no arm). The left hand hangs above the +y end of the tray, the right hand above the -y end,
-fingers pointing down and palms facing the tray. Stages and fingers are position actuated in the physics engine under
-native force bounds; lifting, carrying and setting down the tray require physical contact. The controller runs at 50 Hz,
-with ten 2 ms physics substeps.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Grasping, carrying, inserting and releasing require physical contact; the
+base, legs, torso, head and arms are bodies of the scene like any other. The controller runs at 50 Hz, with ten 2 ms
+physics substeps.
 
-Each stage's `x, y, z` targets are displacements (metres, along the world axes) from its base: the left stage's at
-(0.35, 0.272, 1.15) m, the right stage's at (0.35, -0.272, 1.15) m; the rotations are serial XYZ hinges at the wrist
-(radians).
+The left hand starts above the +y end of the tray, the right hand above the -y end, fingers pointing down and palms
+facing the tray; lifting, carrying and setting down the tray require physical contact. In the checks, "a hand" is either
+hand (everything Luna's two D405GA brackets carry); Luna's own links (base, legs, torso, head, arms) are other bodies:
+they do not count as holding the tray or a glass.
 
 ## Others
 - The work area is too low to lift the tray over the steel bottle.

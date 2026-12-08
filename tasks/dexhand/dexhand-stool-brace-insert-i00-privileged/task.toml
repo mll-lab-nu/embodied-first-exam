@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-stool-brace-insert-i00-privileged"
-description = "With one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a six-axis wrist stage, pick up the loose cross brace of an ODDVAR-style pine stool dry frame, stand it in the empty bore of the lower side frame, then lift the opposite side frame onto all four upper dowels so both brace dowels are seated in their legs; drops, knocked rails or a displaced frame fail at once. Task: Assemble the cross brace of a pine stool dry frame."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "furniture_assembly", "furniture-assembly", "dowel-insertion", "peg-in-hole", "multi-object", "in-hand-regrasp"]
+description = "With one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Gento Luna V3.0 wheeled robot, pick up the loose cross brace of an ODDVAR-style pine stool dry frame, stand it in the empty bore of the lower side frame, then lift the opposite side frame onto all four upper dowels so both brace dowels are seated in their legs; drops, knocked rails or a displaced frame fail at once. Task: Assemble the cross brace of a pine stool dry frame."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "furniture_assembly", "furniture-assembly", "dowel-insertion", "peg-in-hole", "multi-object", "in-hand-regrasp", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "stool_brace_insert"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "full"
-oracle_evidence = "solution/trajectory.npz replays a Sharpa Wave authoring trajectory (3,006 controls; success after 2,806) in both modes: two fresh-process replays with identical state hashes, float32 rows succeed, Harbor oracle 1 in privileged and standard mode (standard: rows submitted through the public client, live hash = replay hash)."
+oracle = "none"
+oracle_evidence = "No Luna oracle (best effort, 2026-12-07). The wrist-stage oracle (2,806 controls, success) was converted to Luna rows by arm IK along its hand-frame path (retimed to 3,139 controls, torso yaw, servo-lag feed-forward, iterative learning control): only 87 % of the path is reachable from the start base, so a whole-body IK fallback moves the base up to 0.90 m; the best replay lifts the brace (stage 1) and lets it leave the workspace at control 557. The old 28-wide solution rows do not fit the Luna row layout and are not shipped."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

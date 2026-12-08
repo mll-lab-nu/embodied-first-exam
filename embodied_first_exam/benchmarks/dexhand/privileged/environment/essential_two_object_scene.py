@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 import mujoco
 import numpy as np
 
+import essential
 from essential_assets import asset_path
 from essential_rotary_multi import build, reset, reset_history, snapshot
 from essential_rotary_multi import features as _shared_features
@@ -61,6 +62,11 @@ def configure(source, spec):
             visual.set("contype", "0")
             visual.set("conaffinity", "0")
             visual.set("density", "0")
+            # On Luna, scene.luna_scene translates every world child added here by parameters.luna_scene_offset
+            # (the collector feet above keep their bench-top z this way). This copy is made from the collector
+            # floor, which build() placed from the already translated deposit_position: take the offset back out.
+            lift = essential.scene_offset(spec)
+            visual.set("pos", " ".join(str(position[i] - lift[i]) for i in range(3)))
             world.append(visual)
             rows = spec["parameters"].get("collector_heightfield_rows", 9)
             ET.SubElement(asset, "hfield", name="collector_floor_heightfield",

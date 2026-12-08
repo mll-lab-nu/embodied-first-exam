@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-tray-glass-carry-i00-standard"
-description = "Two dexterous hands on two wrist stages carry the original perforated serving tray with two filled glasses from the source counter, around a fixed bottle and across the counter gap, set it down level on the receiving counter and let go; spilled (tilted), escaped or dropped objects fail at once. Task: Carry the serving tray with the two filled glasses from the source counter to the receiving counter."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "bimanual_transport", "bimanual", "transport", "tray", "glasses", "obstacle-avoidance", "spill-free", "hook-grasp"]
+description = "Gento Luna V3.0, a wheeled two-arm robot, carries with its two dexterous hands the original perforated serving tray with two filled glasses from the source counter, around a fixed bottle and across the counter gap, set it down level on the receiving counter and let go; spilled (tilted), escaped or dropped objects fail at once."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "bimanual_transport", "bimanual", "transport", "tray", "glasses", "obstacle-avoidance", "spill-free", "hook-grasp", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating-bimanual"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "tray_glass_carry"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
-oracle = "full"
-oracle_evidence = "solution/trajectory.npz replays the validated Sharpa Wave authoring trajectory (1,072 controls; the episode ends with success after 952, 120 hold rows of slack) in both modes; it passes two fresh-process replays with identical state hashes and still succeeds with rows rounded to float32. solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (1,148 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle = "none"
+oracle_evidence = "none: the floating-hand oracles (Sharpa Wave 952 controls, Wuji Hand 2.2 1,148) were authored for two independent stiff wrist stages and do not fit Gento Luna V3.0's rows (69 / 65 wide); they were removed. Converting the Sharpa rows to Luna (2026-12-07: retimed hand paths, multi-start arm IK with a plan over both arms and the torso yaw, a whole-body fallback, servo-lag feed-forward, three rounds of iterative learning control) found no continuous two-arm joint path from a fixed base (52 % of the waypoints); the whole-body fallback follows the old hand paths kinematically within 0.05 mm, but under the compliant arm servos the tray slips while it is carried: the best replay lifts it (stage 1 of 3) and fails at control 798 (a glass spilled). The Wuji rows were not converted (the same two-arm carry). The task is unchanged and completable by design; no Luna oracle is provided."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

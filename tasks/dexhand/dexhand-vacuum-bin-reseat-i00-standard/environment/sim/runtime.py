@@ -14,7 +14,7 @@ import numpy as np
 
 from checker import Checker
 import scene as scene_module
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
 TASK = "vacuum_bin_reseat"
@@ -23,8 +23,9 @@ TEXT_KEYS = {"schema_version", "title", "category", "difficulty", "description",
 
 
 class Session:
-    """One frozen vacuum episode. ``hand`` is ``sharpa`` (default) or ``wuji``; when omitted, the
-    ``DEXHAND_HAND`` environment variable selects it. Graders pass the hand recorded with the trajectory."""
+    """One frozen vacuum episode on Gento's Luna V3.0 with both hands. ``hand`` is ``sharpa`` (default) or ``wuji``;
+    when omitted, the ``DEXHAND_HAND`` environment variable selects it. Rows: Luna (25: base x / y / yaw, legs 6, head 2,
+    left arm 7, right arm 7), left fingers, right fingers: Sharpa 25 + 22 + 22 = 69, Wuji 25 + 20 + 20 = 65. Graders pass the hand recorded with the trajectory."""
 
     def __init__(self, task=TASK, instance=None, asset_dir=None, config=None, hand=None):
         if task != TASK:
@@ -36,10 +37,8 @@ class Session:
         self.hand_info = hands.info(self.hand)
         if self.config.get("rig", "floating") == "marvin":
             self.robot = scene_module.arm_rig_id()
-        elif "left_wrist_stage" in self.config:
-            self.robot = self.hand_info["robot"] + "-floating-bimanual"
         else:
-            self.robot = self.hand_info["robot"] + "-floating"
+            self.robot = luna_rig.ROBOT_IDS[self.hand]
         self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
         self.action_dim = self.model.nu
@@ -52,10 +51,7 @@ class Session:
         self.qadr = self.model.jnt_qposadr[self.model.actuator_trnid[:, 0]]
         self.joint_names = [self.model.joint(int(j)).name for j in self.model.actuator_trnid[:, 0]]
         self.actuator_names = [self.model.actuator(i).name for i in range(self.model.nu)]
-        if self.config.get("rig", "floating") == "marvin":
-            self.tcp_body = "wrist_stage"  # the right hand's flange mount
-        else:
-            self.tcp_body = self.model.body(int(self.model.jnt_bodyid[self.model.actuator_trnid[5, 0]])).name
+        self.tcp_body = "wrist_stage"  # the right hand's frame body (on Luna's right D405GA bracket)
         self.object_qadr = int(self.model.jnt_qposadr[self.model.joint("vacuum_free").id])
         self.object_qpos = np.asarray(self.config["initial_object_qpos"], dtype=float)
         self.checker = Checker(self.model, self.config)

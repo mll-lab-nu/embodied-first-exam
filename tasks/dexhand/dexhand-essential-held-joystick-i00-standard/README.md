@@ -4,11 +4,11 @@
 |---|---|
 | Task ID | `dexhand-essential-held-joystick-i00-standard` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | A dexterous right hand on a six-DoF actuated wrist stage, no arm: Sharpa Wave (22 finger actuators) by default, or Wuji Hand 2.2 (20) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | standard |
 | Instance | `essential_held_joystick`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Included |
+| Reference solution | None |
 
 ## Task
 Keep the wrist locked and hold the controller steady with your other fingers. Tilt the joystick about halfway (not to
@@ -16,7 +16,7 @@ its stop) toward the wrist, then toward the little-finger side, then toward the 
 then bring it back to the center, pausing at each position and holding it still at the center.
 
 ## Success criteria
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 A request with a row that changes any of them beyond float32 rounding is refused with an error at that row; the rows before it in the same request have already run.
 
 The stick's tilt is measured as its two hinge angles x and y relative to the controller's shell (each stops at ±0.48
@@ -72,4 +72,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

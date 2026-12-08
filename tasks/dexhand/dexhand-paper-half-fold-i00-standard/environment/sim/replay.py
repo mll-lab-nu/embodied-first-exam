@@ -18,7 +18,8 @@ import numpy as np
 import hands
 
 TASK_ID = "paper_half_fold"
-ACTION_DIMS = {"sharpa": 28, "wuji": 26}
+# Luna V3.0 (25 targets: base 3, legs 6, head 2, left arm 7, right arm 7), then the left and the right hand's fingers.
+ACTION_DIMS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = 1500
 
 

@@ -15,8 +15,8 @@ from runtime import Session
 from scene import hands
 
 TASK = "assemble_hamburger"
-# Six wrist-stage targets followed by the selected hand's native finger actuators.
-WIDTHS = {"sharpa": 28, "wuji": 26}
+# Luna V3.0 (25 targets: base 3, legs 6, head 2, left arm 7, right arm 7), then the left and the right hand's fingers.
+WIDTHS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = 7500
 MAX_BYTES = 64_000_000  # the archive file and its expanded members (tests/grade.py: the same 64 MB)
 

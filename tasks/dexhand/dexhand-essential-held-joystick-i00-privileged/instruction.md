@@ -19,9 +19,9 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` and `/app/output/gen.py`, the script that produced it. The archive holds a
-numeric `actions` array of shape `(T, 28)` for Sharpa or `(T, 26)` for Wuji (at most 50,000 rows) and the `hand` it was
+numeric `actions` array of shape `(T, 69)` for Sharpa or `(T, 65)` for Wuji (at most 50,000 rows) and the `hand` it was
 made for, as written by `s.save_trajectory`. An archive without `hand` is replayed as Sharpa. Each row is one control
-step: wrist x/y/z targets in metres, wrist XYZ Euler joint targets in radians, then the finger targets in
+step: the 25 Gento Luna V3.0 targets (locked at the start pose), then the left and the right hand's finger targets, in
 `s.actuator_names` order. NaN, infinity, object arrays and malformed or oversized trajectories are rejected. Save it
 compressed with `numpy.savez_compressed` (`s.save_trajectory` does this). An archive larger than 64 MB is rejected. Save
 a valid one early and overwrite it when you have a better one.
@@ -33,15 +33,16 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-One dexterous hand on a six-axis wrist stage, the wrist locked (no arm), holding a Joy-Con controller (DexHand, MuJoCo).
-The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each), locked in place at a bench, its right hand holding a
+Joy-Con controller (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you
+hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
 ```python
 from rcb_dexhand import Session
 s = Session("essential_held_joystick")      # or Session("essential_held_joystick", hand="wuji")
-s.hand, s.action_dim          # "sharpa", 28 (or "wuji", 26)
+s.hand, s.action_dim          # "sharpa", 69 (or "wuji", 65)
 s.actuator_names              # action order; s.joint_names: the joint each target drives
 s.state()                     # privileged qpos, qvel, ctrl, object poses and checker features
 s.status()                    # success, done, reason, steps, stage, total_stages, state_sha
@@ -51,36 +52,56 @@ s.step(row)                   # execute one position-target row
 s.save_trajectory(actions, "/app/output/trajectory.npz")
 s.replay(actions)             # reset, execute rows and check the task
 ```
-Wrist XYZ targets are positions of the stage joints in the world frame, metres, z up; the rotational targets are serial
-XYZ revolute joints, not a quaternion. Finger position targets are in radians.
+Robot targets are joint positions (base x / y in metres in the world frame, z up; every other target in radians); finger
+position targets are in radians.
 
 ### Actions
-Sharpa rows: the six wrist targets, then
-`right_thumb_CMC_FE, right_thumb_CMC_AA, right_thumb_MCP_FE, right_thumb_MCP_AA, right_thumb_IP`,
-`right_<index|middle|ring>_MCP_FE, _MCP_AA, _PIP, _DIP` and `right_pinky_CMC, _MCP_FE, _MCP_AA, _PIP, _DIP`. Wuji rows:
-the same six wrist targets, then `r_wuji_r_THJ0..3` (thumb CMC flexion, CMC abduction, MCP, IP) and `r_wuji_r_FFJ0..3`,
-`MFJ0..3`, `RFJ0..3`, `LFJ0..3` (index, middle, ring, pinky: MCP flexion, MCP abduction, PIP, DIP).
+Each row is one 50 Hz control step: one target per actuator, in `s.actuator_names` order. The first 25 are Gento Luna
+V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g. `base_x_servo`): `base_x,
+base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading (position targets for a
+holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s); `Leg_J1_Joint` .. `Leg_J6_Joint`
+(legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso); `Head_J1_joint` (yaw), `Head_J2_Joint`
+(pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` .. `Arm_R7_Joint` (radians). The finger targets
+follow, left hand first, then the right hand, in radians:
+
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `left_thumb_CMC_FE` ... `left_pinky_DIP`, 22
+  right ones `right_thumb_CMC_FE` ... `right_pinky_DIP` (per hand: `thumb_CMC_FE, thumb_CMC_AA, thumb_MCP_FE,
+  thumb_MCP_AA, thumb_IP`, `<index|middle|ring>_MCP_FE, _MCP_AA, _PIP, _DIP`, `pinky_CMC, _MCP_FE, _MCP_AA, _PIP, _DIP`).
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0..3` ... `l_wuji_l_LFJ0..3`,
+  20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3` (per hand: thumb CMC flexion, CMC abduction, MCP, IP, then
+  `FFJ0..3`, `MFJ0..3`, `RFJ0..3`, `LFJ0..3` for index, middle, ring, pinky: MCP flexion, MCP abduction, PIP, DIP).
+
+Every target must lie within `s.model.actuator_ctrlrange`. The robot stands (leg posture `stand`) with its base centre
+at x = -0.78 m, y = 0.40 m, heading 0 deg (facing +x); its right hand holds the start pose of the task, the left arm is
+parked beside the body. The 25 robot targets of each hand's start are in `catalog.json` (`parameters.luna_robot`); after
+`s.reset()` the current targets (`s.state()` `ctrl`) are the start row. Only the fingers move: the 25 robot targets are
+locked (see Robot).
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `28` wide for `sharpa` and `26` wide for `wuji`; `s.actuator_names` gives the exact order. Both hands
-are mounted in the same wrist frame. Each hand starts from its own finger pose (Wuji: `wuji_reset.json`), with the
-object held as at the Sharpa start.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order. Both hand
+models hang the same way on Luna's arm flanges, and the right hand's frame starts at the same pose for both; the left
+arm carries the same hand model, parked beside the body. Each hand starts from its own finger pose (Wuji:
+`wuji_reset.json`), with the object held as at the Sharpa start.
 
 ### Robot
-You control one dexterous hand on a six-DoF wrist positioning stage: a Sharpa Wave hand with 22 independently actuated
-finger joints (the default) or a Wuji Hand 2.2 with 20 (see Hands). The wrist stage is position actuated in the physics
-engine; grasping and manipulating require physical contact. The five fingers are thumb, index, middle, ring and pinky.
-The controller runs at 50 Hz, with ten 2 ms physics substeps.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+dexterous hand of the run (see Hands) on each arm's flange (the hand's mount face on the bracket, the wrist camera
+behind the back of the hand). Every joint is position actuated in the physics engine under the official effort limits,
+with gravity compensation of the robot and the hands. The five fingers are thumb, index, middle, ring and pinky. The
+controller runs at 50 Hz, with ten 2 ms physics substeps.
 
-This is a fixed-wrist essential dexterity task. Native equality constraints lock all six wrist joints. The first six
-entries of every action must remain [-0.08, 0, 0.29, 0, 0, 0]. If float32 rounding on the wire changes these values
-slightly, that is accepted: they are set back to the exact fixed targets before physics runs. Use the declared target
-values rather than copying measured wrist joint positions. Only the finger targets may change. Objects have no
-actuators, scripted motion or grasp attachments; they move through contact and normal gravity.
+This is a fixed-wrist essential dexterity task: it tests the fingers only. The robot stands at its start pose with base,
+legs, head and both arms locked by native joint constraints. Every row must repeat the 25 robot targets of the start row
+exactly; if float32 rounding on the wire changes them slightly, that is accepted: they are set back to the exact fixed
+targets before physics runs. A row that changes them otherwise is refused. Use the declared targets (`catalog.json`
+`parameters.luna_robot`) rather than copying measured joint positions. Only the finger targets may change; the right
+hand does the task and the left hand stays open and parked. In the checks, "the hand" is the right hand; Luna's body,
+its arms and the parked left hand are other bodies. Objects have no actuators, scripted motion or grasp attachments;
+they move through contact and normal gravity.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.
@@ -90,6 +111,6 @@ actuators, scripted motion or grasp attachments; they move through contact and n
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
   and read anything in your container, including the simulator's and the benchmark's source.
-- Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
+- Resources: 2 CPUs, 7 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU. Going over a cap can get a process killed (the CPU cap only slows you down). Usage: `/run/rcb-limits/usage.json`.
 - Resets: as many as you like (`s.reset()`).

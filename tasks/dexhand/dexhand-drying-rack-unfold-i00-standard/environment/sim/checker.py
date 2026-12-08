@@ -35,7 +35,14 @@ class RackChecker:
         rack = model.body("rack").id
         self.rack_bodies = np.asarray([b for b in range(model.nbody) if model.body_rootid[b] == rack], dtype=int)
         wrist = model.body("wrist_stage").id
-        self.hand_bodies = {b for b in range(model.nbody) if model.body_rootid[b] == wrist}
+        # The hand = the wrist_stage subtree (on Luna it hangs under the arm's bracket, so not a root body).
+        self.hand_bodies = set()
+        for b in range(model.nbody):
+            x = b
+            while x > 0 and x != wrist:
+                x = int(model.body_parentid[x])
+            if x == wrist:
+                self.hand_bodies.add(b)
         self.rack_geom = np.zeros(model.ngeom, dtype=bool)
         self.hand_geom = np.zeros(model.ngeom, dtype=bool)
         for g in range(model.ngeom):

@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-paper-half-fold-i00-privileged"
-description = "Fold the free half of a sheet of paper over its glued half with one dexterous hand, the Sharpa Wave by default or the Wuji Hand 2.2. Task: Fold the sheet of paper on the table in half: lift its free half over its fixed half, press a permanent crease along the marked center line, take the hand away, and leave the folded sheet lying on the table. Press a permanent crease, let go, and leave the folded sheet on the table."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "deformable_manipulation", "deformable", "paper-folding"]
+description = "Fold the free half of a 160 x 100 mm sheet over its adhered half with Gento Luna V3.0 (a Sharpa Wave hand on each arm by default, or Wuji Hand 2.2), press a permanent crease, release, and keep the fold on the table. Task: Fold the sheet of paper on the table in half: lift its free half over its fixed half, press a permanent crease along the marked center line, take the hand away, and leave the folded sheet lying on the table. Press a permanent crease, let go, and leave the folded sheet on the table."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "deformable_manipulation", "deformable", "paper-folding", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "paper_half_fold"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "full"
-oracle_evidence = "solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (620 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle = "none"
+oracle_evidence = "No oracle on Gento Luna V3.0 (2026-12-07). The floating-hand authoring trajectories (solution/, 28 / 26 values per row) do not fit Luna's 69 / 65-wide rows and are removed. A conversion that tracks the old trajectory's hand-frame path with Luna (retimed, inverse kinematics of the right arm and torso from a fixed base, else whole-body with base and legs, servo-lag feed-forward, iterative correction) did not succeed: the fold turns the hand by up to 158 degrees, no continuous fixed-base arm solution exists, and the whole-body replay fails at control 5 (paper_fell_below_table; also with slower retiming). Completion was shown with the floating hand (validated Sharpa Wave and Wuji Hand 2.2 trajectories); on Luna it is not demonstrated."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"
@@ -41,7 +41,7 @@ allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.
 [environment]
 build_timeout_sec = 1800.0
 cpus = 2
-memory_mb = 4096
+memory_mb = 7168
 storage_mb = 10240
 
 [verifier.env]

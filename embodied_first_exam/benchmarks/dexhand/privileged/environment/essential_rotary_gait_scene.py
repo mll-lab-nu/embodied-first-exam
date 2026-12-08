@@ -3,6 +3,7 @@
 import math
 import xml.etree.ElementTree as ET
 
+import essential
 from essential_assets import asset_path
 from essential_rotary_multi import reset, features, reset_history, snapshot
 
@@ -56,13 +57,16 @@ def build(world, spec):
                   size=(0.002, 0.001), pos=(center[0] + dx, front - 0.0021, center[2] + dz),
                   quat=quat, rgba=(0.25, 0.28, 0.31, 1))
     bottom = center[2] - 0.05
+    # The mount stands on the bench top (z 0.10 in the floating scene); on Luna the whole scene is translated by
+    # parameters.luna_scene_offset, and geoms built here are not moved again, so the bench-top numbers carry it.
+    lift = essential.scene_offset(spec)[2]
     for side in (-1, 1):
         _node(world, "geom", name=f"controller_mount_post_{side}", type="cylinder",
-              size=(0.006, (bottom - 0.11) / 2),
-              pos=(center[0] + 0.015 + side * 0.04, front + 0.025, (bottom + 0.11) / 2),
+              size=(0.006, (bottom - (0.11 + lift)) / 2),
+              pos=(center[0] + 0.015 + side * 0.04, front + 0.025, (bottom + (0.11 + lift)) / 2),
               rgba=(0.25, 0.28, 0.31, 1))
     _node(world, "geom", name="controller_mount_base", type="box",
-          size=(0.08, 0.037, 0.005), pos=(center[0] + 0.015, front + 0.025, 0.105),
+          size=(0.08, 0.037, 0.005), pos=(center[0] + 0.015, front + 0.025, 0.105 + lift),
           rgba=(0.25, 0.28, 0.31, 1))
     return {"turn": 0.0}
 

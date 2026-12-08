@@ -6,7 +6,7 @@ marked center line, take the hand away, and leave the folded sheet lying on the 
 
 ## Goal
 Success: the free half lies folded over onto the fixed half, its edge close to the fixed edge, with a crease along the
-center line that stays when let go; the whole sheet is over the table top and not stretched; and the hand has been off
+center line that stays when let go; the whole sheet is over the table top and not stretched; and the robot has been off
 the paper for two seconds.
 
 Any of these ends the episode at once as a failure, which later actions cannot undo:
@@ -29,8 +29,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-One dexterous hand on a six-axis wrist stage (no arm), at a table (DexHand, MuJoCo). The robot runs as a service you
-reach through its client or its MCP tools, as if it were real hardware.
+Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table (DexHand, MuJoCo). The robot runs as
+a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -77,15 +77,16 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, 28)` for `sharpa` or `(T, 26)` for `wuji`, in `spec["action_types"]["joint_position"]["layout"]` order:
-`wrist_x, wrist_y, wrist_z` translations (metres), `wrist_rx, wrist_ry, wrist_rz` serial XYZ rotational joints
-(radians), then the finger joints (radians). Actuator targets are clipped to the published joint limits and clipping is
-reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold interpolation
-holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar gripper opening.
-
-The first six targets of a row drive the wrist stage that carries the hand: `wrist_x`, `wrist_y`, `wrist_z` (metres,
-world frame) and `wrist_rx`, `wrist_ry`, `wrist_rz` (radians, serial XYZ joints); the finger targets follow in the
-hand's native actuator order.
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `left_thumb_CMC_FE` ... `right_pinky_DIP`) and 65 for `wuji` (20 + 20 Wuji Hand 2.2
+finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits and
+clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
+interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
+gripper opening. The right hand does the task; the left arm stays parked beside the body (its targets are part of every
+row).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
@@ -96,23 +97,30 @@ Cameras are overview and side, at 640 x 480.
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
 `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`28` for `sharpa`, `26` for `wuji`)
-and the exact order. Sharpa starts in a near-edge pregrasp; Wuji starts at the same six wrist targets with its fingers
-curled clear of the paper.
+`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
+and the exact order. Both hand models sit on Luna's two wrist flanges the same way. Sharpa starts in a near-edge
+pregrasp; Wuji starts at the same robot targets with its fingers curled clear of the paper.
 
 ### Robot
-A dexterous hand on a six-DoF wrist positioning stage is your robot. The wrist stage is position actuated in the physics
-engine; folding and creasing need physical contact. Physics runs at 0.5 ms (40 substeps per 20 ms control), and the
-controller runs at 50 Hz.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Folding and creasing need physical contact; the base, legs, torso, head,
+arms and the other hand are bodies of the scene like any other. Physics runs at 0.5 ms (40 substeps per 20 ms control),
+and the controller runs at 50 Hz. At the start Luna stands past the table's hand-side edge, its chassis centre at (0.78,
+-0.48) m facing -x, knees slightly bent; the right hand's mount (the `wrist_stage` frame) is at (0.283, -0.080, 0.793) m
+and the left arm is parked.
 
-The wrist targets `wrist_x, wrist_y, wrist_z` are world positions of the hand mount (metres) and
-`wrist_rx, wrist_ry, wrist_rz` serial XYZ joint angles (radians, not a quaternion).
+In the checks, any robot body counts as touching the paper: the released fold needs no contact of either hand, the arms
+or Luna's body with the sheet.
 
 ### Scene
 World frame, metres, z up.
 
-- Table top at z = 0.30 m, spanning x from -0.345 to 0.135 m (the edge on the hand's side) and y from -0.30 to 0.30 m.
-- The sheet starts flat at z = 0.3012 m, spanning x from 0 to 0.16 m and y from -0.05 to 0.05 m. The half with x <= 0.08
+- Table top at z = 0.75 m, spanning x from -0.345 to 0.135 m (the edge on the hand's side) and y from -0.30 to 0.30
+  m; the table is a block standing on the floor.
+- The sheet starts flat at z = 0.7512 m, spanning x from 0 to 0.16 m and y from -0.05 to 0.05 m. The half with x <= 0.08
   m is glued down and never moves; the fold line is at x = 0.08 m (an orange guide line marks it). A fold brings the
   free edge (x = 0.16 m) back over the glued edge (x = 0): the free half rotates by more than 2.6 rad about the fold
   line, upward and over.

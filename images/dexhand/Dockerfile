@@ -12,7 +12,9 @@ COPY assets/wuji_v2_2/meshes /opt/dexhand/wuji_v2_2/meshes
 COPY wuji-asset-manifest.json /opt/dexhand/wuji_v2_2/manifest.json
 # Tianji Marvin dual-arm meshes (Apache-2.0 / MIT; NOTICE.md, PROVENANCE.json) for the arm-mounted families.
 COPY assets/tianji /opt/dexhand/tianji
+# Gento Luna V3.0 (official package, NO licence statement: luna/NOTICE.md) for the Luna-mounted families (luna_rig.py).
+COPY assets/luna_v3 /opt/dexhand/luna_v3
 ENV DEXHAND_ASSET_DIR=/opt/dexhand/hand WUJI_ASSET_DIR=/opt/dexhand/wuji_v2_2
-ENV TIANJI_ASSET_DIR=/opt/dexhand/tianji DEXHAND_TIANJI_DIR=/opt/dexhand/tianji
+ENV TIANJI_ASSET_DIR=/opt/dexhand/tianji DEXHAND_TIANJI_DIR=/opt/dexhand/tianji DEXHAND_LUNA_DIR=/opt/dexhand/luna_v3
 ENV MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa OPENBLAS_NUM_THREADS=1 PYTHONPATH=/opt/tools
 WORKDIR /app

@@ -12,7 +12,7 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import mujoco
 import numpy as np
 
-from scene import LAYER_HALF_HEIGHT, build, hands
+from scene import LAYER_HALF_HEIGHT, build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
 
@@ -29,6 +29,8 @@ class Session:
         self.task = task
         self.hand = hands.selected(hand)
         self.hand_info = hands.info(self.hand)
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.tcp_body = "wrist_stage"  # the right hand's mount frame (the standard service's TCP)
         self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
         self.action_dim = self.model.nu

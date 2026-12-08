@@ -11,9 +11,9 @@ import numpy as np
 
 import essential
 import hands
-from runtime import SUPPORTED_HANDS, Session, actuator_targets_in_range, locked_wrist_targets_match
+from runtime import N_ROBOT, SUPPORTED_HANDS, Session, actuator_targets_in_range, locked_robot_targets_match
 
-ACTION_DIM = 6 + 22
+ACTION_DIM = N_ROBOT + 22 + 22   # Luna V3.0 (25) + left and right Sharpa Wave fingers (Wuji: 25 + 20 + 20)
 MAX_ROWS = 50_000
 VIDEO_MAX_FRAMES = 1500   # the replay video's frame budget (60 s at 25 fps)
 
@@ -72,7 +72,7 @@ def main() -> None:
     parser.add_argument("--trusted-service", action="store_true")
     args = parser.parse_args()
     try:
-        widths = {hand: ACTION_DIM - 22 + hands.HANDS[hand]["finger_actuators"] for hand in SUPPORTED_HANDS}
+        widths = {hand: N_ROBOT + 2 * hands.HANDS[hand]["finger_actuators"] for hand in SUPPORTED_HANDS}
         actions, hand, names = hands.read_trajectory(
             args.traj, widths=widths, max_rows=None if args.trusted_service else MAX_ROWS, task=args.task,
             allow_empty=args.trusted_service)
@@ -89,11 +89,11 @@ def main() -> None:
     limits = session.model.actuator_ctrlrange
     bad_targets = not actuator_targets_in_range(actions, limits, session.spec)
     if essential.is_essential(session.spec):
-        bad_targets |= not locked_wrist_targets_match(actions[:, :6], session.spec)
+        bad_targets |= not locked_robot_targets_match(actions[:, :N_ROBOT], session.spec, hand)
     if names is not None and names != list(session.actuator_names):
         bad_targets = True
     if bad_targets:
-        result = {**_bad(args, "targets outside the declared ranges, locked wrist moved or actuator names differ", hand),
+        result = {**_bad(args, "targets outside the declared ranges, locked robot moved or actuator names differ", hand),
                   "state_sha": session.state_sha(), "n_actions": int(len(actions))}
         Path(args.out).write_text(json.dumps(result, sort_keys=True))
         return

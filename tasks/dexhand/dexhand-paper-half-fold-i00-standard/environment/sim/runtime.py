@@ -1,4 +1,4 @@
-"""Paper half-fold: frozen accepted Sharpa paper scene, selectable hand, strict released-crease predicate.
+"""Paper half-fold: frozen accepted Sharpa paper scene on Gento Luna V3.0, selectable hand, strict released-crease predicate.
 
 Physics is the accepted T06 episode's: the frozen compiled scene (`scene_sharpa.xml`, byte-identical compiled
 model), the unchanged passive elastic/plastic shell (`shell.py`), 0.5 ms implicitfast integration and 40 substeps
@@ -21,6 +21,7 @@ import mujoco
 import numpy as np
 
 import hands
+import luna_rig
 from shell import PaperShell
 
 HERE = Path(__file__).resolve().parent
@@ -62,19 +63,45 @@ def array_digest(model) -> str:
     return digest.hexdigest()
 
 
-def build(spec: dict, hand: str):
-    """Compile the frozen scene for one hand and apply the original post-compile settings.
+def luna_offset(root, offset):
+    """Translate the scene (every world element except the hand's frame body and the floor) rigidly by ``offset``.
 
-    Sharpa compiles the frozen accepted XML as is (only its mesh folder is filled in). Wuji replaces the Sharpa hand
-    subtree with the manufacturer's model on the same wrist-stage mount (shared `hands.replace_wave_hands`).
+    The table is a block standing on the floor: its top face (the only face the task uses) moves with the scene and
+    its bottom stays where it was, so it still stands on the floor (a counter Luna's chassis cannot drive under)."""
+    if not any(offset):
+        return
+    for item in root.find("worldbody"):
+        if item.get("name") in ("wrist_stage", "floor"):
+            continue
+        pos = [float(v) for v in item.get("pos", "0 0 0").split()]
+        if item.get("name") == "table":
+            size = [float(v) for v in item.get("size").split()]
+            bottom = pos[2] - size[2]
+            size[2] += offset[2] / 2
+            pos = [pos[0], pos[1], bottom + size[2] - offset[2]]
+            item.set("size", " ".join(repr(v) for v in size))
+        item.set("pos", " ".join(repr(p + o) for p, o in zip(pos, offset)))
+
+
+def build(spec: dict, hand: str):
+    """Compile the frozen scene for one hand on Gento's Luna V3.0 and apply the original post-compile settings.
+
+    The frozen accepted XML (only its mesh folder filled in); Wuji replaces the Sharpa hand subtree with the
+    manufacturer's model on the same hand frame (shared `hands.replace_wave_hands`); then `luna_rig.mount_luna` hangs
+    the hand frame body `wrist_stage` under Luna's right D405GA bracket (the stage joints and actuators go) and mounts
+    the other hand on the left flange (parked). `luna_scene_offset` translates the scene rigidly (Luna stands on the
+    floor plane, which stays at z = 0).
     """
     meshdir = str((hands.sharpa_dir() / "assets/right").resolve())
     xml = (HERE / spec["scene_xml"]).read_text().replace("${DEXHAND_SHARPA_MESHDIR}", meshdir)
+    root = ET.fromstring(xml)
+    luna_offset(root, spec.get("luna_scene_offset", (0.0, 0.0, 0.0)))
     if hand == "sharpa":
         record = {"hand": "sharpa", "root_body": "right_hand_C_MC"}
     else:
-        root = ET.fromstring(xml)
         record = hands.replace_wave_hands(root, hand)[0]
+    luna_rig.mount_luna(root, hand, {"right": "wrist_stage"})
+    if hand != "sharpa":
         # Drop the Sharpa mesh assets no element references any more. Unused meshes cannot act on physics, but
         # MuJoCo's process-wide mesh cache would make their compiled polygon data depend on what was compiled
         # earlier in the process, and with them the model identity hash.
@@ -83,8 +110,8 @@ def build(spec: dict, hand: str):
         for mesh in list(assets.findall("mesh")):
             if mesh.get("name") not in used:
                 assets.remove(mesh)
-        root.set("model", "paper_half_fold / " + hand)
-        xml = ET.tostring(root, encoding="unicode")
+    root.set("model", "paper_half_fold / luna / " + hand)
+    xml = ET.tostring(root, encoding="unicode")
     model = mujoco.MjModel.from_xml_string(xml)
     config = spec["config"]
     # Original scene.build: paper edge-constraint compliance and vertex damping (set after compilation).
@@ -110,7 +137,10 @@ class Session:
         self.support = self.spec["support"]
         self.hand = hands.selected(hand)
         self.model, self.xml, self.hand_record = build(self.spec, self.hand)
-        self.model_sha256 = compiled_digest(self.model) if self.hand == "sharpa" else array_digest(self.model)
+        # Luna meshes load from absolute paths: the identity of every compiled array except the path table.
+        self.model_sha256 = array_digest(self.model)
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.tcp_body = "wrist_stage"  # the right hand's mount frame (the standard service's TCP)
         expected = self.spec.get("model_sha256", {}).get(self.hand)
         if expected and expected != self.model_sha256:
             raise RuntimeError(f"Compiled {self.hand} scene differs from the frozen model; check the image assets")
@@ -134,12 +164,12 @@ class Session:
 
     # ----------------------------------------------------------------- episode
     def initial_targets(self) -> np.ndarray:
-        """Sharpa: the accepted pregrasp. Wuji: the same six wrist targets and a collision-free curled pregrasp."""
+        """The frozen start row: Luna's 25 targets (base, legs, head, parked left arm, right arm), then the left
+        (parked) and the right hand's fingers (Sharpa: the accepted pregrasp; Wuji: a collision-free curled pregrasp)."""
         lo, hi = self.model.actuator_ctrlrange.T
-        if self.hand == "sharpa":
-            initial = np.asarray(self.config["initial_hand"], dtype=float)
-        else:
-            initial = np.r_[self.config["initial_hand"][:6], self.spec["wuji_initial_fingers"]].astype(float)
+        initial = np.asarray(self.spec["initial_targets"][self.hand], dtype=float)
+        if initial.shape != (self.action_dim,):
+            raise ValueError(f"initial_targets[{self.hand}] must have {self.action_dim} values")
         return np.clip(initial, lo, hi)
 
     def reset(self):

@@ -17,7 +17,7 @@ _ENTRIES = json.loads(_REGISTRY.read_text())["tasks"]
 MODULES = {entry["id"]: entry["module"] for entry in _ENTRIES}
 FREE_TASKS = {entry["id"] for entry in _ENTRIES if entry["free_objects"]}
 _LOADED = {}
-DEFAULT_WRIST = [-0.08, 0.0, 0.29, 0.0, 0.0, 0.0]
+N_ROBOT = 25    # Luna V3.0 columns before the fingers (luna_rig.py)
 
 
 def is_essential(spec):
@@ -39,14 +39,23 @@ def module(spec):
     return _LOADED[family]
 
 
-def initial_wrist(spec):
-    return spec.get("parameters", {}).get("initial_wrist", DEFAULT_WRIST)
+def initial_robot(spec, hand):
+    """The 25 locked Luna V3.0 targets of ``hand`` (base 3, legs 6, head 2, left arm 7, right arm 7): the robot stands
+    at its start pose and only the fingers move (parameters.luna_robot, solved and checked by the authoring
+    placement, place_luna.py, which is not part of the repository)."""
+    return [float(v) for v in spec["parameters"]["luna_robot"][hand]]
 
 
-def wrist_wire_tolerance(spec):
-    """Permit only float32 transport rounding, then normalize to fixed targets."""
+def robot_wire_tolerance(spec, hand):
+    """Permit only float32 transport rounding, then normalize to the fixed targets."""
     return [abs(struct.unpack("f", struct.pack("f", float(value)))[0] - value) + 1e-12
-            for value in initial_wrist(spec)]
+            for value in initial_robot(spec, hand)]
+
+
+def scene_offset(spec):
+    """Rigid translation of the whole family scene for Luna (parameters.luna_scene_offset, metres; every world
+    number of the instance is already in the translated frame)."""
+    return [float(v) for v in spec.get("parameters", {}).get("luna_scene_offset", [0.0, 0.0, 0.0])]
 
 
 def offered_hands(spec):

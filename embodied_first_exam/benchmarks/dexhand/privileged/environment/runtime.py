@@ -15,12 +15,15 @@ import numpy as np
 
 import essential
 import hands
+import luna_rig
 from checker import Checker
-from scene import FREE_TASKS, PALM_BODY, WRIST_JOINTS, build
+from scene import FREE_TASKS, PALM_BODY, build
 
-ACTION_DIM = 28
+N_ROBOT = essential.N_ROBOT
+ACTION_DIM = 69
 SUPPORTED_HANDS = ("sharpa", "wuji")
-ACTION_DIMS = {"sharpa": 28, "wuji": 26}
+# Luna V3.0 (25: base 3, legs 6, head 2, left arm 7, right arm 7), left hand fingers, right hand fingers.
+ACTION_DIMS = {"sharpa": 69, "wuji": 65}
 # Sharpa-named reset keys of the frozen instance and their Wuji counterparts (HAND_INTERFACE.md section 3).
 WUJI_RESET_KEYS = ("initial_fingers", "initial_hand_joints")  # replaced by essential.wuji_reset() for Wuji
 MAX_TRAJECTORY_ROWS = 50_000
@@ -30,10 +33,10 @@ FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 PALM_AXES = np.array([[0.0, 0.0, 1.0], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0]])
 
 
-def locked_wrist_targets_match(targets, spec):
-    """Check fixed targets allowing the standard client's float32 wire format."""
-    return bool(np.all(np.abs(np.asarray(targets, dtype=np.float64) - essential.initial_wrist(spec))
-                       <= essential.wrist_wire_tolerance(spec)))
+def locked_robot_targets_match(targets, spec, hand):
+    """Check the 25 locked robot targets, allowing the standard client's float32 wire format."""
+    return bool(np.all(np.abs(np.asarray(targets, dtype=np.float64) - essential.initial_robot(spec, hand))
+                       <= essential.robot_wire_tolerance(spec, hand)))
 
 
 def actuator_targets_in_range(targets, limits, spec):
@@ -104,7 +107,14 @@ class Session:
         self.action_dim = self.model.nu
         if self.action_dim != ACTION_DIMS[self.hand]:
             raise ValueError("Unexpected hand actuator layout")
-        self.robot = hands.HANDS[self.hand]["robot"] + "-floating"
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        # robot_spec TCP of the standard service: the hand frame body, as on the floating stage (whose sixth
+        # actuated joint sat on wrist_stage); without it the service would take the body of actuated joint 5, a leg
+        self.tcp_body = "wrist_stage"
+        if not essential.is_essential(self.spec):
+            raise ValueError("The Luna runtime serves the essential (locked) families only")
+        self.n_robot = N_ROBOT
+        self.robot_start = np.asarray(essential.initial_robot(self.spec, self.hand), dtype=np.float64)
         self._act_jids = self.model.actuator_trnid[:, 0].astype(int)
         self._act_qpos = self.model.jnt_qposadr[self._act_jids]
         self.joint_names = [self.model.joint(int(j)).name for j in self._act_jids]
@@ -140,12 +150,9 @@ class Session:
 
     def reset(self):
         mujoco.mj_resetData(self.model, self.data)
-        self.data.qpos[self._act_qpos[:6]] = (
-            essential.initial_wrist(self.spec) if essential.is_essential(self.spec)
-            else [-0.08, 0, 0.29, 0, 0, 0]
-        )
+        self.data.qpos[self._act_qpos[:N_ROBOT]] = self.robot_start
         # Neutral manufacturer's joint coordinates, clipped to the actual joint limits.
-        for j, a in zip(self._act_jids[6:], self._act_qpos[6:]):
+        for j, a in zip(self._act_jids[N_ROBOT:], self._act_qpos[N_ROBOT:]):
             self.data.qpos[a] = np.clip(0, *self.model.jnt_range[j])
         for name, value in self._initial_joints.items():
             self.data.qpos[self._task_joint_map[name]] = value
@@ -315,14 +322,15 @@ class Session:
         if not actuator_targets_in_range(a, limits, self.spec):
             raise ValueError("Actuator target outside its declared control range")
         if essential.is_essential(self.spec):
-            if not locked_wrist_targets_match(a[:6], self.spec):
-                raise ValueError("This task locks all six wrist targets to the declared starting pose")
+            if not locked_robot_targets_match(a[:N_ROBOT], self.spec, self.hand):
+                raise ValueError("This task locks all 25 robot targets (base, legs, head, arms) to the declared "
+                                 "starting pose; only the fingers move")
             # Client-side float32 rounding and linear interpolation must never
-            # cause a real wrist command. Both wire forms execute the same six
+            # cause a real robot command. Both wire forms execute the same 25
             # canonical targets, and recorded rows replay identically.
             a = a.copy()
             a = np.clip(a, limits[:, 0], limits[:, 1])
-            a[:6] = essential.initial_wrist(self.spec)
+            a[:N_ROBOT] = self.robot_start
         if self.checker.failed or self.checker.success:
             return self.status()
         self.data.ctrl[:] = a
@@ -439,8 +447,8 @@ class Session:
         limits = self.model.actuator_ctrlrange
         if not actuator_targets_in_range(rows, limits, self.spec):
             raise ValueError("Trajectory target outside its declared control range")
-        if essential.is_essential(self.spec) and not locked_wrist_targets_match(rows[:, :6], self.spec):
-            raise ValueError("Trajectory attempts to move the locked wrist")
+        if essential.is_essential(self.spec) and not locked_robot_targets_match(rows[:, :N_ROBOT], self.spec, self.hand):
+            raise ValueError("Trajectory attempts to move the locked robot")
         self.reset()
         for row in rows:
             self.step(row)

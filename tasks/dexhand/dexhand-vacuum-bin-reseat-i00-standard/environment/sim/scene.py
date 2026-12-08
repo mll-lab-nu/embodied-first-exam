@@ -1,10 +1,12 @@
-"""Bosch-style handheld vacuum (T19 UniversalVac18 geometry) with a free dust bin and one dexterous hand.
+"""Bosch-style handheld vacuum (T19 UniversalVac18 geometry) with a free dust bin and two dexterous hands on Gento's
+Luna V3.0 (luna_rig.py).
 
 The vacuum housing, filter, lower seat, spring release button (passive slide with the native spring) and the
 transparent dust bin are the authored T19 scene geometry, copied verbatim into ``assets/vacuum_scene.xml``
-(sha256 in ``assets/manifest.json``). This module composes that scene with the selected genuine hand on a
-six-axis wrist stage. Only the hand's finger actuators and the wrist-stage actuators exist; every task object
-moves through contact and passive joint dynamics.
+(sha256 in ``assets/manifest.json``). This module composes that scene with the selected genuine hand on both
+arms of Gento's Luna V3.0 (luna_rig.mount_luna: the hand frame bodies ``wrist_stage`` / ``left_wrist_stage`` hang under
+Luna's D405GA brackets). Only Luna's servos and the hands' finger actuators exist; every task object moves through
+contact and passive joint dynamics.
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ def _hands_module():
 
 
 hands = _hands_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 
 def _arm_rig_module():
@@ -125,9 +128,9 @@ def _sharpa_folder(asset_dir=None):
 
 
 def add_left_stage(root, config, folder):
-    """The second hand: the right Wave mirrored in y (shared ``arm_rig.mirrored_left_wave``, same tweaks) on its own
-    six-axis wrist stage (``task.json`` ``left_wrist_stage``); its 6 stage + 22 finger actuators follow the right
-    hand's 28."""
+    """The second hand: the right Wave mirrored in y (shared ``arm_rig.mirrored_left_wave``, same tweaks) in its frame
+    body ``left_wrist_stage`` (no joints: luna_rig.mount_luna hangs it under Luna's left D405GA bracket); its 22 finger
+    actuators (luna_rig orders them before the right hand's)."""
     arm_rig = _arm_rig_module()
     world, actuator, asset = root.find("worldbody"), root.find("actuator"), root.find("asset")
     contact = root.find("contact")
@@ -137,16 +140,7 @@ def add_left_stage(root, config, folder):
     asset.extend(meshes)
     contact.extend(excludes)
     stage = config["left_wrist_stage"]
-    wrist = node(world, "body", name="left_wrist_stage", pos=stage["origin"])
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        low, high = stage["range"][i]
-        node(wrist, "joint", name="left_wrist_" + name, type="slide" if i < 3 else "hinge", axis=" ".join(map(str, axis)),
-             range=f"{low} {high}", damping="15" if i < 3 else "1", armature=".02")
-        node(actuator, "position", name="left_wrist_" + name + "_act", joint="left_wrist_" + name,
-             kp="2500" if i < 3 else "120", kv="80" if i < 3 else "8", inheritrange="1",
-             forcerange="-80 80" if i < 3 else "-10 10")
+    wrist = node(world, "body", name="left_wrist_stage")
     body.set("pos", "0 0 0")
     body.set("quat", stage["hand_quat"])
     wrist.append(body)
@@ -154,24 +148,13 @@ def add_left_stage(root, config, folder):
 
 
 def add_wrist_stage(root, config, hand_body, hand_id, folder):
-    """Authoring/legacy rig: the hand on a floating six-axis wrist stage."""
+    """The right hand's frame body ``wrist_stage`` (no joints of its own: luna_rig.mount_luna hangs it under Luna's
+    right D405GA bracket) and the family's Sharpa tweaks."""
     world, actuator = root.find("worldbody"), root.find("actuator")
     world.remove(hand_body)
-    stage = config["wrist_stage"]
-    wrist = node(world, "body", name="wrist_stage", pos=stage["origin"])
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
+    wrist = node(world, "body", name="wrist_stage")
     hand_body.set("quat", config["wrist_stage"]["hand_quat"])
     wrist.append(hand_body)
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        low, high = stage["range"][i]
-        wrist.insert(i, ET.Element(
-            "joint", name="wrist_" + name, type="slide" if i < 3 else "hinge", axis=" ".join(map(str, axis)),
-            range=f"{low} {high}", damping="15" if i < 3 else "1", armature=".02"))
-        actuator.insert(i, ET.Element(
-            "position", name="wrist_" + name + "_act", joint="wrist_" + name,
-            kp="2500" if i < 3 else "120", kv="80" if i < 3 else "8", inheritrange="1",
-            forcerange="-80 80" if i < 3 else "-10 10"))
     for a in actuator:
         if a.tag == "general":
             bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
@@ -187,7 +170,7 @@ def add_wrist_stage(root, config, hand_body, hand_id, folder):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen vacuum scene with the selected genuine hand on the six-axis wrist stage."""
+    """Compose the frozen vacuum scene with the selected genuine hand on both arms of Gento's Luna V3.0."""
     verify_assets()
     hand_id = hands.canonical(hand)
     folder = _sharpa_folder(asset_dir)
@@ -313,5 +296,11 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(v, "global", offwidth=1280, offheight=720)
     node(v, "quality", shadowsize=4096, offsamples=4)
     node(v, "headlight", ambient=(0.30, 0.30, 0.30), diffuse=(0.45, 0.45, 0.45), specular=(0.1, 0.1, 0.1))
+    if config.get("rig", "floating") != "marvin":
+        # Gento Luna V3.0 with the hands on both flanges: wrist_stage (right) and left_wrist_stage (left) hang under the
+        # D405GA brackets; the wheels stand on the scene's floor plane (luna_rig.py).
+        sibling = folder.parent / "wuji_v2_2"
+        luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage", "left": "left_wrist_stage"}, sharpa_folder=folder,
+                            wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
     xml = ET.tostring(root, encoding="unicode")
     return mujoco.MjModel.from_xml_string(xml), xml

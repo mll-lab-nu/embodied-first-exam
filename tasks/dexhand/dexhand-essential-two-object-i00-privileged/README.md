@@ -4,11 +4,11 @@
 |---|---|
 | Task ID | `dexhand-essential-two-object-i00-privileged` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | A dexterous right hand on a six-DoF actuated wrist stage, no arm: Sharpa Wave (22 finger actuators) by default, or Wuji Hand 2.2 (20) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | privileged |
 | Instance | `essential_two_object`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Included |
+| Reference solution | None |
 
 ## Task
 Keep the wrist still. Holding walnut A in the fingers, turn it a quarter turn so that its top moves toward the
@@ -16,7 +16,7 @@ fingertips, turn it back, then drop only A so it comes to rest near the middle o
 the hand, unmoved and unturned, the whole time, and never let the two walnuts touch.
 
 ## Success criteria
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 A trajectory with a row that changes any of them beyond float32 rounding is rejected.
 
 Walnut poses are measured in the palm's frame, relative to their start. A contact counts when it carries more than 0.005
@@ -38,12 +38,12 @@ conditions held at every substep of that step:
 The episode fails at once when: any contact force on a walnut exceeds 80 N; the palm moves more than 3 mm or turns more
 than 0.01 rad from its start; the walnuts touch each other; B moves more than 15 mm or turns more than 0.2 rad from its
 start in the palm's frame, touches anything other than the hand, has no single hand contact above 0.005 N, or has no
-finger touching it; A moves faster than 2.5 m/s or turns faster than 80 rad/s; A's centre is below z = 0.135 m or above
-z = 0.6 m, or more than 0.1 m horizontally from the tray floor's centre; or the physics becomes unstable. There is no
+finger touching it; A moves faster than 2.5 m/s or turns faster than 80 rad/s; A's centre is below z = 0.885 m or above
+z = 1.35 m, or more than 0.1 m horizontally from the tray floor's centre; or the physics becomes unstable. There is no
 step budget.
 
 The graded file is `/app/output/trajectory.npz`, as `s.save_trajectory` writes it: a finite numeric `actions` array
-with one row of motor targets per control step (28 values for the Sharpa Wave hand, 26 for
+with one row of motor targets per control step (69 values for the Sharpa Wave hand, 65 for
 the Wuji Hand 2.2), 1 to 50,000 rows, and a `hand` member that names the hand (an archive without it counts as
 Sharpa Wave). After the agent's session, the verifier rebuilds the frozen scene with that hand in a fresh process of a
 separate container without network and replays the rows once, open-loop. The replay stops at the first success or the
@@ -61,8 +61,8 @@ Caps per container.
 
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
-| `main` (the agent's) | 2 | 4 GiB | 1024 | no GPU | 10 GiB |
-| verifier (as `main`) | 2 | 4 GiB | no cap | no GPU | 10 GiB |
+| `main` (the agent's) | 2 | 7 GiB | 1024 | no GPU | 10 GiB |
+| verifier (as `main`) | 2 | 7 GiB | no cap | no GPU | 10 GiB |
 
 - GPU: not needed.
 
@@ -76,4 +76,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

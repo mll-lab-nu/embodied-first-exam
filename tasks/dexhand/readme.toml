@@ -40,13 +40,12 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply.{vars[robot_licence]}
 """
 
 [robots]
-sharpa-wave-floating = "A dexterous right hand on a six-DoF actuated wrist stage, no arm: Sharpa Wave (22 finger actuators) by default, or Wuji Hand 2.2 (20)"
-sharpa-wave-floating-bimanual = "Two dexterous hands, each on its own six-DoF actuated wrist stage, no arms: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each)"
 marvin-bimanual-sharpa-wave = "Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each)"
+"gento-luna-v3.0-sharpa-wave" = "Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each)"
 
 [modes.privileged]
 # B/privileged/tests/grade.py main(): reward 1 iff one fresh replay's verdict has success True and no bad_trajectory;
@@ -107,7 +106,7 @@ the frozen instance; a mismatch is an infrastructure error, not a score.
 # (cup_max_tilt_deg 10, cup_max_slide_m 0.02, cup_max_lift_m 0.005, drop_speed_m_s 0.2, below_table_margin_m 0.003,
 # workspace, stir 6 / 0.008 / 0.785398, rest 0.02 / 0.5 / 50, place 0.1 / 15, max_steps 3000); runtime.py step()
 # L112-149; replay.py MAX_ROWS 3000, WIDTHS 58 / 54.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Three stages, in this order, checked once per control step (50 Hz):
 1. In the hand and in the coffee: the thumb and at least one other finger touch the spoon, and the bowl centre, the
@@ -144,7 +143,7 @@ unstable. The step budget is 3,000 control steps (60 s).
 # constants L22-37 (JAR_TILT_FAIL 15 deg, JAR_SLIDE_FAIL 0.03, JAR_LIFT_FAIL 0.015, LID_FREE_FALL_SPEED 0.3,
 # LID_FALL_SPEED_FAIL 1.0, LID_AIR_HEIGHT 0.010); task.json (release_angle_rad 1.0493, stop_angle_rad 1.2615,
 # table_z 0.75, table_half 0.45 / 0.58, workspace, max_steps 3000); runtime.py step() L95-115; replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Three stages, in this order:
 1. Unscrewed: while the lid still sits on the thread (its origin less than 6 mm above its closed height and less than
@@ -176,7 +175,7 @@ touches the jar or the lid; or the physics becomes unstable. The step budget is 
 # rest speeds, for released_hold_steps); task.json checker block (required_turns 2, max_tilt_deg 10, max_slide_m 0.02,
 # max_lift_m 0.02, below_counter_tolerance_m 0.005, max_body_yaw_deg 45, max_reverse_deg 90, rest 0.02 / 0.2 / 0.5,
 # released_hold_steps 50), counter top = 0.68 + 0.02 = 0.70 m, max_steps 3000; runtime.py step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Two stages, in this order, checked at the end of each control step (50 Hz):
 1. Turned: the crank has turned at least two full turns (4π rad) clockwise, seen from above, relative to the grinder
@@ -201,7 +200,7 @@ net counter-clockwise from its start; or the physics becomes unstable. The step 
 # task.json (physics_dt 0.001, counter_z 0.85, lift_m 0.015, carry_tilt_deg 30, on_blade_controls 10, carry / serve
 # radius 0.058, serve_tilt_deg 20, rest 0.02 / 0.3, hold_controls 50, drop_speed_m_s 0.35, support_shift_m 0.03,
 # support_tilt_deg 15, workspace, max_steps 3000); runtime.py step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz, twenty 1 ms physics substeps):
 1. On the blade, for 10 consecutive control steps: the pancake touches the turner's blade and nothing but the turner,
@@ -233,7 +232,7 @@ box x 0.23 to 1.13 m, y -0.65 to 0.45 m, z 0.80 to 1.50 m; or the physics become
 # block (press_depth_m 0.0058, removed_distance_m 0.03, release_seat_distance_m 0.005, rest 0.01 / 0.1, hold_steps 50,
 # body 0.05 m / 0.35 rad, counter_top_z 0.65, drop 0.99, unsupported 0.55, max_penetration_m 0.004, workspace),
 # physics_dt 0.001, max_steps 3000; runtime.py step(); replay.py MAX_ROWS 3000, WIDTHS 56 / 52.
-vars = { rows = "3,000", w_sharpa = "56", w_wuji = "52" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Positions of the bin are measured in the vacuum body's frame, relative to the bin's seated pose. Three stages, in this
 order, checked at the end of each control step (50 Hz, twenty 1 ms physics substeps):
@@ -265,7 +264,7 @@ steps (60 s).
 # then released_hold_steps of standing, no hand-rack contact, speeds); task.json predicate block (pi/10, pi/2, 10 deg,
 # 20 deg, 0.02, 0.2, 50, 0.9, 0.05), counter center 0.62 / 0 half 0.75 / 0.48, table_z 0.75, max_steps 6000;
 # runtime.py step() (BADQPOS/QVEL/QACC, invariant, episode_budget); replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "6,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz):
 1. Unfolded: the hinge between the two halves is within 0.314 rad (18°) of flat, and each of the four leg hinges is
@@ -294,7 +293,7 @@ becomes unstable. The step budget is 6,000 control steps (120 s).
 # -fall_speed_m_s, at the control's end always); substep (every substep); task.json predicate block (0.02, 0.0005, 0.2,
 # 0.85, 3 deg, 0.1, 0.02, 0.15, 50, 0.6, 0.01, workspace, 0.2), start z 0.72, max_steps 3000; runtime.py step();
 # replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz):
 1. Lifted: the frame's origin is at least 20 mm above its start height (z = 0.74 m or higher) and the frame does not
@@ -329,7 +328,7 @@ than 0.2 m/s; or the physics becomes unstable. The step budget is 3,000 control 
 # plug / hub below the top, workspace, hub displaced / tipped, cable far end); task.json checker block (0.03, 0.9,
 # 0.0006, 0.0005, 5 deg, 20 deg, 0.003, 0.01, 50, 0.02, 20 deg, 0.05, 0.015, 0.2), counter_top_z 0.70, workspace,
 # max_steps 3000; runtime.py step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz). The plug's position is its origin,
 measured in the hub's frame from the mouth of a port.
@@ -362,7 +361,7 @@ plug nor its cable, while the plug falls faster than 0.2 m/s or touches the desk
 # (concentric_m 0.005, seat_axial_m 0.0025, parallel_rad 0.0873, clip_locked_rad 0.12, hold 50 / 0.02 / 0.2,
 # lift_height_m 0.05, fan 0.03 m / 0.1 rad, table_z 0.65, workspace, free_fall 0.2), max_steps 6000; runtime.py
 # step(); replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "6,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 One final condition, checked at the end of each control step (50 Hz), must hold for 50 consecutive control steps
 (1 s):
@@ -393,7 +392,7 @@ speed buttons; or the physics becomes unstable. The step budget is 6,000 control
 # from vertical); task.json (table_z 0.74, seat 0.012 / 0.0016 / 0.105, lift 0.05 / 0.02, frame 0.03 / 0.1745,
 # rail_knock 0.008 / 0.1745, dropped_height_m 0.09, knocked_tilt_rad 0.349, free_fall 0.2, speeds 0.02 / 0.2, hold 50,
 # workspace, max_steps 6000); runtime.py step(); replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "6,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 A dowel end counts as seated in a bore when its tip is 12 to 19 mm past the bore's entry along the bore's axis, within
 1.6 mm of that axis, and the dowel's axis is within 0.105 rad of the bore's. Four stages, in this order, checked at the
@@ -429,7 +428,7 @@ vertical. The step budget is 6,000 control steps (120 s).
 # frame) below bench_top_z, an end below socket_floor_min_m near the socket, workspace); task.json checker block
 # (0.851, 0.0015, 0.0026, 0.0005, 0.001, 3 deg, 3 deg, 0.08, 0.0012, 0.01, 0.2, 50, 0.05, workspace, 0.2),
 # bench_top_z 0.825, max_steps 3000; runtime.py step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Positions in the socket are measured in the target socket's frame. Three stages, in this order, checked at the end of
 each control step (50 Hz):
@@ -465,7 +464,7 @@ control steps (60 s).
 # -brush_fall_speed_m_s); task.json predicate block (0.03, 0.35, 10, 0.04, 0.18, 0.05, 50, workspace, 0.2), table_z
 # 0.886, tray center 0.53 / 0.1 half 0.17 / 0.29 wall 0.006 / 0.045, max_steps 3000; runtime.py step(); replay.py
 # MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz). A clod is in the tray when its origin
 lies inside the tray's walls (x 0.366 to 0.694 m, y -0.184 to 0.384 m) and between the counter top (z = 0.886 m) and
@@ -499,7 +498,7 @@ becomes unstable. The step budget is 3,000 control steps (60 s).
 # arm_collision: robot_body_ids (stand and arms) touching a non-robot geom, sheet or stapler on floor / desk_leg*);
 # task.json (0.002, 0.02, 0.003, 0.03, 0.006, 0.01, 0.02, 50, 0.03, 0.26, workspace, desk, 0.2, max_steps 6000);
 # runtime.py step(); replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 The sheets are numbered from the bottom one up. Four stages, in this order, checked at the end of each control step
 (50 Hz); each later stage also needs the conditions of stages 1 and 2 at the same step:
@@ -532,7 +531,7 @@ is 6,000 control steps (120 s).
 # stage machine: stages 1-3 in order, then hold_steps with every page within page_still_m / page_still_rad of its pose
 # at the window's start; RUNTIME_VERDICT in standard mode); task.json checker block (0.5, 0.05, 50, 0.03, 0.35, 0.0012,
 # 0.0035, 0.7, workspace, 0.003, 0.002, 0.03, 0.2), max_steps 6000; replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "6,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Each page has three punched holes, one per ring. Four stages, in this order, checked at the end of each control step
 (50 Hz):
@@ -567,7 +566,7 @@ the physics becomes unstable. The step budget is 6,000 control steps (120 s).
 # letter or envelope + at rest; RUNTIME_VERDICT in standard mode); task.json (envelope depth 0.11, width 0.22, wall
 # 0.0008, gap 0.004, side_seam 0.003, bottom_seam 0.004; letter 0.099 x 0.21 x 0.002; checker block 0.01, 0.05,
 # 0.0006, 50, 0.01, 0.2, 0.002, 0.3, 0.05, 0.35, 0.1, 0.0007), desk, max_steps 6000; replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 The letter's corners are taken on its mid-plane and measured in the envelope's frame. "Inside the seams" means within
 the pocket's width between the two side seams (107 mm either side of the centre line, 0.6 mm tolerance); "between the
@@ -601,7 +600,7 @@ budget is 6,000 control steps (120 s).
 # table_z - below_table_margin_m, another board's hinge > second_leaf_turn_deg from its start); task.json (30 / 90 /
 # 170 deg, 5 deg, 30 deg, 0.03 m, 10 deg, 0.002, 0.2, 50, table_z 0.78, max_steps 3000); runtime.py step(); replay.py
 # MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 The page to turn is leaf 2, the board leaf on top of the right-hand stack; its angle is its hinge angle at the spine,
 from its start. Three stages and a hold, in this order, checked at the
@@ -630,7 +629,7 @@ physics becomes unstable. The step budget is 3,000 control steps (60 s).
 # speed > drop_speed_m_s, unsupported downward speed > unsupported_fall_speed_m_s, bottle contact, tray on counter_0
 # after stage 1, tray on counter_1 with |offset| > tolerance + drag_margin_m, object on floor); task.json; runtime.py
 # step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "56", w_wuji = "52" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The tray's position is the bottom centre of its floor. The receiving counter's target point is (0.78, 0.00) m, and its
 tolerance is ±20 mm in x and ±30 mm in y. A glass is seated when its base is between 3 mm below and 8 mm above the tray
@@ -667,7 +666,7 @@ unstable. The step budget is 3,000 control steps (60 s).
 # falling_unsupported, counter contact or > max_free_steps without robot contact before placed, >
 # max_unsupported_steps after placed, episode_budget at max_steps); is_hand = every body outside the bowl and whisk
 # trees; runtime.py step() (unstable flag from substep warnings); task.json predicate; replay.py MAX_ROWS 4000.
-vars = { rows = "4,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "4,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 The batter is not simulated. Whisking is measured on the head point, a point inside the whisk head 20 mm from the wire
 tip along the whisk axis. The head point is in the batter when it is between 3 mm and 35.7 mm above the bowl's inner
@@ -708,7 +707,7 @@ budget is 4,000 control steps (80 s).
 # head, tilt <= release max_tilt_rad, pump / handle speed limits, hold_steps); robot = scene.robot_body_ids; pressure =
 # initial_gauge_pa + strokes * 380 Pa reaches target_gauge_pa at 28 strokes; runtime.py step() (episode_budget at
 # max_steps); task.json; replay.py MAX_ROWS 5000.
-vars = { rows = "5,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "5,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Piston depth is how far the handle is pushed down from its top position (full travel 0.20 m). Air and the tyre are not
 simulated: the gauge reading is a count of strokes. The head is connected when its slide is within 0.5 mm of its seat
@@ -744,7 +743,7 @@ The step budget is 5,000 control steps (100 s).
 # table, new cell on table after lifted, fall faster than sqrt(2 g drop_height_m) without robot contact, fall faster
 # than unsupported_fall_speed_m_s without any contact); robot = wrist_stage and base_link subtrees; runtime.py step()
 # (warnings, episode_budget); task.json checker block; replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 The door's slide is how far the battery door is slid open from its closed position. The robot means any part of the
 arms, hands or stand; the remote includes its door. Four stages, in this order, checked at the end of each control
@@ -780,7 +779,7 @@ nothing; or the physics becomes unstable. The step budget is 6,000 control steps
 # ingredient body origin below table_z or outside workspace, an ingredient geom touching table or floor, a *_bend_*
 # hinge (cheese and lettuce wings, scene.py) beyond max_bend_rad) plus physics warnings; task.json; replay.py MAX_ROWS
 # 7500.
-vars = { rows = "7,500", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "7,500", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The six layers are the bottom bun, patty, cheese, tomato, lettuce and top bun, in that order from the bottom. The cheese
 and the lettuce each have two hinged side wings. There are no stages. Success needs one condition, held for 100
@@ -793,7 +792,7 @@ consecutive control steps (2 s), checked at the end of each control step (50 Hz)
 - every part of every layer moves at most 0.025 m/s and turns at most 0.25 rad/s.
 
 The episode fails at once, checked after every 2 ms physics substep, when: any part of a layer has its origin below
-the table top (z = 0.3 m) or outside the work box x -0.64 to 0.64 m, y -0.52 to 0.52 m, z 0.3 to 0.8 m; any layer
+the table top (z = 0.75 m) or outside the work box x -0.64 to 0.64 m, y -0.52 to 0.52 m, z 0.75 to 1.25 m; any layer
 touches the table top or the floor; a wing of the cheese or the lettuce bends more than 0.65 rad; or the physics
 becomes unstable. The step budget is 7,500 control steps (150 s).
 """
@@ -807,7 +806,7 @@ becomes unstable. The step budget is 7,500 control steps (150 s).
 # centre-line hinges: mean > goal_crease_angle_rad and share > it >= goal_crease_coverage; hand_contacts = flex
 # contacts with a geom of a non-world body); released_goal / folded / creased / on_table; instance.json config and
 # support; replay.py MAX_ROWS 1500.
-vars = { rows = "1,500", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "1,500", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The sheet is simulated as a 9 × 5 grid of points (vertices) with elastic and plastic bending. Its left half is fixed.
 The fold angle is the angle of the line from the centre line to the free edge, measured up from the table: flat is 0,
@@ -817,14 +816,14 @@ needs one condition, held for 100 consecutive control steps (2 s), checked at th
 - the fold angle is above 2.6 rad;
 - the free edge is within 18 mm of the fixed edge (mean distance between matching points);
 - the crease is above 2.2 rad on average, and at least 90% of the centre-line hinges are above 2.2 rad;
-- no part of the hand touches the paper;
+- no part of the robot (either hand, the arms or the body) touches the paper;
 - the stretch is below 8%;
 - every vertex is over the table top (x from -0.345 to 0.135 m, y from -0.30 to 0.30 m) and at most 2 mm below it
-  (z ≥ 0.298 m).
+  (z ≥ 0.748 m).
 
 The episode fails at once, checked after every 0.5 ms physics substep (40 per control step), when: any vertex is more
-than 10 mm below the table top (z < 0.29 m); any vertex leaves the work box x -0.03 to 0.19 m, y -0.09 to 0.09 m,
-z ≤ 0.45 m; the stretch exceeds 8%; or the physics becomes unstable. The step budget is 1,500 control steps (30 s).
+than 10 mm below the table top (z < 0.74 m); any vertex leaves the work box x -0.03 to 0.19 m, y -0.09 to 0.09 m,
+z ≤ 0.90 m; the stretch exceeds 8%; or the physics becomes unstable. The step budget is 1,500 control steps (30 s).
 """
 
 [families.sweep_dustpan]
@@ -840,7 +839,7 @@ z ≤ 0.45 m; the stretch exceeds 8%; or the physics becomes unstable. The step 
 # debris speed < max_debris_speed_m_s and spin < max_debris_angular_speed_rad_s, all brushed; terminal_hold_steps);
 # runtime.py _advance (one row = one mj_step; warnings or non-finite qacc -> unstable_physics; episode_budget at
 # max_rows); instance.json predicate; replay.py max_rows 160000.
-vars = { rows = "160,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "160,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Here a control step is one 0.5 ms physics step (2,000 Hz), and every check below runs after each one. The right hand
 starts holding the broom and the left hand the dustpan. A contact counts only when it carries at least 0.001 N. A
@@ -874,7 +873,7 @@ sat at the end of the settling period; or the physics becomes unstable. The step
 # target_z tolerances, upright_tilt_rad, speed limits, vessel_radius_m circle on the board, board support and no other
 # contact geom, collision AABB inside the bay with front_overhang_m, hand_clearance >= withdrawn_clearance_m);
 # task.json predicate; replay via Session.replay / hands.read_trajectory max_rows 30000.
-vars = { rows = "30,000", w_sharpa = "58", w_wuji = "54" }
+vars = { rows = "30,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
 success = """
 Here a control step is one 2 ms physics step (500 Hz), and every check below runs after each one. The pot's position is
 the centre of its base. A contact carries load when its normal force is at least 0.02 N. Two stages, in this order:
@@ -915,9 +914,9 @@ range by more than 0.005 rad; or the physics becomes unstable. The step budget i
 # its reset pose in the world frame; base_contacts / mechanism_contacts = fingers, any right_<finger>_ link, touching
 # task_cube_base / task_cube_top_collision with >= 0.005 N); top_turn = qpos of the top-layer hinge (axis cube z);
 # instance.json stages quarter_turn / return_zero / repeat_quarter_turn (hold 5), terminal (hold 15), invariants.
-vars = { rows = "50,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "50,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 {vars[wrist]}
 
 The top layer's turn is its hinge angle relative to the cube's body, positive counter-clockwise seen from above. A
@@ -942,9 +941,9 @@ start; or the physics becomes unstable. There is no step budget.
 # base_contacts = fingers, any right_<finger>_ geom, touching a task_controller_shell* geom with >= 0.005 N);
 # joystick_x / joystick_y = qpos of the two stick hinges (range +-0.48 rad); instance.json stages left / front /
 # right / back / center (hold 5), terminal (hold 15), invariants.
-vars = { rows = "50,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "50,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 {vars[wrist]}
 
 The stick's tilt is measured as its two hinge angles x and y relative to the controller's shell (each stops at ±0.48
@@ -972,9 +971,9 @@ anything other than the hand with more than 0.01 N; the controller's shell moves
 # deg about palm x, cube_error_3 = angle to the start orientation; object_displacement in the palm frame;
 # object_height = world z; object_hand_contacts = contacts > 0.005 N with the hand below the palm body); contacts =
 # fingertips > 0.01 N (runtime.py); instance.json stages (hold 5), terminal (hold 25), invariants.
-vars = { rows = "50,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "50,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 {vars[wrist]}
 
 The ball's orientation is measured in the palm's frame, relative to its start. A fingertip counts when it presses the
@@ -994,7 +993,7 @@ at every substep of that step:
 The episode fails at once when: any contact force on the ball exceeds 80 N; it moves faster than 12 (m/s or rad/s);
 the palm moves more than 3 mm or turns more than 0.01 rad from its start; the ball touches anything other than the
 hand with more than 0.01 N; no part of the hand touches it with more than 0.005 N; its centre moves more than 70 mm
-from its start place in the palm's frame, or is below z = 0.18 m or above z = 0.6 m; or the physics becomes
+from its start place in the palm's frame, or is below z = 0.93 m or above z = 1.35 m; or the physics becomes
 unstable. There is no step budget.
 """
 
@@ -1005,9 +1004,9 @@ unstable. There is no step budget.
 # pen axis; pen_palm_contacts = contacts > 0.01 N with palm* geoms; pen_initial_* are reset evidence, fixed per
 # episode); contact_<finger> = fingertip > 0.01 N (runtime.py); instance.json stages (hold 5), terminal (hold 25),
 # invariants.
-vars = { rows = "50,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "50,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 {vars[wrist]}
 
 The pen's slide is how far it has moved, in the palm's frame, along the direction it pointed at the start; its swing is
@@ -1027,7 +1026,7 @@ that step:
 The episode fails at once when: any contact force on the pen exceeds 80 N; it moves faster than 12 (m/s or rad/s);
 the palm moves more than 3 mm or turns more than 0.01 rad from its start; the pen touches anything other than the hand
 with more than 0.01 N; no part of the hand touches it with more than 0.005 N; its centre moves more than 70 mm from
-its start place in the palm's frame, or is below z = 0.18 m or above z = 0.6 m; or the physics becomes unstable. There
+its start place in the palm's frame, or is below z = 0.93 m or above z = 1.35 m; or the physics becomes unstable. There
 is no step budget.
 """
 
@@ -1037,9 +1036,9 @@ is no step budget.
 # contacts with right_* / palm* geoms; rotor_handoffs += 1 when the finger set, stable for 0.04 s, differs from the
 # previous stable set and shares a finger with it); speed = max |qvel| (runtime.py); instance.json stages
 # two_forward_turns / one_reverse_turn (hold 5), terminal (hold 25), invariants.
-vars = { rows = "50,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "50,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 {vars[wrist]}
 
 The knob's turn is its unwrapped hinge angle from the start, positive clockwise seen looking at its face. A finger
@@ -1068,9 +1067,9 @@ moves more than 3 mm or turns more than 0.01 rad from its start; no part of the 
 # contacts > 0.005 N with ball_a_deposit; a_deposit_distance = horizontal distance to ball_a_deposit; a_height =
 # world z; a linear / angular speed); speed = max |qvel| over both walnuts (runtime.py); instance.json stages with
 # guards (hold 5), terminal (hold 25), invariants.
-vars = { rows = "50,000", w_sharpa = "28", w_wuji = "26" }
+vars = { rows = "50,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 {vars[wrist]}
 
 Walnut poses are measured in the palm's frame, relative to their start. A contact counts when it carries more than 0.005
@@ -1092,8 +1091,8 @@ conditions held at every substep of that step:
 The episode fails at once when: any contact force on a walnut exceeds 80 N; the palm moves more than 3 mm or turns more
 than 0.01 rad from its start; the walnuts touch each other; B moves more than 15 mm or turns more than 0.2 rad from its
 start in the palm's frame, touches anything other than the hand, has no single hand contact above 0.005 N, or has no
-finger touching it; A moves faster than 2.5 m/s or turns faster than 80 rad/s; A's centre is below z = 0.135 m or above
-z = 0.6 m, or more than 0.1 m horizontally from the tray floor's centre; or the physics becomes unstable. There is no
+finger touching it; A moves faster than 2.5 m/s or turns faster than 80 rad/s; A's centre is below z = 0.885 m or above
+z = 1.35 m, or more than 0.1 m horizontally from the tray floor's centre; or the physics becomes unstable. There is no
 step budget.
 """
 

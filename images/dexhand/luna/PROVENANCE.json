@@ -1,0 +1,17 @@
+{
+ "robot": "Gento Luna V3.0, M6S Lite 615 arms, D405GA wrist camera brackets (Gento Robotics)",
+ "package": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar (source-manifest.json: url, bytes, sha256, members)",
+ "listed_on": "https://docs.gentorobotics.ai/resources/downloads/",
+ "licence": "none stated in the package; redistribution terms unknown (NOTICE.md)",
+ "used_as_published": "kinematic tree, link frames, joint axes and ranges, link masses and inertias, efforts (as force limits, per side as published), every link's mesh as its collision shape, camera frames, the D405GA bracket (Arm_*8) on both flanges; all read from the official URDF when the image is built (derived/luna_template.xml)",
+ "deviations": [
+  "Head_J2_Link centre of mass: mesh-volume centre (derived/inertia_fixes.json); official mass and inertia kept",
+  "left_eye frame (frame only, no mesh) sits below the right eye inside the neck: its height is taken from the right eye (camera placement only)",
+  "base_Link.STL: 2 mm vertex-clustered copy (derived/base_Link_decimated.stl), visual and collision",
+  "TCP_Link_L/R placeholder meshes (zero size, zero mass) are not loaded",
+  "wheel steering / drive joints fixed at 0: the chassis is a holonomic planar base (base_x, base_y, base_yaw) raised 1.5 cm above the floor; the wheels stay as rigid chassis parts with their official masses",
+  "the gripper of the package (Arm_*9..11) is not mounted: the DexHand hands (Sharpa Wave / Wuji Hand 2.2) sit on the D405GA bracket's boss end face, 18 mm from the flange, turned so the camera is behind the back of the hand (the camera-to-hand relation of Gento's V2.0 Luna + Wuji Hand 2 model)",
+  "dynamics not in the URDF (joint damping, frictionloss, armature, servo gains) from Gento's V2.0 Luna MuJoCo model; gravity compensation through the joint actuators (counted against the efforts)",
+  "visual geoms use render-only vertex-clustered copies (derived/visual/)"
+ ]
+}

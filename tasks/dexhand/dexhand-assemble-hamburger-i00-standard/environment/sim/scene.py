@@ -28,6 +28,7 @@ def _hands_module():
 
 
 hands = _hands_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 LAYER_HALF_HEIGHT = {
     "bottom_bun": 0.013,
@@ -254,7 +255,7 @@ def add_layer(world, assets, name, position):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the same six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (luna_rig.py)."""
     hand_id = hands.canonical(hand)
     folder = Path(
         asset_dir
@@ -276,36 +277,10 @@ def build(config, asset_dir=None, hand="sharpa"):
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
     hand = world.find("body")
     world.remove(hand)
+    # The hand's frame body: luna_rig.mount_luna hangs it under Luna's right D405GA bracket (no joints of its own).
     wrist = node(world, "body", name="wrist_stage")
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
     hand.set("quat", "0 0.7071067811865476 0 0.7071067811865476")
     wrist.append(hand)
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        wrist.insert(
-            i,
-            ET.Element(
-                "joint",
-                name="wrist_" + name,
-                type="slide" if i < 3 else "hinge",
-                axis=" ".join(map(str, axis)),
-                range="-0.8 0.8" if i < 3 else "-3.14 3.14",
-                damping="15" if i < 3 else "1",
-                armature=".02",
-            ),
-        )
-        actuator.insert(
-            i,
-            ET.Element(
-                "position",
-                name="wrist_" + name + "_act",
-                joint="wrist_" + name,
-                kp="2500" if i < 3 else "120",
-                kv="80" if i < 3 else "8",
-                inheritrange="1",
-                forcerange="-80 80" if i < 3 else "-10 10",
-            ),
-        )
     for a in actuator:
         if a.tag == "general":
             bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
@@ -352,6 +327,22 @@ def build(config, asset_dir=None, hand="sharpa"):
         color=(0.69, 0.50, 0.31, 1),
         material="wood_material",
     )
+    # Luna scene offset: the scene stands luna_scene_offset higher than the floating-hand original (the config's
+    # world numbers already include it); the table gets visual legs to the floor (z = 0), the slab stays the only
+    # collision geometry, and the fixed cameras and lights move with the scene.
+    offset = np.asarray(config.get("luna_scene_offset", (0.0, 0.0, 0.0)), dtype=float)
+    leg_half = (config["table_z"] - 0.05) / 2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            visual(
+                world,
+                f"table_leg_{'n' if sx < 0 else 'p'}{'n' if sy < 0 else 'p'}",
+                "box",
+                (0.025, 0.025, leg_half),
+                pos=(sx * 0.50, sy * 0.40, leg_half),
+                color=(0.55, 0.40, 0.25, 1),
+                material="wood_material",
+            )
     xy = config["target_xy"]
     geom(
         world,
@@ -384,15 +375,32 @@ def build(config, asset_dir=None, hand="sharpa"):
             color=(0.80, 0.83, 0.78, 1),
         )
         add_layer(world, assets, name, (x, y, config["source_support_z"] + LAYER_HALF_HEIGHT[name]))
-    node(world, "light", pos=(0.2, -0.4, 1.5), dir=(0, 0, -1), diffuse=(0.85, 0.82, 0.75))
-    node(world, "light", pos=(-0.6, 0.4, 1.0), dir=(1, -1, -1), diffuse=(0.55, 0.58, 0.62))
-    node(world, "camera", name="overview", pos=(0.70, -0.93, 1.03), xyaxes=(0.81, 0.59, 0, -0.30, 0.42, 0.86), fovy=39)
+    node(world, "light", pos=offset + (0.2, -0.4, 1.5), dir=(0, 0, -1), diffuse=(0.85, 0.82, 0.75))
+    node(world, "light", pos=offset + (-0.6, 0.4, 1.0), dir=(1, -1, -1), diffuse=(0.55, 0.58, 0.62))
     node(
-        world, "camera", name="closeup", pos=(0.025, -0.245, 0.535), xyaxes=(0.81, 0.59, 0, -0.26, 0.36, 0.895), fovy=35
+        world,
+        "camera",
+        name="overview",
+        pos=offset + (0.70, -0.93, 1.03),
+        xyaxes=(0.81, 0.59, 0, -0.30, 0.42, 0.86),
+        fovy=39,
+    )
+    node(
+        world,
+        "camera",
+        name="closeup",
+        pos=offset + (0.025, -0.245, 0.535),
+        xyaxes=(0.81, 0.59, 0, -0.26, 0.36, 0.895),
+        fovy=35,
     )
     v = node(root, "visual")
     node(v, "global", offwidth=1280, offheight=720)
     node(v, "quality", shadowsize=4096, offsamples=4)
     node(v, "headlight", ambient=(0.32, 0.32, 0.32), diffuse=(0.5, 0.5, 0.5), specular=(0.12, 0.12, 0.12))
+    # Gento Luna V3.0 with this hand on both flanges (left: the mirrored Wave / Wuji's left hand); the right hand's
+    # frame body wrist_stage hangs under the right D405GA bracket; the wheels stand on the scene's floor (luna_rig.py).
+    sibling = folder.parent / "wuji_v2_2"
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, sharpa_folder=folder,
+                        wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
     xml = ET.tostring(root, encoding="unicode")
     return mujoco.MjModel.from_xml_string(xml), xml

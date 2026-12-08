@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-vacuum-bin-reseat-i00-standard"
-description = "Service a handheld vacuum with two dexterous hands (Sharpa Wave by default, or Wuji Hand 2.2) on two wrist stages: one hand holds the vacuum by its handle while the other presses the spring release button, takes the transparent dust bin off its lower ledges, puts it back tabs-first and closes it until the latch tooth snaps behind the bin's catch (source latch friction 0.55 and 6 mm button travel); any drop, knock-off or disturbed vacuum fails the episode at once. Task: Remove the dust bin from the handheld vacuum on the counter and reinstall it."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "household_maintenance", "household-maintenance", "latch", "spring-release", "articulated-mechanism", "remove-and-reinstall", "free-objects"]
+description = "Service a handheld vacuum with Gento Luna V3.0, a wheeled two-arm robot, and its two dexterous hands (Sharpa Wave by default, or Wuji Hand 2.2): one hand holds the vacuum by its handle while the other presses the spring release button, takes the transparent dust bin off its lower ledges, puts it back tabs-first and closes it until the latch tooth snaps behind the bin's catch (source latch friction 0.55 and 6 mm button travel); any drop, knock-off or disturbed vacuum fails the episode at once."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "household_maintenance", "household-maintenance", "latch", "spring-release", "articulated-mechanism", "remove-and-reinstall", "free-objects", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating-bimanual"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "vacuum_bin_reseat"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
-oracle = "full"
-oracle_evidence = "solution/trajectory.npz: 1,331 two-hand Sharpa Wave control rows recorded from the closed-loop authoring controller (the left hand holds the vacuum by its handle, the right hand presses the release button, removes and reinstalls the bin); the replay ends at success after 1,181 controls (150 slack rows) in two fresh processes with identical state hashes, also with rows rounded to float32. The standard oracle submits the same rows as float64 through the public client."
+oracle = "none"
+oracle_evidence = "none: the floating-hand oracle (1,331 two-hand Sharpa Wave rows: the left hand holds the vacuum by its handle, the right hand presses the release button, removes and reinstalls the bin; success after 1,181 controls) was authored for two independent stiff wrist stages and does not fit Gento Luna V3.0's rows (69 / 65 wide); it was removed. Converting it to Luna (2026-12-07: retimed hand paths, multi-start arm IK with a plan over both arms and the torso yaw, a whole-body fallback, servo-lag feed-forward, three rounds of iterative learning control) found no continuous two-arm joint path from a fixed base (81 % of the waypoints); the whole-body fallback follows the old hand paths kinematically within 0.05 mm, but with both arms sharing the torso and the compliant arm servos the realised hand paths stray by about 6 cm and the holding hand moves the vacuum: the best replay fails at control 342 before the bin is released (stage 0 of 3, vacuum body moved). The task is unchanged and completable by design; no Luna oracle is provided."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

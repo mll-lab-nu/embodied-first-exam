@@ -33,8 +33,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-One dexterous hand on a six-axis wrist stage (no arm), at a worktop (DexHand, MuJoCo). The robot runs as a service you
-reach through its client or its MCP tools, as if it were real hardware.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a worktop (DexHand, MuJoCo). The robot
+runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -81,36 +81,43 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: the wrist targets
-`wrist_x, wrist_y, wrist_z` (metres, world frame) and `wrist_rx, wrist_ry, wrist_rz` (radians, serial XYZ joints), then
-the finger targets in radians. `D` is 28 for `sharpa` (22 Sharpa Wave finger joints `right_thumb_CMC_FE` ...
-`right_pinky_DIP`) and 26 for `wuji` (20 Wuji Hand 2.2 finger joints `r_wuji_r_THJ0..3`, `r_wuji_r_FFJ0..3`,
-`r_wuji_r_MFJ0..3`, `r_wuji_r_RFJ0..3`, `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits
-and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `left_thumb_CMC_FE` ... `right_pinky_DIP`) and 65 for `wuji` (20 + 20 Wuji Hand 2.2
+finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits and
+clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
 interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
-gripper opening.
+gripper opening. The right hand does the task; the left arm stays parked beside the body with the left hand open (its
+targets are part of every row).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
-wrist pose and current targets. Quaternions in measured poses use WXYZ; world z is up and the worktop is at z = 0.65 m.
-Cameras are overview and closeup, at 640 x 480 (poses under Scene). The service serves no object pose, contact or clip
-angle: measure the guard, the fan and the clips through the cameras and depth.
+the right hand frame's (`wrist_stage`) pose and current targets. Quaternions in measured poses use WXYZ; world z is up
+and the worktop is at z = 0.65 m. Cameras are overview and closeup, at 640 x 480 (poses under Scene). The service serves
+no object pose, contact or clip angle: measure the guard, the fan and the clips through the cameras and depth.
 
 ### Hands
-Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
-actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
-`DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`28` for `sharpa`, `26` for `wuji`)
-and the exact order. Both hands hang from the same six-axis wrist stage, with the same wrist joints, ranges, gains and
-start targets.
+Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators per hand; the default) and `wuji` (Wuji Hand 2.2, 20 finger
+actuators per hand); the task is the same for both, and one hand model is used per episode. The service runs the hand
+that `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use
+is `spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
+and the exact order. Both hand models sit on the same Luna V3.0 arms with the same mount and the same 25 robot start
+targets, so the right hand starts at the same pose with either model.
 
 ### Robot
-You control one dexterous hand mounted on a six-DoF wrist positioning stage (three prismatic and three serial revolute
-joints, no arm). The stage and the fingers are position actuated in the physics engine under native force bounds;
-grasping, carrying and releasing require physical contact. The controller runs at 50 Hz, with ten 2 ms physics substeps.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Grasping, carrying, inserting and releasing require physical contact; the
+base, legs, torso, head, arms and the other hand are bodies of the scene like any other. The controller runs at 50 Hz,
+with ten 2 ms physics substeps.
 
-The wrist targets `wrist_x, wrist_y, wrist_z` are world positions of the hand mount (metres) and
-`wrist_rx, wrist_ry, wrist_rz` serial XYZ joint angles (radians, not a quaternion).
+The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
+moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
+below it); Luna's base, legs, torso, head, arms and the parked left hand are other bodies of the scene.
 
 ### Scene
 World frame, metres and radians, z up.
@@ -120,15 +127,16 @@ World frame, metres and radians, z up.
   axis along world -x. The rear rim (radius 0.1845, wire radius 0.0018) lies in the plane x = 0.73.
 - Clip hinges (fixed to the fan; hinge axis tangential to the rim; angle 0 closed over both rims, 1.40 open, the elastic
   detent's over-centre point at 0.70): 45 deg (0.734, 0.3128, 1.0848), 135 deg (0.734, 0.0472, 1.0848), 225 deg (0.734,
-  0.0472, 0.8192), 315 deg (0.734, 0.3128, 0.8192). All four clips start open at 1.40. A closed lower clip (225 or 315
-  deg) forms an open-topped U channel that can carry the guard's rim.
+  0.0472, 0.8192), 315 deg (0.734, 0.3128, 0.8192). All four clips start open at 1.40. A closed lower clip (225 or
+  315 deg) forms an open-topped U channel that can carry the guard's rim.
 - Front guard (rigid, 0.185 kg): rim radius 0.1845 (wire radius 0.0018), dish 0.047 deep toward the operator, a hub cap
   of radius 0.043 and height 0.022 at its centre (front face 0.057 in front of the rim plane), centre of mass 0.018 in
   front of the rim plane on the axis. It starts flat on the worktop, dome up, rim centre at (0.48, -0.275, 0.6518).
 - Seat: the guard is seated with its centre at (0.72635, 0.18, 0.952), i.e. 3.65 mm in front of the rear-rim plane, axis
   along world -x.
-- Wrist stage: targets are world positions x in [-0.2, 1.0], y in [-0.6, 0.6], z in [0.35, 1.55] and serial XYZ angles
-  in [-3.14, 3.14]; it starts at (0.40, 0.00, 0.95, 3.0, 0, 0) (palm down, fingers along +x).
+- Robot: Gento Luna V3.0 stands at the worktop's -x side, base centre at (-0.120, -0.187) heading 25 degrees from +x
+  toward +y (Robot). The right hand's frame `wrist_stage` starts at (0.40, 0.00, 0.95), palm down, fingers along +x
+  (orientation: 3.0 rad about world x, WXYZ quaternion (0.0707, 0.9975, 0, 0)).
 - Cameras (640 x 480): `overview` at (-0.06, -0.84, 1.40) looking at (0.60, -0.07, 0.84), fovy 45; `closeup` at (0.20,
   -0.27, 1.22) looking at (0.72, 0.17, 1.00), fovy 55.
 

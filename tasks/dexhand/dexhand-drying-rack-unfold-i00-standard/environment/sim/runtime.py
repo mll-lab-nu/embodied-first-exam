@@ -13,12 +13,12 @@ import mujoco
 import numpy as np
 
 from checker import STAGE_NAMES, RackChecker
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
 TASK = "drying_rack_unfold"
 # Only physics and predicate parameters enter state_sha (instruction prose can change without changing evidence).
-PHYSICS_KEYS = ("physics_dt", "control_dt", "max_steps", "table_z", "counter", "rack_pos", "wrist_stage",
+PHYSICS_KEYS = ("physics_dt", "control_dt", "max_steps", "table_z", "counter", "rack_pos",
                 "initial_targets", "predicate")
 
 
@@ -46,7 +46,7 @@ class Session:
         self.qadr = self.model.jnt_qposadr[self.model.actuator_trnid[:, 0]]
         self.joint_names = [self.model.joint(int(j)).name for j in self.model.actuator_trnid[:, 0]]
         self.actuator_names = [self.model.actuator(i).name for i in range(self.model.nu)]
-        self.robot = "sharpa-wave-floating" if self.hand == "sharpa" else "wuji-hand-2.2-floating"
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
         self.tcp_body = "right_hand_C_MC"  # hand mount body (wrapper of the same name for Wuji)
         self.checker = RackChecker(self.model, self.config)
         self.renderer = None

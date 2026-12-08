@@ -1,4 +1,4 @@
-"""T27 ODDVAR stool dry frame with real dowel bores, composed with a dexterous hand on a six-axis wrist stage.
+"""T27 ODDVAR stool dry frame with real dowel bores, composed with a dexterous hand on Gento's Luna V3.0 (luna_rig.py).
 
 Geometry follows the T27 scene source (two pine side frames with hollow blind bores, four 0.26 m rails with 8 mm
 dowels exposed 15 mm, an ordinary grey table, an uninstalled seat and eight screws). Every task part is a free rigid
@@ -38,6 +38,7 @@ def _hands_module():
 
 
 hands = _hands_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 PINE = (0.83, 0.72, 0.54, 1)
 FRAMES = ("lower_frame", "upper_frame")
@@ -228,7 +229,7 @@ def add_stool(root, config):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (right arm; left hand parked)."""
     hand_id = hands.canonical(hand)
     verify_assets()
     folder = Path(asset_dir) if asset_dir else hands.sharpa_dir()  # DEXHAND_ASSET_DIR or the image path
@@ -249,37 +250,11 @@ def build(config, asset_dir=None, hand="sharpa"):
     world, actuator = root.find("worldbody"), root.find("actuator")
     hand_body = world.find("body")
     world.remove(hand_body)
-    wrist = node(world, "body", name="wrist_stage", pos=config["stage_origin"])
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
+    # The hand's frame body: luna_rig.mount_luna hangs it under Luna's right D405GA bracket (no joints of its own).
+    wrist = node(world, "body", name="wrist_stage")
     # Zero wrist angles: palm down (-z), fingers +x, thumb +y.
     hand_body.set("quat", "0.7071067811865476 0 0.7071067811865476 0")
     wrist.append(hand_body)
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        wrist.insert(
-            i,
-            ET.Element(
-                "joint",
-                name="wrist_" + name,
-                type="slide" if i < 3 else "hinge",
-                axis=" ".join(map(str, axis)),
-                range="-0.8 0.8" if i < 3 else "-3.14 3.14",
-                damping="15" if i < 3 else "1",
-                armature=".02",
-            ),
-        )
-        actuator.insert(
-            i,
-            ET.Element(
-                "position",
-                name="wrist_" + name + "_act",
-                joint="wrist_" + name,
-                kp="2500" if i < 3 else "120",
-                kv="80" if i < 3 else "8",
-                inheritrange="1",
-                forcerange="-80 80" if i < 3 else "-10 10",
-            ),
-        )
     for a in actuator:
         if a.tag == "general":
             bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
@@ -296,5 +271,10 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(visual, "global", offwidth=1280, offheight=720)
     node(visual, "quality", shadowsize=4096, offsamples=4)
     node(visual, "headlight", ambient=(0.38, 0.38, 0.38), diffuse=(0.45, 0.45, 0.45), specular=(0.1, 0.1, 0.1))
+    # Gento Luna V3.0 with this hand on both flanges (left: the mirrored Wave / Wuji's left hand); the right hand's
+    # frame body wrist_stage hangs under the right D405GA bracket; the wheels stand on the scene's floor (luna_rig.py).
+    sibling = folder.parent / "wuji_v2_2"
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, sharpa_folder=folder,
+                        wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
     xml = ET.tostring(root, encoding="unicode")
     return mujoco.MjModel.from_xml_string(xml), xml

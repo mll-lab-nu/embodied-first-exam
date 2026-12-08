@@ -13,7 +13,7 @@ import mujoco
 import numpy as np
 
 from checker import Checker
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 TASK = "binder_page_load"
 CONFIG_PATH = Path(__file__).with_name("task.json")
@@ -36,7 +36,7 @@ class Session:
         self.task = task
         self.hand = hands.selected(hand)
         self.hand_info = hands.info(self.hand)
-        self.robot = "sharpa-wave-floating" if self.hand == "sharpa" else "wuji-hand-2.2-floating"
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
         self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
         self.action_dim = self.model.nu

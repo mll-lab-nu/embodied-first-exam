@@ -1,14 +1,14 @@
-"""T48 'carry a tray with two filled glasses' as a physical MuJoCo scene with two hands on two wrist stages.
+"""T48 'carry a tray with two filled glasses' as a physical MuJoCo scene with two hands on Gento's Luna V3.0.
 
 Objects come from the accepted scene-expansion scene T48 (frozen in ``assets/``): the original perforated oval
 serving tray (0.39 x 0.52 m, 1.0 kg, open handle slots at both ends of the long axis) and two 150 mL glasses
 (0.275 kg each incl. water) on the source counter; two 0.40 x 0.80 m stone counters with a 30 mm gap and a fixed
 stainless bottle obstacle rebuilt from the scene's builder (``trajectory_r1/build.py``). Liquid is not simulated.
 
-Rig: the left and right Sharpa Wave hands of the accepted ``sweep_dustpan`` rig (left = mirrored Wave), each on its
-own six-axis wrist stage (slides x/y/z in metres, then hinges rx/ry/rz in radians). Wuji Hand 2.2 is swapped in with
-``hands.replace_wave_hands`` under the unchanged stages. Actuator order: left stage (6), right stage (6), left hand,
-right hand.
+Rig: the left and right Sharpa Wave hands of the accepted ``sweep_dustpan`` rig (left = mirrored Wave), each in its
+own hand frame body (``l_wrist_stage`` / ``r_wrist_stage``, no joints) that luna_rig.mount_luna hangs under Gento Luna
+V3.0's left / right D405GA bracket. Wuji Hand 2.2 is swapped in with ``hands.replace_wave_hands`` in the same frame
+bodies. Actuator order: Luna (25: base 3, legs 6, head 2, left arm 7, right arm 7), left hand, right hand.
 """
 
 from __future__ import annotations
@@ -43,6 +43,7 @@ def _hands_module():
 
 
 hands = _hands_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 STAGE_AXES = ("x", "y", "z", "rx", "ry", "rz")
 SIDES = ("l", "r")
@@ -204,22 +205,12 @@ def build(config, hand="sharpa"):
                  contype=0, conaffinity=0, group=1, mass=0)
         world.append(body)
 
-    # Two six-axis wrist stages, each carrying one hand (fingers down, palm toward the tray centre).
+    # Two hand frame bodies, each carrying one hand (fingers down, palm toward the tray centre); luna_rig.mount_luna
+    # hangs them under Luna's D405GA brackets (no joints of their own).
     actuator = node(root, "actuator")
-    stage_gain = config["stage_gains"]
     palms = {b.get("name")[0]: b for b in hand_root.find("worldbody").findall("body")}
     for side in SIDES:
-        base = config["stage_base"][side]
-        stage = node(world, "body", name=f"{side}_wrist_stage", pos=base)
-        node(stage, "inertial", pos=(0, 0, 0), mass=0.05, diaginertia=(1e-4, 1e-4, 1e-4))
-        lo, hi = config["stage_range"]["lo"], config["stage_range"]["hi"]
-        for i, axis_name in enumerate(STAGE_AXES):
-            joint = f"{side}_wrist_{axis_name}"
-            node(stage, "joint", name=joint, type="slide" if i < 3 else "hinge", axis=np.eye(3)[i % 3],
-                 range=(lo[i], hi[i]), damping=stage_gain["damping"][i // 3], armature=stage_gain["armature"][i // 3])
-            node(actuator, "position", name=f"{joint}_act", joint=joint, kp=stage_gain["kp"][i // 3],
-                 kv=stage_gain["kv"][i // 3], inheritrange=1, forcerange=(-stage_gain["force"][i // 3],
-                                                                         stage_gain["force"][i // 3]))
+        stage = node(world, "body", name=f"{side}_wrist_stage")
         palm = palms[side]
         palm.set("quat", _fmt(mat_quat(MOUNT[side])))
         stage.append(palm)
@@ -237,6 +228,11 @@ def build(config, hand="sharpa"):
     cams = config["cameras"]
     for name, cam in cams.items():
         node(world, "camera", name=name, pos=cam["pos"], xyaxes=cam["xyaxes"], fovy=cam["fovy"])
+    # Gento Luna V3.0 with both hands: r_wrist_stage on the right D405GA bracket, l_wrist_stage on the left; the wheels
+    # stand on the floor plane (luna_rig.py).
+    sibling = sharpa.parent / "wuji_v2_2"
+    luna_rig.mount_luna(root, hand_id, {"right": "r_wrist_stage", "left": "l_wrist_stage"}, sharpa_folder=sharpa,
+                        wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
     xml = ET.tostring(root, encoding="unicode")
     return mujoco.MjModel.from_xml_string(xml), xml
 

@@ -14,14 +14,14 @@ import numpy as np
 
 from checker import STAGES, Checker
 from geometry import OPEN
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
 TASK = "fan_guard_install"
 # Bound tolerance: float32 rounding of a target at its bound (relative 6e-8) must not reject a row.
 TOL = 1e-6
 # task.json keys that define the physics and the predicate (hashed into state_sha).
-PHYSICS_KEYS = ("id", "physics_dt", "control_dt", "max_steps", "wrist_stage", "initial_targets", "checker")
+PHYSICS_KEYS = ("id", "physics_dt", "control_dt", "max_steps", "initial_targets", "checker")
 
 
 class Session:
@@ -45,8 +45,8 @@ class Session:
         self.control_dt = self.config["control_dt"]
         self.substeps = round(self.control_dt / self.config["physics_dt"])
         self.max_control_steps = int(self.config["max_steps"])
-        self.robot = self.hand_info["robot"] + "-floating"
-        self.tcp_body = self.model.body(int(self.model.jnt_bodyid[self.model.actuator_trnid[5, 0]])).name
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.tcp_body = self.model.body("wrist_stage").name
         self.qadr = self.model.jnt_qposadr[self.model.actuator_trnid[:, 0]]
         self.joint_names = [self.model.joint(int(j)).name for j in self.model.actuator_trnid[:, 0]]
         self.actuator_names = [self.model.actuator(i).name for i in range(self.model.nu)]

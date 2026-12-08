@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-binder-page-load-i00-standard"
-description = "Open a mini ring binder with its booster lever, pick both loose punched pages up from the desk (drag each over the desk edge and pinch it), thread them over the open rings, close the rings and let go, with one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2); every ring must run through its hole, a dropped page or a displaced binder fails at once. Task: Open the rings of the ring binder on the desk, thread both punched pages onto them through their holes, close the rings and let go."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "office_mechanism", "office", "ring-binder", "threading", "passive-mechanism", "thin-sheets"]
+description = "Open a mini ring binder with its booster lever, pick both loose punched pages up from the desk (drag each over the desk edge and pinch it), thread them over the open rings, close the rings and let go, with one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Gento Luna V3.0 wheeled robot; every ring must run through its hole, a dropped page or a displaced binder fails at once. Task: Open the rings of the ring binder on the desk, thread both punched pages onto them through their holes, close the rings and let go."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "office_mechanism", "office", "ring-binder", "threading", "passive-mechanism", "thin-sheets", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "binder_page_load"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
-oracle = "full"
-oracle_evidence = "solution/ replays the validated Sharpa Wave authoring trajectory (2,192 controls, success after 2,042; standard mode submits the same float64 rows through the public client). Two fresh-process replays succeed with identical state hashes; float32-rounded rows also succeed."
+oracle = "none"
+oracle_evidence = "No Luna oracle (best effort, 2026-12-07). The wrist-stage oracle (2,940 controls, success) was converted to Luna rows by arm IK along its hand-frame path (retimed to 3,162 and 3,775 controls, torso yaw, servo-lag feed-forward, up to 8 rounds of iterative learning control): 94 % of the path is reachable from the start base, a whole-body IK fallback moves the base up to 0.79 m; the best replays open the rings (stage 1), then drop a page at control 1,449 (3,099 at best); stage 2 was not reached. The old 28-wide solution rows do not fit the Luna row layout and are not shipped."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

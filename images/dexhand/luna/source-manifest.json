@@ -1,0 +1,322 @@
+{
+ "schema_version": 1,
+ "product": "Gento Luna V3.0 (M6S Lite 615 arms, D405GA wrist camera brackets)",
+ "archive": {
+  "name": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar",
+  "listed_on": "https://docs.gentorobotics.ai/resources/downloads/ (Luna; Simulation models (URDF): V3.0 x 615 arm x D405GA x Gripper)",
+  "url": "https://drive.usercontent.google.com/download?id=1O-KZ_nv5eilIdw5XLhxaK69tu2DX7ET1&export=download&confirm=t",
+  "filename": "luna_v3_0_m6slite_615_d405ga_gripper.rar",
+  "bytes": 35663285,
+  "sha256": "be5cf83a1fa9c7ae526411aa0f765c797ca7b2bde1c0b7a9fcaf6ee805ec0673",
+  "format": "RAR 4, read with libarchive (ctypes)",
+  "license": "none stated (no LICENSE / COPYING / README in the archive)"
+ },
+ "dependencies": {
+  "python": "3.12",
+  "numpy": "2.3.5",
+  "mujoco": "3.4.0",
+  "libarchive": "libarchive.so.13 (system)"
+ },
+ "members": [
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C1_Link.STL",
+   "path": "official/meshes/C1_Link.STL",
+   "bytes": 233684,
+   "sha256": "052e10cd98861a71715555bf814c5ede75c69e8b05ee98c882bf750eea475e11"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C2_Link.STL",
+   "path": "official/meshes/C2_Link.STL",
+   "bytes": 233684,
+   "sha256": "1c023ddca5078ee68870275a4a899b3752adb361f234f09d0ca68c0b0dd92ac1"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C3_Link.STL",
+   "path": "official/meshes/C3_Link.STL",
+   "bytes": 233684,
+   "sha256": "ce48f0cf8debce8f9d644fde89e0ff10e3547c6a7ffb9ac33a7579672e80083f"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C4_Link.STL",
+   "path": "official/meshes/C4_Link.STL",
+   "bytes": 233684,
+   "sha256": "6d8d51b867a6d853c4fac66dafeb7fa5ad4b5031b194e2c8de4fb53c03d54ca9"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C5_Link.STL",
+   "path": "official/meshes/C5_Link.STL",
+   "bytes": 233684,
+   "sha256": "d4f52d00c87517fe06c7ec49d18aba5b2dbf0286e40b47e33c90e94f3780b0bf"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C6_Link.STL",
+   "path": "official/meshes/C6_Link.STL",
+   "bytes": 233684,
+   "sha256": "c2393f3db18f262e7da5894eb57ba64913909875788bf5c7999cecf788f61921"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C7_Link.STL",
+   "path": "official/meshes/C7_Link.STL",
+   "bytes": 233684,
+   "sha256": "e810a876a92f6967dec2869372acd38b79e3af28292ebb1147f95a0ae701555e"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/C8_Link.STL",
+   "path": "official/meshes/C8_Link.STL",
+   "bytes": 233684,
+   "sha256": "3f6d07c99ff997421c3df5a08ba800ccc0e4a51b84110b0068e7e5f331e42788"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Gento Luna_Leg_J1_Link.STL",
+   "path": "official/meshes/Gento Luna_Leg_J1_Link.STL",
+   "bytes": 1578384,
+   "sha256": "d1fcc3d776957305ecd6e2745cf91657ccaaf9d2998a434bb9fda0b5fa18552d"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Gento Luna_Leg_J2_Link.STL",
+   "path": "official/meshes/Gento Luna_Leg_J2_Link.STL",
+   "bytes": 1250584,
+   "sha256": "5971b7c956ff06ef93685b11707a219afadb4c13dfb575af470eed1b28e5cea2"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Gento Luna_Leg_J3_Link.STL",
+   "path": "official/meshes/Gento Luna_Leg_J3_Link.STL",
+   "bytes": 1469784,
+   "sha256": "25914336d282224b84d8b1ab4ce2f04d0f15e499a81a14a17051c8b219e063f2"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Gento Luna_Leg_J4_Link.STL",
+   "path": "official/meshes/Gento Luna_Leg_J4_Link.STL",
+   "bytes": 846584,
+   "sha256": "8898bbeffe7c4e439ff982e7974016406bafd4d6faf768dfe03cf25e556edbf6"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Gento Luna_Leg_J5_Link.STL",
+   "path": "official/meshes/Gento Luna_Leg_J5_Link.STL",
+   "bytes": 1776684,
+   "sha256": "6adb91d160a7e9b3adb06da3a7736e41c657a170b7ecd6e372d6358316ca4742"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Gento Luna_Leg_J6_Link.STL",
+   "path": "official/meshes/Gento Luna_Leg_J6_Link.STL",
+   "bytes": 539684,
+   "sha256": "1280c036702117c3945f8721150f8b21816535de57fa3642a4b3fd8e16f8f5cb"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Head_J1_Link.STL",
+   "path": "official/meshes/Head_J1_Link.STL",
+   "bytes": 132884,
+   "sha256": "68428561addf6ef7b374e2b330129b40e21a3f941a7d450555c0ececb2886cb9"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Head_J2_Link.STL",
+   "path": "official/meshes/Head_J2_Link.STL",
+   "bytes": 599284,
+   "sha256": "85a2a05d54bd7beb1ab626a4d6178b2b12888fe7ab55bbfe67fb2beb26430bcd"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/IMU_Link.STL",
+   "path": "official/meshes/IMU_Link.STL",
+   "bytes": 1856084,
+   "sha256": "f8c62f71280e75762ba9e2461fce09d185941b1e07f5bdd24091f54e33e184a9"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link1_L.STL",
+   "path": "official/meshes/Link1_L.STL",
+   "bytes": 658384,
+   "sha256": "d34b22db1280e233435425c8ecc94f4323652458dbae6a767cd04ed18c9b1f81"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link1_R.STL",
+   "path": "official/meshes/Link1_R.STL",
+   "bytes": 658384,
+   "sha256": "3e64da8f8dfbd1d1ed4ff9deb41d5ba6a48f28f2fdb7c31cdf68e1ddec191a76"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link2_L.STL",
+   "path": "official/meshes/Link2_L.STL",
+   "bytes": 2771184,
+   "sha256": "75e99bb1a7d2ef0d5c4e5bfc30afc5e396acfa6b5cfd3ad9973b01d551550ed0"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link2_R.STL",
+   "path": "official/meshes/Link2_R.STL",
+   "bytes": 2771184,
+   "sha256": "75e99bb1a7d2ef0d5c4e5bfc30afc5e396acfa6b5cfd3ad9973b01d551550ed0"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link3_L.STL",
+   "path": "official/meshes/Link3_L.STL",
+   "bytes": 814684,
+   "sha256": "4acee6cf5846c46485758edef05659f7b34d2854c0df2fbf5df630a537401b56"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link3_R.STL",
+   "path": "official/meshes/Link3_R.STL",
+   "bytes": 814684,
+   "sha256": "5f447ce4639dff4a9ba0e5b6ee1cdead0ad5a06f87f325fae9a0e78cc90d3440"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link4_L.STL",
+   "path": "official/meshes/Link4_L.STL",
+   "bytes": 2937684,
+   "sha256": "aafd2b1869e350979c38f540e4f8c38a948dd3abb043cd66034d87066737ea54"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link4_R.STL",
+   "path": "official/meshes/Link4_R.STL",
+   "bytes": 2937684,
+   "sha256": "aafd2b1869e350979c38f540e4f8c38a948dd3abb043cd66034d87066737ea54"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link5_L.STL",
+   "path": "official/meshes/Link5_L.STL",
+   "bytes": 1108284,
+   "sha256": "f69eaea9cfe6ff92ef49cd7b77ac576a3a1d67aa1e80c8b6ba42dc92833b3884"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link5_R.STL",
+   "path": "official/meshes/Link5_R.STL",
+   "bytes": 1200084,
+   "sha256": "5c2b41a04aa6116813990720d07ac9c73b54da427c7bfd004fd6c1441f60a17b"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link6_L.STL",
+   "path": "official/meshes/Link6_L.STL",
+   "bytes": 513584,
+   "sha256": "370d1ca5e176d3661d72acb06805b9e7066380358995ff44612b0f114127820d"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link6_R.STL",
+   "path": "official/meshes/Link6_R.STL",
+   "bytes": 513584,
+   "sha256": "b358d960a7b48bc01a91ba8595601ba8636eaef6374c440ee47b59d3d94d96c3"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link7_L.STL",
+   "path": "official/meshes/Link7_L.STL",
+   "bytes": 3305684,
+   "sha256": "9a304a3eddd05288f92318b3bdab57fe43e6ced8b45ab5c6fe9ed682e85e68e6"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/Link7_R.STL",
+   "path": "official/meshes/Link7_R.STL",
+   "bytes": 3258584,
+   "sha256": "b5800d74d62b8749c6449d8cef9a4ab9e6a78fe32bf2277ee29ca27d4e55a0ff"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/V4.0/Arm_R8_Link.STL",
+   "path": "official/meshes/V4.0/Arm_R8_Link.STL",
+   "bytes": 6010684,
+   "sha256": "6f36d3e9d2d577a26e0f583e4aa9eccdda1b473189bfa432feab0ab05eeb1b86"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/V4.0/Head_Depth Carema_Link.STL",
+   "path": "official/meshes/V4.0/Head_Depth Carema_Link.STL",
+   "bytes": 1874384,
+   "sha256": "3539c97a29f41400edf01d88b39af9219f7513bf92d1d7db9c9121170058bd36"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/V4.0/Head_Right Eye_Link.STL",
+   "path": "official/meshes/V4.0/Head_Right Eye_Link.STL",
+   "bytes": 769484,
+   "sha256": "748505838a4196a71ca404565d89179dee4dd7ea0f879415af9b2b4d56531eeb"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/V4.0/Waist_Depth Carema_Link.STL",
+   "path": "official/meshes/V4.0/Waist_Depth Carema_Link.STL",
+   "bytes": 723484,
+   "sha256": "3dd803cbf73339f7dbc988c9b9e08fcb523e7e5ccb05b769235fe0444997cbe8"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/XJ_Link.STL",
+   "path": "official/meshes/XJ_Link.STL",
+   "bytes": 348384,
+   "sha256": "458eaae82acd2fc5e235cf54cf8c9bbbe9ba346d7ccb3f1850ba1578634fa308"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/YLD_Link.STL",
+   "path": "official/meshes/YLD_Link.STL",
+   "bytes": 2155934,
+   "sha256": "2bc6a28ab1d2a1901a5210b0f70070d732e015637054f53ce294db999317470a"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/ZLD_Link.STL",
+   "path": "official/meshes/ZLD_Link.STL",
+   "bytes": 2155934,
+   "sha256": "a65012bf675ac01af4f1301c5ba26ac0ab627068160eac89a86650d8c200abcd"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/arm_L.STL",
+   "path": "official/meshes/arm_L.STL",
+   "bytes": 676284,
+   "sha256": "d69e180cee18e3a852af1d814e5cdbb4d2f756bb234373d33a57c04ffebadc41"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/arm_R.STL",
+   "path": "official/meshes/arm_R.STL",
+   "bytes": 676284,
+   "sha256": "18d0b88533883c4be7c85c10bf7d309477054ece8e7eb46e917404853ebfe5d9"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/base_Link.STL",
+   "path": "official/meshes/base_Link.STL",
+   "bytes": 26914534,
+   "sha256": "d938da996e64d7ca106f6033ff2127c2e0effe04fc2a264ad1b59f1eb9c89694"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/front left wheel_Link_1.STL",
+   "path": "official/meshes/front left wheel_Link_1.STL",
+   "bytes": 666484,
+   "sha256": "5183fe8fb167710d35468702890d61d0cf565ede45a96a0fcb68e49b3f2f3155"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/front left wheel_Link_2.STL",
+   "path": "official/meshes/front left wheel_Link_2.STL",
+   "bytes": 723984,
+   "sha256": "a913e79a4bfee9f5cf8424a6e12a06c51f4bd00e0c664801866147bbdf1feab5"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/front right wheel_Link_1.STL",
+   "path": "official/meshes/front right wheel_Link_1.STL",
+   "bytes": 666484,
+   "sha256": "d595cd013bcdd4a2d5a82ab7634ce22368f1185363c05c39b1a0825abbfa600e"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/front right wheel_Link_2.STL",
+   "path": "official/meshes/front right wheel_Link_2.STL",
+   "bytes": 723984,
+   "sha256": "f2abde35be39a1502783f24155e04ac9e2048dbdcbb89c6a665c94e5f8ed2049"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/rear left wheel_Link_1.STL",
+   "path": "official/meshes/rear left wheel_Link_1.STL",
+   "bytes": 666484,
+   "sha256": "5183fe8fb167710d35468702890d61d0cf565ede45a96a0fcb68e49b3f2f3155"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/rear left wheel_Link_2.STL",
+   "path": "official/meshes/rear left wheel_Link_2.STL",
+   "bytes": 723984,
+   "sha256": "31680aa1241598fa81e5fa15f0414bed48254d6b42c2f374c1b52ac6cb48b64b"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/rear right wheel_Link_1.STL",
+   "path": "official/meshes/rear right wheel_Link_1.STL",
+   "bytes": 666484,
+   "sha256": "d595cd013bcdd4a2d5a82ab7634ce22368f1185363c05c39b1a0825abbfa600e"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/meshes/rear right wheel_Link_2.STL",
+   "path": "official/meshes/rear right wheel_Link_2.STL",
+   "bytes": 723984,
+   "sha256": "3097cf99d2d418323bae7ccb98d78077d53125ce2689eae625beb1cd291401f3"
+  },
+  {
+   "member": "Gento Luna_V3.0_M6SLite_615_D405GA_Gripper/urdf/Gento Luna_V3.0_M6SLite_615_D405GA_Gripper.urdf",
+   "path": "official/urdf/Gento Luna_V3.0_M6SLite_615_D405GA_Gripper.urdf",
+   "bytes": 75278,
+   "sha256": "e5f6f0cc2d9b7f9a2a7206d7d3377f0e65c6d060438f5e14b4ba0d81f238d13f"
+  }
+ ]
+}

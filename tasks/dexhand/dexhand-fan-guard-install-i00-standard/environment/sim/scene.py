@@ -1,5 +1,5 @@
 """Fan-guard installation scene: worktop, desk fan with rear cage and four clips, free front guard, and one genuine
-dexterous hand (Sharpa Wave or Wuji Hand 2.2) on a six-axis wrist stage."""
+dexterous hand (Sharpa Wave or Wuji Hand 2.2) on Gento's Luna V3.0 (luna_rig.py)."""
 
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ def _hands_module():
 
 
 hands = _hands_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 HERE = Path(__file__).resolve().parent
 
 
@@ -46,7 +47,7 @@ def _sharpa_folder(asset_dir=None):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the same six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (right arm; left hand parked)."""
     hand_id = hands.canonical(hand)
     folder = _sharpa_folder(asset_dir)
     root = ET.parse(folder / "right_hand.xml").getroot()
@@ -66,38 +67,10 @@ def build(config, asset_dir=None, hand="sharpa"):
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
     hand_body = world.find("body")
     world.remove(hand_body)
-    stage = config["wrist_stage"]
-    wrist = node(world, "body", name="wrist_stage", pos=stage["origin"])
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
+    # The hand's frame body: luna_rig.mount_luna hangs it under Luna's right D405GA bracket (no joints of its own).
+    wrist = node(world, "body", name="wrist_stage")
     hand_body.set("quat", "0 0.7071067811865476 0 0.7071067811865476")
     wrist.append(hand_body)
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        lo, hi = stage["range"][i]
-        wrist.insert(
-            i,
-            ET.Element(
-                "joint",
-                name="wrist_" + name,
-                type="slide" if i < 3 else "hinge",
-                axis=" ".join(map(str, axis)),
-                range=f"{lo} {hi}",
-                damping="15" if i < 3 else "1",
-                armature=".02",
-            ),
-        )
-        actuator.insert(
-            i,
-            ET.Element(
-                "position",
-                name="wrist_" + name + "_act",
-                joint="wrist_" + name,
-                kp="2500" if i < 3 else "120",
-                kv="80" if i < 3 else "8",
-                inheritrange="1",
-                forcerange="-80 80" if i < 3 else "-10 10",
-            ),
-        )
     for a in actuator:
         if a.tag == "general":
             bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
@@ -140,6 +113,11 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(v, "quality", shadowsize=4096, offsamples=4, numslices=16, numstacks=8)
     node(v, "headlight", ambient=(0.35, 0.35, 0.35), diffuse=(0.5, 0.5, 0.5), specular=(0.1, 0.1, 0.1))
     node(v, "map", znear=0.005)
+    # Gento Luna V3.0 with this hand on both flanges (left: the mirrored Wave / Wuji's left hand); the right hand's
+    # frame body wrist_stage hangs under the right D405GA bracket; the wheels stand on the scene's floor (luna_rig.py).
+    sibling = folder.parent / "wuji_v2_2"
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, sharpa_folder=folder,
+                        wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
     xml = ET.tostring(root, encoding="unicode")
     model = mujoco.MjModel.from_xml_string(xml)
     return model, xml

@@ -7,6 +7,9 @@
 * Tianji Marvin dual-arm meshes (Apache-2.0 / MIT, see tianji/NOTICE.md): runtime subset pinned in
   tianji-asset-manifest.json -> assets/tianji/, rebuilt from the pinned public DexForce / Genesis sources by
   tianji/tianji_model.py (or copied from a verified local copy); see prepare_tianji().
+* Gento Luna V3.0 (NO licence statement in the package, see luna/NOTICE.md): runtime subset pinned in
+  luna-asset-manifest.json -> assets/luna_v3/, rebuilt from Gento's official package (luna/source-manifest.json: url,
+  sha256 of the archive and of every member used) by luna/luna_model.py; see prepare_luna(). No Luna file is committed.
 """
 
 from __future__ import annotations
@@ -52,6 +55,7 @@ def main() -> None:
         shutil.copyfile(HERE / "wuji-asset-manifest.json", destination / "manifest.json")
     print(f"verified {len(wuji['files'])} Wuji Hand 2.2 files at {destination}")
     prepare_tianji()
+    prepare_luna()
 
 
 def prepare_tianji() -> None:
@@ -132,6 +136,47 @@ def build_tianji(source: dict) -> Path:
 
     convert_assets(build)
     return build
+
+
+def prepare_luna() -> None:
+    """Gento Luna V3.0 (luna_rig.py): reuse a verified assets/luna_v3, else download Gento's official package from its
+    link (luna/source-manifest.json; sha256-pinned), extract the pinned members (libarchive) and derive the rest
+    (luna/luna_model.py build: base_Link decimation, inertia fix, render-only visual copies). Every file must hash to
+    luna-asset-manifest.json, which is installed as manifest.json."""
+    manifest = json.loads((HERE / "luna-asset-manifest.json").read_text())
+    destination = HERE / "assets/luna_v3"
+
+    def good(path: Path, expected: dict) -> bool:
+        return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == expected["sha256"]
+
+    missing = [r for r, e in manifest["files"].items() if not good(destination / r, e)]
+    if missing:
+        import importlib.metadata
+        import sys
+
+        source = json.loads((HERE / "luna/source-manifest.json").read_text())
+        for package in ("numpy", "mujoco"):
+            if importlib.metadata.version(package) != source["dependencies"][package]:
+                raise SystemExit(f"rebuilding the Luna files needs {package}=={source['dependencies'][package]}")
+        build = HERE / "assets/luna_v3-build"
+        build.mkdir(parents=True, exist_ok=True)
+        archive = build / source["archive"]["filename"]
+        if not (archive.is_file() and hashlib.sha256(archive.read_bytes()).hexdigest() == source["archive"]["sha256"]):
+            with urlopen(source["archive"]["url"], timeout=600) as response:
+                data = response.read()
+            if len(data) != source["archive"]["bytes"] or hashlib.sha256(data).hexdigest() != source["archive"]["sha256"]:
+                raise ValueError("the Gento Luna V3.0 package does not match luna/source-manifest.json")
+            archive.write_bytes(data)
+        sys.path.insert(0, str(HERE / "luna"))
+        from luna_model import build as build_luna
+
+        build_luna(archive, destination)
+        bad = [r for r, e in manifest["files"].items() if not good(destination / r, e)]
+        if bad:
+            raise ValueError(f"Luna asset hash mismatch after the rebuild: {bad[:5]}")
+    shutil.copyfile(HERE / "luna-asset-manifest.json", destination / "manifest.json")
+    print(f"verified {len(manifest['files'])} Gento Luna V3.0 files at {destination}"
+          + (" (rebuilt from Gento's official package)" if missing else ""))
 
 
 if __name__ == "__main__":

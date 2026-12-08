@@ -4,7 +4,7 @@
   "main": {
    "cpus": 2.0,
    "disk_gb": 10.0,
-   "memory_gb": 4.0,
+   "memory_gb": 7.0,
    "pids": 1024
   }
  },
