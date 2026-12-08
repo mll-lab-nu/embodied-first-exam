@@ -12,6 +12,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - An ingredient touches the table top or the floor.
 - An ingredient falls below the table top or leaves the work area.
 - The cheese or the lettuce is bent sharply.
+- The left hand or the left arm touches an ingredient.
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or
@@ -88,9 +89,9 @@ gives way), so watch where the hand really is. Grasping, carrying, inserting and
 base, legs, torso, head, arms and the other hand are bodies of the scene like any other. The controller runs at 50 Hz,
 with ten 2 ms physics substeps.
 
-In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body, arms and the parked
-left hand are other bodies: an ingredient they touch counts as touched by neither the hand nor the table, and the
-released stack must not touch the hand.
+In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body and arms are other
+bodies: an ingredient they touch counts as touched by neither the hand nor the table (the parked left arm and hand must
+not touch one at all), and the released stack must not touch the hand.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

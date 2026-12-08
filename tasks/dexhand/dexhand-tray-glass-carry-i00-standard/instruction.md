@@ -94,10 +94,10 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
 interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
 gripper opening. At the start the robot stands with its chassis centre at (base_x, base_y) = (-0.220, -0.003) m,
-base_yaw = -0.262 rad (facing the source counter, turned 15 degrees from +x toward -y), legs in the `stand_lean10`
-posture. Both hands start open where they started before: the left hand above the +y end of the tray at (0.35, 0.272,
-1.15) m, the right hand above the -y end at (0.35, -0.272, 1.15) m, fingers pointing down and palms facing the tray.
-Both hands do the task (the right hand is `r_wrist_stage`, the left hand `l_wrist_stage`).
+base_yaw = -0.262 rad (facing the source counter, turned 15 degrees from +x toward -y), legs bent with the torso leaning
+10 degrees forward. Both hands start open: the left hand above the +y end of the tray at (0.35, 0.272, 1.15) m, the
+right hand above the -y end at (0.35, -0.272, 1.15) m, fingers pointing down and palms facing the tray. Both hands do
+the task (the right hand is `r_wrist_stage`, the left hand `l_wrist_stage`).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,

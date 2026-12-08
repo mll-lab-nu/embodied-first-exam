@@ -328,13 +328,13 @@ def build(config, asset_dir=None, hand="sharpa"):
         material="wood_material",
     )
     # Luna scene offset: the scene stands luna_scene_offset higher than the floating-hand original (the config's
-    # world numbers already include it); the table gets visual legs to the floor (z = 0), the slab stays the only
-    # collision geometry, and the fixed cameras and lights move with the scene.
+    # world numbers already include it); the table gets solid legs to the floor (z = 0), and the fixed cameras and
+    # lights move with the scene.
     offset = np.asarray(config.get("luna_scene_offset", (0.0, 0.0, 0.0)), dtype=float)
     leg_half = (config["table_z"] - 0.05) / 2
     for sx in (-1, 1):
         for sy in (-1, 1):
-            visual(
+            geom(
                 world,
                 f"table_leg_{'n' if sx < 0 else 'p'}{'n' if sy < 0 else 'p'}",
                 "box",

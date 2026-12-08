@@ -14,6 +14,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - A page falls below the desk top or leaves the work area.
 - The binder is pushed away or tipped.
 - A ring or a finger is pushed through a page (a ring may enter a page only through its hole).
+- The left hand or the left arm touches a page or the binder.
 - The physics becomes unstable.
 
 Each step of the Goal before the last one counts at the moment it happens.
@@ -90,7 +91,7 @@ finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are c
 clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
 interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
 gripper opening. The robot starts beside the desk's +y edge, off its +x corner: base centre at (0.92, 0.70) m facing -y
-(`base_yaw` -pi/2), legs in the `stand` posture with the torso leaned 10 degrees further forward (`Leg_J2_Joint` ..
+(`base_yaw` -pi/2), legs bent with the torso leaning 10 degrees forward (`Leg_J2_Joint` ..
 `Leg_J4_Joint` = 0.5, -1.2, 0.525), the right hand at its start pose (frame `wrist_stage` at (0.72, 0.00, 1.02) m,
 fingers pointing down, palm facing +x) and the left arm parked. The right hand does the task; the left arm stays parked
 beside the body with the left hand open (its targets are part of every row).
@@ -119,7 +120,8 @@ with ten 2 ms physics substeps.
 
 The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
 moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
-below it); Luna's base, legs, torso, head, arms and the parked left hand are other bodies of the scene.
+below it); Luna's base, legs, torso, head and arms are other bodies of the scene, and the parked left arm and hand must
+not touch a page or the binder.
 
 ### Scene
 The binder is free on the desk: back cover (with the ring mechanism near its spine edge) towards +x, spine and front

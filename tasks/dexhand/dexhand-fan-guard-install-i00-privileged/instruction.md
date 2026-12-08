@@ -15,6 +15,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The guard is dropped, even if caught again.
 - The guard touches the fan's base, stem, neck, motor housing, oscillation knob, feet or buttons.
 - The guard falls below the worktop or leaves the work area.
+- The left hand or the left arm touches the fan, the guard or a clip.
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or
@@ -69,8 +70,8 @@ follow, left hand first, then the right hand, in radians:
   20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
 
 Every target must lie within `s.model.actuator_ctrlrange`. The robot starts at the worktop's -x side: base centre at
-(-0.120, -0.187) m, heading 0.436 rad (25 degrees from +x toward +y), legs straight (`tall`: all six leg joints 0), the
-right hand at its start pose (frame `wrist_stage` at (0.40, 0.00, 0.95) m, palm down, fingers along +x) and the left arm
+(-0.120, -0.187) m, heading 0.436 rad (25 degrees from +x toward +y), legs straight (all six leg joints 0), the right
+hand at its start pose (frame `wrist_stage` at (0.40, 0.00, 0.95) m, palm down, fingers along +x) and the left arm
 parked. The frozen start row of each hand is in `task.json` (`initial_targets`). The right hand does the task; the left
 arm stays parked beside the body with the left hand open (its targets are part of every row).
 
@@ -94,7 +95,8 @@ with ten 2 ms physics substeps.
 
 The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
 moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
-below it); Luna's base, legs, torso, head, arms and the parked left hand are other bodies of the scene.
+below it); Luna's base, legs, torso, head and arms are other bodies of the scene, and the parked left arm and hand must
+not touch the fan, the guard or a clip.
 
 ### Scene
 World frame, metres and radians, z up.

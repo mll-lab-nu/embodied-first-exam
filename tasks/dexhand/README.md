@@ -14,7 +14,7 @@ scenes on the Gento Luna V3.0 wheeled two-arm robot (nine) or on the fixed Tianj
 | robots | `gento-luna-v3.0-sharpa-wave`: Gento Luna V3.0, a holonomic wheeled base with legs, waist, head and two 7-joint arms, a hand on each arm (fifteen families; one-hand families keep the left arm parked; the six essential families lock the robot) · `marvin-bimanual-sharpa-wave`: the Tianji Marvin fixed stand with two 7-joint arms and a hand on each wrist (one-hand families keep the other arm parked) |
 | hands | Sharpa Wave (22 finger actuators, the default) or Wuji Hand 2.2 (20), selected per run |
 | tasks | 30 families × 2 modes; the family table is under Tasks |
-| image | `ghcr.io/mll-lab-nu/efe:dexhand-0.2.0` (Marvin families) and `ghcr.io/mll-lab-nu/efe:dexhand-0.3.0` (the same plus the Gento Luna V3.0 files; Luna families), both from `images/dexhand/`; no GPU needed. 0.3.0 is not published yet: Gento's package states no licence (`images/dexhand/luna/NOTICE.md`); build it locally (`images/dexhand/README.md`) |
+| image | `ghcr.io/mll-lab-nu/efe:dexhand-0.2.0` (Marvin families) and `ghcr.io/mll-lab-nu/efe:dexhand-0.3.0` (the same plus the Gento Luna V3.0 files; Luna families), both from `images/dexhand/` (`images/dexhand/README.md` builds them); no GPU needed |
 | reference solutions | the fifteen Marvin families: a recorded physical Sharpa Wave episode (`oracle = "full"`; two also carry a Wuji Hand 2.2 episode, which the oracle uses when the run selects Wuji); the fifteen Luna families: none (`oracle = "none"`, the reason in each `task.toml`: the wrist-stage episodes they were recorded with do not carry over to the robot's arms) |
 
 There is no assisted grasp in any family: no welds, attachments, scripted object motion or applied forces. Objects move
@@ -132,14 +132,15 @@ absolute position targets in the world frame (x, y in m, heading in rad) for a f
 `r_wrist_stage` / `l_wrist_stage`) keeps its name and children and hangs under the bracket, so every check still finds
 "the hand" where it was; it has no targets of its own and is the standard service's tcp. In one-hand families the
 right hand works and the left arm stays parked beside the body; the robot's other links and the parked hand are other
-bodies of the scene (each task's text says how its checks count them).
+bodies of the scene (each task's text says how its checks count them), and the parked left arm or hand touching a task
+object ends the episode with failure (`left_arm_contact`).
 
 **Mobility and start.** In the nine non-essential families the base, legs, head and both arms move. Each family starts
 with its hand frame at exactly the old wrist-stage start pose (hand-object relations at t = 0 unchanged) and the robot
 at a base pose, leg posture and arm configuration chosen to clear the scene by at least 10 mm, keep every joint 3 %
-inside its range and every static load at most 70 % of its effort, and hold a 5 s zero-motion start within 1 mm /
-0.5 deg; each instruction states the start. The essential families lock all 25 robot joints at the start (native
-joint equalities; a row that changes them is refused), so only the fingers move.
+inside its range and every static load at most 70 % of its effort, and hold a 5 s zero-motion start within 1 mm / 0.5
+deg; each instruction describes the start posture in words. The essential families lock all 25 robot joints at the start
+(native joint equalities; a row that changes them is refused), so only the fingers move.
 
 **Scene offsets.** Where the old hand start was too low for any Luna posture, the whole scene is translated rigidly in
 z (objects never move relative to each other; tables get legs to a floor at z = 0, the robot stands on that floor):

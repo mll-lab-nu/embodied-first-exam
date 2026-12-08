@@ -13,6 +13,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - Any part of the paper sinks well below the table top, for example bent down over the table edge.
 - The paper leaves the work area.
 - The paper is stretched.
+- The left hand or the left arm touches the paper.
 - The physics becomes unstable.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.

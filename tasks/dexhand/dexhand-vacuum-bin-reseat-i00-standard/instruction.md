@@ -85,11 +85,10 @@ finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are c
 clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
 interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
 gripper opening. At the start the robot stands with its chassis centre at (base_x, base_y) = (-0.047, 0.402) m, base_yaw
-= -0.349 rad (facing the counter, turned 20 degrees from +x toward -y), legs in the `stand_lean20` posture. The right
-hand starts at (0.45, 0.0, 1.05) m (its frame `wrist_stage` turned 20 degrees about z) and the left hand at (0.55, 0.3,
-0.95) m (`left_wrist_stage`, unturned), exactly where the two hands started before. Both hands do the task (the right
-hand is `wrist_stage`, the left hand `left_wrist_stage`): one steadies the vacuum (or works the button) while the other
-handles the bin.
+= -0.349 rad (facing the counter, turned 20 degrees from +x toward -y), legs bent with the torso leaning 20 degrees
+forward. The right hand starts at (0.45, 0.0, 1.05) m (its frame `wrist_stage` turned 20 degrees about z) and the left
+hand at (0.55, 0.3, 0.95) m (`left_wrist_stage`, not turned). Both hands do the task (the right hand is `wrist_stage`,
+the left hand `left_wrist_stage`): one steadies the vacuum (or works the button) while the other handles the bin.
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,

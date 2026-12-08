@@ -4,11 +4,12 @@ Adapted from the T26 scene-expansion source (``scene_expansion/repairs/fan_guard
 trajectory_r1/geometry.py``): same cage radius, wire layout, blade meshes, fan body, masses and clip U-channel
 geometry. Physical changes for a 2 ms hand simulation (all disclosed in README.md):
 
-* the 45 mg articulated snap leaf and its bracket are kept as visual-only shapes; the clip detent is the source's
-  over-centre elastic tendon (stiffer, so a closed clip stays closed under the guard's weight);
+* the 45 mg articulated snap leaf is kept as a visual-only shape (its bracket is solid); the clip detent is the
+  source's over-centre elastic tendon (stiffer, so a closed clip stays closed under the guard's weight);
 * the centre badge is a 22 mm tall raised hub cap (source 6 mm) so a hand can grip its edge in front of the spokes;
 * dish spokes and inner hoops collide with the hand, the table and the rims, but not with the other cage's spokes;
-* the disconnected plug and cord are static decoration.
+* the disconnected plug and cord are static decoration (the plug solid, the 2 mm cord, which runs into the fan's
+  foot, visual only).
 """
 
 from __future__ import annotations
@@ -193,7 +194,8 @@ def make_fan(root, tendon, asset_dir, clip_initial):
              **contact())
     node(rear, "geom", name="blade_nut", type="cylinder", pos=(0.018, 0, 0), size=(0.014, 0.009),
          quat=quat(Rotation.from_euler("y", np.pi / 2).as_matrix()), material="fan_black", **contact())
-    # Slack cord and disconnected plug: static decoration lying on the worktop.
+    # Slack cord and disconnected plug: static decoration lying on the worktop (the plug solid; the 2 mm cord runs
+    # into the fan's foot and stays visual only).
     points = [(0.13, 0, -0.25), (0.15, -0.035, -0.28), (0.18, -0.07, -0.295), (0.20, -0.13, -0.295),
               (0.19, -0.20, -0.295)]
     origin = FAN_POSITION
@@ -201,10 +203,10 @@ def make_fan(root, tendon, asset_dir, clip_initial):
         node(world, "geom", name=f"power_cord_{i}", type="capsule", fromto=(*(origin + p), *(origin + q)),
              size=(0.002,), material="fan_black", **visual())
     node(world, "geom", name="disconnected_plug", type="box", pos=origin + (0.19, -0.218, -0.297),
-         size=(0.009, 0.016, 0.005), material="fan_black", **visual())
+         size=(0.009, 0.016, 0.005), material="fan_black", **contact())
     for x in [0.187, 0.193]:
         node(world, "geom", name=f"plug_prong_{x}", type="box", pos=origin + (x, -0.241, -0.297),
-             size=(0.0008, 0.009, 0.0025), material="plug_metal", **visual())
+             size=(0.0008, 0.009, 0.0025), material="plug_metal", **contact())
     for i, angle in enumerate(ANGLES):
         B = frame(angle)
         localpos = AXIAL * (-0.004) + B[:, 1] * (RADIUS + 0.0033)
@@ -220,7 +222,7 @@ def make_fan(root, tendon, asset_dir, clip_initial):
         # Thumb tab on the bridge's outer face (operated by a fingertip).
         node(clip, "geom", name=f"clip_{i}_tab", type="box", pos=(0.0105, 0.0022, 0), size=(0.0025, 0.0014, 0.0055),
              material="fan_clip", **contact(friction=(0.9, 0.003, 0.0001)))
-        # Source snap leaf/lug and bracket: visual only here (the detent is the elastic tendon below).
+        # Source snap leaf/lug: visual only here (the detent is the elastic tendon below); the bracket is solid.
         node(clip, "geom", name=f"clip_{i}_snap_leaf", type="box", pos=(0.004, 0.00045, 0.0065),
              size=(0.006, 0.001, 0.0003), material="fan_clip", **visual())
         node(clip, "geom", name=f"clip_{i}_snap_lug", type="box", pos=(0.010, 0.00065, 0.0065),
@@ -233,7 +235,14 @@ def make_fan(root, tendon, asset_dir, clip_initial):
             ("shelf_link", (0.01265, 0.00365, 0.0065), (0.00165, 0.001, 0.0004)),
         ]:
             node(bracket, "geom", name=f"clip_{i}_snap_{gname}", type="box", pos=pos, size=size, material="fan_clip",
-                 **visual())
+                 **contact())
+        # The bracket is solid for the hand (and the robot); the clip turning beside it and the guard rim seating
+        # past it do not touch it (the rim sits beside the bracket on the real fan).
+        excludes = root.find("contact")
+        if excludes is None:
+            excludes = node(root, "contact")
+        node(excludes, "exclude", body1=f"clip_{i}", body2=f"clip_{i}_snap_bracket")
+        node(excludes, "exclude", body1="front_guard", body2=f"clip_{i}_snap_bracket")
         # Over-centre elastic detent (two stable end stops); constant parameters, no task-state input.
         anchor = B @ np.array([-0.008 * np.cos(OPEN / 2), -0.008 * np.sin(OPEN / 2), 0]) + localpos
         node(fan, "site", name=f"clip_anchor_{i}", pos=anchor, size=0.0002, group=5)

@@ -15,6 +15,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - A page falls below the desk top or leaves the work area.
 - The binder is pushed away or tipped.
 - A ring or a finger is pushed through a page (a ring may enter a page only through its hole).
+- The left hand or the left arm touches a page or the binder.
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or
@@ -73,11 +74,11 @@ follow, left hand first, then the right hand, in radians:
   20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
 
 Every target must lie within `s.model.actuator_ctrlrange`. The robot starts beside the desk's +y edge, off its +x
-corner: base centre at (0.92, 0.70) m facing -y (`base_yaw` -pi/2), legs in the `stand` posture with the torso leaned
-10 degrees further forward (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.5, -1.2, 0.525), the right hand at its start pose
-(frame `wrist_stage` at (0.72, 0.00, 1.02) m, fingers pointing down, palm facing +x) and the left arm parked. The frozen
-start row of each hand is in `task.json` (`initial_targets`). The right hand does the task; the left arm stays parked
-beside the body with the left hand open (its targets are part of every row).
+corner: base centre at (0.92, 0.70) m facing -y (`base_yaw` -pi/2), legs bent with the torso leaning 10 degrees forward
+(`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.5, -1.2, 0.525), the right hand at its start pose (frame `wrist_stage` at (0.72,
+0.00, 1.02) m, fingers pointing down, palm facing +x) and the left arm parked. The frozen start row of each hand is in
+`task.json` (`initial_targets`). The right hand does the task; the left arm stays parked beside the body with the left
+hand open (its targets are part of every row).
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators per hand; the default) and `wuji` (Wuji Hand 2.2, 20 finger
@@ -99,7 +100,8 @@ with ten 2 ms physics substeps.
 
 The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
 moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
-below it); Luna's base, legs, torso, head, arms and the parked left hand are other bodies of the scene.
+below it); Luna's base, legs, torso, head and arms are other bodies of the scene, and the parked left arm and hand must
+not touch a page or the binder.
 
 ### Scene
 The binder is free on the desk: back cover (with the ring mechanism near its spine edge) towards +x, spine and front

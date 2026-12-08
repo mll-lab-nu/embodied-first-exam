@@ -12,6 +12,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - An ingredient touches the table top or the floor.
 - An ingredient falls below the table top or leaves the work area.
 - The cheese or the lettuce is bent sharply.
+- The left hand or the left arm touches an ingredient.
 - The physics becomes unstable.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
@@ -111,9 +112,9 @@ with ten 2 ms physics substeps. At the start Luna stands at the table's +x end, 
 facing -x, legs straight; the right hand's mount (the `wrist_stage` frame) is at (0.44, -0.28, 0.99) m and the left arm
 is parked.
 
-In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body, arms and the parked
-left hand are other bodies: an ingredient they touch counts as touched by neither the hand nor the table, and the
-released stack must not touch the hand.
+In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body and arms are other
+bodies: an ingredient they touch counts as touched by neither the hand nor the table (the parked left arm and hand must
+not touch one at all), and the released stack must not touch the hand.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including waiting for the service.

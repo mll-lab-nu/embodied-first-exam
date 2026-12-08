@@ -340,10 +340,12 @@ def build(config, asset_dir=None, hand="sharpa"):
          **ground)
     node(world, "geom", name="desk", type="box", size=(0.39, 0.43, 0.022), pos=(0.59, 0.05, DESK_TOP - 0.022),
          rgba=(0.54, 0.40, 0.27, 1), material="desk_material", **ground)
+    # Solid legs to the floor. Luna's base stands under the desk top on the +y side, so the two legs on that side are
+    # set back 0.24 m from the edge (an overhanging top); no robot geom starts within 90 mm of them.
     for x in (0.25, 0.93):
-        for y in (-0.31, 0.41):
+        for y in (-0.31, 0.24):
             node(world, "geom", name=f"desk_leg_{x}_{y}", type="box", size=(0.022, 0.022, 0.339),
-                 pos=(x, y, 0.339), rgba=(0.25, 0.24, 0.21, 1), contype=0, conaffinity=0, group=1)
+                 pos=(x, y, 0.339), rgba=(0.25, 0.24, 0.21, 1), **ground)
     add_binder(world, tendon, equality)
     for i, (px, py) in enumerate(config["page_xy"]):
         # loose sheets lying flat on the desk as in the source (T37 scene.py: page origin = middle hole centre)

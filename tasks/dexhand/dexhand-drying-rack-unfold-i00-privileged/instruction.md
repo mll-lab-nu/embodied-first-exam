@@ -13,6 +13,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The rack falls below the counter top, leaves the counter or is lifted far above it.
 - The rack touches the floor or the counter cabinet.
 - Once standing, the rack falls over or folds back up.
+- The left hand or the left arm touches the rack.
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or
@@ -90,9 +91,9 @@ gives way), so watch where the hand really is. Lifting, turning and releasing th
 base, legs, torso, head, arms and the other hand are bodies of the scene like any other. The controller runs at 50 Hz,
 with ten 2 ms physics substeps.
 
-In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body, arms and the parked
-left hand are other bodies: a rack touching only them touches neither the counter nor the hand, and the released rack
-must be untouched by the right hand.
+In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body and arms are other
+bodies: a rack touching only them touches neither the counter nor the hand (the parked left arm and hand must not touch
+it at all), and the released rack must be untouched by the right hand.
 
 ### Scene
 The rack is a folding sweater dryer: two rectangular frame halves (each 0.33 m x 0.65 m, 0.205 kg, tube rims, end poles

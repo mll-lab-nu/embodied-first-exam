@@ -12,6 +12,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The rack falls below the counter top, leaves the counter or is lifted far above it.
 - The rack touches the floor or the counter cabinet.
 - Once standing, the rack falls over or folds back up.
+- The left hand or the left arm touches the rack.
 - The physics becomes unstable.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
@@ -114,9 +115,9 @@ with heading 135 degrees (facing -x, +y), knees slightly bent; the right hand's 
 (0.62, -0.30, 1.20) m, 0.45 m above the counter, palm down with the fingers along +x and the thumb toward +y, fingers
 open, and the left arm is parked.
 
-In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body, arms and the parked
-left hand are other bodies: a rack touching only them touches neither the counter nor the hand, and the released rack
-must be untouched by the right hand.
+In the checks, "the hand" is the right hand (the `wrist_stage` frame and its fingers); Luna's body and arms are other
+bodies: a rack touching only them touches neither the counter nor the hand (the parked left arm and hand must not touch
+it at all), and the released rack must be untouched by the right hand.
 
 ### Scene
 The rack is a folding sweater dryer: two rectangular frame halves (each 0.33 m x 0.65 m, 0.205 kg) joined by a passive

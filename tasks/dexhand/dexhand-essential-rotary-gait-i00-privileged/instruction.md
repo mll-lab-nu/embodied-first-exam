@@ -69,11 +69,11 @@ follow, left hand first, then the right hand, in radians:
   20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3` (per hand: thumb CMC flexion, CMC abduction, MCP, IP, then
   `FFJ0..3`, `MFJ0..3`, `RFJ0..3`, `LFJ0..3` for index, middle, ring, pinky: MCP flexion, MCP abduction, PIP, DIP).
 
-Every target must lie within `s.model.actuator_ctrlrange`. The robot stands (leg posture `stand`) with its base centre
-at x = -0.78 m, y = 0.40 m, heading 0 deg (facing +x); its right hand holds the start pose of the task, the left arm is
-parked beside the body. The 25 robot targets of each hand's start are in `catalog.json` (`parameters.luna_robot`); after
-`s.reset()` the current targets (`s.state()` `ctrl`) are the start row. Only the fingers move: the 25 robot targets are
-locked (see Robot).
+Every target must lie within `s.model.actuator_ctrlrange`. The robot stands, legs bent and torso upright, with its base
+centre at x = -0.78 m, y = 0.40 m, heading 0 deg (facing +x); its right hand holds the start pose of the task, the left
+arm is parked beside the body. The 25 robot targets of each hand's start are in `catalog.json`
+(`parameters.luna_robot`); after `s.reset()` the current targets (`s.state()` `ctrl`) are the start row. Only the
+fingers move: the 25 robot targets are locked (see Robot).
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger

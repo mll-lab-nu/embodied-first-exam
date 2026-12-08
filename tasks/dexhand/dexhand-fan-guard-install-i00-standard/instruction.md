@@ -14,6 +14,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The guard is dropped, even if caught again.
 - The guard touches the fan's base, stem, neck, motor housing, oscillation knob, feet or buttons.
 - The guard falls below the worktop or leaves the work area.
+- The left hand or the left arm touches the fan, the guard or a clip.
 - The physics becomes unstable.
 
 Each step of the Goal before the last one counts at the moment it happens.
@@ -117,7 +118,8 @@ with ten 2 ms physics substeps.
 
 The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
 moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
-below it); Luna's base, legs, torso, head, arms and the parked left hand are other bodies of the scene.
+below it); Luna's base, legs, torso, head and arms are other bodies of the scene, and the parked left arm and hand must
+not touch the fan, the guard or a clip.
 
 ### Scene
 World frame, metres and radians, z up.

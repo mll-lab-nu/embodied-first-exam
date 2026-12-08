@@ -124,15 +124,13 @@ def panel(body, side):
         node(body, "geom", name=f"{side}_assembly_button_{label}", type="sphere", size=".0025",
              pos=(sign * (HALF - 0.004), y - np.sign(y) * 0.007, z + 0.013), material="rack_foot",
              mass=0, contype=0, conaffinity=0, group=1)
-    # Woven net: visual only (declared reduced cloth treatment; no laundry is simulated).
+    # Woven net: taut solid strands (reduced cloth treatment; no laundry is simulated).
     for i, y in enumerate(np.linspace(-HALF + 0.016, HALF - 0.016, 35)):
-        node(body, "geom", name=f"{side}_net_x_{i}", type="capsule", size=".00045",
-             fromto=(sign * 0.008, y, z - 0.002, sign * (HALF - 0.008), y, z - 0.002),
-             material="rack_mesh", mass=0, contype=0, conaffinity=0, group=1)
+        rgeom(body, f"{side}_net_x_{i}", type="capsule", size=".00045",
+              fromto=(sign * 0.008, y, z - 0.002, sign * (HALF - 0.008), y, z - 0.002), material="rack_mesh")
     for i, x in enumerate(sign * np.linspace(0.008, HALF - 0.008, 18)):
-        node(body, "geom", name=f"{side}_net_y_{i}", type="capsule", size=".00045",
-             fromto=(x, -HALF + 0.008, z - 0.002, x, HALF - 0.008, z - 0.002),
-             material="rack_mesh", mass=0, contype=0, conaffinity=0, group=1)
+        rgeom(body, f"{side}_net_y_{i}", type="capsule", size=".00045",
+              fromto=(x, -HALF + 0.008, z - 0.002, x, HALF - 0.008, z - 0.002), material="rack_mesh")
     for y, label in [(LEG_Y, "l"), (-LEG_Y, "r")]:
         leg = node(body, "body", name=f"{side}_leg_{label}", pos=(sign * LEG_X, y, z))
         inward = -sign

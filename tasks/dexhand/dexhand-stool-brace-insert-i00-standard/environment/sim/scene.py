@@ -203,22 +203,25 @@ def add_stool(root, config):
     for x in (0.28, 1.18):
         for y in (-0.68, 0.98):
             node(world, "geom", name=f"table_leg_{x}_{y}", type="box", size=(0.025, 0.025, 0.395),
-                 pos=(x, y, 0.295), rgba=(0.18, 0.20, 0.21, 1), contype=0, conaffinity=0)
+                 pos=(x, y, 0.295), rgba=(0.18, 0.20, 0.21, 1), friction=(0.45, 0.003, 0.0001), solref=(0.01, 1),
+                 **BITS["support"])
     side_frame(world, assets, config, "lower_frame", config["lower_frame_pos"], np.eye(3))
     side_frame(world, assets, config, "upper_frame", config["upper_frame_pos"],
                Rotation.from_euler("x", np.pi).as_matrix())
     for name, (pos, rotation) in rail_poses(config).items():
         rail(world, config, name, pos, rotation)
-    # Uninstalled seat and eight screws: static decor from the source scene (not part of the task).
+    # Uninstalled seat and eight screws: static decor from the source scene (not part of the task), solid like the
+    # table they lie on.
     target_r = Rotation.from_euler("y", np.pi / 2).as_matrix()
+    decor = dict(friction=(0.45, 0.003, 0.0001), solref=(0.01, 1), **BITS["support"])
     node(world, "geom", name="uninstalled_seat", type="box", size=(0.16, 0.16, 0.01), pos=(0.98, -0.37, table_z + 0.01),
-         material="pine", contype=0, conaffinity=0)
+         material="pine", **decor)
     for i in range(8):
         base = np.array([0.99 + (i % 4) * 0.033, 0.14 + (i // 4) * 0.055, table_z + 0.005])
         node(world, "geom", name=f"screw_{i}_shaft", type="cylinder", size=(0.002, 0.018), pos=base, quat=quat(target_r),
-             rgba=(0.58, 0.59, 0.61, 1), contype=0, conaffinity=0)
+             rgba=(0.58, 0.59, 0.61, 1), **decor)
         node(world, "geom", name=f"screw_{i}_head", type="cylinder", size=(0.005, 0.002), pos=base + [0.018, 0, 0],
-             quat=quat(target_r), rgba=(0.67, 0.68, 0.70, 1), contype=0, conaffinity=0)
+             quat=quat(target_r), rgba=(0.67, 0.68, 0.70, 1), **decor)
     node(world, "light", pos=(0.6, -1.0, 2.6), dir=(0, 0, -1), diffuse=(0.7, 0.7, 0.7))
     node(world, "light", pos=(0.5, 1.6, 2.3), dir=(0, 0, -1), diffuse=(0.55, 0.55, 0.55))
     node(world, "camera", name="overview", pos=(1.50, -0.95, 1.50),

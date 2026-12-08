@@ -17,6 +17,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - After it is lifted, the opposite side frame touches the table or tilts much from upside down.
 - A part falls freely (a drop).
 - A part touches the floor, falls below the table top or leaves the work area.
+- The left hand or the left arm touches the brace, a rail or a side frame.
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or
@@ -74,10 +75,10 @@ follow, left hand first, then the right hand, in radians:
   20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
 
 Every target must lie within `s.model.actuator_ctrlrange`. The robot starts at the table's -x side: base centre at
-(-0.10, 0.20) m facing +x (`base_yaw` 0), legs in the `home` posture (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.3, -0.6,
-0.3), the right hand at its start pose (frame `wrist_stage` at (0.55, -0.10, 1.15) m, palm down, fingers along +x, thumb
-on the +y side) and the left arm parked. The frozen start row of each hand is in `task.json` (`initial_targets`). The
-right hand does the task; the left arm stays parked beside the body with the left hand open (its targets are part of
+(-0.10, 0.20) m facing +x (`base_yaw` 0), legs slightly bent, torso upright (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.3,
+-0.6, 0.3), the right hand at its start pose (frame `wrist_stage` at (0.55, -0.10, 1.15) m, palm down, fingers along +x,
+thumb on the +y side) and the left arm parked. The frozen start row of each hand is in `task.json` (`initial_targets`).
+The right hand does the task; the left arm stays parked beside the body with the left hand open (its targets are part of
 every row).
 
 ### Hands
@@ -100,7 +101,8 @@ with ten 2 ms physics substeps.
 
 The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
 moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
-below it); Luna's base, legs, torso, head, arms and the parked left hand are other bodies of the scene.
+below it); Luna's base, legs, torso, head and arms are other bodies of the scene, and the parked left arm and hand must
+not touch a part.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

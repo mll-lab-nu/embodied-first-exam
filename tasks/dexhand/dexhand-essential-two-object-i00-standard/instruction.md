@@ -100,9 +100,9 @@ Per hand, Sharpa finger order: `thumb_CMC_FE, thumb_CMC_AA, thumb_MCP_FE, thumb_
 `right_`); Wuji: `THJ0..3` (thumb CMC flexion, CMC abduction, MCP, IP) and `FFJ0..3`, `MFJ0..3`, `RFJ0..3`, `LFJ0..3`
 (index, middle, ring, pinky: MCP flexion, MCP abduction, PIP, DIP; prefix `l_wuji_l_` / `r_wuji_r_`).
 
-The robot stands (leg posture `stand`) with its base centre at x = -0.78 m, y = 0.40 m, heading 0 deg (facing +x); its
-right hand holds the start pose of the task, the left arm is parked beside the body. Only the fingers move: the 25 robot
-targets are locked (see Robot).
+The robot stands, legs bent and torso upright, with its base centre at x = -0.78 m, y = 0.40 m, heading 0 deg (facing
++x); its right hand holds the start pose of the task, the left arm is parked beside the body. Only the fingers move: the
+25 robot targets are locked (see Robot).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,

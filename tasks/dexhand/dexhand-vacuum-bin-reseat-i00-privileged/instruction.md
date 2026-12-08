@@ -70,11 +70,11 @@ follow, left hand first, then the right hand, in radians:
 
 Every target must lie within `s.model.actuator_ctrlrange`. At the start the robot stands with its chassis centre at
 (base_x, base_y) = (-0.047, 0.402) m, base_yaw = -0.349 rad (facing the counter, turned 20 degrees from +x toward -y),
-legs in the `stand_lean20` posture. The right hand starts at (0.45, 0.0, 1.05) m (its frame `wrist_stage` turned 20
-degrees about z) and the left hand at (0.55, 0.3, 0.95) m (`left_wrist_stage`, unturned), exactly where the two hands
-started before. The frozen start row of each hand is in `task.json` (`initial_targets`). Both hands do the task (the
-right hand is `wrist_stage`, the left hand `left_wrist_stage`): one steadies the vacuum (or works the button) while the
-other handles the bin.
+legs bent with the torso leaning 20 degrees forward. The right hand starts at (0.45, 0.0, 1.05) m (its frame
+`wrist_stage` turned 20 degrees about z) and the left hand at (0.55, 0.3, 0.95) m (`left_wrist_stage`, not turned). The
+frozen start row of each hand is in `task.json` (`initial_targets`). Both hands do the task (the right hand is
+`wrist_stage`, the left hand `left_wrist_stage`): one steadies the vacuum (or works the button) while the other handles
+the bin.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger

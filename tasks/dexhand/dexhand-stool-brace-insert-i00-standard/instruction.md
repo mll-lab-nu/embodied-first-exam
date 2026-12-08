@@ -17,6 +17,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - After it is lifted, the opposite side frame touches the table or tilts much from upside down.
 - A part falls freely (a drop).
 - A part touches the floor, falls below the table top or leaves the work area.
+- The left hand or the left arm touches the brace, a rail or a side frame.
 - The physics becomes unstable.
 
 Each step of the Goal before the last one counts at the moment it happens.
@@ -93,10 +94,10 @@ finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are c
 clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
 interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
 gripper opening. The robot starts at the table's -x side: base centre at (-0.10, 0.20) m facing +x (`base_yaw` 0), legs
-in the `home` posture (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.3, -0.6, 0.3), the right hand at its start pose (frame
-`wrist_stage` at (0.55, -0.10, 1.15) m, palm down, fingers along +x, thumb on the +y side) and the left arm parked. The
-right hand does the task; the left arm stays parked beside the body with the left hand open (its targets are part of
-every row).
+slightly bent, torso upright (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.3, -0.6, 0.3), the right hand at its start pose
+(frame `wrist_stage` at (0.55, -0.10, 1.15) m, palm down, fingers along +x, thumb on the +y side) and the left arm
+parked. The right hand does the task; the left arm stays parked beside the body with the left hand open (its targets are
+part of every row).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
@@ -122,7 +123,8 @@ with ten 2 ms physics substeps.
 
 The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
 moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
-below it); Luna's base, legs, torso, head, arms and the parked left hand are other bodies of the scene.
+below it); Luna's base, legs, torso, head and arms are other bodies of the scene, and the parked left arm and hand must
+not touch a part.
 
 ### Scene
 The lower side frame lies centred at (0.61, 0.0) m with its open bores facing up, the brace lies at (0.57, -0.33) m
