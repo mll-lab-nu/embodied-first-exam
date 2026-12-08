@@ -411,9 +411,8 @@ class Task(TaskBase):
         drop_max_speed_m_s=4.0, clear_s=0.03, retouch_gap_s=0.03, max_touch_s=0.02, hold_gap_s=0.05,
         string_restitution=RACKET["restitution"], landing_gap_s=0.02, fall_z_m=0.35)
 
-    sentence = ("Serve the shuttle: from your right service court, let it go from your left hand and hit it, cork "
-                "first and below 1.15 m, with the racket in your right hand over the net into the service court "
-                "diagonally opposite.")
+    sentence = ("Serve from your right service court into the one diagonally opposite: let the shuttle go from "
+                "your left hand and hit it cork first, below 1.15 m, with the racket in your right hand.")
     rules = (
         "The court is the BWF court: {court_length_m} m long and {court_width_m} m wide (between the doubles side "
         "lines), with the singles side lines {singles_width_m} m apart, a short service line {short_service_m} m from "

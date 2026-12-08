@@ -12,7 +12,8 @@
 | Reference solution | Pipeline check only |
 
 ## Task
-Win a game of singles badminton to 11 points against the other robot.
+Win a game of singles badminton to 11 points against the built-in RL player, the same robot as yours with a learned shot
+policy.
 
 ## Success criteria
 The match and its point rules: one game of singles badminton with rally scoring between your program (seat `A`) and

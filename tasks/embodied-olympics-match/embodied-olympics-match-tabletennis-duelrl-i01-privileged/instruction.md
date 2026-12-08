@@ -1,7 +1,8 @@
 # Embodied Olympics · robot table tennis, duel against the built-in RL player (privileged)
 
 ## Task
-Win a game of table tennis to 5 points against the other robot.
+Win a game of table tennis to 5 points against the built-in RL player, the same robot as yours with a learned shot
+policy.
 
 ## Goal
 Success: your program wins the complete formal match.
