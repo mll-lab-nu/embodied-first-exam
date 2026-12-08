@@ -11,8 +11,8 @@
 | Reference solution | None |
 
 ## Task
-Run the Illinois agility course without touching a cone: round the far-left cone, back round the cone on the start line,
-weave up and back through the centre cones, round the far-right cone and back over the finish line.
+Run the Illinois agility course, touching no cone: round the far-left cone and the start-line centre cone, weave up and
+back through the centre cones, then round the far-right cone to the finish line.
 
 ## Success criteria
 A course 10 m long and 5 m wide on a sports floor: a free cone at each corner, and four centre cones on the centre line,

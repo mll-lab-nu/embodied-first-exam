@@ -12,7 +12,7 @@
 | Reference solution | Included |
 
 ## Task
-Win a game of table tennis to 5 points against the other robot.
+Win a game of table tennis to 5 points against a scripted Unitree G1 opponent at level 4 of 4.
 
 ## Success criteria
 The instance: the agent's G1 (seat A) against the scripted G1 at level 4, seed 4. One game of table tennis between two Unitree G1s: the first to 5 points with a lead of 2, or the first to 7, wins. At 16 points played (lets included) the player ahead wins; at a level score, the player who won the last point. A player's third undue-delay fault loses it the match. There are no draws.

@@ -12,7 +12,7 @@
 | Reference solution | Pipeline check only |
 
 ## Task
-Win a 2 v 2 robot soccer match against the other team.
+Win a 2 v 2 robot soccer match against the other team, controlling your robots through their leg joint targets alone.
 
 ## Success criteria
 The match and its rules: one 2 v 2 match at the joint level, of two halves of 5 minutes of game time (a half runs on

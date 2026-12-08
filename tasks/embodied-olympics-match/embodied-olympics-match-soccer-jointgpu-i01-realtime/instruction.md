@@ -1,7 +1,7 @@
 # Embodied Olympics · robot soccer 2 v 2 at the joint level (CPU + GPU tier), match against level 5 (realtime)
 
 ## Task
-Win a 2 v 2 robot soccer match against the other team.
+Win a 2 v 2 robot soccer match against the other team, controlling your robots through their leg joint targets alone.
 
 ## Goal
 Success: your team wins the match.

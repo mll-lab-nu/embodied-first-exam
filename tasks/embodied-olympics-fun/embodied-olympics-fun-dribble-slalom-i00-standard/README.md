@@ -11,8 +11,8 @@
 | Reference solution | None |
 
 ## Task
-Dribble the football out through the six cones, passing each on the side of its yellow mark, round the last one and back
-the other way over the start line, keeping the ball within 2 m of you and touching no cone.
+Dribble the football out through the six cones on their yellow-mark sides and back on the other sides over the start
+line, the ball always within 2 m of you and no cone touched.
 
 ## Success criteria
 A football lies ahead of the robot, behind a start line; six free-standing cones stand on the robot's forward line, the
