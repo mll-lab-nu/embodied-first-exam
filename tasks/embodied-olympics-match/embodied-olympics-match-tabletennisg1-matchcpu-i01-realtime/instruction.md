@@ -1,7 +1,7 @@
 # Embodied Olympics · table tennis on Unitree G1s (CPU tier), match against level 4 (realtime)
 
 ## Task
-Win a game of table tennis to 5 points against the other robot.
+Win a game of table tennis to 5 points against a scripted Unitree G1 opponent at level 4 of 4.
 
 ## Goal
 Success: you win the match.

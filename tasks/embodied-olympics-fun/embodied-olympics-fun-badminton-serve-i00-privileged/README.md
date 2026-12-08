@@ -11,8 +11,8 @@
 | Reference solution | None |
 
 ## Task
-Serve the shuttle: from your right service court, let it go from your left hand and hit it, cork first and below 1.15 m,
-with the racket in your right hand over the net into the service court diagonally opposite.
+Serve from your right service court into the one diagonally opposite: let the shuttle go from your left hand and hit it
+cork first, below 1.15 m, with the racket in your right hand.
 
 ## Success criteria
 A BWF court, singles. The shuttle starts held by its feathers in the left hand; the racket is held in the right hand
