@@ -124,13 +124,32 @@ def panel(body, side):
         node(body, "geom", name=f"{side}_assembly_button_{label}", type="sphere", size=".0025",
              pos=(sign * (HALF - 0.004), y - np.sign(y) * 0.007, z + 0.013), material="rack_foot",
              mass=0, contype=0, conaffinity=0, group=1)
-    # Woven net: taut solid strands (reduced cloth treatment; no laundry is simulated).
+    # Woven net: taut solid strands (no laundry is simulated), with an open window over each leg so a hand can reach
+    # round the folded leg to pinch it.
+    WX0, WX1, WY = 0.100, 0.330, 0.045
+
+    def seg(lo, hi, cut_lo, cut_hi):
+        out = []
+        if cut_lo > lo:
+            out.append((lo, min(hi, cut_lo)))
+        if cut_hi < hi:
+            out.append((max(lo, cut_hi), hi))
+        return out
+
     for i, y in enumerate(np.linspace(-HALF + 0.016, HALF - 0.016, 35)):
-        rgeom(body, f"{side}_net_x_{i}", type="capsule", size=".00045",
-              fromto=(sign * 0.008, y, z - 0.002, sign * (HALF - 0.008), y, z - 0.002), material="rack_mesh")
-    for i, x in enumerate(sign * np.linspace(0.008, HALF - 0.008, 18)):
-        rgeom(body, f"{side}_net_y_{i}", type="capsule", size=".00045",
-              fromto=(x, -HALF + 0.008, z - 0.002, x, HALF - 0.008, z - 0.002), material="rack_mesh")
+        pieces = [(0.008, HALF - 0.008)]
+        if abs(abs(y) - LEG_Y) < WY:
+            pieces = seg(0.008, HALF - 0.008, WX0, WX1)
+        for j, (a, b) in enumerate(pieces):
+            rgeom(body, f"{side}_net_x_{i}" + ("" if len(pieces) == 1 else "abc"[j]), type="capsule", size=".00045",
+                  fromto=(sign * a, y, z - 0.002, sign * b, y, z - 0.002), material="rack_mesh")
+    for i, x in enumerate(np.linspace(0.008, HALF - 0.008, 18)):
+        pieces = [(-HALF + 0.008, HALF - 0.008)]
+        if WX0 < x < WX1:
+            pieces = [(-HALF + 0.008, -LEG_Y - WY), (-LEG_Y + WY, LEG_Y - WY), (LEG_Y + WY, HALF - 0.008)]
+        for j, (a, b) in enumerate(pieces):
+            rgeom(body, f"{side}_net_y_{i}" + ("" if len(pieces) == 1 else "abc"[j]), type="capsule", size=".00045",
+                  fromto=(sign * x, a, z - 0.002, sign * x, b, z - 0.002), material="rack_mesh")
     for y, label in [(LEG_Y, "l"), (-LEG_Y, "r")]:
         leg = node(body, "body", name=f"{side}_leg_{label}", pos=(sign * LEG_X, y, z))
         inward = -sign

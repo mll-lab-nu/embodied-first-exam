@@ -15,8 +15,8 @@ default_hand = "sharpa"
 family = "assemble_hamburger"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "none"
-oracle_evidence = "No oracle on Gento Luna V3.0 (2026-12-07). The floating-hand authoring trajectories (solution/, 28 / 26 values per row) do not fit Luna's 69 / 65-wide rows and are removed. A conversion that tracks the old trajectory's hand-frame path with Luna (retimed to at most 1 rad/s and 0.25 m/s, inverse kinematics of the right arm and torso from a fixed base, else whole-body with base and legs, servo-lag feed-forward, one round of iterative correction) did not succeed: the path covers 0.7 m of the table in x and y, no continuous fixed-base arm solution exists, and the whole-body replay ends at stage 1 of 6 without dropping an ingredient. Completion was shown with the floating hand (validated Sharpa Wave and Wuji Hand 2.2 trajectories); on Luna it is not demonstrated."
+oracle = "full"
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (6,125 controls: the base drives to the -y side of the table, whole-body IK along the floating-hand path, the old finger targets); it succeeds in both modes, in two fresh processes with identical state hashes, with no robot-scene contact and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

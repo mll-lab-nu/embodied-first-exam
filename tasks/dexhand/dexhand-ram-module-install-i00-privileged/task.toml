@@ -15,8 +15,8 @@ default_hand = "sharpa"
 family = "ram_module_install"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "none"
-oracle_evidence = "No Luna oracle (best effort, 2026-12-07). The wrist-stage oracle turns the down-pointing hand by about 120 degrees about the vertical within 1.2 s; converted to Luna rows by arm IK along its hand-frame path (retimed, torso yaw, servo-lag feed-forward, iterative learning control) no continuous fixed-base arm solution exists from any tested heading, and the whole-body IK fallback lifts the module out of its holder (stage 1) and drops it at control 262. The old 28-wide solution rows do not fit the Luna row layout and are not shipped."
+oracle = "full"
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (1,382 controls: whole-body IK along the floating-hand path, the old finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

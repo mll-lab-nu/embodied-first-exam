@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task": "essential_rotary_gait",
+  "hand": "sharpa",
+  "rows": 15661,
+  "width": 69,
+  "dtype": "<f8",
+  "rows_sha256": "c6534d53cb1f74b972b07b7d9e79efbf393642a6201d71332b45371d186ee8ac",
+  "source_sha256": "8894d2be1ad85bf59c2b9da0466879c2b622cbd137084c1941482eb4a66589f7",
+  "parts": [
+    {
+      "file": "trajectory.part00.npz",
+      "rows": 7830,
+      "bytes": 958831,
+      "sha256": "4d561e03acfcbe1d7e3a6184b7914e50c9197b9aa3707635342f6d8942fe7ce0"
+    },
+    {
+      "file": "trajectory.part01.npz",
+      "rows": 7831,
+      "bytes": 929836,
+      "sha256": "ed3e4852e007b7bd5cec778ad442cf0ef801e76f2477eb0f509655eb73929f62"
+    }
+  ]
+}

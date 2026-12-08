@@ -92,7 +92,7 @@ clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s;
 interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
 gripper opening. The robot starts beside the desk's +y edge, off its +x corner: base centre at (0.92, 0.70) m facing -y
 (`base_yaw` -pi/2), legs bent with the torso leaning 10 degrees forward (`Leg_J2_Joint` ..
-`Leg_J4_Joint` = 0.5, -1.2, 0.525), the right hand at its start pose (frame `wrist_stage` at (0.72, 0.00, 1.02) m,
+`Leg_J4_Joint` = 0.5, -1.2, 0.525), the right hand at its start pose (frame `wrist_stage` at (0.72, 0.15, 1.02) m,
 fingers pointing down, palm facing +x) and the left arm parked. The right hand does the task; the left arm stays parked
 beside the body with the left hand open (its targets are part of every row).
 

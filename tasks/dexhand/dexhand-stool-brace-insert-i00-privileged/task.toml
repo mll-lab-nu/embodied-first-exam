@@ -15,8 +15,8 @@ default_hand = "sharpa"
 family = "stool_brace_insert"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "none"
-oracle_evidence = "No Luna oracle (best effort, 2026-12-07). The wrist-stage oracle (2,806 controls, success) was converted to Luna rows by arm IK along its hand-frame path (retimed to 3,139 controls, torso yaw, servo-lag feed-forward, iterative learning control): only 87 % of the path is reachable from the start base, so a whole-body IK fallback moves the base up to 0.90 m; the best replay lifts the brace (stage 1) and lets it leave the workspace at control 557. The old 28-wide solution rows do not fit the Luna row layout and are not shipped."
+oracle = "full"
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (5,097 controls: whole-body IK along the floating-hand path, the brace turned in the air instead of pivoting on the table and grasped 90 degrees about its long axis, the old finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

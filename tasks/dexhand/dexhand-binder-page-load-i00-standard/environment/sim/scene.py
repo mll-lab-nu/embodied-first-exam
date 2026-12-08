@@ -40,7 +40,7 @@ hands = _hands_module()
 import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 # --- Binder hardware (values of the accepted T37 source scene) ---------------------------------------------------
-BINDER_POS = np.array([0.48, 0.0, 0.705])
+BINDER_POS = np.array([0.48, 0.15, 0.705])
 RING_RADIUS = 0.0140
 WIRE_RADIUS = 0.0013
 STATIONS = np.array([-0.06985, 0.0, 0.06985])
@@ -354,9 +354,9 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(world, "light", pos=(0.1, 1.2, 2.0), dir=(0.3, -0.3, -1), diffuse=(0.4, 0.4, 0.42), castshadow="false")
     cams = {
         "overview": ((1.08, -0.62, 1.28), (0.62, 0.0, 0.72), 42),
-        "closeup": ((0.74, -0.34, 0.98), (0.51, 0.0, 0.72), 45),
-        "rings": ((0.64, -0.21, 0.86), (0.49, 0.0, 0.725), 45),
-        "pages": ((0.62, -0.45, 1.00), (0.82, 0.10, 0.70), 50),
+        "closeup": ((0.74, -0.19, 0.98), (0.51, 0.15, 0.72), 45),
+        "rings": ((0.64, -0.06, 0.86), (0.49, 0.15, 0.725), 45),
+        "pages": ((0.62, -0.30, 1.00), (0.82, 0.25, 0.70), 50),
     }
     for name, (cpos, target, fovy) in cams.items():
         node(world, "camera", name=name, pos=cpos, xyaxes=look_at(cpos, target), fovy=fovy)

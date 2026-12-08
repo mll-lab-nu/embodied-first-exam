@@ -15,8 +15,8 @@ default_hand = "sharpa"
 family = "tray_glass_carry"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "none"
-oracle_evidence = "none: the floating-hand oracles (Sharpa Wave 952 controls, Wuji Hand 2.2 1,148) were authored for two independent stiff wrist stages and do not fit Gento Luna V3.0's rows (69 / 65 wide); they were removed. Converting the Sharpa rows to Luna (2026-12-07: retimed hand paths, multi-start arm IK with a plan over both arms and the torso yaw, a whole-body fallback, servo-lag feed-forward, three rounds of iterative learning control) found no continuous two-arm joint path from a fixed base (52 % of the waypoints); the whole-body fallback follows the old hand paths kinematically within 0.05 mm, but under the compliant arm servos the tray slips while it is carried: the best replay lifts it (stage 1 of 3) and fails at control 798 (a glass spilled). The Wuji rows were not converted (the same two-arm carry). The task is unchanged and completable by design; no Luna oracle is provided."
+oracle = "full"
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (953 controls: base and leg keyframes from whole-body IK clear of the scene, both arms following the floating-hand paths, the old finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

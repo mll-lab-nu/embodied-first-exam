@@ -53,10 +53,10 @@ s.replay(actions)                               # reset, run rows until the epis
 s.save_trajectory(actions, "/app/output/trajectory.npz")
 ```
 The world frame has z up; lengths are in metres and angles in radians. The desk top is at z = 0.70 m, the binder starts
-at (0.48, 0.00, 0.705) with its back cover towards +x, and the pages lie flat on the desk with their middle hole centres
-at `task.json` `page_xy` (0.71, 0.22) and (0.71, -0.025), z = 0.7004 m (page frame: origin at the middle hole centre, +x
+at (0.48, 0.15, 0.705) with its back cover towards +x, and the pages lie flat on the desk with their middle hole centres
+at `task.json` `page_xy` (0.71, 0.37) and (0.71, 0.125), z = 0.7004 m (page frame: origin at the middle hole centre, +x
 across the sheet away from the holes, +z the printed face); the desk's +x edge is at x = 0.98 m. The right hand starts
-with its frame `wrist_stage` at (0.72, 0.00, 1.02), fingers pointing down (-z) and the palm facing +x; Gento Luna V3.0
+with its frame `wrist_stage` at (0.72, 0.15, 1.02), fingers pointing down (-z) and the palm facing +x; Gento Luna V3.0
 stands beside the desk's +y edge (Robot).
 
 ### Actions
@@ -76,7 +76,7 @@ follow, left hand first, then the right hand, in radians:
 Every target must lie within `s.model.actuator_ctrlrange`. The robot starts beside the desk's +y edge, off its +x
 corner: base centre at (0.92, 0.70) m facing -y (`base_yaw` -pi/2), legs bent with the torso leaning 10 degrees forward
 (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.5, -1.2, 0.525), the right hand at its start pose (frame `wrist_stage` at (0.72,
-0.00, 1.02) m, fingers pointing down, palm facing +x) and the left arm parked. The frozen start row of each hand is in
+0.15, 1.02) m, fingers pointing down, palm facing +x) and the left arm parked. The frozen start row of each hand is in
 `task.json` (`initial_targets`). The right hand does the task; the left arm stays parked beside the body with the left
 hand open (its targets are part of every row).
 
