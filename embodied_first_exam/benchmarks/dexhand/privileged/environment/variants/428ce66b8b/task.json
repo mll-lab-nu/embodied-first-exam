@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "id": "grinder_crank",
+  "title": "Operate a manual coffee grinder",
+  "category": "tool_mechanism",
+  "description": "Gento Luna V3.0, a wheeled two-arm robot with a dexterous hand on each arm (two Sharpa Wave hands by default, or two Wuji Hand 2.2), counterholds a free-standing manual coffee grinder with one hand and turns its passive, friction-loaded crank two full turns clockwise by the knob with the other, then lets go and leaves it standing; tipping, sliding, spinning or reversing the crank fails at once.",
+  "difficulty": "hard",
+  "instruction": "Hold the coffee grinder steady with one hand, turn its crank by the knob two full turns clockwise (seen from above) with the other, then let go of the grinder. The HARIO-style hand mill (0.40 kg, 174 mm body, 26 mm base radius) stands free on the counter top (z = 0.70 m) with its base centre at (0.45, 0, 0.70) m. Its crank turns on a passive hinge about the grinder axis with grinding resistance (0.08 N m dry friction and 0.012 N m s/rad damping); the knob sits on a free spin bearing at 80 mm crank radius. The grinder is light and narrow: it tips over if the crank is driven without holding the body. Hold the grinder body with one hand and turn the crank by its knob with the other until it has made at least 2 full turns clockwise as seen from above, net of any turning back. Then let go of the grinder. Success requires, at the same time: the crank still at least 720 degrees net clockwise, no contact between any part of either hand and any part of the grinder (body, crank or knob), the grinder base resting on the counter, the grinder axis within 10 degrees of vertical, grinder centre-of-mass linear speed at most 0.02 m/s, grinder angular speed at most 0.2 rad/s and crank speed at most 0.5 rad/s; this complete condition must hold for 50 consecutive controls (1 s). The episode ends with success at that moment; turning the crank without the released hold never counts. The episode ends immediately with failure, checked after every 2 ms physics substep, when the grinder axis tilts more than 10 degrees from vertical, the grinder base moves more than 2 cm horizontally from its start or rises more than 2 cm, the base falls below the counter top (z < 0.695 m), the grinder body turns more than 45 degrees about its own axis, the crank has turned more than 90 degrees net counter-clockwise, any part of the robot other than the hands (Gento Luna V3.0's chassis, legs, torso, head or arms) touches anything but the floor under its wheels (only the hands may make contact), or the physics becomes unstable; later actions cannot undo a failure. Only the robot's actuator targets (Gento Luna V3.0's 25 joint targets and the fingers of both hands) are allowed: no object teleports, grasp welds, scripted object motion or direct forces on the grinder. Grinding itself is summarised by the crank angle; no beans or grounds are simulated. The episode allows at most 3000 controls at 50 Hz; reaching that limit without success is a failure.",
+  "robot": {
+    "sharpa": "gento-luna-v3.0-sharpa-wave",
+    "wuji": "gento-luna-v3.0-wuji-hand-2.2"
+  },
+  "physics_dt": 0.002,
+  "control_dt": 0.02,
+  "max_steps": 3000,
+  "counter": {
+    "center": [
+      0.7,
+      0.0,
+      0.68
+    ],
+    "half_size": [
+      0.38,
+      0.4,
+      0.02
+    ],
+    "floor_z": -0.1,
+    "friction": [
+      0.35,
+      0.0001,
+      1e-05
+    ]
+  },
+  "grinder": {
+    "base_position": [
+      0.45,
+      0.0,
+      0.7
+    ],
+    "crank_frictionloss_nm": 0.08,
+    "crank_damping_nms": 0.012,
+    "crank_armature": 0.0002,
+    "knob_armature": 1e-05,
+    "base_friction": [
+      0.35,
+      0.0001,
+      1e-05
+    ],
+    "base_condim": 3,
+    "knob_friction": [
+      1.0,
+      0.005,
+      0.0001
+    ]
+  },
+  "cameras": {
+    "overview": {
+      "pos": [
+        0.8,
+        -0.45,
+        1.08
+      ],
+      "target": [
+        0.45,
+        0.0,
+        0.84
+      ],
+      "fovy": 45
+    },
+    "closeup": {
+      "pos": [
+        0.62,
+        -0.26,
+        1.03
+      ],
+      "target": [
+        0.45,
+        0.0,
+        0.89
+      ],
+      "fovy": 45
+    },
+    "top": {
+      "pos": [
+        0.45,
+        0.0,
+        1.45
+      ],
+      "target": [
+        0.4501,
+        0.0,
+        0.7
+      ],
+      "fovy": 40
+    }
+  },
+  "initial_targets": {
+    "sharpa": {
+      "base_x_servo": -0.24990384696004367,
+      "base_y_servo": -0.02511595916519518,
+      "base_yaw_servo": 1.8471010379698136e-09,
+      "Leg_J1_Joint_servo": -9.177845269933151e-05,
+      "Leg_J2_Joint_servo": 0.3001419395322366,
+      "Leg_J3_Joint_servo": -0.5998580407253427,
+      "Leg_J4_Joint_servo": 0.30006246185425756,
+      "Leg_J5_Joint_servo": -4.6942677080569514e-05,
+      "Leg_J6_Joint_servo": 1.4395680625503354e-09,
+      "Head_J1_joint_servo": -0.04999999818340814,
+      "Head_J2_Joint_servo": 0.4499999991427575,
+      "Arm_L1_Joint_servo": 0.6649948597257874,
+      "Arm_L2_Joint_servo": -1.0448920008537688,
+      "Arm_L3_Joint_servo": 0.34174796904288984,
+      "Arm_L4_Joint_servo": -0.8314401792203058,
+      "Arm_L5_Joint_servo": 1.0703711389486958,
+      "Arm_L6_Joint_servo": -0.6188532753562179,
+      "Arm_L7_Joint_servo": 1.2422908203680474,
+      "Arm_R1_Joint_servo": -0.706350930009095,
+      "Arm_R2_Joint_servo": -0.8629462931037696,
+      "Arm_R3_Joint_servo": 0.5280765158714382,
+      "Arm_R4_Joint_servo": -1.8021112374526536,
+      "Arm_R5_Joint_servo": 1.0682598766351015,
+      "Arm_R6_Joint_servo": 0.13064547087313574,
+      "Arm_R7_Joint_servo": -0.917546660626862
+    },
+    "wuji": {
+      "base_x_servo": -0.24990384695291495,
+      "base_y_servo": -0.025115959257855557,
+      "base_yaw_servo": 1.508278813119427e-09,
+      "Leg_J1_Joint_servo": -8.166087792068865e-05,
+      "Leg_J2_Joint_servo": 0.3001190824677248,
+      "Leg_J3_Joint_servo": -0.5998809056135292,
+      "Leg_J4_Joint_servo": 0.30005240144422934,
+      "Leg_J5_Joint_servo": -4.150381876609363e-05,
+      "Leg_J6_Joint_servo": 1.0318523230947924e-09,
+      "Head_J1_joint_servo": -0.04999999793608777,
+      "Head_J2_Joint_servo": 0.44999999958736997,
+      "Arm_L1_Joint_servo": 0.6651120175528421,
+      "Arm_L2_Joint_servo": -1.0448179762436673,
+      "Arm_L3_Joint_servo": 0.34191979978435094,
+      "Arm_L4_Joint_servo": -0.8313769760284507,
+      "Arm_L5_Joint_servo": 1.0703854628032814,
+      "Arm_L6_Joint_servo": -0.6188939714127956,
+      "Arm_L7_Joint_servo": 1.2422467880154444,
+      "Arm_R1_Joint_servo": -0.7064624114326589,
+      "Arm_R2_Joint_servo": -0.8629485650131613,
+      "Arm_R3_Joint_servo": 0.5279903774031871,
+      "Arm_R4_Joint_servo": -1.802060562667519,
+      "Arm_R5_Joint_servo": 1.068292854357853,
+      "Arm_R6_Joint_servo": 0.13066927472065373,
+      "Arm_R7_Joint_servo": -0.9175466022009965
+    }
+  },
+  "checker": {
+    "required_turns": 2.0,
+    "max_tilt_deg": 10.0,
+    "max_slide_m": 0.02,
+    "max_lift_m": 0.02,
+    "below_counter_tolerance_m": 0.005,
+    "max_body_yaw_deg": 45.0,
+    "max_reverse_deg": 90.0,
+    "rest_linear_speed_m_s": 0.02,
+    "rest_angular_speed_rad_s": 0.2,
+    "rest_crank_speed_rad_s": 0.5,
+    "released_hold_steps": 50
+  },
+  "mechanism": "free-standing grinder body, passive friction-loaded crank hinge and free-spinning knob",
+  "modeling": "Unchanged T15 HARIO-style grinder geometry, materials, masses and passive joints (assets/source/hario_mechanism.py); contact cylinders for the body as in the source; internal shaft and burr excluded from contact; rubber-like knob friction 1.0; grinding is a reduced passive hinge load, no bean fracture or grounds. Two Sharpa Wave hands (left mirrored) on Gento Luna V3.0's two arms (D405GA brackets); Wuji Hand 2.2 via hands.replace_wave_hands.",
+  "initial_qpos": {
+    "sharpa": {
+      "base_x": -0.24990384694531997,
+      "base_y": -0.02511595984959787,
+      "base_yaw": 0.0,
+      "Leg_J1_Joint": 0.0,
+      "Leg_J2_Joint": 0.3,
+      "Leg_J3_Joint": -0.6,
+      "Leg_J4_Joint": 0.3,
+      "Leg_J5_Joint": 0.0,
+      "Leg_J6_Joint": 0.0,
+      "Head_J1_joint": -0.050000000000000044,
+      "Head_J2_Joint": 0.45,
+      "Arm_L1_Joint": 0.6651385643229601,
+      "Arm_L2_Joint": -1.0441061307187591,
+      "Arm_L3_Joint": 0.3428957493538541,
+      "Arm_L4_Joint": -0.8303787910574791,
+      "Arm_L5_Joint": 1.0706286778259078,
+      "Arm_L6_Joint": -0.618903357985675,
+      "Arm_L7_Joint": 1.241823534706384,
+      "Arm_R1_Joint": -0.7076268110729228,
+      "Arm_R2_Joint": -0.8628114208643771,
+      "Arm_R3_Joint": 0.5269159623109871,
+      "Arm_R4_Joint": -1.8014360358495893,
+      "Arm_R5_Joint": 1.0685826361920812,
+      "Arm_R6_Joint": 0.13099003141771695,
+      "Arm_R7_Joint": -0.9175460373912436
+    },
+    "wuji": {
+      "base_x": -0.24990384694531997,
+      "base_y": -0.02511595984959787,
+      "base_yaw": 0.0,
+      "Leg_J1_Joint": 0.0,
+      "Leg_J2_Joint": 0.3,
+      "Leg_J3_Joint": -0.6,
+      "Leg_J4_Joint": 0.3,
+      "Leg_J5_Joint": 0.0,
+      "Leg_J6_Joint": 0.0,
+      "Head_J1_joint": -0.050000000000000044,
+      "Head_J2_Joint": 0.45,
+      "Arm_L1_Joint": 0.665138564323003,
+      "Arm_L2_Joint": -1.0441061307187456,
+      "Arm_L3_Joint": 0.3428957493537428,
+      "Arm_L4_Joint": -0.8303787910574794,
+      "Arm_L5_Joint": 1.070628677825984,
+      "Arm_L6_Joint": -0.6189033579857102,
+      "Arm_L7_Joint": 1.2418235347063609,
+      "Arm_R1_Joint": -0.7076268110725229,
+      "Arm_R2_Joint": -0.8628114208642002,
+      "Arm_R3_Joint": 0.5269159623104482,
+      "Arm_R4_Joint": -1.801436035849589,
+      "Arm_R5_Joint": 1.0685826361923814,
+      "Arm_R6_Joint": 0.13099003141740775,
+      "Arm_R7_Joint": -0.917546037391414
+    }
+  }
+}

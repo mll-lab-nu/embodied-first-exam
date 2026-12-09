@@ -14,7 +14,8 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - Once both rings are on, a ring falls off its hook.
 - After the lift, the frame is held by nothing: dropped (even if caught again), let go early, dangling from one hook or
   resting on the hook lips.
-- An arm, torso or stand link of the robot touches anything (only the hands may make contact).
+- Any part of the robot other than its hands (Luna's base, legs, torso, head or arms) touches anything but the floor
+  (only the hands may make contact).
 - The physics becomes unstable.
 
 Each step of the Goal before the last one counts at the moment it happens.
@@ -34,9 +35,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-A fixed Tianji Marvin robot with two 7-joint arms and a dexterous hand on each wrist (both arms and both hands do the
-task), facing a wall (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if
-it were real hardware.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm (both arms and both hands
+do the task), facing a wall (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP
+tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -83,62 +84,73 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: the 14 Marvin arm joint targets in
-radians (left arm `SHOULDER_PITCH_L_J1_target` ... `WRIST_ROLL_L_J7_target`, then the right arm `..._R_J1_target` ...
-`..._R_J7_target`), then the left hand's and the right hand's finger targets in radians. `D` is 58 for `sharpa` (22
-Sharpa Wave finger joints per hand, `left_thumb_CMC_FE` ... `left_pinky_DIP`, then `right_thumb_CMC_FE` ...
-`right_pinky_DIP`) and 54 for `wuji` (20 Wuji Hand 2.2 finger joints per hand,
-`l_wuji_l_THJ0..3, l_wuji_l_FFJ0..3, l_wuji_l_MFJ0..3, l_wuji_l_RFJ0..3, l_wuji_l_LFJ0..3`, then the same for
-`r_wuji_r_`). Actuator targets are clipped to the published joint limits and clipping is reported. `dt` must be a
-multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold interpolation holds each row for `dt`;
-linear interpolation starts from the previous target. The robot has no scalar gripper opening.
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `left_thumb_CMC_FE` ... `right_pinky_DIP`: the genuine right Sharpa Wave on the right
+arm and its declared mirror image on the left) and 65 for `wuji` (20 + 20 Wuji Hand 2.2 finger joints `l_wuji_l_THJ0..3`
+... `r_wuji_r_LFJ0..3`: the manufacturer's left and right models). Actuator targets are clipped to the published joint
+limits and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s.
+Hold interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no
+scalar gripper opening.
 
-Each row starts with the 14 Marvin arm joint targets (left arm J1-J7, then right arm J1-J7, radians), followed by the
-left hand's finger targets and then the right hand's (22 per hand for `sharpa`: the genuine right Sharpa Wave on the
-right flange and its declared mirror image on the left flange; 20 per hand for `wuji`: the manufacturer's left and right
-Wuji Hand 2.2).
+The robot stands in front of the console facing the wall (+x), its wheels on the floor (z = 0): chassis centre at
+(-0.04, 0.00) m, `base_yaw` 0, legs straight (all `Leg_J*` 0), head turned -0.05 rad and tilted down 0.28 rad. Both
+hands hang palm-inward above the frame's side rails, fingers pointing down, thumbs toward the wall, open: the hand
+frames `l_wrist_stage` at (0.46, 0.335, 1.15) m and `r_wrist_stage` at (0.46, -0.335, 1.15) m.
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
-both wrist poses and current targets; the frame's state is not published, measure it with the cameras. Quaternions in
-measured poses use WXYZ. Cameras are overview, front, side and hook_closeup, at 640 x 480.
+both hand frames' (`l_wrist_stage`, `r_wrist_stage`) poses and current targets; the frame's state is not published,
+measure it with the cameras. Quaternions in measured poses use WXYZ. Cameras are overview, front, side and hook_closeup,
+at 640 x 480.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
 `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`58` for `sharpa`, `54` for `wuji`)
+`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
 and the exact order.
 
 ### Robot
-You control a fixed dual-arm robot (Tianji Marvin: two 7-joint arms on a stand) with a dexterous hand on each wrist. The
-arm joints and the fingers are position actuated in the physics engine under native force bounds; the frame moves only
-through contact, gravity and its two passive ring hinges, so lifting, carrying, hooking and releasing all require
-physical contact. The controller runs at 50 Hz, with ten 2 ms physics substeps.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed or
+loaded hand gives way), so watch where the hand really is. The frame moves only through contact, gravity and its two
+passive ring hinges, so lifting, carrying, hooking and releasing all require physical contact; the base, legs, torso,
+head and arms are bodies of the scene like any other. The controller runs at 50 Hz, with ten 2 ms physics substeps.
 
 Both arms and both hands perform the task.
 
-Arm servos: kp 700 N m/rad, kv 48, force limits 108 / 108 / 66 / 66 / 18 / 18 / 18 N m (J1 ... J7), no gravity
-compensation; each hand sits rigidly on its arm's flange.
+In the checks, "the robot" is all of Luna (base, legs, torso, head, arms, wrist camera brackets) and both hands: only
+the hands may touch anything, and any contact of another part of Luna with the frame, the hooks, the wall, the console
+or a hand ends the episode (`robot_collision`); the wheels stand on the floor, and robot contact with the floor is
+allowed.
+
+Each hand sits rigidly on its arm's bracket; its frame is the body `l_wrist_stage` / `r_wrist_stage` (fingers along the
+frame's +z, palm normal +x, thumb +y for the right hand).
 
 ### Scene
 World frame: metres, z up, x pointing into the wall.
 
-- Wall face at x = 0.74. Two installed brass picture hooks at (0.74, +0.255, 1.38) (left) and (0.74, -0.255, 1.38)
-  (right): a back strap on the wall, a 6 mm wide load saddle (top face at z = 1.3805) projecting 12 mm from the wall,
+- Wall face at x = 0.74. Two installed brass picture hooks at (0.74, +0.255, 1.28) (left) and (0.74, -0.255, 1.28)
+  (right): a back strap on the wall, a 6 mm wide load saddle (top face at z = 1.2805) projecting 12 mm from the wall,
   and an upturned 10 mm lip (1 mm wire radius, axis at x = 0.728) at its end.
-- Console top at z = 0.72, spanning x 0.35 to 0.65 and y -0.19 to 0.19; the console stands on its two rear legs (x =
-  0.615) so that the robot stand's base plate fits under its front half.
+- Console top at z = 0.62, spanning x 0.35 to 0.65 and y -0.19 to 0.19; the console stands on its two rear legs (x =
+  0.615), and the space under its front half is open.
 - The frame: 0.52 m wide (y), 0.52 m tall (z), 0.06 m deep (x), 2.0 kg plus two 6 g D-rings; its origin is the centre of
-  its bottom edge and it starts upright at (0.50, 0, 0.72), print facing the room (-x). Each D-ring hinges about the
+  its bottom edge and it starts upright at (0.50, 0, 0.62), print facing the room (-x). Each D-ring hinges about the
   frame's y axis at frame-local (0.033, +-0.255, 0.478) (3 mm behind the back face, on the side rails) and can swing
   from upright (0 rad) up to 1 rad toward the wall; its D loop (2 mm brass wire) is 18 mm wide and 20 mm tall. Felt
   bumpers sit on the back of the bottom corners.
-- The robot stand faces the wall (+x) in front of the console, its base origin at (0.18, 0.00, 0.20): it stands on a
-  0.10 m plinth exactly under its base plate; the shoulders are 1.121 m above the base origin, at y = +-0.2215. Only the
-  hands may touch anything: any contact of an arm, torso or stand link with the frame, the hooks, the wall, the console,
-  the floor or the other hand ends the episode (`robot_collision`).
-- At the start both hands hang palm-inward above the frame's side rails, fingers pointing down, thumbs toward the wall.
+- Luna stands in front of the console facing the wall (+x), its wheels on the floor (z = 0), chassis centre at (-0.04,
+  0.00); its shoulders are 1.33 m above the floor, at y = +-0.215. Only the hands may touch anything: any contact of
+  Luna's base, legs, torso, head or arms with the frame, the hooks, the wall, the console or a hand ends the episode
+  (`robot_collision`).
+- At the start both hands hang palm-inward above the frame's side rails, fingers pointing down, thumbs toward the wall
+  (hand frames at (0.46, +-0.335, 1.15)).
   With `sharpa` the right hand is the genuine Sharpa Wave right hand and the left hand is a declared mirror image of it
   (the right model reflected, same joints, ranges and force limits); with `wuji` both are the manufacturer's left and
   right Wuji Hand 2.2 models.

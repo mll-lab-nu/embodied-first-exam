@@ -16,6 +16,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The pump falls below the bench top or touches the floor.
 - Before the 28 strokes are done, the connected head is pulled back or its lock is opened.
 - The head is pulled back while its lock is still closed (open the lock first).
+- The left hand or the left arm touches the pump, its handle, the hose head or its lock.
 - The physics becomes unstable.
 
 Each step of the Goal before the last one counts at the moment it happens.
@@ -35,8 +36,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-The right arm and hand of a fixed Tianji Marvin robot (two 7-joint arms, a dexterous hand on each wrist; the left arm
-stays parked), at a bench (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools,
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a bench (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools,
 as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
@@ -84,23 +84,22 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order, all position targets in radians: the 14
-Marvin arm joints (left arm `SHOULDER_PITCH_L_J1` ... `WRIST_ROLL_L_J7`, keep them at the parked start values; then the
-right arm `..._R_J1` ... `..._R_J7`), then the left hand's and the right hand's finger joints. `D` is 58 for `sharpa`
-(22 Sharpa Wave finger joints per hand, `left_thumb_CMC_FE` ... `left_pinky_DIP`, then `right_thumb_CMC_FE` ...
-`right_pinky_DIP`) and 54 for `wuji` (20 Wuji Hand 2.2 finger joints per hand, `l_wuji_l_THJ0..3` ...
-`l_wuji_l_LFJ0..3`, then `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint
-limits and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s.
-Hold interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no
-scalar gripper opening.
-
-Each row starts with the 14 Marvin arm joint targets (left arm J1-J7, then right arm J1-J7), followed by the left hand's
-finger targets and then the right hand's (22 per hand for `sharpa`, 20 per hand for `wuji`). The left arm is parked;
-only the right arm and hand perform the task.
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `left_thumb_CMC_FE` ... `right_pinky_DIP`) and 65 for `wuji` (20 + 20 Wuji Hand 2.2
+finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits and
+clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
+interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
+gripper opening. The robot stands on the floor (z = -0.10 m) beside the bench: base centre at (-0.15, -0.15) m facing +x (`base_yaw`
+0), legs straight and torso upright (`Leg_J1_Joint` .. `Leg_J6_Joint` = 0), the right hand at its start pose (frame
+`wrist_stage` at (0.30, -0.15, 1.30) m: open, palm down, above and to the right of the pump) and the left arm parked. The right hand does the task; the left arm stays parked beside
+the body with the left hand open (its targets are part of every row).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
-wrist pose and current targets. Quaternions in measured poses use WXYZ; world z is up and the bench top is at z = 0.70
+the right hand frame's (`wrist_stage`) pose and current targets. Quaternions in measured poses use WXYZ; world z is up and the bench top is at z = 0.70
 m. Cameras are overview, closeup, wide and front, at 640 x 480. Camera RGB and calibrated depth from `overview`
 (default) and `closeup` (aimed at the pump), the robot's own joint positions, velocities, actuator efforts, hand pose
 and current targets, and robot-link forward kinematics. The service does not report the pump pose, the head or lever
@@ -108,20 +107,27 @@ position, the piston depth, the stroke count, the tire pressure or contacts: jud
 images and depth. At the end of an episode the meta reports `done` and why it ended.
 
 ### Hands
-Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
-actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
+Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators per hand; the default) and `wuji` (Wuji Hand 2.2, 20 finger
+actuators per hand); the task is the same for both, and one hand is used per episode. The service runs the hand that
 `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`58` for `sharpa`, `54` for `wuji`)
-and the exact order.
+`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
+and the exact order. Both hand models sit on the same Luna V3.0 arms with the same mount and the same 25 robot start
+targets, so the right hand starts at the same pose with either model.
 
 ### Robot
-You control the right arm and right hand of a fixed Tianji Marvin robot: a stand with two 7-joint arms and a dexterous
-hand on each wrist, standing at the bench with its base centre at the world origin, facing +x (shoulders at z = 1.121 m,
-1.221 m above the floor). The left arm stays parked beside the torso with its hand open; the task is done by the right
-arm and hand alone. Every arm and finger joint is a position servo inside the physics engine under native force bounds;
-arm servos have stiffness 700 N m/rad, damping 48 N m s/rad and no gravity compensation (a held target sags under the
-arm's weight and the handle's push unless your targets account for it). Pushing the pump handle requires physical
-contact. The controller runs at 50 Hz, with ten 2 ms physics substeps.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way: the handle's air spring pushes back with up to about 46 N), so watch where the hand really is. Pushing the
+pump handle requires physical contact; the base, legs, torso, head, arms and the other hand are bodies of the scene
+like any other. The controller runs at 50 Hz, with ten 2 ms physics substeps.
+
+The right hand's frame `wrist_stage` (the hand mount; fingers along its +z, palm normal +x, thumb +y) has no targets of
+its own: the hand moves with the arm, the torso and the base. The right hand does the task; the left arm stays parked
+beside the body with the left hand open (its targets are part of every row) and must not touch the pump, its handle,
+the hose head or its lock. In the final release no part of the robot (Luna's body or either hand) may touch the pump
+or the head.
 
 ### Scene
 The pump stands near world (0.42, 0.08) with its T handle about 0.45 m above the bench at rest; the disconnected hose

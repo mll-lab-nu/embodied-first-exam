@@ -17,7 +17,7 @@ Ordered stages (each requires the previous one; stages never regress):
 Fail-fast (checked after every physics substep, permanent, no debounce window): pancake touches the counter top or
 the floor; pancake in free fall (no contact with anything and centre-of-mass vertical velocity below
 ``-drop_speed_m_s`` = 0.35 m/s, i.e. more than about 6 mm of free fall; the oracle's own peak is 0.29 m/s); pancake centre below the counter top; turner in free fall
-out of the hand (no hand contact and centre-of-mass vertical velocity below ``-drop_speed_m_s``); any hand geometry touches the pancake; pan or plate displaced more than
+out of the hand (no hand contact and centre-of-mass vertical velocity below ``-drop_speed_m_s``); any hand geometry (the right hand, or any part of Luna or its parked left hand) touches the pancake; pan or plate displaced more than
 ``support_shift_m`` or tilted more than ``support_tilt_deg`` from the reset pose; turner touches the floor or its
 body falls below the counter top; any task body leaves the workspace box; unstable physics.
 """
@@ -48,7 +48,7 @@ class Checker:
                 if name in ("pancake", "pan", "plate", "turner"):
                     owner[b] = name
                     break
-                if name in ("wrist_stage", "base_link"):  # the hand, or (Marvin rig) the stand, arms, other hand
+                if name in ("wrist_stage", "base_link"):  # the hand, or Luna's body and its parked left hand
                     owner[b] = "hand"
                     break
                 parent = int(m.body_parentid[parent])
@@ -87,11 +87,10 @@ class Checker:
         self.success_step = None
 
     # Instance parameters that define physics, reset and verdict (never instruction prose): state_sha hashes these.
-    HASHED_KEYS = ("rig", "marvin", "physics_dt", "control_dt", "max_steps", "counter_z", "pancake_radius_m", "plate_radius_m",
+    HASHED_KEYS = ("physics_dt", "control_dt", "max_steps", "counter_z", "pancake_radius_m", "plate_radius_m",
                    "turner_bands", "turner_widths", "lift_m", "carry_tilt_deg", "on_blade_controls", "carry_radius_m",
                    "serve_radius_m", "serve_tilt_deg", "rest_linear_m_s", "rest_angular_rad_s", "withdraw_clearance_m",
-                   "hold_controls", "support_shift_m", "support_tilt_deg", "drop_speed_m_s", "workspace",
-                   "wrist_ranges")
+                   "hold_controls", "support_shift_m", "support_tilt_deg", "drop_speed_m_s", "workspace")
 
     def predicate_state(self):
         return np.array([self.stage, self.on_blade_run, self.hold, int(self.success)], dtype=np.int64)

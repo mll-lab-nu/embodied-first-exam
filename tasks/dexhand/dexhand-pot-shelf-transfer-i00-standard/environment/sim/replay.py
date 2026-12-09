@@ -21,7 +21,7 @@ import numpy as np
 import hands
 from runtime import CONFIG, TASK_ID, Session
 
-WIDTHS = {"sharpa": 58, "wuji": 54}
+WIDTHS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = int(CONFIG["max_rows"])
 
 

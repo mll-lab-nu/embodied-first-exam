@@ -44,7 +44,6 @@ license). No non-commercial terms apply.{vars[robot_licence]}
 """
 
 [robots]
-marvin-bimanual-sharpa-wave = "Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each)"
 "gento-luna-v3.0-sharpa-wave" = "Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each)"
 
 [modes.privileged]
@@ -105,8 +104,8 @@ the frozen instance; a mismatch is an infrastructure error, not a score.
 # COFFEE_Z, radius <= CUP_INNER_R; scene.py: 0.008 / 0.064 / 0.050); violation() L145-204; task.json thresholds
 # (cup_max_tilt_deg 10, cup_max_slide_m 0.02, cup_max_lift_m 0.005, drop_speed_m_s 0.2, below_table_margin_m 0.003,
 # workspace, stir 6 / 0.008 / 0.785398, rest 0.02 / 0.5 / 50, place 0.1 / 15, max_steps 3000); runtime.py step()
-# L112-149; replay.py MAX_ROWS 3000, WIDTHS 58 / 54.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+# L112-149; replay.py MAX_ROWS 3000, WIDTHS 69 / 65.
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Three stages, in this order, checked once per control step (50 Hz):
 1. In the hand and in the coffee: the thumb and at least one other finger touch the spoon, and the bowl centre, the
@@ -124,14 +123,15 @@ Three stages, in this order, checked once per control step (50 Hz):
 
 The coffee is not simulated: it exerts no force, and only the bowl's revolutions in it are measured.
 
-The episode fails at once, checked after every 2 ms physics substep, when: the mug tilts more than 10°, slides more
-than 20 mm or rises more than 5 mm; the spoon touches the floor, or touches the worktop before stage 2 is complete;
-the spoon touches neither the hand, the mug nor the worktop while its centre of mass falls faster than 0.2 m/s; the
-mug touches the floor; the bowl centre, bowl tip, bowl neck or handle end is more than 3 mm below the worktop top
-(z = 0.75 m), or the mug base more than 5 mm below it; the bowl centre or the handle end leaves the box x 0 to 0.96 m,
-y -0.48 to 0.48 m, z 0.70 to 1.60 m; a fingertip is inside the mug radius below the coffee surface; an arm link or
-the stand, or the parked left hand, touches the mug, the spoon, the worktop or the floor; or the physics becomes
-unstable. The step budget is 3,000 control steps (60 s).
+The episode fails at once, checked after every 2 ms physics substep, when: the mug tilts more than 10°, slides more than
+20 mm or rises more than 5 mm; the spoon touches the floor, or touches the worktop before stage 2 is complete; the spoon
+touches neither the hand, the mug nor the worktop while its centre of mass falls faster than 0.2 m/s; the mug touches
+the floor; the bowl centre, bowl tip, bowl neck or handle end is more than 3 mm below the worktop top (z = 0.75 m), or
+the mug base more than 5 mm below it; the bowl centre or the handle end leaves the box x 0 to 0.96 m, y -0.48 to 0.48 m,
+z 0.70 to 1.60 m; a fingertip is inside the mug radius below the coffee surface; any part of Luna (base, legs, torso,
+head, arms, wrist brackets) or the parked left hand touches the mug, the spoon or the worktop (the wheels stand on the
+floor), or the parked left arm or hand touches the mug or the spoon; or the physics becomes unstable. The step budget is
+3,000 control steps (60 s).
 """
 
 [families.jar_lid_open]
@@ -143,7 +143,7 @@ unstable. The step budget is 3,000 control steps (60 s).
 # constants L22-37 (JAR_TILT_FAIL 15 deg, JAR_SLIDE_FAIL 0.03, JAR_LIFT_FAIL 0.015, LID_FREE_FALL_SPEED 0.3,
 # LID_FALL_SPEED_FAIL 1.0, LID_AIR_HEIGHT 0.010); task.json (release_angle_rad 1.0493, stop_angle_rad 1.2615,
 # table_z 0.75, table_half 0.45 / 0.58, workspace, max_steps 3000); runtime.py step() L95-115; replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Three stages, in this order:
 1. Unscrewed: while the lid still sits on the thread (its origin less than 6 mm above its closed height and less than
@@ -175,7 +175,7 @@ touches the jar or the lid; or the physics becomes unstable. The step budget is 
 # rest speeds, for released_hold_steps); task.json checker block (required_turns 2, max_tilt_deg 10, max_slide_m 0.02,
 # max_lift_m 0.02, below_counter_tolerance_m 0.005, max_body_yaw_deg 45, max_reverse_deg 90, rest 0.02 / 0.2 / 0.5,
 # released_hold_steps 50), counter top = 0.68 + 0.02 = 0.70 m, max_steps 3000; runtime.py step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Two stages, in this order, checked at the end of each control step (50 Hz):
 1. Turned: the crank has turned at least two full turns (4π rad) clockwise, seen from above, relative to the grinder
@@ -184,11 +184,12 @@ Two stages, in this order, checked at the end of each control step (50 Hz):
    part of either hand touches the grinder (body, crank or knob); the grinder's base touches the counter; the grinder
    tilts at most 10°; it moves at most 0.02 m/s and turns at most 0.2 rad/s; the crank turns at most 0.5 rad/s.
 
-The episode fails at once, checked after every 2 ms physics substep, when: any stand, torso or arm link of the robot
-(anything but the two hands) touches anything; the grinder's origin is more than 5 mm below the counter top
-(z = 0.70 m); the grinder's axis tilts more than 10° from vertical; its origin moves more than 20 mm horizontally from
-its start or rises more than 20 mm; the grinder body turns more than 45° about its own axis; the crank is more than 90°
-net counter-clockwise from its start; or the physics becomes unstable. The step budget is 3,000 control steps (60 s).
+The episode fails at once, checked after every 2 ms physics substep, when: any part of the robot other than the two
+hands (chassis, legs, torso, head, arms) touches anything but the floor under its wheels; the grinder's origin is more
+than 5 mm below the counter top (z = 0.70 m); the grinder's axis tilts more than 10° from vertical; its origin moves
+more than 20 mm horizontally from its start or rises more than 20 mm; the grinder body turns more than 45° about its own
+axis; the crank is more than 90° net counter-clockwise from its start; or the physics becomes unstable. The step budget
+is 3,000 control steps (60 s).
 """
 
 [families.pancake_serve]
@@ -200,7 +201,7 @@ net counter-clockwise from its start; or the physics becomes unstable. The step 
 # task.json (physics_dt 0.001, counter_z 0.85, lift_m 0.015, carry_tilt_deg 30, on_blade_controls 10, carry / serve
 # radius 0.058, serve_tilt_deg 20, rest 0.02 / 0.3, hold_controls 50, drop_speed_m_s 0.35, support_shift_m 0.03,
 # support_tilt_deg 15, workspace, max_steps 3000); runtime.py step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz, twenty 1 ms physics substeps):
 1. On the blade, for 10 consecutive control steps: the pancake touches the turner's blade and nothing but the turner,
@@ -213,12 +214,13 @@ Three stages, in this order, checked at the end of each control step (50 Hz, twe
    the pancake's centre horizontally (10 mm beyond its rim).
 
 The episode fails at once, checked after every physics substep, when: the pancake touches nothing while its centre of
-mass falls faster than 0.35 m/s; the turner does not touch the robot while its centre of mass falls faster than
-0.35 m/s; the pancake touches the counter top or the floor; any part of the robot touches the pancake; the turner
+mass falls faster than 0.35 m/s; the turner does not touch the robot while its centre of mass falls faster than 0.35
+m/s; the pancake touches the counter top or the floor; any part of the robot (Luna's base, legs, torso, head, arms or
+either hand) touches the pancake; the parked left arm or hand touches the pan, the plate or the turner; the turner
 touches the floor; the pancake's or the turner's origin is below the counter top (z = 0.85 m); the pan or the plate
 moves more than 30 mm from its start or tilts more than 15°; the pancake, the pan, the plate or the turner leaves the
-box x 0.23 to 1.13 m, y -0.65 to 0.45 m, z 0.80 to 1.50 m; or the physics becomes unstable. The step budget is
-3,000 control steps (60 s).
+box x 0.23 to 1.13 m, y -0.65 to 0.45 m, z 0.80 to 1.50 m; or the physics becomes unstable. The step budget is 3,000
+control steps (60 s).
 """
 
 [families.vacuum_bin_reseat]
@@ -293,10 +295,10 @@ becomes unstable. The step budget is 6,000 control steps (120 s).
 # -fall_speed_m_s, at the control's end always); substep (every substep); task.json predicate block (0.02, 0.0005, 0.2,
 # 0.85, 3 deg, 0.1, 0.02, 0.15, 50, 0.6, 0.01, workspace, 0.2), start z 0.72, max_steps 3000; runtime.py step();
 # replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz):
-1. Lifted: the frame's origin is at least 20 mm above its start height (z = 0.74 m or higher) and the frame does not
+1. Lifted: the frame's origin is at least 20 mm above its start height (z = 0.64 m or higher) and the frame does not
    touch the console.
 2. Engaged: each D-ring on the frame's back is threaded on its own hook (the hook's load saddle lies inside the ring's
    D-shaped loop, within 0.5 mm) and touches it.
@@ -306,14 +308,15 @@ Three stages, in this order, checked at the end of each control step (50 Hz):
    3° and tilts at most 0.1 rad from upright; its centre of mass moves at most 0.02 m/s and it turns at most
    0.15 rad/s. Contact with the wall is allowed.
 
-The episode fails at once, checked after every 2 ms physics substep and at the end of every control step, when: a
-stand, torso or arm link of the robot touches anything (only the hands may make contact); the frame or a ring touches
-the floor; the frame's origin leaves the box x 0.20 to 0.76 m, y -0.45 to 0.45 m, z 0.60 to 1.30 m; the frame tilts
-more than 0.6 rad; after stage 1, the frame's origin is more than 10 mm below its start height; after stage 2, no
-hand touches the frame and the two rings are not both threaded; after stage 1, the frame is supported by nothing (no
-hand touches it, it does not touch the console, and the two rings are not both threaded on and touching their hooks):
-at the end of a control step this fails at once, within a control step only while its centre of mass falls faster
-than 0.2 m/s; or the physics becomes unstable. The step budget is 3,000 control steps (60 s).
+The episode fails at once, checked after every 2 ms physics substep and at the end of every control step, when: any part
+of the robot other than its hands (Luna's base, legs, torso, head or arms) touches anything but the floor (only the
+hands may make contact); the frame or a ring touches the floor; the frame's origin leaves the box x 0.20 to 0.76 m, y
+-0.45 to 0.45 m, z 0.50 to 1.20 m; the frame tilts more than 0.6 rad; after stage 1, the frame's origin is more than 10
+mm below its start height; after stage 2, no hand touches the frame and the two rings are not both threaded; after stage
+1, the frame is supported by nothing (no hand touches it, it does not touch the console, and the two rings are not both
+threaded on and touching their hooks): at the end of a control step this fails at once, within a control step only while
+its centre of mass falls faster than 0.2 m/s; or the physics becomes unstable. The step budget is 3,000 control steps
+(60 s).
 """
 
 [families.usb_plug_insert]
@@ -328,7 +331,7 @@ than 0.2 m/s; or the physics becomes unstable. The step budget is 3,000 control 
 # plug / hub below the top, workspace, hub displaced / tipped, cable far end); task.json checker block (0.03, 0.9,
 # 0.0006, 0.0005, 5 deg, 20 deg, 0.003, 0.01, 50, 0.02, 20 deg, 0.05, 0.015, 0.2), counter_top_z 0.70, workspace,
 # max_steps 3000; runtime.py step(); replay.py MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz). The plug's position is its origin,
 measured in the hub's frame from the mouth of a port.
@@ -340,14 +343,14 @@ measured in the hub's frame from the mouth of a port.
 3. Released, for 50 consecutive control steps (1 s): the plug is seated in port 4 as in stage 2; the hand touches
    neither the plug, its cable nor the hub; the plug moves at most 0.01 m/s.
 
-The episode fails at once, checked after every 2 ms physics substep, when: an arm link, the stand, the torso or the
-parked left hand touches anything; the plug's origin is more than 15 mm below the desk top (z = 0.70 m), or the hub's
-below it; the plug's or the hub's origin leaves the box x 0.25 to 1.15 m, y -0.40 to 0.95 m, z 0.685 to 1.10 m; the
-hub moves more than 20 mm from its start or tilts more than 20°; the cable's far end is more than 50 mm below the desk
-top; or the physics becomes unstable. It also fails, checked at the end of each control step after stage 1, when the
-plug is not engaged in any port (at least 3 mm deep and within 4 mm of its centre) and the hand touches neither the
-plug nor its cable, while the plug falls faster than 0.2 m/s or touches the desk or the floor. The step budget is
-3,000 control steps (60 s).
+The episode fails at once, checked after every 2 ms physics substep, when: Luna's base, legs, torso, head or an arm, or
+the parked left hand, touches anything but the floor; the plug's origin is more than 15 mm below the desk top (z = 0.70
+m), or the hub's below it; the plug's or the hub's origin leaves the box x 0.25 to 1.15 m, y -0.40 to 0.95 m, z 0.685 to
+1.10 m; the hub moves more than 20 mm from its start or tilts more than 20°; the cable's far end is more than 50 mm
+below the desk top; or the physics becomes unstable. It also fails, checked at the end of each control step after stage
+1, when the plug is not engaged in any port (at least 3 mm deep and within 4 mm of its centre) and the hand touches
+neither the plug nor its cable, while the plug falls faster than 0.2 m/s or touches the desk or the floor. The step
+budget is 3,000 control steps (60 s).
 """
 
 [families.fan_guard_install]
@@ -464,7 +467,7 @@ control steps (60 s).
 # -brush_fall_speed_m_s); task.json predicate block (0.03, 0.35, 10, 0.04, 0.18, 0.05, 50, workspace, 0.2), table_z
 # 0.886, tray center 0.53 / 0.1 half 0.17 / 0.29 wall 0.006 / 0.045, max_steps 3000; runtime.py step(); replay.py
 # MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Three stages, in this order, checked at the end of each control step (50 Hz). A clod is in the tray when its origin
 lies inside the tray's walls (x 0.366 to 0.694 m, y -0.184 to 0.384 m) and between the counter top (z = 0.886 m) and
@@ -477,7 +480,8 @@ the top of the walls (z = 0.931 m).
    origin (the sole plane) or at least 0.18 m from it horizontally.
 
 The episode fails at once, checked after every 2 ms physics substep, when: any part of the robot other than its right
-hand (the stand, the torso, an arm link or flange, the parked left hand) touches anything, the robot itself included;
+hand (Luna's base, legs, torso, head, either arm, the parked left hand) touches anything other than the floor, the
+robot itself included;
 the boot's origin moves more than 30 mm from its start or its axis tilts more than 0.35 rad; a clod's or the brush's
 origin goes below the counter top or leaves the box x 0.25 to 1.20 m, y -0.45 to 0.45 m, z 0.886 to 1.80 m; a clod
 touches the counter or the floor; any part of the right hand touches a clod; the brush touches the floor, the tray or
@@ -498,7 +502,7 @@ becomes unstable. The step budget is 3,000 control steps (60 s).
 # arm_collision: robot_body_ids (stand and arms) touching a non-robot geom, sheet or stapler on floor / desk_leg*);
 # task.json (0.002, 0.02, 0.003, 0.03, 0.006, 0.01, 0.02, 50, 0.03, 0.26, workspace, desk, 0.2, max_steps 6000);
 # runtime.py step(); replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "6,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The sheets are numbered from the bottom one up. Four stages, in this order, checked at the end of each control step
 (50 Hz); each later stage also needs the conditions of stages 1 and 2 at the same step:
@@ -515,9 +519,10 @@ The episode fails at once, checked after every 2 ms physics substep, when: a she
 resting height on the desk top (z = 0.78 m), leaves the desk's footprint (x 0.25 to 0.99 m, y -0.36 to 0.36 m) or the
 box x 0.20 to 1.10 m, y -0.45 to 0.45 m, z 0.70 to 1.20 m, or a sheet's corner is more than 15 mm below the desk top;
 the stapler's base moves more than 30 mm horizontally from its start or tilts more than 0.26 rad; a sheet or the
-stapler's base falls faster than 0.2 m/s while touching nothing; an arm link or the stand touches anything but the
-robot itself; a sheet or the stapler touches the floor or a desk leg; or the physics becomes unstable. The step budget
-is 6,000 control steps (120 s).
+stapler's base falls faster than 0.2 m/s while touching nothing; Luna's base, legs, torso, head or an arm touches
+anything but the robot itself or the floor; the parked left arm or hand touches a sheet or the stapler; a sheet or the
+stapler touches the floor or a desk leg; or the physics becomes unstable. The step budget is 6,000 control steps (120
+s).
 """
 
 [families.binder_page_load]
@@ -566,7 +571,7 @@ the physics becomes unstable. The step budget is 6,000 control steps (120 s).
 # letter or envelope + at rest; RUNTIME_VERDICT in standard mode); task.json (envelope depth 0.11, width 0.22, wall
 # 0.0008, gap 0.004, side_seam 0.003, bottom_seam 0.004; letter 0.099 x 0.21 x 0.002; checker block 0.01, 0.05,
 # 0.0006, 50, 0.01, 0.2, 0.002, 0.3, 0.05, 0.35, 0.1, 0.0007), desk, max_steps 6000; replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "6,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The letter's corners are taken on its mid-plane and measured in the envelope's frame. "Inside the seams" means within
 the pocket's width between the two side seams (107 mm either side of the centre line, 0.6 mm tolerance); "between the
@@ -580,14 +585,14 @@ step (50 Hz):
 3. Released, for 50 consecutive control steps (1 s): stage 2 holds, the hand touches neither the letter nor the
    envelope, and both move at most 0.01 m/s and turn at most 0.2 rad/s.
 
-The episode fails at once, checked after every 2 ms physics substep, when: the letter's or the envelope's origin is
-more than 2 mm below the desk top (z = 0.70 m), more than 0.30 m above it, or outside the desk's footprint (x 0.18 to
-0.78 m, y -0.40 to 0.40 m); the envelope moves more than 50 mm horizontally from its start or tilts more than
-0.35 rad; the letter or the envelope touches the floor; the letter and the envelope interpenetrate by more than
-0.7 mm; a point of the letter's mid-plane lies inside the envelope's back wall, front wall, a side seam, the bottom
-seam or the mouth lip; the robot's arm, stand or parked left hand touches the letter or the envelope; the letter or the
-envelope touches nothing while its centre of mass falls faster than 0.1 m/s; or the physics becomes unstable. The step
-budget is 6,000 control steps (120 s).
+The episode fails at once, checked after every 2 ms physics substep, when: the letter's or the envelope's origin is more
+than 2 mm below the desk top (z = 0.70 m), more than 0.30 m above it, or outside the desk's footprint (x 0.18 to 0.78 m,
+y -0.40 to 0.40 m); the envelope moves more than 50 mm horizontally from its start or tilts more than 0.35 rad; the
+letter or the envelope touches the floor; the letter and the envelope interpenetrate by more than 0.7 mm; a point of the
+letter's mid-plane lies inside the envelope's back wall, front wall, a side seam, the bottom seam or the mouth lip; any
+part of the robot other than the right hand (Luna's base, legs, torso, head, arms or the parked left hand) touches the
+letter or the envelope; the letter or the envelope touches nothing while its centre of mass falls faster than 0.1 m/s;
+or the physics becomes unstable. The step budget is 6,000 control steps (120 s).
 """
 
 [families.book_page_turn]
@@ -600,7 +605,7 @@ budget is 6,000 control steps (120 s).
 # table_z - below_table_margin_m, another board's hinge > second_leaf_turn_deg from its start); task.json (30 / 90 /
 # 170 deg, 5 deg, 30 deg, 0.03 m, 10 deg, 0.002, 0.2, 50, table_z 0.78, max_steps 3000); runtime.py step(); replay.py
 # MAX_ROWS 3000.
-vars = { rows = "3,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "3,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The page to turn is leaf 2, the board leaf on top of the right-hand stack; its angle is its hinge angle at the spine,
 from its start. Three stages and a hold, in this order, checked at the
@@ -666,12 +671,12 @@ unstable. The step budget is 3,000 control steps (60 s).
 # falling_unsupported, counter contact or > max_free_steps without robot contact before placed, >
 # max_unsupported_steps after placed, episode_budget at max_steps); is_hand = every body outside the bowl and whisk
 # trees; runtime.py step() (unstable flag from substep warnings); task.json predicate; replay.py MAX_ROWS 4000.
-vars = { rows = "4,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "4,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The batter is not simulated. Whisking is measured on the head point, a point inside the whisk head 20 mm from the wire
 tip along the whisk axis. The head point is in the batter when it is between 3 mm and 35.7 mm above the bowl's inner
 floor origin, in the bowl's frame, and at least 4 mm inside the bowl's inner wall. "The robot" below means any part of
-the arms, hands or stand. Five stages, in this order, checked at the end of each control step (50 Hz):
+Gento Luna V3.0 or of either hand. Five stages, in this order, checked at the end of each control step (50 Hz):
 1. Picked up, for 10 consecutive control steps: the robot touches the whisk, the whisk touches neither the counter nor
    the bowl, and its lowest point is at least 30 mm above the counter top.
 2. Immersed: the head point is in the batter.
@@ -707,7 +712,7 @@ budget is 4,000 control steps (80 s).
 # head, tilt <= release max_tilt_rad, pump / handle speed limits, hold_steps); robot = scene.robot_body_ids; pressure =
 # initial_gauge_pa + strokes * 380 Pa reaches target_gauge_pa at 28 strokes; runtime.py step() (episode_budget at
 # max_steps); task.json; replay.py MAX_ROWS 5000.
-vars = { rows = "5,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "5,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Piston depth is how far the handle is pushed down from its top position (full travel 0.20 m). Air and the tyre are not
 simulated: the gauge reading is a count of strokes. The head is connected when its slide is within 0.5 mm of its seat
@@ -726,7 +731,8 @@ The episode fails at once, checked after every 2 ms physics substep, when: after
 before the 28 strokes, the head moves more than 2 mm back from its seat or the lock lever drops below 1.2 rad; after
 the 28 strokes, the head is more than 2 mm back from its seat while the lever is at 1.2 rad or more; the pump tilts
 more than 15°, its base moves more than 30 mm sideways or rises more than 20 mm from its start; the pump's centre of
-mass is below the bench top (z = 0.7 m) or any part of the pump touches the floor; or the physics becomes unstable.
+mass is below the bench top (z = 0.7 m) or any part of the pump touches the floor; the parked left arm or hand
+touches the pump, its handle, the head or its lock; or the physics becomes unstable.
 The step budget is 5,000 control steps (100 s).
 """
 
@@ -743,10 +749,10 @@ The step budget is 5,000 control steps (100 s).
 # table, new cell on table after lifted, fall faster than sqrt(2 g drop_height_m) without robot contact, fall faster
 # than unsupported_fall_speed_m_s without any contact); robot = wrist_stage and base_link subtrees; runtime.py step()
 # (warnings, episode_budget); task.json checker block; replay.py MAX_ROWS 6000.
-vars = { rows = "6,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "6,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 The door's slide is how far the battery door is slid open from its closed position. The robot means any part of the
-arms, hands or stand; the remote includes its door. Four stages, in this order, checked at the end of each control
+robot (base, legs, torso, head, arms, hands); the remote includes its door. Four stages, in this order, checked at the end of each control
 step (50 Hz); each counts once it has been met, and at most one stage is reached per control step:
 1. Door open: the door is slid open at least 60 mm.
 2. Old cell in the tray: the gray cell's centre, in the tray's frame, is within 37 mm (x) and 32 mm (y) of the tray
@@ -839,7 +845,7 @@ z ≤ 0.90 m; the stretch exceeds 8%; or the physics becomes unstable. The step 
 # debris speed < max_debris_speed_m_s and spin < max_debris_angular_speed_rad_s, all brushed; terminal_hold_steps);
 # runtime.py _advance (one row = one mj_step; warnings or non-finite qacc -> unstable_physics; episode_budget at
 # max_rows); instance.json predicate; replay.py max_rows 160000.
-vars = { rows = "160,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "160,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Here a control step is one 0.5 ms physics step (2,000 Hz), and every check below runs after each one. The right hand
 starts holding the broom and the left hand the dustpan. A contact counts only when it carries at least 0.001 N. A
@@ -873,7 +879,7 @@ sat at the end of the settling period; or the physics becomes unstable. The step
 # target_z tolerances, upright_tilt_rad, speed limits, vessel_radius_m circle on the board, board support and no other
 # contact geom, collision AABB inside the bay with front_overhang_m, hand_clearance >= withdrawn_clearance_m);
 # task.json predicate; replay via Session.replay / hands.read_trajectory max_rows 30000.
-vars = { rows = "30,000", w_sharpa = "58", w_wuji = "54", robot_licence = "" }
+vars = { rows = "30,000", w_sharpa = "69", w_wuji = "65", robot_licence = " The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`)." }
 success = """
 Here a control step is one 2 ms physics step (500 Hz), and every check below runs after each one. The pot's position is
 the centre of its base. A contact carries load when its normal force is at least 0.02 N. Two stages, in this order:
@@ -887,12 +893,13 @@ the centre of its base. A contact carries load when its normal force is at least
    compartment (between the side walls, from 50 mm in front of the board's front edge to the back wall, below the
    shelf top, and no lower than 12 mm below the board top); and no part of either hand is within 40 mm of the pot.
 
-The episode fails at once when: the pot's base falls below z = 0.7 m or leaves the work box x -0.1 to 1.1 m, y -0.5
-to 0.85 m, z 0.7 to 1.45 m; the pot tilts more than 0.5 rad; the pot touches nothing for more than 30 physics steps in
-a row, or falls faster than 0.6 m/s; with load, the pot touches anything other than the two hands, the worktop and the
-shelf board, or any robot part other than a hand; with load, a robot part touches the furniture, the floor or another
-robot part, other than two parts of the same hand; a hand presses more than 3 mm into the pot; any joint passes its
-range by more than 0.005 rad; or the physics becomes unstable. The step budget is 30,000 physics steps (60 s).
+The episode fails at once when: the pot's base falls below z = 0.7 m or leaves the work box x -0.1 to 1.1 m, y -0.5 to
+0.85 m, z 0.7 to 1.45 m; the pot tilts more than 0.5 rad; the pot touches nothing for more than 30 physics steps in a
+row, or falls faster than 0.6 m/s; with load, the pot touches anything other than the two hands, the worktop and the
+shelf board, or any robot part other than a hand; with load, a robot part touches the furniture or another robot part
+(other than two parts of the same hand), or a hand touches the floor (Luna itself stands on the floor); a hand presses
+more than 3 mm into the pot; any joint passes its range by more than 0.005 rad; or the physics becomes unstable. The
+step budget is 30,000 physics steps (60 s).
 """
 
 # ---------------------------------------------------------------------------------------------------------------------

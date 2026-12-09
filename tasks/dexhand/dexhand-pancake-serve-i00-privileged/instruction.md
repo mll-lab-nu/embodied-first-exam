@@ -11,14 +11,15 @@ rows are not run.
 
 Any of these ends the episode at once as a failure, which later actions cannot undo:
 - The pancake touches the counter top or the floor, falls freely or drops below the counter top.
-- Any part of the robot touches the pancake.
+- Any part of the robot (Luna's base, legs, torso, head, arms or either hand) touches the pancake.
+- The parked left arm or hand touches the pan, the plate or the turner.
 - The turner touches the floor, falls out of the hand or drops below the counter top.
 - The pan or the plate is moved or tipped.
 - The pancake, the pan, the plate or the turner leaves the work area.
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` and `/app/output/gen.py`, the script that produced it. The archive holds a
-finite numeric `actions` array of shape `(T, 58)` for `sharpa` or `(T, 54)` for `wuji`, at most 3000 rows, plus the
+finite numeric `actions` array of shape `(T, 69)` for `sharpa` or `(T, 65)` for `wuji`, at most 3000 rows, plus the
 `hand` member; `s.save_trajectory` writes both. Save it compressed with `numpy.savez_compressed` (`s.save_trajectory`
 does this). An archive larger than 64 MB is rejected. Save a valid one early and overwrite it when you have a better
 one.
@@ -30,8 +31,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-A fixed Tianji Marvin robot with two 7-joint arms and a dexterous hand on each wrist (the right arm and hand do the
-task; the left arm stays parked), at a counter (DexHand, MuJoCo). The scene is one fixed instance. You have the full
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm (the right arm and hand do the task; the
+left arm stays parked), at a counter (DexHand, MuJoCo). The scene is one fixed instance. You have the full
 simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
@@ -57,35 +58,47 @@ The world frame has z up; lengths are in metres and angles in radians. The count
 centred at (0.50, 0.10) and the plate at (0.76, 0.18).
 
 ### Actions
-Each row is one 50 Hz control with a position target for every actuator, in model order (`s.actuator_names`):
+Each row is one 50 Hz control with a position target for every actuator, in model order (`s.actuator_names`). The first
+25 are Gento Luna V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g.
+`base_x_servo`): `base_x, base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading
+(position targets for a holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s);
+`Leg_J1_Joint` .. `Leg_J6_Joint` (legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso);
+`Head_J1_joint` (yaw), `Head_J2_Joint` (pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` ..
+`Arm_R7_Joint` (radians). The finger targets follow, left hand first, then the right hand, in radians:
 
-- columns 0-6: left arm
-  `SHOULDER_PITCH_L_J1, SHOULDER_ROLL_L_J2, ELBOW_PITCH_L_J3, ELBOW_YAW_L_J4, WRIST_PITCH_L_J5, WRIST_YAW_L_J6, WRIST_ROLL_L_J7`
-  (each name + `_target`); columns 7-13: the right arm `..._R_J1` to `..._R_J7`;
-- `sharpa` (58 values): columns 14-35 the left Sharpa Wave fingers `left_thumb_CMC_FE` ... `left_pinky_DIP`, columns
-  36-57 the right Sharpa Wave fingers `right_thumb_CMC_FE` ... `right_pinky_DIP`;
-- `wuji` (54 values): columns 14-33 the left Wuji Hand 2.2 fingers (`l_wuji_*`, vendor order), columns 34-53 the right
-  Wuji fingers (`r_wuji_*`).
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `left_thumb_CMC_FE` ... `left_pinky_DIP`, 22
+  right ones `right_thumb_CMC_FE` ... `right_pinky_DIP`.
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets (`l_wuji_*`, vendor order), 20 right ones
+  (`r_wuji_*`).
 
-Every target must lie within `s.model.actuator_ctrlrange`. Both hands start open, the right arm holding its hand above
-the counter and the left arm parked (`task.json` `initial_qpos` and `initial_targets` per hand, a settled state);
-`s.hold_action()` at reset returns the start targets and keeps that pose.
+Every target must lie within `s.model.actuator_ctrlrange`. The robot starts in front of the counter, to the right of the
+pan: base centre at (-0.021, -0.390) m, heading 0.524 rad (30 degrees from +x toward +y), legs straight (all six leg
+joints 0), the open right hand held above the counter (frame `wrist_stage` at (0.40, -0.32, 1.05) m) and the left arm
+parked. The start (`task.json` `initial_qpos` and `initial_targets` per hand) is a settled state; `s.hold_action()` at
+reset returns the start targets and keeps that pose.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `58` wide for `sharpa` and `54` wide for `wuji`; `s.actuator_names` gives the exact order.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order.
+Both hand models sit on the same Luna V3.0 arms with the same mount and start from the same robot pose (their 25 robot
+start targets differ by less than 0.01 rad).
 
 ### Robot
-The robot is a fixed Tianji Marvin stand at the world origin facing +x, with two 7-joint arms and a dexterous hand on
-each wrist; the right arm and hand do the task and the left arm stays parked beside the torso. Every arm and finger
-joint is a position servo in the physics engine under native force bounds; arm servos have stiffness 700 N m/rad,
-damping 48 N m s/rad and no gravity compensation (a held target sags by about 1 cm at the hand under load unless your
-targets account for it). The turner is held only by finger and palm contact, and the pancake moves only through contact
-with the turner, the pan and the plate. The controller runs at 50 Hz, with twenty 1 ms physics substeps per control.
-World frame: metres and radians, +z up, +x forward from the robot stand, +y to the robot's left.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand); its wheels stand on the floor at z = -0.1 m. Every joint is position actuated in the physics engine under
+the official effort limits, with gravity compensation of the robot and the hands; the arm servos are compliant (about
+0.2 s of lag at speed, and a pushed hand gives way), so watch where the hand really is. The turner is held only by
+finger and palm contact, and the pancake moves only through contact with the turner, the pan and the plate; the base,
+legs, torso, head, arms and the other hand are bodies of the scene like any other. The controller runs at 50 Hz, with
+twenty 1 ms physics substeps per control. World frame: metres and radians, +z up.
+
+The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
+moves with the arm, the torso and the base. In the checks "the robot" is all of Luna with both hands: no part of it may
+touch the pancake, and the parked left arm and hand must not touch the pan, the plate or the turner either.
 
 ### Scene
 A 22 cm non-stick frying pan (0.90 kg, free on the counter) holds one cooked pancake (0.06 kg, about 140 mm across and

@@ -35,9 +35,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-A fixed Tianji Marvin robot with two 7-joint arms and a dexterous hand on each wrist, at a counter with a steel bowl of
-batter (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real
-hardware.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter with a steel
+bowl of batter (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it
+were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -84,42 +84,51 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order, radians: columns 0-6 the left arm
-`SHOULDER_PITCH_L_J1` ... `WRIST_ROLL_L_J7`, 7-13 the right arm `..._R_J1` ... `..._R_J7`, then the left hand's and the
-right hand's finger targets. `D` is 58 for `sharpa` (22 Sharpa Wave finger joints per hand, `left_thumb_CMC_FE` ...
-`left_pinky_DIP`, then `right_thumb_CMC_FE` ... `right_pinky_DIP`) and 54 for `wuji` (20 Wuji Hand 2.2 finger joints per
-hand, `l_wuji_*` then `r_wuji_*`). Actuator targets are clipped to the published joint limits and clipping is reported.
-`dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold interpolation holds each
-row for `dt`; linear interpolation starts from the previous target. The robot has no scalar gripper opening.
-
-Each row starts with the 14 Marvin arm joint targets (left arm J1-J7, then right arm J1-J7), followed by the left hand's
-finger targets and then the right hand's (22 per hand for `sharpa`, 20 per hand for `wuji`).
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `l_hand_thumb_CMC_FE` ... `r_hand_pinky_DIP`) and 65 for `wuji` (20 + 20 Wuji Hand
+2.2 finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits
+and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
+interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
+gripper opening. At the start the robot stands with its chassis centre at (base_x, base_y) = (-0.205, 0.000) m, base_yaw
+= 0 rad (facing the counter along +x), legs straight with the torso upright. Both hands start open, 0.21 m above the
+counter top: the right hand at (0.295, -0.299, 0.889) m, the left hand at (0.295, 0.299, 0.889) m, fingers pointing
+forward (+x) and palms down. The right hand picks up and uses the whisk (the right hand is `right_hand_mount`, the left
+hand `left_hand_mount`); the left hand may steady the bowl.
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
-wrist pose and current targets. Quaternions in measured poses use WXYZ; world z is up and the counter top is at z = 0.68
-m; the bowl starts centred at (0.58, 0.0) m. Cameras are overview, closeup and side, at 640 x 480.
+the right hand frame's pose (`right_hand_mount`) and current targets; object poses and contacts are not served
+(`r.status()` reports whether the episode is done and why it ended). Quaternions in measured poses use WXYZ; world z is
+up and the counter top is at z = 0.68 m; the bowl starts centred at (0.58, 0.0) m. Cameras are overview, closeup and
+side, at 640 x 480.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
 `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`58` for `sharpa`, `54` for `wuji`)
-and the exact order.
+`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
+and the exact order. Two hands of the selected model, one on each of Luna's arms: the right hand works the whisk, the
+left hand may steady the bowl.
 
 ### Robot
-The robot is a fixed Tianji Marvin stand at the world origin facing +x, with two 7-joint arms and a dexterous hand on
-each wrist. Every arm and finger joint is a position servo in the physics engine under native force bounds; arm servos
-have stiffness 700 N m/rad, damping 48 N m s/rad and no gravity compensation (a held target sags by about 1 cm at the
-hand under load unless your targets account for it). The bowl and the whisk move only through contact with the hands,
-the arms, each other and the counter. The controller runs at 50 Hz, with ten 2 ms physics substeps. World frame: metres
-and radians, +z up, +x forward from the robot stand, +y to the robot's left.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Grasping, carrying, inserting and releasing require physical contact; the
+base, legs, torso, head and arms are bodies of the scene like any other. The controller runs at 50 Hz, with ten 2 ms
+physics substeps. World frame: metres and radians, +z up.
 
-The right arm/hand picks up and uses the whisk; the left arm/hand may steady the bowl.
+The right hand picks up and uses the whisk; the left hand may steady the bowl. The whisk does not start in a hand: it
+rests against the bowl rim with its handle end on the counter. In the checks, "the robot" is any part of Gento Luna
+V3.0 or of either hand.
 
 ### Scene
-The episode starts with both hands open above the counter and the arms in a ready pose; holding the current targets
-keeps it. The whisk rests against the bowl rim with its handle end on the counter; the left hand may steady the bowl.
+The whisk rests against the bowl rim with its handle end on the counter; holding the start targets keeps the robot
+still.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including waiting for the service.

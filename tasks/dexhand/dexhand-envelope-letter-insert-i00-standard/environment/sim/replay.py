@@ -21,8 +21,8 @@ import numpy as np
 from runtime import TASK, Session
 from scene import hands
 
-# 14 Marvin arm joint targets (left arm, then right arm), then the left and the right hand's finger targets.
-WIDTHS = {"sharpa": 58, "wuji": 54}
+# 25 Luna V3.0 targets (base, legs, head, left arm, right arm), then the left and the right hand's finger targets.
+WIDTHS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = 6000
 VIDEO_MAX_FRAMES = 300   # the replay video's frame budget: longer episodes are filmed at a larger stride
 MAX_BYTES = 64_000_000  # the archive file and its expanded members (tests/grade.py: the same 64 MB)

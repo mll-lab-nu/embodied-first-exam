@@ -16,7 +16,7 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` and `/app/output/gen.py`, the script that produced it. The archive holds a
-finite numeric `actions` array of shape `(T, 58)` for `sharpa` or `(T, 54)` for `wuji`, at most 3000 rows, plus the
+finite numeric `actions` array of shape `(T, 69)` for `sharpa` or `(T, 65)` for `wuji`, at most 3000 rows, plus the
 `hand` member; `s.save_trajectory` writes both. Save it compressed with `numpy.savez_compressed` (`s.save_trajectory`
 does this). An archive larger than 64 MB is rejected. Save a valid one early and overwrite it when you have a better
 one.
@@ -28,8 +28,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-A fixed Tianji Marvin robot with two 7-joint arms and a dexterous hand on each wrist (both arms may be used), at a desk
-(DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm (both arms may be used), at a
+desk (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
 trajectory of motor targets.
 
 ### Session
@@ -57,42 +57,49 @@ bodies are `leaf_0` ... `leaf_7` (leaf 0 and 1 on the left, 2 to 7 on the right,
 `right_cover` and the spine `book_spine`. No inverse-kinematics helper is supplied.
 
 ### Actions
-Each row is one 50 Hz control of all 58 (`sharpa`) or 54 (`wuji`) actuator targets, in radians. Row layout, `sharpa`
-(58): 0-6 left arm
-`SHOULDER_PITCH_L_J1, SHOULDER_ROLL_L_J2, ELBOW_PITCH_L_J3, ELBOW_YAW_L_J4, WRIST_PITCH_L_J5, WRIST_YAW_L_J6, WRIST_ROLL_L_J7`
-(actuators `<joint>_target`); 7-13 the same right-arm joints (`..._R_J1` to `..._R_J7`); 14-35 the left Sharpa Wave
-fingers
-`left_thumb_CMC_FE, left_thumb_CMC_AA, left_thumb_MCP_FE, left_thumb_MCP_AA, left_thumb_IP, left_index_MCP_FE, left_index_MCP_AA, left_index_PIP, left_index_DIP`,
-the same four for middle and ring, then
-`left_pinky_CMC, left_pinky_MCP_FE, left_pinky_MCP_AA, left_pinky_PIP, left_pinky_DIP`; 36-57 the right Sharpa Wave
-fingers in the same order (`right_...`). Row layout, `wuji` (54): 0-13 the same arm targets; 14-33 the left Wuji fingers
-`l_wuji_l_THJ0..THJ3` (thumb), `l_wuji_l_FFJ0..FFJ3` (index), `l_wuji_l_MFJ0..MFJ3` (middle), `l_wuji_l_RFJ0..RFJ3`
-(ring), `l_wuji_l_LFJ0..LFJ3` (little); 34-53 the right Wuji fingers in the same order (`r_wuji_r_...`). The frozen
-start row of each hand variant (arm targets and finger targets) is in `task.json` (`initial_targets`).
+Each row is one 50 Hz control step: one target per actuator, in `s.actuator_names` order. The first 25 are Gento Luna
+V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g. `base_x_servo`): `base_x,
+base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading (position targets for a
+holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s); `Leg_J1_Joint` .. `Leg_J6_Joint`
+(legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso); `Head_J1_joint` (yaw), `Head_J2_Joint`
+(pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` .. `Arm_R7_Joint` (radians). The finger targets
+follow, left hand first, then the right hand, in radians:
 
-Every target must lie within `s.model.actuator_ctrlrange`.
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `left_thumb_CMC_FE` ... `left_pinky_DIP`,
+  22 right ones `right_thumb_CMC_FE` ... `right_pinky_DIP`.
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0..3` ... `l_wuji_l_LFJ0..3`,
+  20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
+
+Every target must lie within `s.model.actuator_ctrlrange`. The robot stands on the desk's -x side, its wheels on the floor at z = -0.10 m: base centre at (-0.075, -0.172) m facing
+30 degrees from +x toward +y (`base_yaw` 0.524 rad), legs folded low with the torso upright (`Leg_J2_Joint` ..
+`Leg_J4_Joint` = 0.92, -1.76, 0.84). The right hand starts palm up beside the book (frame `wrist_stage` at (0.47, -0.44,
+0.93) m); the left hand hangs beside the chassis, fingers pointing down (frame `left_hand_mount` at (0.00, 0.22, 0.42)
+m). Both arms and both hands may be used. The frozen start row of each hand is in
+`task.json` (`initial_targets`).
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `58` wide for `sharpa` and `54` wide for `wuji`; `s.actuator_names` gives the exact order.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order. Two hands
+of the selected model, one on each of Luna's arms.
 
 ### Robot
-The robot is a fixed Tianji Marvin stand (at the world origin, facing +x; shoulders at (0, +-0.2215, 1.121)) with two
-7-joint arms and a dexterous hand on each wrist; both arms and both hands may be used. Every arm and finger joint is a
-position servo in the physics engine under native force bounds (arm servos: stiffness 700 N m/rad, damping 48 N m s/rad,
-the arms' own torque limits and no gravity compensation, so a held target sags slightly under the arm's weight unless
-your targets account for it). Lifting, carrying and laying the page down require physical contact. The controller runs
-at 50 Hz, with ten 2 ms physics substeps. The book is not attached to anything: it rests on the desk under gravity and
-friction, and a push on its pages moves it unless something holds it.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Lifting, carrying and laying the page down require physical contact; the
+base, legs, torso, head and arms are bodies of the scene like any other. The controller runs at 50 Hz, with ten 2 ms
+physics substeps. The book is not attached to anything: it rests on the desk under gravity and friction, and a push on
+its pages moves it unless something holds it.
 
-The robot stands at the world origin facing +x; at the start the left arm is parked and the right hand is palm up beside
-the book; both arms may be used.
+In the checks, "the robot" is all of Luna (base, legs, torso, head, arms) and both hands: no part of it may touch
+the book when the page is laid.
 
 ### Scene
-World frame: z up, metres and radians, +x forward from the robot stand, +y to the robot's left. The desk top is the
+World frame: z up, metres and radians; the robot starts on the desk's -x side, +y to its left. The desk top is the
 plane z = 0.78 m (desk x in [0.22, 0.82] m, y in [-0.26, 0.26] m). The board book lies open on the desk as one free body
 (`book_spine`, nothing anchors it): its spine runs along the world x axis through y = 0, from x = 0.434 to x = 0.586
 (centre x = 0.51). Every board is a 0.1524 m x 0.1524 m (6 x 6 in), 1.2 mm thick laminated board of 16 g; the right-hand
@@ -105,8 +112,8 @@ Every board lies flat on its stack, 0.2 mm above the board below it: the top boa
 -0.152, top at z = 0.7884) sits directly above leaf 3's. Covers are glued to the spine (hinge spring 0.5 N m/rad). Leaf
 hinge angles are measured from the flat right-hand position for right-hand boards (0 = flat right, pi = flat left) and
 from the flat left-hand position for left-hand boards (negative = lifted toward the right). At the start the right hand
-(frame `wrist_stage` / `right_hand_C_MC`, palm up, index straight) is at about (0.47, -0.44, 0.93) and the left arm
-hangs parked beside the stand.
+(frame `wrist_stage` / `right_hand_C_MC`, palm up, index straight) is at about (0.47, -0.44, 0.93) and the left hand
+(frame `left_hand_mount`) hangs beside Luna's chassis at about (0.00, 0.22, 0.42).
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

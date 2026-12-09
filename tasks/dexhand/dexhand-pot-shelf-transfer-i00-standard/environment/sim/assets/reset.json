@@ -1,248 +1,408 @@
 {
- "ctrl_by_actuator": {
-  "ELBOW_PITCH_L_J3_target": -0.025548982254793674,
-  "ELBOW_PITCH_R_J3_target": 0.036215103092068796,
-  "ELBOW_YAW_L_J4_target": -1.4838304287560367,
-  "ELBOW_YAW_R_J4_target": -1.3102473117065954,
-  "SHOULDER_PITCH_L_J1_target": 0.5260626395412721,
-  "SHOULDER_PITCH_R_J1_target": -0.5355516826276523,
-  "SHOULDER_ROLL_L_J2_target": -0.5727251745158186,
-  "SHOULDER_ROLL_R_J2_target": -0.46312968215331957,
-  "WRIST_PITCH_L_J5_target": 0.2808722540009476,
-  "WRIST_PITCH_R_J5_target": -0.28750457648504624,
-  "WRIST_ROLL_L_J7_target": 0.5449325037910194,
-  "WRIST_ROLL_R_J7_target": -0.6185084689672656,
-  "WRIST_YAW_L_J6_target": 0.08061053322832504,
-  "WRIST_YAW_R_J6_target": -0.18640871952178592,
-  "l_hand_index_DIP": 0.0,
-  "l_hand_index_MCP_AA": 0.0,
-  "l_hand_index_MCP_FE": 0.0,
-  "l_hand_index_PIP": 0.0,
-  "l_hand_middle_DIP": 0.0,
-  "l_hand_middle_MCP_AA": 0.0,
-  "l_hand_middle_MCP_FE": 0.0,
-  "l_hand_middle_PIP": 0.0,
-  "l_hand_pinky_CMC": 0.0,
-  "l_hand_pinky_DIP": 0.0,
-  "l_hand_pinky_MCP_AA": 0.0,
-  "l_hand_pinky_MCP_FE": 0.0,
-  "l_hand_pinky_PIP": 0.0,
-  "l_hand_ring_DIP": 0.0,
-  "l_hand_ring_MCP_AA": 0.0,
-  "l_hand_ring_MCP_FE": 0.0,
-  "l_hand_ring_PIP": 0.0,
-  "l_hand_thumb_CMC_AA": 0.0,
-  "l_hand_thumb_CMC_FE": 0.0,
-  "l_hand_thumb_IP": 0.0,
-  "l_hand_thumb_MCP_AA": 0.0,
-  "l_hand_thumb_MCP_FE": 0.0,
-  "r_hand_index_DIP": 0.0,
-  "r_hand_index_MCP_AA": 0.0,
-  "r_hand_index_MCP_FE": 0.0,
-  "r_hand_index_PIP": 0.0,
-  "r_hand_middle_DIP": 0.0,
-  "r_hand_middle_MCP_AA": 0.0,
-  "r_hand_middle_MCP_FE": 0.0,
-  "r_hand_middle_PIP": 0.0,
-  "r_hand_pinky_CMC": 0.0,
-  "r_hand_pinky_DIP": 0.0,
-  "r_hand_pinky_MCP_AA": 0.0,
-  "r_hand_pinky_MCP_FE": 0.0,
-  "r_hand_pinky_PIP": 0.0,
-  "r_hand_ring_DIP": 0.0,
-  "r_hand_ring_MCP_AA": 0.0,
-  "r_hand_ring_MCP_FE": 0.0,
-  "r_hand_ring_PIP": 0.0,
-  "r_hand_thumb_CMC_AA": 0.0,
-  "r_hand_thumb_CMC_FE": 0.0,
-  "r_hand_thumb_IP": 0.0,
-  "r_hand_thumb_MCP_AA": 0.0,
-  "r_hand_thumb_MCP_FE": 0.0
+ "sharpa": {
+  "ctrl_by_actuator": {
+   "Arm_L1_Joint_servo": -2.4668395110022905,
+   "Arm_L2_Joint_servo": 1.1888488060633255,
+   "Arm_L3_Joint_servo": 2.2012099877277858,
+   "Arm_L4_Joint_servo": -0.8917806556481643,
+   "Arm_L5_Joint_servo": -1.9449969280515158,
+   "Arm_L6_Joint_servo": 0.6788614354173371,
+   "Arm_L7_Joint_servo": -0.4447762752484617,
+   "Arm_R1_Joint_servo": 0.9630685967069083,
+   "Arm_R2_Joint_servo": 0.7218219086267637,
+   "Arm_R3_Joint_servo": -1.3917243446411973,
+   "Arm_R4_Joint_servo": -1.802354054110171,
+   "Arm_R5_Joint_servo": 2.3773945208250287,
+   "Arm_R6_Joint_servo": -0.0349663132290255,
+   "Arm_R7_Joint_servo": 0.681759814892018,
+   "Head_J1_joint_servo": -0.04999999252502192,
+   "Head_J2_Joint_servo": 0.44999999208709746,
+   "Leg_J1_Joint_servo": -7.994829227393311e-05,
+   "Leg_J2_Joint_servo": 0.00018933316814309428,
+   "Leg_J3_Joint_servo": -0.5998106624420576,
+   "Leg_J4_Joint_servo": 0.30008330702231606,
+   "Leg_J5_Joint_servo": -3.7102160313551555e-05,
+   "Leg_J6_Joint_servo": -1.1477628026179627e-05,
+   "base_x_servo": -0.22500000014746538,
+   "base_y_servo": -0.24999999966100694,
+   "base_yaw_servo": 0.4363323153420076,
+   "l_hand_index_DIP": 0.0,
+   "l_hand_index_MCP_AA": 0.0,
+   "l_hand_index_MCP_FE": 0.0,
+   "l_hand_index_PIP": 0.0,
+   "l_hand_middle_DIP": 0.0,
+   "l_hand_middle_MCP_AA": 0.0,
+   "l_hand_middle_MCP_FE": 0.0,
+   "l_hand_middle_PIP": 0.0,
+   "l_hand_pinky_CMC": 0.0,
+   "l_hand_pinky_DIP": 0.0,
+   "l_hand_pinky_MCP_AA": 0.0,
+   "l_hand_pinky_MCP_FE": 0.0,
+   "l_hand_pinky_PIP": 0.0,
+   "l_hand_ring_DIP": 0.0,
+   "l_hand_ring_MCP_AA": 0.0,
+   "l_hand_ring_MCP_FE": 0.0,
+   "l_hand_ring_PIP": 0.0,
+   "l_hand_thumb_CMC_AA": 0.0,
+   "l_hand_thumb_CMC_FE": 0.0,
+   "l_hand_thumb_IP": 0.0,
+   "l_hand_thumb_MCP_AA": 0.0,
+   "l_hand_thumb_MCP_FE": 0.0,
+   "r_hand_index_DIP": 0.0,
+   "r_hand_index_MCP_AA": 0.0,
+   "r_hand_index_MCP_FE": 0.0,
+   "r_hand_index_PIP": 0.0,
+   "r_hand_middle_DIP": 0.0,
+   "r_hand_middle_MCP_AA": 0.0,
+   "r_hand_middle_MCP_FE": 0.0,
+   "r_hand_middle_PIP": 0.0,
+   "r_hand_pinky_CMC": 0.0,
+   "r_hand_pinky_DIP": 0.0,
+   "r_hand_pinky_MCP_AA": 0.0,
+   "r_hand_pinky_MCP_FE": 0.0,
+   "r_hand_pinky_PIP": 0.0,
+   "r_hand_ring_DIP": 0.0,
+   "r_hand_ring_MCP_AA": 0.0,
+   "r_hand_ring_MCP_FE": 0.0,
+   "r_hand_ring_PIP": 0.0,
+   "r_hand_thumb_CMC_AA": 0.0,
+   "r_hand_thumb_CMC_FE": 0.0,
+   "r_hand_thumb_IP": 0.0,
+   "r_hand_thumb_MCP_AA": 0.0,
+   "r_hand_thumb_MCP_FE": 0.0
+  },
+  "qpos_by_joint": {
+   "Arm_L1_Joint": [
+    -2.4661999067470695
+   ],
+   "Arm_L2_Joint": [
+    1.1879383831372052
+   ],
+   "Arm_L3_Joint": [
+    2.2022013048987708
+   ],
+   "Arm_L4_Joint": [
+    -0.8907657865341448
+   ],
+   "Arm_L5_Joint": [
+    -1.9446613818922154
+   ],
+   "Arm_L6_Joint": [
+    0.6788536962375075
+   ],
+   "Arm_L7_Joint": [
+    -0.4443133959174519
+   ],
+   "Arm_R1_Joint": [
+    0.961814881784512
+   ],
+   "Arm_R2_Joint": [
+    0.7216886882618098
+   ],
+   "Arm_R3_Joint": [
+    -1.3927362765782036
+   ],
+   "Arm_R4_Joint": [
+    -1.801232048239214
+   ],
+   "Arm_R5_Joint": [
+    2.3773564902110107
+   ],
+   "Arm_R6_Joint": [
+    -0.03498738020635283
+   ],
+   "Arm_R7_Joint": [
+    0.6812969416187447
+   ],
+   "Head_J1_joint": [
+    -0.050000000000000044
+   ],
+   "Head_J2_Joint": [
+    0.45
+   ],
+   "Leg_J1_Joint": [
+    0.0
+   ],
+   "Leg_J2_Joint": [
+    0.0
+   ],
+   "Leg_J3_Joint": [
+    -0.6
+   ],
+   "Leg_J4_Joint": [
+    0.3
+   ],
+   "Leg_J5_Joint": [
+    0.0
+   ],
+   "Leg_J6_Joint": [
+    0.0
+   ],
+   "base_x": [
+    -0.22499999999999992
+   ],
+   "base_y": [
+    -0.24999999999999994
+   ],
+   "base_yaw": [
+    0.4363323129985824
+   ],
+   "l_hand_index_DIP": [
+    0.0
+   ],
+   "l_hand_index_MCP_AA": [
+    0.0
+   ],
+   "l_hand_index_MCP_FE": [
+    0.0
+   ],
+   "l_hand_index_PIP": [
+    0.0
+   ],
+   "l_hand_middle_DIP": [
+    0.0
+   ],
+   "l_hand_middle_MCP_AA": [
+    0.0
+   ],
+   "l_hand_middle_MCP_FE": [
+    0.0
+   ],
+   "l_hand_middle_PIP": [
+    0.0
+   ],
+   "l_hand_pinky_CMC": [
+    0.0
+   ],
+   "l_hand_pinky_DIP": [
+    0.0
+   ],
+   "l_hand_pinky_MCP_AA": [
+    0.0
+   ],
+   "l_hand_pinky_MCP_FE": [
+    0.0
+   ],
+   "l_hand_pinky_PIP": [
+    0.0
+   ],
+   "l_hand_ring_DIP": [
+    0.0
+   ],
+   "l_hand_ring_MCP_AA": [
+    0.0
+   ],
+   "l_hand_ring_MCP_FE": [
+    0.0
+   ],
+   "l_hand_ring_PIP": [
+    0.0
+   ],
+   "l_hand_thumb_CMC_AA": [
+    0.0
+   ],
+   "l_hand_thumb_CMC_FE": [
+    0.0
+   ],
+   "l_hand_thumb_IP": [
+    0.0
+   ],
+   "l_hand_thumb_MCP_AA": [
+    0.0
+   ],
+   "l_hand_thumb_MCP_FE": [
+    0.0
+   ],
+   "pot_free": [
+    0.52,
+    -0.05,
+    0.75,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "r_hand_index_DIP": [
+    0.0
+   ],
+   "r_hand_index_MCP_AA": [
+    0.0
+   ],
+   "r_hand_index_MCP_FE": [
+    0.0
+   ],
+   "r_hand_index_PIP": [
+    0.0
+   ],
+   "r_hand_middle_DIP": [
+    0.0
+   ],
+   "r_hand_middle_MCP_AA": [
+    0.0
+   ],
+   "r_hand_middle_MCP_FE": [
+    0.0
+   ],
+   "r_hand_middle_PIP": [
+    0.0
+   ],
+   "r_hand_pinky_CMC": [
+    0.0
+   ],
+   "r_hand_pinky_DIP": [
+    0.0
+   ],
+   "r_hand_pinky_MCP_AA": [
+    0.0
+   ],
+   "r_hand_pinky_MCP_FE": [
+    0.0
+   ],
+   "r_hand_pinky_PIP": [
+    0.0
+   ],
+   "r_hand_ring_DIP": [
+    0.0
+   ],
+   "r_hand_ring_MCP_AA": [
+    0.0
+   ],
+   "r_hand_ring_MCP_FE": [
+    0.0
+   ],
+   "r_hand_ring_PIP": [
+    0.0
+   ],
+   "r_hand_thumb_CMC_AA": [
+    0.0
+   ],
+   "r_hand_thumb_CMC_FE": [
+    0.0
+   ],
+   "r_hand_thumb_IP": [
+    0.0
+   ],
+   "r_hand_thumb_MCP_AA": [
+    0.0
+   ],
+   "r_hand_thumb_MCP_FE": [
+    0.0
+   ]
+  }
  },
- "keyframe": "start",
- "qpos_by_joint": {
-  "ELBOW_PITCH_L_J3": [
-   -0.004897557489748693
-  ],
-  "ELBOW_PITCH_R_J3": [
-   0.016337492302784782
-  ],
-  "ELBOW_YAW_L_J4": [
-   -1.478887379083643
-  ],
-  "ELBOW_YAW_R_J4": [
-   -1.3078501217991247
-  ],
-  "SHOULDER_PITCH_L_J1": [
-   0.561089769409881
-  ],
-  "SHOULDER_PITCH_R_J1": [
-   -0.5688562090125772
-  ],
-  "SHOULDER_ROLL_L_J2": [
-   -0.5824721466259651
-  ],
-  "SHOULDER_ROLL_R_J2": [
-   -0.4767535178249307
-  ],
-  "WRIST_PITCH_L_J5": [
-   0.2807262582052644
-  ],
-  "WRIST_PITCH_R_J5": [
-   -0.2882812591646527
-  ],
-  "WRIST_ROLL_L_J7": [
-   0.5416989318071381
-  ],
-  "WRIST_ROLL_R_J7": [
-   -0.6152749998205818
-  ],
-  "WRIST_YAW_L_J6": [
-   0.08054890352598829
-  ],
-  "WRIST_YAW_R_J6": [
-   -0.1864056969854603
-  ],
-  "l_hand_index_DIP": [
-   0.0
-  ],
-  "l_hand_index_MCP_AA": [
-   0.0
-  ],
-  "l_hand_index_MCP_FE": [
-   0.0
-  ],
-  "l_hand_index_PIP": [
-   0.0
-  ],
-  "l_hand_middle_DIP": [
-   0.0
-  ],
-  "l_hand_middle_MCP_AA": [
-   0.0
-  ],
-  "l_hand_middle_MCP_FE": [
-   0.0
-  ],
-  "l_hand_middle_PIP": [
-   0.0
-  ],
-  "l_hand_pinky_CMC": [
-   0.0
-  ],
-  "l_hand_pinky_DIP": [
-   0.0
-  ],
-  "l_hand_pinky_MCP_AA": [
-   0.0
-  ],
-  "l_hand_pinky_MCP_FE": [
-   0.0
-  ],
-  "l_hand_pinky_PIP": [
-   0.0
-  ],
-  "l_hand_ring_DIP": [
-   0.0
-  ],
-  "l_hand_ring_MCP_AA": [
-   0.0
-  ],
-  "l_hand_ring_MCP_FE": [
-   0.0
-  ],
-  "l_hand_ring_PIP": [
-   0.0
-  ],
-  "l_hand_thumb_CMC_AA": [
-   0.0
-  ],
-  "l_hand_thumb_CMC_FE": [
-   0.0
-  ],
-  "l_hand_thumb_IP": [
-   0.0
-  ],
-  "l_hand_thumb_MCP_AA": [
-   0.0
-  ],
-  "l_hand_thumb_MCP_FE": [
-   0.0
-  ],
-  "pot_free": [
-   0.52,
-   -0.05,
-   0.75,
-   1.0,
-   0.0,
-   0.0,
-   0.0
-  ],
-  "r_hand_index_DIP": [
-   0.0
-  ],
-  "r_hand_index_MCP_AA": [
-   0.0
-  ],
-  "r_hand_index_MCP_FE": [
-   0.0
-  ],
-  "r_hand_index_PIP": [
-   0.0
-  ],
-  "r_hand_middle_DIP": [
-   0.0
-  ],
-  "r_hand_middle_MCP_AA": [
-   0.0
-  ],
-  "r_hand_middle_MCP_FE": [
-   0.0
-  ],
-  "r_hand_middle_PIP": [
-   0.0
-  ],
-  "r_hand_pinky_CMC": [
-   0.0
-  ],
-  "r_hand_pinky_DIP": [
-   0.0
-  ],
-  "r_hand_pinky_MCP_AA": [
-   0.0
-  ],
-  "r_hand_pinky_MCP_FE": [
-   0.0
-  ],
-  "r_hand_pinky_PIP": [
-   0.0
-  ],
-  "r_hand_ring_DIP": [
-   0.0
-  ],
-  "r_hand_ring_MCP_AA": [
-   0.0
-  ],
-  "r_hand_ring_MCP_FE": [
-   0.0
-  ],
-  "r_hand_ring_PIP": [
-   0.0
-  ],
-  "r_hand_thumb_CMC_AA": [
-   0.0
-  ],
-  "r_hand_thumb_CMC_FE": [
-   0.0
-  ],
-  "r_hand_thumb_IP": [
-   0.0
-  ],
-  "r_hand_thumb_MCP_AA": [
-   0.0
-  ],
-  "r_hand_thumb_MCP_FE": [
-   0.0
-  ]
+ "wuji": {
+  "ctrl_by_actuator": {
+   "Arm_L1_Joint_servo": -2.4668623489691073,
+   "Arm_L2_Joint_servo": 1.188719978943688,
+   "Arm_L3_Joint_servo": 2.2012984103262583,
+   "Arm_L4_Joint_servo": -0.8917408496317357,
+   "Arm_L5_Joint_servo": -1.9449415114973554,
+   "Arm_L6_Joint_servo": 0.6788471347641333,
+   "Arm_L7_Joint_servo": -0.4447358463272973,
+   "Arm_R1_Joint_servo": 0.9629639953523857,
+   "Arm_R2_Joint_servo": 0.7217498034330138,
+   "Arm_R3_Joint_servo": -1.391745342564599,
+   "Arm_R4_Joint_servo": -1.8022029109514803,
+   "Arm_R5_Joint_servo": 2.377361815477385,
+   "Arm_R6_Joint_servo": -0.03498927114022172,
+   "Arm_R7_Joint_servo": 0.6817193731622356,
+   "Head_J1_joint_servo": -0.04999999794334881,
+   "Head_J2_Joint_servo": 0.4499999987001767,
+   "Leg_J1_Joint_servo": -7.686437126364654e-05,
+   "Leg_J2_Joint_servo": 0.0001811730731186388,
+   "Leg_J3_Joint_servo": -0.5998188443070326,
+   "Leg_J4_Joint_servo": 0.3000797064036813,
+   "Leg_J5_Joint_servo": -3.5510178324465875e-05,
+   "Leg_J6_Joint_servo": -1.0983975621927586e-05,
+   "base_x_servo": -0.22500000012296825,
+   "base_y_servo": -0.24999999967767111,
+   "base_yaw_servo": 0.4363323151368536
+  },
+  "qpos_by_joint": {
+   "Arm_L1_Joint": [
+    -2.4661999067470695
+   ],
+   "Arm_L2_Joint": [
+    1.1879383831372052
+   ],
+   "Arm_L3_Joint": [
+    2.2022013048987708
+   ],
+   "Arm_L4_Joint": [
+    -0.8907657865341448
+   ],
+   "Arm_L5_Joint": [
+    -1.9446613818922154
+   ],
+   "Arm_L6_Joint": [
+    0.6788536962375075
+   ],
+   "Arm_L7_Joint": [
+    -0.4443133959174519
+   ],
+   "Arm_R1_Joint": [
+    0.961814881784512
+   ],
+   "Arm_R2_Joint": [
+    0.7216886882618098
+   ],
+   "Arm_R3_Joint": [
+    -1.3927362765782036
+   ],
+   "Arm_R4_Joint": [
+    -1.801232048239214
+   ],
+   "Arm_R5_Joint": [
+    2.3773564902110107
+   ],
+   "Arm_R6_Joint": [
+    -0.03498738020635283
+   ],
+   "Arm_R7_Joint": [
+    0.6812969416187447
+   ],
+   "Head_J1_joint": [
+    -0.050000000000000044
+   ],
+   "Head_J2_Joint": [
+    0.45
+   ],
+   "Leg_J1_Joint": [
+    0.0
+   ],
+   "Leg_J2_Joint": [
+    0.0
+   ],
+   "Leg_J3_Joint": [
+    -0.6
+   ],
+   "Leg_J4_Joint": [
+    0.3
+   ],
+   "Leg_J5_Joint": [
+    0.0
+   ],
+   "Leg_J6_Joint": [
+    0.0
+   ],
+   "base_x": [
+    -0.22499999999999992
+   ],
+   "base_y": [
+    -0.24999999999999994
+   ],
+   "base_yaw": [
+    0.4363323129985824
+   ],
+   "pot_free": [
+    0.52,
+    -0.05,
+    0.75,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
  }
 }

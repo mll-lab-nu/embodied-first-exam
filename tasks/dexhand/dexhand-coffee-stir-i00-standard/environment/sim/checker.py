@@ -50,9 +50,10 @@ class Checker:
         self.hand_geom = np.isin(body, self.hand_bodies)
         self.spoon_geom = body == self.spoon
         self.cup_geom = body == self.cup
-        from scene import arm_rig  # noqa: PLC0415 - shared module registered by scene.py
-        self.arm_geom = np.isin(body, np.asarray(sorted(arm_rig.robot_body_ids(model)), dtype=int))
-        self.left_hand_geom = np.isin(body, np.asarray(sorted(arm_rig.hand_body_ids(model, "left")), dtype=int))
+        from scene import luna_rig  # noqa: PLC0415 - shared module imported by scene.py
+        # Luna's own body (base, legs, torso, head, arms, brackets) and the parked left hand.
+        self.arm_geom = np.isin(body, np.asarray(sorted(luna_rig.robot_body_ids(model)), dtype=int))
+        self.left_hand_geom = np.isin(body, np.asarray(sorted(luna_rig.hand_body_ids(model, "left")), dtype=int))
         self.ground_geom = np.zeros(model.ngeom, dtype=bool)
         self.ground_geom[[model.geom("worktop").id, model.geom("floor").id]] = True
         self.floor = model.geom("floor").id
@@ -169,10 +170,11 @@ class Checker:
                 spoon_supported = True
             if (self.cup_geom[g1] and g2 == self.floor) or (self.cup_geom[g2] and g1 == self.floor):
                 return "cup_dropped", {}
-            # The arm links and the parked left hand must not touch the mug, the spoon or the worktop.
+            # Luna's body and the parked left hand must not touch the mug, the spoon or the worktop (the wheels
+            # stand on the floor).
             for a, b in ((g1, g2), (g2, g1)):
                 if (self.arm_geom[a] or self.left_hand_geom[a]) and (
-                        self.cup_geom[b] or self.spoon_geom[b] or self.ground_geom[b]):
+                        self.cup_geom[b] or self.spoon_geom[b] or (self.ground_geom[b] and b != self.floor)):
                     return "arm_contact", {"robot_geom": self.m.geom(a).name or self.m.body(
                         int(self.m.geom_bodyid[a])).name, "touches": self.m.geom(b).name}
             if (self.spoon_geom[g1] and (self.hand_geom[g2] or self.cup_geom[g2])) or (

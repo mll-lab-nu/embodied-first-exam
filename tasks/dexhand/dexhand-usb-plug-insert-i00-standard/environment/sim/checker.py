@@ -3,7 +3,8 @@
 Everything is computed from the MuJoCo state (body poses, velocities and active contacts); nothing the agent supplies
 is read. Stages are ordered: (1) the plug is grasped and lifted, (2) the plug is seated in the target port, (3) the
 plug is released and stays seated for the terminal hold window. Fail-fast conditions end the episode at once, among
-them ``robot_collision``: any active contact of a Marvin arm link, the stand/torso or the parked left hand with anything.
+them ``robot_collision``: any active contact of Luna's body (chassis, legs, torso, head, arms, brackets) or the parked
+left hand with anything but the floor (the wheels stand on it).
 """
 
 from __future__ import annotations
@@ -37,8 +38,8 @@ class Checker:
         self.ports = np.array([[x, usb["hub"]["mouth_y"], 0.0] for x in usb["hub"]["ports_x"]])
         self.depth_full = float(usb["port_depth"])
         self.target = int(config["target_port"])
-        # Body ownership: hand (the working right hand under the flange mount ``wrist_stage``), robot (the Marvin
-        # stand, torso, both arms and the parked left hand), plug (plug, cable, far end), hub, world.
+        # Body ownership: hand (the working right hand under its frame body ``wrist_stage``), robot (Luna's chassis,
+        # legs, torso, head, both arms and brackets, and the parked left hand), plug (plug, cable, far end), hub, world.
         self.owner = np.full(m.nbody, "world", dtype=object)
         stage = m.body("wrist_stage").id
         for b in range(1, m.nbody):
@@ -56,7 +57,7 @@ class Checker:
         # Geoms of the rigid plug body itself (shell, housing, strain relief): the graspable connector.
         self.plug_rigid_geom = np.asarray(m.geom_bodyid == self.plug)
         self.geom_owner = np.asarray([self.owner[int(m.geom_bodyid[g])] for g in range(m.ngeom)], dtype=object)
-        # Geoms of the arm links, stand, torso and parked hand: any contact of one of them is a robot collision.
+        # Geoms of Luna's body and the parked hand: any contact of one of them (but with the floor) is a robot collision.
         self.robot_geom = np.asarray(self.geom_owner == "robot")
         self.counter = m.geom("counter").id
         self.floor = m.geom("floor").id
@@ -120,13 +121,14 @@ class Checker:
 
     # ------------------------------------------------------------------ fail fast
     def robot_collision(self, data):
-        """The first active contact of an arm link / the stand / the torso / the parked hand with anything (the task
-        objects, the desk, the floor, the working hand or another robot part), else None."""
+        """The first active contact of Luna's body / the parked hand with anything (the task objects, the desk, the
+        working hand or another robot part) but the floor (Luna's wheels stand on it), else None."""
         n = data.ncon
         if not n:
             return None
         g1, g2 = data.contact.geom1[:n], data.contact.geom2[:n]
-        hit = (self.robot_geom[g1] | self.robot_geom[g2]) & (data.contact.efc_address[:n] >= 0)
+        hit = ((self.robot_geom[g1] | self.robot_geom[g2]) & (data.contact.efc_address[:n] >= 0)
+               & (g1 != self.floor) & (g2 != self.floor))
         if not hit.any():
             return None
         i = int(np.flatnonzero(hit)[0])

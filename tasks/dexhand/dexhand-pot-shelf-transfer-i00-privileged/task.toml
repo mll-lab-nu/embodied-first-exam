@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-pot-shelf-transfer-i00-privileged"
-description = "Lift a freely moving 1 kg two-handle stockpot off a worktop with two dexterous hands on a fixed dual-arm robot, carry it into an open kitchen shelf, set it down upright at the target, release and withdraw both hands. Task: Lift the pot by its two handles with both hands, carry it into the shelf on the left and set it down upright on the shelf board at the target, then open both hands and move them away."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "bimanual_transport", "bimanual", "dual-arm", "transport"]
+description = "Gento Luna V3.0, a wheeled two-arm robot, lifts a freely moving 1 kg two-handle stockpot off a worktop with its two dexterous hands, carries it into an open kitchen shelf, sets it down upright at the target, then releases and withdraws both hands. Task: Lift the pot by its two handles with both hands, carry it into the shelf on the left and set it down upright on the shelf board at the target, then open both hands and move them away."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "bimanual_transport", "bimanual", "dual-arm", "transport", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "pot_shelf_transfer"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/trajectory.npz: the 8,850 authoring rows of the accepted episode (bit-for-bit replay of the recorded states). Harbor 0.23 oracle reward 1 in both modes on 2026-10-14 (two fresh-process replays with identical state hashes; standard: live = replay). solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (8,266 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle_evidence = "solution/trajectory.npz replays a Sharpa Wave reference authored on Luna (8,566 controls: whole-body IK along the recorded two-hand path, the pot turned 30 degrees about its axis and carried 5 cm higher on the way into the shelf, the recorded finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact. solution/wuji/trajectory.npz is a Wuji Hand 2.2 reference built the same way (8,385 controls); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes, with no robot-scene contact."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

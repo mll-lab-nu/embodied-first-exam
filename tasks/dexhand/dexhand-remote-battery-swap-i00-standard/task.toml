@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-remote-battery-swap-i00-standard"
-description = "With a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Tianji Marvin arm, press the latch tab and slide open a remote's battery door, move the old gray AA cell from its slot into a receiving tray, seat a new green AA cell with correct polarity and slide the door shut until it latches; drops, knock-offs and a displaced remote fail the episode at once. Task: Replace the battery of a TV remote that lies on the table."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_assembly", "battery-replacement", "sliding-door", "pick-and-place", "polarity", "articulated"]
+description = "With a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Gento Luna V3.0 wheeled robot, press the latch tab and slide open a remote's battery door, move the old gray AA cell from its slot into a receiving tray, seat a new green AA cell with correct polarity and slide the door shut until it latches; drops, knock-offs and a displaced remote fail the episode at once. Task: Replace the battery of a TV remote that lies on the table."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_assembly", "battery-replacement", "sliding-door", "pick-and-place", "polarity", "articulated", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "remote_battery_swap"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
 oracle = "full"
-oracle_evidence = "solution/trajectory.npz replays the validated Sharpa Wave authoring trajectory on the Marvin right arm (2,416 controls; success after 2,266, the last 150 rows are hold slack) in both modes: two fresh-process replays with identical state hashes, also with the rows rounded to float32; standard mode streams the same rows through the public client."
+oracle_evidence = "solution/trajectory.npz replays a Sharpa Wave reference authored on Luna (2,419 controls; success after 2,269, the last 150 rows are hold slack; whole-body IK along a recorded hand path with its finger targets): it succeeds in two fresh processes with identical state hashes, also with the rows rounded to float32, with no contact of Luna's body with the scene and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

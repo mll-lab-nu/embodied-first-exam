@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 TASK = "pancake_serve"
-# Six wrist-stage targets followed by the selected hand's native finger actuators.
-WIDTHS = {"sharpa": 58, "wuji": 54}  # Marvin rig: 14 arm targets, then left and right hand fingers
+# Luna V3.0 (25 targets: base 3, legs 6, head 2, left arm 7, right arm 7), then the left and the right hand's fingers.
+WIDTHS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = 3000
 VIDEO_MAX_FRAMES = 300   # the replay video's frame budget: longer episodes are filmed at a larger stride
 MAX_BYTES = 64_000_000  # the archive file and its expanded members (tests/grade.py: the same 64 MB)

@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-envelope-letter-insert-i00-privileged"
-description = "Slide a tri-folded A4 letter across a desk with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on the right arm of a dual-arm robot and feed it through the open mouth of a DL wallet envelope until it lies inside the pocket, then let go. Task: Put the folded letter into the envelope."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "paper_handling", "paper-handling", "insertion", "non-prehensile", "thin-objects", "sliding", "pushing"]
+description = "Slide a tri-folded A4 letter across a desk with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on the right arm of a Gento Luna V3.0 wheeled robot and feed it through the open mouth of a DL wallet envelope until it lies inside the pocket, then let go. Task: Put the folded letter into the envelope."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "paper_handling", "paper-handling", "insertion", "non-prehensile", "thin-objects", "sliding", "pushing", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "envelope_letter_insert"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/trajectory.npz: Sharpa Wave rows on the Marvin right arm (2,446 rows; success after 2,346 controls, 100 hold rows of slack), float32-exact. Authored closed loop on the wave-2 wrist stage and followed with the arm by IK; two fresh-process replays give identical state hashes; no arm, stand or parked-hand contact with the task objects. No Wuji Hand 2.2 reference for the arm rig."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (2,307 controls: whole-body IK along a recorded hand-frame path with its finger targets); it succeeds in two fresh-process replays with identical state hashes, with no robot-scene contact other than the right hand's and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

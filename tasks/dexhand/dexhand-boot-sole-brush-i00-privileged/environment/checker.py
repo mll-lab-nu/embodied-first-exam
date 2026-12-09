@@ -2,9 +2,10 @@
 
 Fail-fast (checked after every 2 ms physics substep; the first one is permanent):
   unstable_physics          MuJoCo reports a bad qpos/qvel/qacc
-  robot_collision           any part of the robot other than the working right hand (the stand, the torso, an arm
-                            link or flange of either arm, the parked left hand) touches anything (furniture, boot,
-                            brush, clods, the floor, or the robot itself)
+  left_arm_contact          the parked left arm or left hand touches the boot, the brush or a clod (runtime.py)
+  robot_collision           any part of the robot other than the working right hand (Luna's base, legs, torso, head,
+                            either arm with its bracket, the parked left hand) touches anything (furniture, boot,
+                            brush, clods, or the robot itself); the wheels standing on the floor are not a collision
   boot_displaced            boot origin > 0.03 m from its reset position, or boot axis tilted > 0.35 rad from reset
   debris_outside_tray       a clod touches the counter or the floor, falls below the counter top, or leaves the box
   hand_touched_debris       any hand geometry touches a clod (debris must be brushed, not picked)
@@ -163,8 +164,9 @@ class BrushChecker:
             return self._fail("brush_dropped", control, substep, where="below_or_outside")
         g1, g2 = self.contacts()
         if g1.size:
-            # The arm, the stand and the parked hand must never touch anything: only the working hand acts.
-            hit = self.robot_g[g1] | self.robot_g[g2]
+            # Luna's body and the parked hand must never touch anything: only the working hand acts (the wheels
+            # stand on the floor).
+            hit = (self.robot_g[g1] | self.robot_g[g2]) & ~self.floor_g[g1] & ~self.floor_g[g2]
             if hit.any():
                 k = int(np.flatnonzero(hit)[0])
                 return self._fail("robot_collision", control, substep,

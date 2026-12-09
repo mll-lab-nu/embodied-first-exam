@@ -29,7 +29,7 @@ import math
 import mujoco
 import numpy as np
 
-from scene import LID_RADIUS, LID_SEAT_Z, RELEASE_ANGLE, RIM_Z, STOP_ANGLE, arm_rig, robot_bodies
+from scene import LID_RADIUS, LID_SEAT_Z, RELEASE_ANGLE, RIM_Z, STOP_ANGLE, robot_bodies
 
 STAGES = ("lid_unscrewed", "lid_lifted_clear", "lid_set_aside")
 HOLD_STEPS = 50
@@ -64,7 +64,8 @@ class Checker:
         self.lid_dof = int(model.jnt_dofadr[model.joint("lid_free").id])
         self.jar_dof = int(model.jnt_dofadr[model.joint("jar_free").id])
         # Robot parts: both hands (the working right hand under "wrist_stage" and the parked left hand) are HAND,
-        # the Marvin stand and arm links are ARM; touching the jar or lid with either counts as robot contact.
+        # Luna's body (chassis, legs, torso, head, arms, brackets) is ARM; touching the jar or lid with either counts as
+        # robot contact.
         hand_bodies, arm_bodies = robot_bodies(model)
         owner = np.full(model.ngeom, OTHER, dtype=np.int8)
         for g in range(model.ngeom):
@@ -83,13 +84,16 @@ class Checker:
         owner[model.geom("worktop").id] = WORKTOP
         owner[model.geom("floor").id] = FLOOR
         self.owner = owner
-        # The parked left side (its arm links from the shoulder down and its hand): the instruction keeps it parked,
-        # so any contact of it with the jar or the lid fails the episode (left_arm_contact).
-        left = set(arm_rig.hand_body_ids(model, "left"))
-        base, body = model.body("base_link").id, model.body(arm_rig.FLANGE_BODY["left"]).id
-        while body not in (0, base):
-            left.add(body)
-            body = int(model.body_parentid[body])
+        # The parked left side (Luna's left arm from its first link down, the D405GA bracket and the left hand): the
+        # instruction keeps it parked, so any contact of it with the jar or the lid fails the episode (left_arm_contact).
+        arm = model.body("Arm_L1_Link").id
+        left = set()
+        for b in range(model.nbody):
+            up = b
+            while up > 0 and up != arm:
+                up = int(model.body_parentid[up])
+            if up == arm:
+                left.add(b)
         self.left_geom = np.isin(model.geom_bodyid, np.asarray(sorted(left), dtype=int))
         self.table_z = float(config["table_z"])
         self.half = np.asarray(config["table_half"], dtype=float)

@@ -18,8 +18,8 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The bowl or the whisk touches the floor, falls below the counter top or leaves the work area.
 - The physics becomes unstable.
 
-Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 58)` for `sharpa` or
-`(T, 54)` for `wuji`, at most 4000 rows, plus the `hand` member (`s.save_trajectory` writes both), and
+Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or
+`(T, 65)` for `wuji`, at most 4000 rows, plus the `hand` member (`s.save_trajectory` writes both), and
 `/app/output/gen.py`, the script that produced it. Save it compressed with `numpy.savez_compressed` (`s.save_trajectory`
 does this). An archive larger than 64 MB is rejected. Save a valid one early and overwrite it when you have a better
 one.
@@ -31,9 +31,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-A fixed Tianji Marvin robot with two 7-joint arms and a dexterous hand on each wrist, at a counter with a steel bowl of
-batter (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of motor targets.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter with a steel
+bowl of batter (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand
+in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -60,37 +60,48 @@ The counter top is at z = 0.68 m (front edge x = 0.25 m), the bowl origin (its o
 the counter toward (-0.30, -0.88, -0.36) (`task.json` `reset_state`).
 
 ### Actions
-Each row is one 50 Hz control with a position target for every actuator, in model order (`s.actuator_names`):
+Each row is one 50 Hz control step: one target per actuator, in `s.actuator_names` order. The first 25 are Gento Luna
+V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g. `base_x_servo`): `base_x,
+base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading (position targets for a
+holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s); `Leg_J1_Joint` .. `Leg_J6_Joint`
+(legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso); `Head_J1_joint` (yaw), `Head_J2_Joint`
+(pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` .. `Arm_R7_Joint` (radians). The finger targets
+follow, left hand first, then the right hand, in radians:
 
-- columns 0-6: left arm
-  `SHOULDER_PITCH_L_J1, SHOULDER_ROLL_L_J2, ELBOW_PITCH_L_J3, ELBOW_YAW_L_J4, WRIST_PITCH_L_J5, WRIST_YAW_L_J6, WRIST_ROLL_L_J7`
-  (each name + `_target`); columns 7-13: the right arm `..._R_J1` to `..._R_J7`;
-- `sharpa` (58 values): columns 14-35 the left Sharpa Wave fingers `left_thumb_CMC_FE` ... `left_pinky_DIP`, columns
-  36-57 the right Sharpa Wave fingers `right_thumb_CMC_FE` ... `right_pinky_DIP`;
-- `wuji` (54 values): columns 14-33 the left Wuji Hand 2.2 fingers (`l_wuji_*`, vendor order), columns 34-53 the right
-  Wuji fingers (`r_wuji_*`).
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `l_hand_thumb_CMC_FE` ...
+  `l_hand_pinky_DIP`, 22 right ones `r_hand_thumb_CMC_FE` ... `r_hand_pinky_DIP`.
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0..3` ... `l_wuji_l_LFJ0..3`,
+  20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
 
-Every target must lie within `s.model.actuator_ctrlrange`. Both hands start open above the counter with the arms in a
-ready pose (`task.json` `reset_state[<hand>]`: joint positions and start targets); `s.hold_action()` at reset keeps that
-pose. The whisk does not start in a hand: it rests against the bowl rim with its handle end on the counter. The left
-hand may steady the bowl (for example while the right hand lifts the whisk off its rim).
+Every target must lie within `s.model.actuator_ctrlrange`. At the start the robot stands with its chassis centre at
+(base_x, base_y) = (-0.205, 0.000) m, base_yaw = 0 rad (facing the counter along +x), legs straight with the torso
+upright. Both hands start open, 0.21 m above the counter top: the right hand at (0.295, -0.299, 0.889) m, the left hand
+at (0.295, 0.299, 0.889) m, fingers pointing forward (+x) and palms down. The frozen start of each hand (joint positions
+and start targets) is in `task.json` (`reset_state[<hand>]`); `s.hold_action()` at reset keeps it. The right hand picks
+up and uses the whisk (the right hand is `right_hand_mount`, the left hand `left_hand_mount`); the left hand may steady
+the bowl.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `58` wide for `sharpa` and `54` wide for `wuji`; `s.actuator_names` gives the exact order.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order.
+Two hands of the selected model, one on each of Luna's arms: the right hand works the whisk, the left hand may steady
+the bowl.
 
 ### Robot
-The robot is a fixed Tianji Marvin stand at the world origin facing +x, with two 7-joint arms and a dexterous hand on
-each wrist. Every arm and finger joint is a position servo in the physics engine under native force bounds; arm servos
-have stiffness 700 N m/rad, damping 48 N m s/rad and no gravity compensation (a held target sags by about 1 cm at the
-hand under load unless your targets account for it). The bowl and the whisk move only through contact with the hands,
-the arms, each other and the counter. The controller runs at 50 Hz, with ten 2 ms physics substeps. World frame: metres
-and radians, +z up, +x forward from the robot stand, +y to the robot's left.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Grasping, carrying, inserting and releasing require physical contact; the
+base, legs, torso, head and arms are bodies of the scene like any other. The controller runs at 50 Hz, with ten 2 ms
+physics substeps. World frame: metres and radians, +z up.
 
-The right arm/hand picks up and uses the whisk; the left arm/hand may steady the bowl.
+The right hand picks up and uses the whisk; the left hand may steady the bowl. The whisk does not start in a hand: it
+rests against the bowl rim with its handle end on the counter. In the checks, "the robot" is any part of Gento Luna
+V3.0 or of either hand.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-picture-hang-i00-privileged"
-description = "A fixed dual-arm robot (Tianji Marvin) with a dexterous hand on each arm lifts a free 2 kg 52 x 52 cm framed print from a console, carries it to the wall, engages both of its passive D-rings on the two installed brass wall hooks, releases it and withdraws; the picture must hang level and still from both hooks. Task: Hang the framed picture on the two wall hooks."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "bimanual-manipulation", "bimanual", "dual-arm", "large-object", "hanging", "hook-engagement", "passive-hinge", "two-hands"]
+description = "Gento Luna V3.0, a wheeled two-arm robot with a dexterous hand on each arm (Sharpa Wave by default, or Wuji Hand 2.2), lifts a free 2 kg 52 x 52 cm framed print from a console, carries it to the wall, engages both of its passive D-rings on the two installed brass wall hooks, releases it and withdraws; the picture must hang level and still from both hooks. Task: Hang the framed picture on the two wall hooks."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "bimanual-manipulation", "bimanual", "dual-arm", "large-object", "hanging", "hook-engagement", "passive-hinge", "two-hands", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "picture_hang"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/trajectory.npz: 869 Sharpa Wave rows on the Marvin dual-arm robot (success after 669 controls, 200 rows of slack), recorded from the authoring controller through its arm layer (IK to arm joint targets; motor targets only). Two fresh-process replays end with identical state hashes; float32-rounded rows also succeed. Wave-3 port of the 2026-10-14 floating-stage oracle."
+oracle_evidence = "solution/trajectory.npz: 898 Sharpa Wave rows on Gento Luna V3.0 (success after 698 controls, 200 rows of slack), motor targets only. Two fresh-process replays end with identical state hashes; float32-rounded rows also succeed."
 instance_seed = 0
 expert_time_estimate_hours = 5.0
 difficulty = "hard"

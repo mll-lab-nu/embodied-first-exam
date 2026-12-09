@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-picture-hang-i00-privileged` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | privileged |
 | Instance | `picture_hang`, seed 0 |
 | Time limit | 1 h |
@@ -15,7 +15,7 @@ Hang the framed picture on the two wall hooks.
 
 ## Success criteria
 Three stages, in this order, checked at the end of each control step (50 Hz):
-1. Lifted: the frame's origin is at least 20 mm above its start height (z = 0.74 m or higher) and the frame does not
+1. Lifted: the frame's origin is at least 20 mm above its start height (z = 0.64 m or higher) and the frame does not
    touch the console.
 2. Engaged: each D-ring on the frame's back is threaded on its own hook (the hook's load saddle lies inside the ring's
    D-shaped loop, within 0.5 mm) and touches it.
@@ -25,17 +25,18 @@ Three stages, in this order, checked at the end of each control step (50 Hz):
    3° and tilts at most 0.1 rad from upright; its centre of mass moves at most 0.02 m/s and it turns at most
    0.15 rad/s. Contact with the wall is allowed.
 
-The episode fails at once, checked after every 2 ms physics substep and at the end of every control step, when: a
-stand, torso or arm link of the robot touches anything (only the hands may make contact); the frame or a ring touches
-the floor; the frame's origin leaves the box x 0.20 to 0.76 m, y -0.45 to 0.45 m, z 0.60 to 1.30 m; the frame tilts
-more than 0.6 rad; after stage 1, the frame's origin is more than 10 mm below its start height; after stage 2, no
-hand touches the frame and the two rings are not both threaded; after stage 1, the frame is supported by nothing (no
-hand touches it, it does not touch the console, and the two rings are not both threaded on and touching their hooks):
-at the end of a control step this fails at once, within a control step only while its centre of mass falls faster
-than 0.2 m/s; or the physics becomes unstable. The step budget is 3,000 control steps (60 s).
+The episode fails at once, checked after every 2 ms physics substep and at the end of every control step, when: any part
+of the robot other than its hands (Luna's base, legs, torso, head or arms) touches anything but the floor (only the
+hands may make contact); the frame or a ring touches the floor; the frame's origin leaves the box x 0.20 to 0.76 m, y
+-0.45 to 0.45 m, z 0.50 to 1.20 m; the frame tilts more than 0.6 rad; after stage 1, the frame's origin is more than 10
+mm below its start height; after stage 2, no hand touches the frame and the two rings are not both threaded; after stage
+1, the frame is supported by nothing (no hand touches it, it does not touch the console, and the two rings are not both
+threaded on and touching their hooks): at the end of a control step this fails at once, within a control step only while
+its centre of mass falls faster than 0.2 m/s; or the physics becomes unstable. The step budget is 3,000 control steps
+(60 s).
 
 The graded file is `/app/output/trajectory.npz`, as `s.save_trajectory` writes it: a finite numeric `actions` array
-with one row of motor targets per control step (58 values for the Sharpa Wave hand, 54 for
+with one row of motor targets per control step (69 values for the Sharpa Wave hand, 65 for
 the Wuji Hand 2.2), 1 to 3,000 rows, and a `hand` member that names the hand (an archive without it counts as
 Sharpa Wave). After the agent's session, the verifier rebuilds the frozen scene with that hand in a fresh process of a
 separate container without network and replays the rows once, open-loop. The replay stops at the first success or the
@@ -68,4 +69,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

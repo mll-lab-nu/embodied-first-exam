@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-sweep-dustpan-i00-privileged` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | privileged |
 | Instance | `sweep_dustpan`, seed 0 |
 | Time limit | 1 h |
@@ -35,7 +35,7 @@ sat at the end of the settling period; or the physics becomes unstable. The step
 (80 s).
 
 The graded file is `/app/output/trajectory.npz`, as `s.save_trajectory` writes it: a finite numeric `actions` array
-with one row of motor targets per control step (58 values for the Sharpa Wave hand, 54 for
+with one row of motor targets per control step (69 values for the Sharpa Wave hand, 65 for
 the Wuji Hand 2.2), 1 to 160,000 rows, and a `hand` member that names the hand (an archive without it counts as
 Sharpa Wave). After the agent's session, the verifier rebuilds the frozen scene with that hand in a fresh process of a
 separate container without network and replays the rows once, open-loop. The replay stops at the first success or the
@@ -68,4 +68,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

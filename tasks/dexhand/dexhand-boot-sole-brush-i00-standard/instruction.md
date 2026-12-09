@@ -14,7 +14,8 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - Any part of the right hand touches a clod (brush the clods; do not pick them).
 - The brush touches the floor, the tray or the rack, falls below the counter top or leaves the work area.
 - The brush is let go in the air.
-- Any part of the robot other than its right hand touches anything, the robot itself included.
+- Any part of the robot other than its right hand (Luna's base, legs, torso, head, either arm, the parked left hand)
+  touches anything, the robot itself included; the wheels standing on the floor do not count.
 - The physics becomes unstable.
 
 Each step of the Goal before the last one counts at the moment it happens.
@@ -34,8 +35,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-The right arm and hand of a fixed Tianji Marvin robot (two 7-joint arms, a dexterous hand on each wrist; the left arm
-stays parked), at a counter (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a counter (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP
 tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
@@ -83,41 +83,45 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order, all in radians: the 14 Marvin arm joint
-targets (left arm J1-J7, keep them at the parked start values, then right arm J1-J7), then the left hand's and the right
-hand's finger targets. `D` is 58 for `sharpa` (22 Sharpa Wave finger joints per hand, `left_thumb_CMC_FE` ...
-`left_pinky_DIP`, then `right_thumb_CMC_FE` ... `right_pinky_DIP`) and 54 for `wuji` (20 Wuji Hand 2.2 finger joints per
-hand, `l_wuji_l_THJ0..3` ... `l_wuji_l_LFJ0..3`, then `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are
-clipped to the published joint limits and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5
-s; a chunk covers at most 10 s. Hold interpolation holds each row for `dt`; linear interpolation starts from the
-previous target. The robot has no scalar gripper opening.
-
-Each row starts with the 14 Marvin arm joint targets (left arm J1-J7, then right arm J1-J7), followed by the left hand's
-finger targets and then the right hand's (22 per hand for `sharpa`, 20 per hand for `wuji`). The left arm is parked;
-only the right arm and hand perform the task.
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `left_thumb_CMC_FE` ... `right_pinky_DIP`) and 65 for `wuji` (20 + 20 Wuji Hand 2.2
+finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits and
+clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
+interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
+gripper opening. The robot stands at the counter's -y side: base centre at (0.197, -0.881) m, `base_yaw` 1.047 rad (60 degrees from
++x toward +y), legs bent, torso upright (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.5, -1.2, 0.7), the right hand at its
+start pose (frame `wrist_stage` at (0.68, -0.35, 1.10) m: open, palm down, fingers pointing +y, above the brush) and
+the left arm parked. The right hand does the task; the left arm stays parked beside
+the body with the left hand open (its targets are part of every row).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
-wrist pose and current targets. Quaternions in measured poses use WXYZ; world z is up and the counter top is at z =
+the right hand frame's (`wrist_stage`) pose and current targets. Quaternions in measured poses use WXYZ; world z is up and the counter top is at z =
 0.886 m. Cameras are overview, closeup and side, at 640 x 480.
 
 ### Hands
-Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
-actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
+Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators per hand; the default) and `wuji` (Wuji Hand 2.2, 20 finger
+actuators per hand); the task is the same for both, and one hand is used per episode. The service runs the hand that
 `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`58` for `sharpa`, `54` for `wuji`)
-and the exact order.
+`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
+and the exact order. Both hand models sit on the same Luna V3.0 arms with the same mount, and the right hand starts at the same
+pose with either model.
 
 ### Robot
-You control the right arm and right hand of a fixed Tianji Marvin robot: a stand with two 7-joint arms and a dexterous
-hand on each wrist. The stand rests on the floor (z = 0) beside the counter's -y edge, with its base origin at world
-(0.147, -0.591, 0.10), facing +y (shoulders 1.121 m above the base origin, at z = 1.221 m; the right shoulder is on the
-+x side). The left arm stays parked beside the torso with its hand open; the task is done by the right arm and hand
-alone, and no other part of the robot may touch anything. Every arm and finger joint is a position servo inside the
-physics engine under native force bounds. Arm servos have stiffness 700 N m/rad, damping 48 N m s/rad and no gravity
-compensation, so a held target sags under the arm's weight unless your targets account for it. Grasping, carrying,
-brushing and releasing require physical contact. The controller runs at 50 Hz, with ten 2 ms physics substeps. The
-frozen reset lets the boot, the clods, the brush and the arms settle for 0.5 s before control 1.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Grasping, carrying, brushing and releasing require physical contact. The
+controller runs at 50 Hz, with ten 2 ms physics substeps.
+
+The right hand's frame `wrist_stage` (the hand mount; fingers along its +z, palm normal +x, thumb +y) has no targets of
+its own: the hand moves with the arm, the torso and the base. The task is done by the right hand alone; the left arm
+stays parked beside the body with the left hand open (its targets are part of every row), and no other part of the
+robot may touch anything.
 
 ### Scene
 The right hand starts open, palm down, fingers pointing +y, above the brush. The brush starts bristles-down on the

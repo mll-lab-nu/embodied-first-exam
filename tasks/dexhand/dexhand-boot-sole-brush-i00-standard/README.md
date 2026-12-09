@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-boot-sole-brush-i00-standard` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | standard |
 | Instance | `boot_sole_brush`, seed 0 |
 | Time limit | 1 h |
@@ -25,7 +25,8 @@ the top of the walls (z = 0.931 m).
    origin (the sole plane) or at least 0.18 m from it horizontally.
 
 The episode fails at once, checked after every 2 ms physics substep, when: any part of the robot other than its right
-hand (the stand, the torso, an arm link or flange, the parked left hand) touches anything, the robot itself included;
+hand (Luna's base, legs, torso, head, either arm, the parked left hand) touches anything other than the floor, the
+robot itself included;
 the boot's origin moves more than 30 mm from its start or its axis tilts more than 0.35 rad; a clod's or the brush's
 origin goes below the counter top or leaves the box x 0.25 to 1.20 m, y -0.45 to 0.45 m, z 0.886 to 1.80 m; a clod
 touches the counter or the floor; any part of the right hand touches a clod; the brush touches the floor, the tray or
@@ -67,4 +68,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

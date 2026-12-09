@@ -34,9 +34,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-The right arm and hand of a fixed Tianji Marvin robot (two 7-joint arms, a dexterous hand on each wrist; the left arm
-stays parked), at a worktop (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP
-tools, as if it were real hardware.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a worktop (DexHand, MuJoCo). The robot
+runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -83,49 +82,53 @@ and proprioception. Once an episode has ended, `submit` raises `EpisodeOver` unt
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order, all position targets in radians: the 14
-Marvin arm joints (left arm `SHOULDER_PITCH_L_J1` ... `WRIST_ROLL_L_J7`, keep them at the parked start values; then the
-right arm `..._R_J1` ... `..._R_J7`), then the left hand's and the right hand's finger joints. `D` is 58 for `sharpa`
-(22 Sharpa Wave finger joints per hand, `left_thumb_CMC_FE` ... `left_pinky_DIP`, then `right_thumb_CMC_FE` ...
-`right_pinky_DIP`) and 54 for `wuji` (20 Wuji Hand 2.2 finger joints per hand, `l_wuji_l_THJ0..3` ...
-`l_wuji_l_LFJ0..3`, then `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint
-limits and clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s.
-Hold interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no
-scalar gripper opening.
-
-Each row starts with the 14 Marvin arm joint targets (left arm J1-J7, then right arm J1-J7), followed by the left hand's
-finger targets and then the right hand's (22 per hand for `sharpa`, 20 per hand for `wuji`). The left arm is parked;
-only the right arm and hand perform the task.
+`rows` is `(T, D)` in `spec["action_types"]["joint_position"]["layout"]` order: Gento Luna V3.0's 25 targets first
+(`base_x, base_y` in metres and `base_yaw` in radians: the chassis centre's world position and heading; `Leg_J1_Joint`
+.. `Leg_J6_Joint`; `Head_J1_joint` yaw, `Head_J2_Joint` pitch; `Arm_L1_Joint` .. `Arm_L7_Joint`, `Arm_R1_Joint` ..
+`Arm_R7_Joint`, radians), then the left hand's and the right hand's finger targets in radians. `D` is 69 for `sharpa`
+(22 + 22 Sharpa Wave finger joints `left_thumb_CMC_FE` ... `right_pinky_DIP`) and 65 for `wuji` (20 + 20 Wuji Hand 2.2
+finger joints `l_wuji_l_THJ0..3` ... `r_wuji_r_LFJ0..3`). Actuator targets are clipped to the published joint limits and
+clipping is reported. `dt` must be a multiple of 0.02 s, between 0.02 and 0.5 s; a chunk covers at most 10 s. Hold
+interpolation holds each row for `dt`; linear interpolation starts from the previous target. The robot has no scalar
+gripper opening. The robot stands behind the worktop's edge at x = -0.45: base centre at (-0.78, -0.09) m facing +x
+(`base_yaw` 0), legs straight and torso upright (all six leg joints at 0), the right hand at its start pose (frame
+`wrist_stage` at (-0.28, -0.09, 1.00) m: open, palm down, about 0.1 m above the lid with its fingers along +x) and the
+left arm parked. The right hand does the task; the left arm stays parked beside the body with the left hand open (its
+targets are part of every row).
 
 ### Observations
 You receive camera RGB, optional calibrated depth, and the robot's own joint positions, velocities, actuator efforts,
-wrist pose and current targets. The service serves no jar or lid pose, contact, lid turn or stage; it reports only
-whether the episode has ended and why. Quaternions in measured poses use WXYZ; world z is up, +x points forward from the
-robot, the jar stands at (-0.22, -0.08) and the worktop top is at z = 0.75 m. Cameras are overview, closeup, side and
-wide, at 640 x 480.
+the right hand frame's (`wrist_stage`) pose and current targets. The service serves no jar or lid pose, contact, lid
+turn or stage; it reports only whether the episode has ended and why. Quaternions in measured poses use WXYZ; world z is
+up, the robot faces +x, the jar stands at (-0.22, -0.08) and the worktop top is at z = 0.75 m. Cameras are overview,
+closeup, side and wide, at 640 x 480.
 
 ### Hands
-Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
-actuators); the task is the same for both, and one hand is used per episode. The service runs the hand that
-`DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use is
-`spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`58` for `sharpa`, `54` for `wuji`)
-and the exact order.
+Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators per hand; the default) and `wuji` (Wuji Hand 2.2, 20 finger
+actuators per hand); the task is the same for both, and one hand model is used per episode. The service runs the hand
+that `DEXHAND_HAND` names on the sim service (default `sharpa`); you cannot switch it during an episode. The hand in use
+is `spec()["hand"]`; `spec()["action_types"]["joint_position"]` gives the row width (`69` for `sharpa`, `65` for `wuji`)
+and the exact order. Both hand models sit on the same Luna V3.0 arms with the same mount and the same 25 robot start
+targets, so the right hand starts at the same pose with either model.
 
 ### Robot
-You control the right arm and right hand of a fixed Tianji Marvin robot: a stand with two 7-joint arms and a dexterous
-hand on each wrist (the robot stands behind the worktop, its base centre at x = -0.56, y = 0.08 on the floor, facing +x;
-shoulders at z = 1.121 m (1.221 m above the floor)). The left arm stays parked beside the torso with its hand open; the
-task is done by the right arm and hand alone. Every arm and finger joint is a position servo inside the physics engine
-under native force bounds. Arm servos have stiffness 700 N m/rad, damping 48 N m s/rad and no gravity compensation, so a
-held target sags under the arm's weight unless your targets account for it. Turning, lifting, carrying and releasing the
-lid require physical contact, and the jar is held by nothing but its own weight and friction on the worktop. The
-controller runs at 50 Hz, with ten 2 ms physics substeps. At reset the right hand hangs open, palm down, about 0.1 m
-above the lid with its fingers along +x; the left arm is at its parked pose.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Turning, lifting, carrying and releasing the lid require physical
+contact, and the jar is held by nothing but its own weight and friction on the worktop; the base, legs, torso, head,
+arms and the other hand are bodies of the scene like any other. The controller runs at 50 Hz, with ten 2 ms physics
+substeps.
+
+The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
+moves with the arm, the torso and the base. In the checks "the hand" is any part of the robot; the parked left arm and
+hand must not touch the jar or the lid.
 
 ### Scene
-The worktop top is at z = 0.75 and spans |x| <= 0.45, |y| <= 0.58 (world frame, metres, z up, +x forward from the
-robot). The filled 297 ml glass jar (550 g, 67 mm body diameter, 110 mm tall, rim at z = 0.86) stands upright centred at
-x = -0.22, y = -0.08; its red 64.8 mm twist-off steel lid weighs 32 g. Jar and lid are free rigid bodies.
+The worktop top is at z = 0.75 and spans |x| <= 0.45, |y| <= 0.58 (world frame, metres, z up, the robot facing +x). The
+filled 297 ml glass jar (550 g, 67 mm body diameter, 110 mm tall, rim at z = 0.86) stands upright centred at x = -0.22,
+y = -0.08; its red 64.8 mm twist-off steel lid weighs 32 g. Jar and lid are free rigid bodies.
 
 ## Others
 - Nothing holds the jar down, and it turns easily on the worktop.

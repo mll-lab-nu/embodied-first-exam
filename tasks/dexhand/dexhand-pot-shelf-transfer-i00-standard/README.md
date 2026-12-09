@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-pot-shelf-transfer-i00-standard` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | standard |
 | Instance | `pot_shelf_transfer`, seed 0 |
 | Time limit | 1 h |
@@ -27,12 +27,13 @@ the centre of its base. A contact carries load when its normal force is at least
    compartment (between the side walls, from 50 mm in front of the board's front edge to the back wall, below the
    shelf top, and no lower than 12 mm below the board top); and no part of either hand is within 40 mm of the pot.
 
-The episode fails at once when: the pot's base falls below z = 0.7 m or leaves the work box x -0.1 to 1.1 m, y -0.5
-to 0.85 m, z 0.7 to 1.45 m; the pot tilts more than 0.5 rad; the pot touches nothing for more than 30 physics steps in
-a row, or falls faster than 0.6 m/s; with load, the pot touches anything other than the two hands, the worktop and the
-shelf board, or any robot part other than a hand; with load, a robot part touches the furniture, the floor or another
-robot part, other than two parts of the same hand; a hand presses more than 3 mm into the pot; any joint passes its
-range by more than 0.005 rad; or the physics becomes unstable. The step budget is 30,000 physics steps (60 s).
+The episode fails at once when: the pot's base falls below z = 0.7 m or leaves the work box x -0.1 to 1.1 m, y -0.5 to
+0.85 m, z 0.7 to 1.45 m; the pot tilts more than 0.5 rad; the pot touches nothing for more than 30 physics steps in a
+row, or falls faster than 0.6 m/s; with load, the pot touches anything other than the two hands, the worktop and the
+shelf board, or any robot part other than a hand; with load, a robot part touches the furniture or another robot part
+(other than two parts of the same hand), or a hand touches the floor (Luna itself stands on the floor); a hand presses
+more than 3 mm into the pot; any joint passes its range by more than 0.005 rad; or the physics becomes unstable. The
+step budget is 30,000 physics steps (60 s).
 
 Graded is the live episode on the simulator service; nothing is replayed. The service runs the hand the runner
 selects (Sharpa Wave unless the Wuji Hand 2.2 is selected; `spec()["hand"]` names it). The agent may reset up to
@@ -69,4 +70,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

@@ -4,7 +4,8 @@ Static props (bench, wheel, Schrader valve, locked pump head and hose) are froze
 (``assets/t50_scene.json``, copied from the scene-v4 export with sha256 manifest). The pump itself is a free rigid
 body standing on its foot; its piston rod and T handle slide on a passive joint (200 mm travel) whose stiffness,
 damping and seal friction model the compressed-air spring of the chamber. The hand (Sharpa Wave by default, or the
-genuine Wuji Hand 2.2) is carried by the right arm of a Tianji Marvin robot standing at the bench (left arm parked).
+genuine Wuji Hand 2.2) is carried by the right arm of Gento's Luna V3.0 (``luna_rig.py``) standing on the floor beside
+the bench (left arm parked).
 """
 
 from __future__ import annotations
@@ -38,22 +39,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = Path(__file__).resolve().parents[2] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_rig_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 ASSETS = Path(__file__).resolve().with_name("assets")
 # Source masses (scene_expansion bicycle_pump/mechanism.py): barrel 65 g, bottom housing 17 g, upper cap 5 g,
 # folding foot 10 g, piston rod 10 g, T handle 18 g.
@@ -70,6 +56,10 @@ LEVER_PIVOT_LOCKED = np.array([0.52940, -0.129, 0.74372])           # thumb-lock
 HEAD_GEOMS = ("continuous_hollow_head", "continuous_collar", "hose_neck", "core_pusher")
 LEVER_GEOMS = ("lock_lever", "lock_eccentric")
 HEAD_HOSE = ("hose_geom_8", "hose_geom_9", "hose_geom_10", "hose_geom_11")   # hose end that follows the head
+PUMP_HOSE = ("hose_geom_0", "hose_geom_1")   # hose start at the pump outlet: moves with the pump
+# The hose segments where a moving part meets the static hose collide with the robot and the hands but not with each
+# other (contype 2 / conaffinity 1 against the robot's 1 / 1), so the free pump never leans on the static hose.
+HOSE_JOINT_BITS = dict(contype=2, conaffinity=1)
 HEAD_MASS, LEVER_MASS = 0.022, 0.003
 BACK_LEGS, BACK_LEG_SHIFT = "bench_leg_0.37_", 0.08
 
@@ -110,9 +100,10 @@ def contact_geom(parent, name, kind, size, **attributes):
     )
 
 
-def add_hand_rig(root, config, hand_id, folder):
-    """The Tianji Marvin stand with two 7-DoF arms; the right arm carries the working hand under the fixed body
-    ``wrist_stage`` (the checker's hand root), the left arm is parked with its hand (``arm_rig.PARK``)."""
+def add_hand_rig(root, config, hand_id, folder, floor_z):
+    """Gento Luna V3.0 (``luna_rig.mount_luna``): the right arm carries the working hand under the fixed body
+    ``wrist_stage`` (the checker's hand root, under the right D405GA bracket), the left arm stays parked with its hand
+    (``luna_rig.PARK``); the wheels stand on the floor at ``floor_z``."""
     world, actuator = root.find("worldbody"), root.find("actuator")
     hand = world.find("body")
     # The family's Sharpa tweaks, applied before mounting so the mirrored left Wave gets them too.
@@ -124,17 +115,25 @@ def add_hand_rig(root, config, hand_id, folder):
     for g in hand.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.5 .005 .0001")
-    sibling = folder.parent / "wuji_v2_2"
-    marvin = config["marvin"]
-    return arm_rig.mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                                mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                                wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    # The hand's frame body (no joints): the Wave root at its origin.
+    world.remove(hand)
+    hand.set("pos", "0 0 0")
+    hand.set("quat", "1 0 0 0")
+    stage = node(world, "body", name="wrist_stage")
+    stage.append(hand)
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    return luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=floor_z, sharpa_folder=folder,
+                               wuji_folder=wuji)
 
 
 def robot_body_ids(model):
-    """Every robot body (both hands, both arms, the stand): a contact of any of them with the pump is robot contact."""
-    return (set(arm_rig.hand_body_ids(model, "left")) | set(arm_rig.hand_body_ids(model, "right"))
-            | set(arm_rig.robot_body_ids(model)))
+    """Every robot body (both hands and Luna's base, legs, torso, head, arms and brackets): a contact of any of them
+    with the pump is robot contact."""
+    return (set(luna_rig.hand_body_ids(model, "left")) | set(luna_rig.hand_body_ids(model, "right"))
+            | set(luna_rig.robot_body_ids(model)))
 
 
 def add_static_props(root, assets, source):
@@ -155,6 +154,8 @@ def add_static_props(root, assets, source):
         if body in ("pump_barrel", "piston"):
             continue
         name = item["name"]
+        if name in PUMP_HOSE:
+            continue
         if name in HEAD_GEOMS + LEVER_GEOMS + HEAD_HOSE:
             head_items.append(item)
             continue
@@ -169,8 +170,8 @@ def add_static_props(root, assets, source):
         else:
             attributes["size"] = item["size"]
         if name.startswith(BACK_LEGS):
-            # The two back bench legs stand 8 cm further under the bench top than in the source, clear of the robot
-            # stand's floor platform (which reaches x = 0.393 m); the bench top itself is unchanged.
+            # The two back bench legs stand 8 cm further under the bench top than in the source; the bench top
+            # itself is unchanged.
             attributes["pos"] = [item["pos"][0] + BACK_LEG_SHIFT, *item["pos"][1:]]
         if body == "world" and name != "floor":
             # Bench top and legs: support geometry.
@@ -178,9 +179,10 @@ def add_static_props(root, assets, source):
         elif name == "floor":
             contact_geom(world, name, "plane", (3, 3, 0.05), pos=item["pos"], material=mat)
         elif solid(name):
-            # Static solid props the hand can touch: hub, axle, spokes, valve, locked head and hose (static: the
-            # head is locked on the valve; the hose segments next to the pump outlet are visual only so the free
-            # pump never leans on a static hose).
+            # Static solid props the hand can touch: hub, axle, spokes, valve and the hose between the pump's
+            # outlet segments and the head's (the segment next to the pump outlet takes the joint bits).
+            if name == "hose_geom_2":
+                attributes.update(HOSE_JOINT_BITS)
             if "size" in attributes:
                 contact_geom(world, name, item["type"], attributes.pop("size"), **attributes)
             else:
@@ -252,7 +254,7 @@ def add_head(root, assets, head_items):
         else:
             parent = head
             pos = pos + offset
-        if name in HEAD_HOSE or name == "core_pusher":
+        if name == "core_pusher":
             node(parent, "geom", name=name, type=item["type"], pos=pos, quat=quat, contype=0, conaffinity=0, group=2,
                  mass=0, **attributes)
         elif "size" in attributes:
@@ -304,6 +306,12 @@ def add_pump(root, assets, source, config):
         armature=0.001,
         solreflimit=pump_cfg["limit_solref"],
     )
+    for item in source["geoms"]:
+        if item["name"] in PUMP_HOSE:
+            # The hose's first segments at the outlet move with the pump (solid for the hand, massless).
+            contact_geom(pump, item["name"], item["type"], item["size"], pos=np.asarray(item["pos"], float) - origin,
+                         quat=item["quat"], mass=0, material=material(assets, "mat_" + item["name"], item),
+                         **HOSE_JOINT_BITS)
     rod = items["piston_rod"]
     # The exposed rod is solid for the hand (parent/child filtering keeps it from colliding with its own barrel).
     contact_geom(piston, "piston_rod", "cylinder", rod["size"], pos=(0, 0, -0.105), mass=PISTON_MASS["piston_rod"],
@@ -317,7 +325,7 @@ def add_pump(root, assets, source, config):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the Marvin right arm."""
+    """Compose the frozen scene with the selected genuine hand on Luna's right arm."""
     hand_id = hands.canonical(hand)
     folder = Path(
         asset_dir
@@ -337,7 +345,8 @@ def build(config, asset_dir=None, hand="sharpa"):
     for key in root.findall("keyframe"):
         root.remove(key)
     assets = root.find("asset")
-    add_hand_rig(root, config, hand_id, folder)
+    floor_z = next(float(g["pos"][2]) for g in source["geoms"] if g["name"] == "floor")
+    add_hand_rig(root, config, hand_id, folder, floor_z)
     node(assets, "texture", name="studio_sky", type="skybox", builtin="gradient", width=256, height=256,
          rgb1=(0.66, 0.69, 0.68), rgb2=(0.80, 0.80, 0.77))
     head_items = add_static_props(root, assets, source)

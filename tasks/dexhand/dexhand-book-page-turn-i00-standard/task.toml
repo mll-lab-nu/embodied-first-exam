@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-book-page-turn-i00-standard"
-description = "Turn exactly one rigid board page of a free board book lying open on a desk with the Tianji Marvin two-arm robot and its dexterous hands (Sharpa Wave by default, or Wuji Hand 2.2): every board lies flat on its stack, so the robot has to separate the top right-hand board itself, carry it past vertical over the spine and lay it on the left stack, then let go; a shoved book, a second page or a closing cover fails the episode at once. Task: Turn one page of the board book lying open on the desk in front of the robot."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_object_manipulation", "articulated", "page-turning", "thin-objects", "book", "bimanual", "arm"]
+description = "Turn exactly one rigid board page of a free board book lying open on a desk with Gento Luna V3.0, a wheeled two-arm robot, and its dexterous hands (Sharpa Wave by default, or Wuji Hand 2.2): every board lies flat on its stack, so the robot has to separate the top right-hand board itself, carry it past vertical over the spine and lay it on the left stack, then let go; a shoved book, a second page or a closing cover fails the episode at once. Task: Turn one page of the board book lying open on the desk in front of the robot."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_object_manipulation", "articulated", "page-turning", "thin-objects", "book", "bimanual", "arm", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "book_page_turn"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
 oracle = "full"
-oracle_evidence = "solution/ replays the recorded Sharpa Wave episode on the Marvin arms in both modes (553 rows; success after 453 controls): two fresh-process replays with identical state hashes, float32 rows succeed. No Wuji reference solution."
+oracle_evidence = "solution/ replays a Sharpa Wave reference on Gento Luna V3.0 in both modes (590 rows; success after 490 controls): two fresh-process replays with identical state hashes, float32 rows succeed. No Wuji reference solution."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"
