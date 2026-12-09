@@ -31,6 +31,24 @@ while read -r m sidecar tw; do
   break
 done <<< "$modes"
 same() { if [ -d "$1" ] || [ -d "$2" ]; then diff -rq "$1" "$2" >/dev/null 2>&1; else cmp -s "$1" "$2" 2>/dev/null; fi; }
+# A sim sidecar that checks its instance files at the episode's start (grading.json `instance_sha256`: file -> sha256,
+# e.g. the DexHand sim's instance_check) must record the sha256 of the files it ships, or the service refuses every
+# episode (instance_mismatch).
+if [ -f "$t/environment/sim/grading.json" ]; then
+  bad="$(python3 - "$t/environment/sim" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+d = Path(sys.argv[1])
+want = json.loads((d / "grading.json").read_text()).get("instance_sha256")
+for name, sha in (want.items() if isinstance(want, dict) else []):
+    f = d / name
+    got = hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else "missing"
+    if got != sha:
+        print(f"{name} (recorded {sha[:12]}..., file {got[:12]}...)")
+PY
+)"
+  [ -z "$bad" ] || { echo "FAIL $t: environment/sim/grading.json instance_sha256 does not match: $(echo $bad)"; rc=1; }
+fi
 if [ -n "$base" ] && [ ! -d "$(dirname "$t")/$base-$twin" ]; then
   for f in $STRICT $LOOSE; do   # no twin: its own two copies, where both exist, agree
     a="$t/tests/$f"; b="$t/$copy/$f"
