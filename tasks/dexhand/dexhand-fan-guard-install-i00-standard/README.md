@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `fan_guard_install`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Install the front guard on the desk fan.
