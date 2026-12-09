@@ -13,7 +13,7 @@ from runtime import Session
 from scene import hands
 
 TASK = "tray_glass_carry"
-WIDTHS = {"sharpa": 56, "wuji": 52}  # 2 x 6 wrist-stage targets + both hands' finger actuators
+WIDTHS = {"sharpa": 69, "wuji": 65}  # Luna V3.0 (25 targets) + both hands' finger actuators, left then right
 MAX_ROWS = 3000
 VIDEO_MAX_FRAMES = 300   # the replay video's frame budget: longer episodes are filmed at a larger stride
 MAX_BYTES = 64_000_000

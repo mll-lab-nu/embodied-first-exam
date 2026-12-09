@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-essential-cube-layer-i00-privileged` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | A dexterous right hand on a six-DoF actuated wrist stage, no arm: Sharpa Wave (22 finger actuators) by default, or Wuji Hand 2.2 (20) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | privileged |
 | Instance | `essential_cube_layer`, seed 0 |
 | Time limit | 1 h |
@@ -16,7 +16,7 @@ counter-clockwise, as seen from above, then back to where it started, then a qua
 hold it still.
 
 ## Success criteria
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 A trajectory with a row that changes any of them beyond float32 rounding is rejected.
 
 The top layer's turn is its hinge angle relative to the cube's body, positive counter-clockwise seen from above. A
@@ -36,7 +36,7 @@ other than the hand with more than 0.01 N; the cube's body moves more than 20 mm
 start; or the physics becomes unstable. There is no step budget.
 
 The graded file is `/app/output/trajectory.npz`, as `s.save_trajectory` writes it: a finite numeric `actions` array
-with one row of motor targets per control step (28 values for the Sharpa Wave hand, 26 for
+with one row of motor targets per control step (69 values for the Sharpa Wave hand, 65 for
 the Wuji Hand 2.2), 1 to 50,000 rows, and a `hand` member that names the hand (an archive without it counts as
 Sharpa Wave). After the agent's session, the verifier rebuilds the frozen scene with that hand in a fresh process of a
 separate container without network and replays the rows once, open-loop. The replay stops at the first success or the
@@ -54,8 +54,8 @@ Caps per container.
 
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
-| `main` (the agent's) | 2 | 4 GiB | 1024 | no GPU | 10 GiB |
-| verifier (as `main`) | 2 | 4 GiB | no cap | no GPU | 10 GiB |
+| `main` (the agent's) | 2 | 7 GiB | 1024 | no GPU | 10 GiB |
+| verifier (as `main`) | 2 | 7 GiB | no cap | no GPU | 10 GiB |
 
 - GPU: not needed.
 
@@ -69,4 +69,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

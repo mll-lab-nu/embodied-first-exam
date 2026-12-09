@@ -12,9 +12,48 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import mujoco
 import numpy as np
 
-from scene import LAYER_HALF_HEIGHT, build, hands
+from scene import LAYER_HALF_HEIGHT, build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
+
+
+def parked_left_geoms(model):
+    """(left, objects): geom masks of the parked left arm (``Arm_L1_Link`` and every body under it: the forearm, the
+    D405GA bracket and the left hand) and of the task's objects (bodies neither welded to the world nor part of Luna or
+    its hands). The left arm stays parked: its touching an object ends the episode (``left_arm_contact``)."""
+
+    def under(body, top):
+        while body > 0 and body != top:
+            body = int(model.body_parentid[body])
+        return body == top
+
+    arm, robot = model.body("Arm_L1_Link").id, model.body("base_link").id
+    owner = [int(model.geom_bodyid[g]) for g in range(model.ngeom)]
+    left = np.array([under(b, arm) for b in owner], dtype=bool)
+    objects = np.array([int(model.body_weldid[b]) != 0 and not under(b, robot) for b in owner], dtype=bool)
+    return left, objects
+
+
+def parked_left_touch(model, data, left, objects, flex_objects=False):
+    """Name of the first object an active contact joins to the parked left arm, else None (flex_objects: a contact
+    with a flex, e.g. the paper sheet, counts as an object)."""
+    count = data.ncon
+    if not count:
+        return None
+    contact = data.contact
+    active = contact.efc_address[:count] >= 0
+    geoms = contact.geom[:count]
+    flexes = contact.flex[:count]
+    for i in np.flatnonzero(active):
+        g1, g2 = int(geoms[i, 0]), int(geoms[i, 1])
+        for a, b, fb in ((g1, g2, int(flexes[i, 1])), (g2, g1, int(flexes[i, 0]))):
+            if a < 0 or not left[a]:
+                continue
+            if b >= 0 and objects[b]:
+                return model.body(int(model.geom_bodyid[b])).name
+            if b < 0 and flex_objects and fb >= 0:
+                return model.flex(fb).name or "flex"
+    return None
 
 
 class Session:
@@ -29,8 +68,11 @@ class Session:
         self.task = task
         self.hand = hands.selected(hand)
         self.hand_info = hands.info(self.hand)
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.tcp_body = "wrist_stage"  # the right hand's mount frame (the standard service's TCP)
         self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
+        self.left_geoms, self.object_geoms = parked_left_geoms(self.model)
         self.action_dim = self.model.nu
         self.initial_targets = np.asarray(self.config["initial_targets"][self.hand], dtype=float)
         if self.initial_targets.shape != (self.action_dim,):
@@ -194,6 +236,9 @@ class Session:
         over = np.flatnonzero(bend > self.config["max_bend_rad"])
         if over.size:
             return "bend_limit_exceeded", self.bend_owner[over[0]]
+        touched = parked_left_touch(self.model, self.data, self.left_geoms, self.object_geoms)
+        if touched:
+            return "left_arm_contact", touched
         return None
 
     def features(self):

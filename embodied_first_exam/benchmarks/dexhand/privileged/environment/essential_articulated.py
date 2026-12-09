@@ -85,7 +85,8 @@ def reset(session):
     for _ in range(int(p.get("settle_steps", 0))):
         mujoco.mj_step(session.model,session.data)
     session.data.time=0
-    session.data.ctrl[:6]=p.get("initial_wrist", [-.08,0,.29,0,0,0])
+    # Luna V3.0: the 25 locked robot targets (base, legs, head, arms) of the instance's start (luna_rig.py)
+    session.data.ctrl[:session.n_robot]=session.robot_start
     mujoco.mj_forward(session.model,session.data)
 
 

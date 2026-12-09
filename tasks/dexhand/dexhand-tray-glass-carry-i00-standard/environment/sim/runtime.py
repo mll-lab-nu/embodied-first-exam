@@ -1,4 +1,4 @@
-"""Session for tray_glass_carry: two hands on two six-axis wrist stages, actuator targets only."""
+"""Session for tray_glass_carry: two hands on Gento's Luna V3.0, actuator targets only."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import mujoco
 import numpy as np
 
 from checker import Checker
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 TASK = "tray_glass_carry"
 CONFIG_PATH = Path(__file__).with_name("task.json")
@@ -24,9 +24,10 @@ TEXT_KEYS = ("schema_version", "id", "title", "category", "description", "diffic
 class Session:
     """One frozen episode. ``hand`` is ``sharpa`` (default) or ``wuji``; when omitted, ``DEXHAND_HAND`` selects it.
 
-    A row holds the motor targets of, in order: the left wrist stage (x, y, z in m; rx, ry, rz in rad), the right
-    wrist stage (same), the left hand's finger actuators and the right hand's finger actuators
-    (``actuator_names``). One row = one 50 Hz control = 10 physics steps of 2 ms.
+    A row holds the motor targets of, in order: Gento Luna V3.0's 25 servos (base x, y in m and yaw in rad; legs 6,
+    head 2, left arm 7, right arm 7 in rad), the left hand's finger actuators and the right hand's finger actuators
+    (``actuator_names``): Sharpa 25 + 22 + 22 = 69, Wuji 25 + 20 + 20 = 65. One row = one 50 Hz control = 10 physics
+    steps of 2 ms.
     """
 
     def __init__(self, task=TASK, hand=None, instance=None, config=None):
@@ -45,13 +46,15 @@ class Session:
         self.actuator_names = [self.model.actuator(i).name for i in range(self.model.nu)]
         self.joint_names = [self.model.joint(int(j)).name for j in self.model.actuator_trnid[:, 0]]
         self.qadr = self.model.jnt_qposadr[self.model.actuator_trnid[:, 0]]
-        lo, hi = self.model.actuator_ctrlrange.T
-        # Neutral reset: every target 0 clipped into its range (stages at their base pose, open hands).
-        self.initial_targets = np.clip(np.zeros(self.action_dim), lo, hi)
+        # Frozen start row (task.json initial_targets[hand]): Luna at its start pose, both hands open at the old stage
+        # base poses (stage_base).
+        self.initial_targets = np.asarray(self.config["initial_targets"][self.hand], dtype=float)
+        if self.initial_targets.shape != (self.action_dim,):
+            raise ValueError(f"initial_targets[{self.hand}] must have {self.action_dim} values")
         self.control_dt = float(self.config["control_dt"])
         self.substeps = int(round(self.control_dt / self.config["physics_dt"]))
         self.max_control_steps = int(self.config["max_steps"])
-        self.robot = self.hand_info["robot"] + "-floating-bimanual"
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
         self.tcp_bodies = ["l_hand_palm", "r_hand_palm"]
         self.checker = Checker(self.model, self.config)
         self.renderer = None

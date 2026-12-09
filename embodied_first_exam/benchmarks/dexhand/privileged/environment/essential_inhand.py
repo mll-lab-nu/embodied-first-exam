@@ -48,7 +48,8 @@ def build(world,spec):
 def reset(session):
     """Initialize only the permitted, fixed starting pose and hand joints."""
     p=session.spec['parameters'];m,d=session.model,session.data
-    d.qpos[session._act_qpos[:6]]=p.get('initial_wrist',[-.08,0,.29,0,0,0])
+    n=session.n_robot
+    d.qpos[session._act_qpos[:n]]=session.robot_start
     joints=p.get('initial_fingers',{})
     for name,value in joints.items():
         j=m.joint(name).id;d.qpos[m.jnt_qposadr[j]]=np.clip(value,*m.jnt_range[j])
@@ -56,11 +57,13 @@ def reset(session):
     d.qpos[a:a+3]=p.get('initial_position',[.025,-.02,.35])
     d.qpos[a+3:a+7]=p.get('initial_quaternion',[1,0,0,0])
     d.ctrl[:]=d.qpos[session._act_qpos]
-    d.ctrl[:6]=p.get('initial_wrist',[-.08,0,.29,0,0,0])
+    d.ctrl[:n]=session.robot_start
     mujoco.mj_forward(m,d)
     if p.get('reset_gravity_compensation',False):
+        # finger targets offset by the static load the finger servos carry; on Luna the hand bodies are gravity
+        # compensated (luna_rig: gravcomp), so the compensated part is not counted twice
         adr=m.jnt_dofadr[session._act_jids]
-        d.ctrl[6:]+=d.qfrc_bias[adr[6:]]/m.actuator_gainprm[6:,0]
+        d.ctrl[n:]+=(d.qfrc_bias[adr[n:]]-d.qfrc_gravcomp[adr[n:]])/m.actuator_gainprm[n:,0]
         d.ctrl[:]=np.clip(d.ctrl,*m.actuator_ctrlrange.T)
     for _ in range(p.get('settle_steps',0)):
         mujoco.mj_step(m,d)

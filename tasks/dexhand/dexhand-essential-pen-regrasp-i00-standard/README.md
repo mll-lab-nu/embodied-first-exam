@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-essential-pen-regrasp-i00-standard` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | A dexterous right hand on a six-DoF actuated wrist stage, no arm: Sharpa Wave (22 finger actuators) by default, or Wuji Hand 2.2 (20) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | standard |
 | Instance | `essential_pen_regrasp`, seed 0 |
 | Time limit | 1 h |
@@ -16,7 +16,7 @@ the fingertips, then swing its length about an eighth of a turn away from where 
 marked grip band with the tips of the thumb, index and middle fingers, clear of the palm.
 
 ## Success criteria
-The six wrist targets are locked at (-0.08, 0, 0.29, 0, 0, 0) (metres, then radians).
+The robot's 25 targets (base, legs, head and both arms of the Gento Luna V3.0) are locked at its start pose (`catalog.json` `parameters.luna_robot`); only the fingers move.
 A request with a row that changes any of them beyond float32 rounding is refused with an error at that row; the rows before it in the same request have already run.
 
 The pen's slide is how far it has moved, in the palm's frame, along the direction it pointed at the start; its swing is
@@ -36,7 +36,7 @@ that step:
 The episode fails at once when: any contact force on the pen exceeds 80 N; it moves faster than 12 (m/s or rad/s);
 the palm moves more than 3 mm or turns more than 0.01 rad from its start; the pen touches anything other than the hand
 with more than 0.01 N; no part of the hand touches it with more than 0.005 N; its centre moves more than 70 mm from
-its start place in the palm's frame, or is below z = 0.18 m or above z = 0.6 m; or the physics becomes unstable. There
+its start place in the palm's frame, or is below z = 0.93 m or above z = 1.35 m; or the physics becomes unstable. There
 is no step budget.
 
 Graded is the live episode on the simulator service; nothing is replayed. The service runs the hand the runner
@@ -74,4 +74,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

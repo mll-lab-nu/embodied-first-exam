@@ -1,4 +1,4 @@
-"""Paper half-fold: frozen accepted Sharpa paper scene, selectable hand, strict released-crease predicate.
+"""Paper half-fold: frozen accepted Sharpa paper scene on Gento Luna V3.0, selectable hand, strict released-crease predicate.
 
 Physics is the accepted T06 episode's: the frozen compiled scene (`scene_sharpa.xml`, byte-identical compiled
 model), the unchanged passive elastic/plastic shell (`shell.py`), 0.5 ms implicitfast integration and 40 substeps
@@ -21,6 +21,7 @@ import mujoco
 import numpy as np
 
 import hands
+import luna_rig
 from shell import PaperShell
 
 HERE = Path(__file__).resolve().parent
@@ -62,19 +63,45 @@ def array_digest(model) -> str:
     return digest.hexdigest()
 
 
-def build(spec: dict, hand: str):
-    """Compile the frozen scene for one hand and apply the original post-compile settings.
+def luna_offset(root, offset):
+    """Translate the scene (every world element except the hand's frame body and the floor) rigidly by ``offset``.
 
-    Sharpa compiles the frozen accepted XML as is (only its mesh folder is filled in). Wuji replaces the Sharpa hand
-    subtree with the manufacturer's model on the same wrist-stage mount (shared `hands.replace_wave_hands`).
+    The table is a block standing on the floor: its top face (the only face the task uses) moves with the scene and
+    its bottom stays where it was, so it still stands on the floor (a counter Luna's chassis cannot drive under)."""
+    if not any(offset):
+        return
+    for item in root.find("worldbody"):
+        if item.get("name") in ("wrist_stage", "floor"):
+            continue
+        pos = [float(v) for v in item.get("pos", "0 0 0").split()]
+        if item.get("name") == "table":
+            size = [float(v) for v in item.get("size").split()]
+            bottom = pos[2] - size[2]
+            size[2] += offset[2] / 2
+            pos = [pos[0], pos[1], bottom + size[2] - offset[2]]
+            item.set("size", " ".join(repr(v) for v in size))
+        item.set("pos", " ".join(repr(p + o) for p, o in zip(pos, offset)))
+
+
+def build(spec: dict, hand: str):
+    """Compile the frozen scene for one hand on Gento's Luna V3.0 and apply the original post-compile settings.
+
+    The frozen accepted XML (only its mesh folder filled in); Wuji replaces the Sharpa hand subtree with the
+    manufacturer's model on the same hand frame (shared `hands.replace_wave_hands`); then `luna_rig.mount_luna` hangs
+    the hand frame body `wrist_stage` under Luna's right D405GA bracket (the stage joints and actuators go) and mounts
+    the other hand on the left flange (parked). `luna_scene_offset` translates the scene rigidly (Luna stands on the
+    floor plane, which stays at z = 0).
     """
     meshdir = str((hands.sharpa_dir() / "assets/right").resolve())
     xml = (HERE / spec["scene_xml"]).read_text().replace("${DEXHAND_SHARPA_MESHDIR}", meshdir)
+    root = ET.fromstring(xml)
+    luna_offset(root, spec.get("luna_scene_offset", (0.0, 0.0, 0.0)))
     if hand == "sharpa":
         record = {"hand": "sharpa", "root_body": "right_hand_C_MC"}
     else:
-        root = ET.fromstring(xml)
         record = hands.replace_wave_hands(root, hand)[0]
+    luna_rig.mount_luna(root, hand, {"right": "wrist_stage"})
+    if hand != "sharpa":
         # Drop the Sharpa mesh assets no element references any more. Unused meshes cannot act on physics, but
         # MuJoCo's process-wide mesh cache would make their compiled polygon data depend on what was compiled
         # earlier in the process, and with them the model identity hash.
@@ -83,8 +110,8 @@ def build(spec: dict, hand: str):
         for mesh in list(assets.findall("mesh")):
             if mesh.get("name") not in used:
                 assets.remove(mesh)
-        root.set("model", "paper_half_fold / " + hand)
-        xml = ET.tostring(root, encoding="unicode")
+    root.set("model", "paper_half_fold / luna / " + hand)
+    xml = ET.tostring(root, encoding="unicode")
     model = mujoco.MjModel.from_xml_string(xml)
     config = spec["config"]
     # Original scene.build: paper edge-constraint compliance and vertex damping (set after compilation).
@@ -99,6 +126,45 @@ def build(spec: dict, hand: str):
     return model, xml, record
 
 
+def parked_left_geoms(model):
+    """(left, objects): geom masks of the parked left arm (``Arm_L1_Link`` and every body under it: the forearm, the
+    D405GA bracket and the left hand) and of the task's objects (bodies neither welded to the world nor part of Luna or
+    its hands). The left arm stays parked: its touching an object ends the episode (``left_arm_contact``)."""
+
+    def under(body, top):
+        while body > 0 and body != top:
+            body = int(model.body_parentid[body])
+        return body == top
+
+    arm, robot = model.body("Arm_L1_Link").id, model.body("base_link").id
+    owner = [int(model.geom_bodyid[g]) for g in range(model.ngeom)]
+    left = np.array([under(b, arm) for b in owner], dtype=bool)
+    objects = np.array([int(model.body_weldid[b]) != 0 and not under(b, robot) for b in owner], dtype=bool)
+    return left, objects
+
+
+def parked_left_touch(model, data, left, objects, flex_objects=False):
+    """Name of the first object an active contact joins to the parked left arm, else None (flex_objects: a contact
+    with a flex, e.g. the paper sheet, counts as an object)."""
+    count = data.ncon
+    if not count:
+        return None
+    contact = data.contact
+    active = contact.efc_address[:count] >= 0
+    geoms = contact.geom[:count]
+    flexes = contact.flex[:count]
+    for i in np.flatnonzero(active):
+        g1, g2 = int(geoms[i, 0]), int(geoms[i, 1])
+        for a, b, fb in ((g1, g2, int(flexes[i, 1])), (g2, g1, int(flexes[i, 0]))):
+            if a < 0 or not left[a]:
+                continue
+            if b >= 0 and objects[b]:
+                return model.body(int(model.geom_bodyid[b])).name
+            if b < 0 and flex_objects and fb >= 0:
+                return model.flex(fb).name or "flex"
+    return None
+
+
 class Session:
     """Privileged session. All state (model, data, paper shell) is readable; only motor targets act."""
 
@@ -110,11 +176,15 @@ class Session:
         self.support = self.spec["support"]
         self.hand = hands.selected(hand)
         self.model, self.xml, self.hand_record = build(self.spec, self.hand)
-        self.model_sha256 = compiled_digest(self.model) if self.hand == "sharpa" else array_digest(self.model)
+        # Luna meshes load from absolute paths: the identity of every compiled array except the path table.
+        self.model_sha256 = array_digest(self.model)
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.tcp_body = "wrist_stage"  # the right hand's mount frame (the standard service's TCP)
         expected = self.spec.get("model_sha256", {}).get(self.hand)
         if expected and expected != self.model_sha256:
             raise RuntimeError(f"Compiled {self.hand} scene differs from the frozen model; check the image assets")
         self.data = mujoco.MjData(self.model)
+        self.left_geoms, self.object_geoms = parked_left_geoms(self.model)
         self.jids = self.model.actuator_trnid[:, 0]
         self.qadr = self.model.jnt_qposadr[self.jids]
         self.vadr = self.model.jnt_dofadr[self.jids]
@@ -134,12 +204,12 @@ class Session:
 
     # ----------------------------------------------------------------- episode
     def initial_targets(self) -> np.ndarray:
-        """Sharpa: the accepted pregrasp. Wuji: the same six wrist targets and a collision-free curled pregrasp."""
+        """The frozen start row: Luna's 25 targets (base, legs, head, parked left arm, right arm), then the left
+        (parked) and the right hand's fingers (Sharpa: the accepted pregrasp; Wuji: a collision-free curled pregrasp)."""
         lo, hi = self.model.actuator_ctrlrange.T
-        if self.hand == "sharpa":
-            initial = np.asarray(self.config["initial_hand"], dtype=float)
-        else:
-            initial = np.r_[self.config["initial_hand"][:6], self.spec["wuji_initial_fingers"]].astype(float)
+        initial = np.asarray(self.spec["initial_targets"][self.hand], dtype=float)
+        if initial.shape != (self.action_dim,):
+            raise ValueError(f"initial_targets[{self.hand}] must have {self.action_dim} values")
         return np.clip(initial, lo, hi)
 
     def reset(self):
@@ -197,6 +267,8 @@ class Session:
                 break
             # Read-only support check of the latest vertex positions (every 0.5 ms substep).
             self.failure = self.support_failure(self.data.flexvert_xpos)
+            if not self.failure and parked_left_touch(self.model, self.data, self.left_geoms, self.object_geoms, flex_objects=True):
+                self.failure = "left_arm_contact"
             if self.failure:
                 break
         self.steps += 1

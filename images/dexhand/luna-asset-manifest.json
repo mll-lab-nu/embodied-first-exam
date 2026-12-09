@@ -1,0 +1,423 @@
+{
+  "description": "Gento Luna V3.0 runtime files of the DexHand image (/opt/dexhand/luna_v3; luna_rig.py): official URDF + the meshes the rig loads (byte-identical members of the official package, luna/source-manifest.json) and the files luna/luna_model.py derives from them (derived/luna_template.xml: the rig's MJCF template, written from the official URDF). The package has no licence statement: luna/NOTICE.md.",
+  "source": "luna/source-manifest.json",
+  "builder": "luna/luna_model.py build",
+  "files": {
+    "NOTICE.md": {
+      "sha256": "83a22aa0c96b1c0bd5a187244e59a1d018668847b088f00112c7cf43dbddd937",
+      "bytes": 1805
+    },
+    "PROVENANCE.json": {
+      "sha256": "5684a5cd877263f5e52dd9ebbd7f8537113c73f321b37d5a452221167ca38855",
+      "bytes": 1950
+    },
+    "derived/base_Link_decimated.stl": {
+      "sha256": "0d57056312b989223b15d7e789b43aed8632a9ec3753d3594532876185f6d286",
+      "bytes": 4372984
+    },
+    "derived/inertia_fixes.json": {
+      "sha256": "4497dac0bbf083cf0169f9679bd6b58722085ba803e1064c660d95478c2a7083",
+      "bytes": 16053
+    },
+    "derived/visual/Arm_R8_Link.stl": {
+      "sha256": "78aeeeec0a61b68aae9fd0867392e9e700fb43278eb0049a5f20ea5e85318766",
+      "bytes": 64934
+    },
+    "derived/visual/C1_Link.stl": {
+      "sha256": "f0b988ae768cb33c9d98b84baefb9b4b027b5b4be20df102eb51ac5883183186",
+      "bytes": 81034
+    },
+    "derived/visual/C2_Link.stl": {
+      "sha256": "e1641004c611be2c6c66a5cf4c21530c2bc1da2255bff5750918ff9315de7212",
+      "bytes": 81034
+    },
+    "derived/visual/C3_Link.stl": {
+      "sha256": "1f9fe34582096ccb2db5c44bd6483258a6cad46ad4b4ebebddbcb83ef3afa98b",
+      "bytes": 81034
+    },
+    "derived/visual/C4_Link.stl": {
+      "sha256": "3948113138d2141eb27feee42964061d33491789cf007fe38897c33313881f60",
+      "bytes": 81034
+    },
+    "derived/visual/C5_Link.stl": {
+      "sha256": "76ad8dfec61a1e01b6185a6118f28d75f25f793aed0d3f8fa14db4d1848734be",
+      "bytes": 81034
+    },
+    "derived/visual/C6_Link.stl": {
+      "sha256": "93066972f8c5fb68654c253373b9fbec51a4d94b7c5e40d602f08da497b3e82f",
+      "bytes": 81034
+    },
+    "derived/visual/C7_Link.stl": {
+      "sha256": "9e03210a70083d01be58f63d7774d2bb1daebeae76829a91f553ba1583316958",
+      "bytes": 81034
+    },
+    "derived/visual/C8_Link.stl": {
+      "sha256": "7471c1059f83c0502f5cb51826121b447ff8e9fb3f21138f8c024688f9ceea84",
+      "bytes": 81034
+    },
+    "derived/visual/Gento_Luna_Leg_J1_Link.stl": {
+      "sha256": "f9871ef92dde4b2a9af917f33c067ef60196a320cc1e7468200513d8555ab684",
+      "bytes": 92384
+    },
+    "derived/visual/Gento_Luna_Leg_J2_Link.stl": {
+      "sha256": "8d98826bc11f7f7027cd0627c8418d41918ea6124bf002088bd03af485a6983b",
+      "bytes": 129334
+    },
+    "derived/visual/Gento_Luna_Leg_J3_Link.stl": {
+      "sha256": "af3684dd7d68643daf7349c960d0f3efd65d7608f5a6cc3e24746c97381a84f7",
+      "bytes": 140234
+    },
+    "derived/visual/Gento_Luna_Leg_J4_Link.stl": {
+      "sha256": "42b114898aef75ea1095d41d578ded2f3b5a0546b18687222b646d9a6f05ea4e",
+      "bytes": 94034
+    },
+    "derived/visual/Gento_Luna_Leg_J5_Link.stl": {
+      "sha256": "515c89257c94410931ce8cf9d990b6d332b36c760644f8b341ea0d3a187218b2",
+      "bytes": 120084
+    },
+    "derived/visual/Gento_Luna_Leg_J6_Link.stl": {
+      "sha256": "b6b65456d29903122878ba14bd948746d5f28c408969b279857ddb29307dcd25",
+      "bytes": 239084
+    },
+    "derived/visual/Head_Depth_Carema_Link.stl": {
+      "sha256": "f7a8ebe74fc4a800088074fd19ac5b03b51857065788f7e62ee1a8e6a85d343a",
+      "bytes": 85334
+    },
+    "derived/visual/Head_J1_Link.stl": {
+      "sha256": "d2008d70fbd8194d27f3b8ea36c9c418258276c10248f47b8fc25a3a999357e2",
+      "bytes": 95534
+    },
+    "derived/visual/Head_J2_Link.stl": {
+      "sha256": "f51a3dbb31fa414ca3cad9c91fdf54099fbd9385b3d7c6d8e6cc727491cdb7d1",
+      "bytes": 104884
+    },
+    "derived/visual/Head_Right_Eye_Link.stl": {
+      "sha256": "a73689aea82f3981e3647854a8840a0feef13f26d4b8ca15e76f0dd503546fff",
+      "bytes": 93084
+    },
+    "derived/visual/IMU_Link.stl": {
+      "sha256": "905543b226c0bb5776a9139062150a90cc5746848e75074ece06280636632ab2",
+      "bytes": 62134
+    },
+    "derived/visual/Link1_L.stl": {
+      "sha256": "148ad30eafa6ef98f98ad967eb0516dda7aaedd300c693f827de8352a31f9ded",
+      "bytes": 77884
+    },
+    "derived/visual/Link1_R.stl": {
+      "sha256": "8fae13bb833eeed1b85d374c7708e04368853d50140cf54821f6ab0d02da35b1",
+      "bytes": 77884
+    },
+    "derived/visual/Link2_L.stl": {
+      "sha256": "5b03aa186116808c135754a7bbfaff3d4c72a273fafc630625043ccc79cf3b00",
+      "bytes": 83234
+    },
+    "derived/visual/Link2_R.stl": {
+      "sha256": "5b03aa186116808c135754a7bbfaff3d4c72a273fafc630625043ccc79cf3b00",
+      "bytes": 83234
+    },
+    "derived/visual/Link3_L.stl": {
+      "sha256": "997461b3e6ab87fc1b6542fed87fef14c99102aa990d538a1b70caa196b1055e",
+      "bytes": 73234
+    },
+    "derived/visual/Link3_R.stl": {
+      "sha256": "d58ba2f95e2fbfeb2028dd5cfba8809e4100fdd35f3d0f196c78a326ee28aea8",
+      "bytes": 73234
+    },
+    "derived/visual/Link4_L.stl": {
+      "sha256": "bca33eff5c8cea6ba2cfbba9bb44a57bd0f7bd4afe454102e3f4fbe87b507071",
+      "bytes": 69684
+    },
+    "derived/visual/Link4_R.stl": {
+      "sha256": "bca33eff5c8cea6ba2cfbba9bb44a57bd0f7bd4afe454102e3f4fbe87b507071",
+      "bytes": 69684
+    },
+    "derived/visual/Link5_L.stl": {
+      "sha256": "79d78875e1e96e00c583792a62cb825aa9431fcd6240121f5279f6f0d47bfb2c",
+      "bytes": 85084
+    },
+    "derived/visual/Link5_R.stl": {
+      "sha256": "cfc588175fea52a7ec0a06ae46901472b43c418356b85f9a49891d7b5260b5f0",
+      "bytes": 90884
+    },
+    "derived/visual/Link6_L.stl": {
+      "sha256": "c76644e44ea61503538bebf7baf58b83005407c9e8303390145ee96fc0f1ee43",
+      "bytes": 83484
+    },
+    "derived/visual/Link6_R.stl": {
+      "sha256": "6835d2f329806fb49467e1c8dd31574471d2f6dd261ddb89b4cefd4daa4367e4",
+      "bytes": 83484
+    },
+    "derived/visual/Link7_L.stl": {
+      "sha256": "2a9f4ee87dd4dfaafb572f9896c112c40439a5ebc2740b3bd5da3a16b938af5e",
+      "bytes": 66484
+    },
+    "derived/visual/Link7_R.stl": {
+      "sha256": "377fbfc3e64b9c013a735b7f7e87c460a749fce7df840813bdb8479b0a38e7d1",
+      "bytes": 66034
+    },
+    "derived/visual/Waist_Depth_Carema_Link.stl": {
+      "sha256": "64738a84cfc1e7b7b294cf82192dc3bf70f459f3a0cdbc85493bd72f11d2a2b5",
+      "bytes": 87734
+    },
+    "derived/visual/XJ_Link.stl": {
+      "sha256": "9af660842a88a68be4b25ab5a92190eb8aed088ed6301a442b2be67574b2b186",
+      "bytes": 62684
+    },
+    "derived/visual/YLD_Link.stl": {
+      "sha256": "37df25e01d06e43e6e6cea7268d72a9c67dada92af06316030ec90594ec53fb2",
+      "bytes": 77734
+    },
+    "derived/visual/ZLD_Link.stl": {
+      "sha256": "d46df80d95c0f11ecd02ec639faf76d1cddecf97f6d8761d878faed1d6ef71af",
+      "bytes": 77734
+    },
+    "derived/visual/arm_L.stl": {
+      "sha256": "ba55150101b655ccc4ebd34cfcfdce3960fe21167fd4bc62c2e3831018b872ae",
+      "bytes": 92734
+    },
+    "derived/visual/arm_R.stl": {
+      "sha256": "3b363c6e71a4c17b8986263ab6c55fae5651fa595134d3253b3ad95ed758f407",
+      "bytes": 92734
+    },
+    "derived/visual/base_Link.stl": {
+      "sha256": "c016a1202edf37ed8bfc67cc67ff5fc29ea50aef047caef4da1e3fe3c1a8efe9",
+      "bytes": 955284
+    },
+    "derived/visual/front_left_wheel_Link_1.stl": {
+      "sha256": "ea81efc36be3377c799d8173ffaa291bca60debcea82650f940f7f7079119dca",
+      "bytes": 90384
+    },
+    "derived/visual/front_left_wheel_Link_2.stl": {
+      "sha256": "aac66d25fc9fe19c88da04fe5345dc3fddbd8833a678f5b3944700a203759e22",
+      "bytes": 98734
+    },
+    "derived/visual/front_right_wheel_Link_1.stl": {
+      "sha256": "cf9ac6b7fc1818ca898314353eaaf8905ebbde439cfb2ab69cd3de04d6cc3bed",
+      "bytes": 90384
+    },
+    "derived/visual/front_right_wheel_Link_2.stl": {
+      "sha256": "d36e11486ea338972a75292b2c6498e167476abc30e3af292eb0381011078ad1",
+      "bytes": 98734
+    },
+    "derived/visual/rear_left_wheel_Link_1.stl": {
+      "sha256": "ea81efc36be3377c799d8173ffaa291bca60debcea82650f940f7f7079119dca",
+      "bytes": 90384
+    },
+    "derived/visual/rear_left_wheel_Link_2.stl": {
+      "sha256": "b8ea3b57fab27f47907c6d3dc93e757ad16f2bc321eec6ca422c8fa5eaa68183",
+      "bytes": 98384
+    },
+    "derived/visual/rear_right_wheel_Link_1.stl": {
+      "sha256": "cf9ac6b7fc1818ca898314353eaaf8905ebbde439cfb2ab69cd3de04d6cc3bed",
+      "bytes": 90384
+    },
+    "derived/visual/rear_right_wheel_Link_2.stl": {
+      "sha256": "572af9326a455b5e3deb7cffaf06d8cb8fe70108196ce7b99abf271923b06821",
+      "bytes": 98734
+    },
+    "derived/visual.json": {
+      "sha256": "54bb6fa8d1e178b4d7f283764bdfe30cb36e0b7f2b058bc2191357bb8f20a631",
+      "bytes": 8232
+    },
+    "official/meshes/C1_Link.STL": {
+      "sha256": "052e10cd98861a71715555bf814c5ede75c69e8b05ee98c882bf750eea475e11",
+      "bytes": 233684
+    },
+    "official/meshes/C2_Link.STL": {
+      "sha256": "1c023ddca5078ee68870275a4a899b3752adb361f234f09d0ca68c0b0dd92ac1",
+      "bytes": 233684
+    },
+    "official/meshes/C3_Link.STL": {
+      "sha256": "ce48f0cf8debce8f9d644fde89e0ff10e3547c6a7ffb9ac33a7579672e80083f",
+      "bytes": 233684
+    },
+    "official/meshes/C4_Link.STL": {
+      "sha256": "6d8d51b867a6d853c4fac66dafeb7fa5ad4b5031b194e2c8de4fb53c03d54ca9",
+      "bytes": 233684
+    },
+    "official/meshes/C5_Link.STL": {
+      "sha256": "d4f52d00c87517fe06c7ec49d18aba5b2dbf0286e40b47e33c90e94f3780b0bf",
+      "bytes": 233684
+    },
+    "official/meshes/C6_Link.STL": {
+      "sha256": "c2393f3db18f262e7da5894eb57ba64913909875788bf5c7999cecf788f61921",
+      "bytes": 233684
+    },
+    "official/meshes/C7_Link.STL": {
+      "sha256": "e810a876a92f6967dec2869372acd38b79e3af28292ebb1147f95a0ae701555e",
+      "bytes": 233684
+    },
+    "official/meshes/C8_Link.STL": {
+      "sha256": "3f6d07c99ff997421c3df5a08ba800ccc0e4a51b84110b0068e7e5f331e42788",
+      "bytes": 233684
+    },
+    "official/meshes/Gento Luna_Leg_J1_Link.STL": {
+      "sha256": "d1fcc3d776957305ecd6e2745cf91657ccaaf9d2998a434bb9fda0b5fa18552d",
+      "bytes": 1578384
+    },
+    "official/meshes/Gento Luna_Leg_J2_Link.STL": {
+      "sha256": "5971b7c956ff06ef93685b11707a219afadb4c13dfb575af470eed1b28e5cea2",
+      "bytes": 1250584
+    },
+    "official/meshes/Gento Luna_Leg_J3_Link.STL": {
+      "sha256": "25914336d282224b84d8b1ab4ce2f04d0f15e499a81a14a17051c8b219e063f2",
+      "bytes": 1469784
+    },
+    "official/meshes/Gento Luna_Leg_J4_Link.STL": {
+      "sha256": "8898bbeffe7c4e439ff982e7974016406bafd4d6faf768dfe03cf25e556edbf6",
+      "bytes": 846584
+    },
+    "official/meshes/Gento Luna_Leg_J5_Link.STL": {
+      "sha256": "6adb91d160a7e9b3adb06da3a7736e41c657a170b7ecd6e372d6358316ca4742",
+      "bytes": 1776684
+    },
+    "official/meshes/Gento Luna_Leg_J6_Link.STL": {
+      "sha256": "1280c036702117c3945f8721150f8b21816535de57fa3642a4b3fd8e16f8f5cb",
+      "bytes": 539684
+    },
+    "official/meshes/Head_J1_Link.STL": {
+      "sha256": "68428561addf6ef7b374e2b330129b40e21a3f941a7d450555c0ececb2886cb9",
+      "bytes": 132884
+    },
+    "official/meshes/Head_J2_Link.STL": {
+      "sha256": "85a2a05d54bd7beb1ab626a4d6178b2b12888fe7ab55bbfe67fb2beb26430bcd",
+      "bytes": 599284
+    },
+    "official/meshes/IMU_Link.STL": {
+      "sha256": "f8c62f71280e75762ba9e2461fce09d185941b1e07f5bdd24091f54e33e184a9",
+      "bytes": 1856084
+    },
+    "official/meshes/Link1_L.STL": {
+      "sha256": "d34b22db1280e233435425c8ecc94f4323652458dbae6a767cd04ed18c9b1f81",
+      "bytes": 658384
+    },
+    "official/meshes/Link1_R.STL": {
+      "sha256": "3e64da8f8dfbd1d1ed4ff9deb41d5ba6a48f28f2fdb7c31cdf68e1ddec191a76",
+      "bytes": 658384
+    },
+    "official/meshes/Link2_L.STL": {
+      "sha256": "75e99bb1a7d2ef0d5c4e5bfc30afc5e396acfa6b5cfd3ad9973b01d551550ed0",
+      "bytes": 2771184
+    },
+    "official/meshes/Link2_R.STL": {
+      "sha256": "75e99bb1a7d2ef0d5c4e5bfc30afc5e396acfa6b5cfd3ad9973b01d551550ed0",
+      "bytes": 2771184
+    },
+    "official/meshes/Link3_L.STL": {
+      "sha256": "4acee6cf5846c46485758edef05659f7b34d2854c0df2fbf5df630a537401b56",
+      "bytes": 814684
+    },
+    "official/meshes/Link3_R.STL": {
+      "sha256": "5f447ce4639dff4a9ba0e5b6ee1cdead0ad5a06f87f325fae9a0e78cc90d3440",
+      "bytes": 814684
+    },
+    "official/meshes/Link4_L.STL": {
+      "sha256": "aafd2b1869e350979c38f540e4f8c38a948dd3abb043cd66034d87066737ea54",
+      "bytes": 2937684
+    },
+    "official/meshes/Link4_R.STL": {
+      "sha256": "aafd2b1869e350979c38f540e4f8c38a948dd3abb043cd66034d87066737ea54",
+      "bytes": 2937684
+    },
+    "official/meshes/Link5_L.STL": {
+      "sha256": "f69eaea9cfe6ff92ef49cd7b77ac576a3a1d67aa1e80c8b6ba42dc92833b3884",
+      "bytes": 1108284
+    },
+    "official/meshes/Link5_R.STL": {
+      "sha256": "5c2b41a04aa6116813990720d07ac9c73b54da427c7bfd004fd6c1441f60a17b",
+      "bytes": 1200084
+    },
+    "official/meshes/Link6_L.STL": {
+      "sha256": "370d1ca5e176d3661d72acb06805b9e7066380358995ff44612b0f114127820d",
+      "bytes": 513584
+    },
+    "official/meshes/Link6_R.STL": {
+      "sha256": "b358d960a7b48bc01a91ba8595601ba8636eaef6374c440ee47b59d3d94d96c3",
+      "bytes": 513584
+    },
+    "official/meshes/Link7_L.STL": {
+      "sha256": "9a304a3eddd05288f92318b3bdab57fe43e6ced8b45ab5c6fe9ed682e85e68e6",
+      "bytes": 3305684
+    },
+    "official/meshes/Link7_R.STL": {
+      "sha256": "b5800d74d62b8749c6449d8cef9a4ab9e6a78fe32bf2277ee29ca27d4e55a0ff",
+      "bytes": 3258584
+    },
+    "official/meshes/V4.0/Arm_R8_Link.STL": {
+      "sha256": "6f36d3e9d2d577a26e0f583e4aa9eccdda1b473189bfa432feab0ab05eeb1b86",
+      "bytes": 6010684
+    },
+    "official/meshes/V4.0/Head_Depth Carema_Link.STL": {
+      "sha256": "3539c97a29f41400edf01d88b39af9219f7513bf92d1d7db9c9121170058bd36",
+      "bytes": 1874384
+    },
+    "official/meshes/V4.0/Head_Right Eye_Link.STL": {
+      "sha256": "748505838a4196a71ca404565d89179dee4dd7ea0f879415af9b2b4d56531eeb",
+      "bytes": 769484
+    },
+    "official/meshes/V4.0/Waist_Depth Carema_Link.STL": {
+      "sha256": "3dd803cbf73339f7dbc988c9b9e08fcb523e7e5ccb05b769235fe0444997cbe8",
+      "bytes": 723484
+    },
+    "official/meshes/XJ_Link.STL": {
+      "sha256": "458eaae82acd2fc5e235cf54cf8c9bbbe9ba346d7ccb3f1850ba1578634fa308",
+      "bytes": 348384
+    },
+    "official/meshes/YLD_Link.STL": {
+      "sha256": "2bc6a28ab1d2a1901a5210b0f70070d732e015637054f53ce294db999317470a",
+      "bytes": 2155934
+    },
+    "official/meshes/ZLD_Link.STL": {
+      "sha256": "a65012bf675ac01af4f1301c5ba26ac0ab627068160eac89a86650d8c200abcd",
+      "bytes": 2155934
+    },
+    "official/meshes/arm_L.STL": {
+      "sha256": "d69e180cee18e3a852af1d814e5cdbb4d2f756bb234373d33a57c04ffebadc41",
+      "bytes": 676284
+    },
+    "official/meshes/arm_R.STL": {
+      "sha256": "18d0b88533883c4be7c85c10bf7d309477054ece8e7eb46e917404853ebfe5d9",
+      "bytes": 676284
+    },
+    "official/meshes/front left wheel_Link_1.STL": {
+      "sha256": "5183fe8fb167710d35468702890d61d0cf565ede45a96a0fcb68e49b3f2f3155",
+      "bytes": 666484
+    },
+    "official/meshes/front left wheel_Link_2.STL": {
+      "sha256": "a913e79a4bfee9f5cf8424a6e12a06c51f4bd00e0c664801866147bbdf1feab5",
+      "bytes": 723984
+    },
+    "official/meshes/front right wheel_Link_1.STL": {
+      "sha256": "d595cd013bcdd4a2d5a82ab7634ce22368f1185363c05c39b1a0825abbfa600e",
+      "bytes": 666484
+    },
+    "official/meshes/front right wheel_Link_2.STL": {
+      "sha256": "f2abde35be39a1502783f24155e04ac9e2048dbdcbb89c6a665c94e5f8ed2049",
+      "bytes": 723984
+    },
+    "official/meshes/rear left wheel_Link_1.STL": {
+      "sha256": "5183fe8fb167710d35468702890d61d0cf565ede45a96a0fcb68e49b3f2f3155",
+      "bytes": 666484
+    },
+    "official/meshes/rear left wheel_Link_2.STL": {
+      "sha256": "31680aa1241598fa81e5fa15f0414bed48254d6b42c2f374c1b52ac6cb48b64b",
+      "bytes": 723984
+    },
+    "official/meshes/rear right wheel_Link_1.STL": {
+      "sha256": "d595cd013bcdd4a2d5a82ab7634ce22368f1185363c05c39b1a0825abbfa600e",
+      "bytes": 666484
+    },
+    "official/meshes/rear right wheel_Link_2.STL": {
+      "sha256": "3097cf99d2d418323bae7ccb98d78077d53125ce2689eae625beb1cd291401f3",
+      "bytes": 723984
+    },
+    "official/urdf/Gento Luna_V3.0_M6SLite_615_D405GA_Gripper.urdf": {
+      "sha256": "e5f6f0cc2d9b7f9a2a7206d7d3377f0e65c6d060438f5e14b4ba0d81f238d13f",
+      "bytes": 75278
+    },
+    "derived/luna_template.xml": {
+      "sha256": "97028f158c56812c7fdaa765ef91f216d82ff78363fef66cdcab422984ec95ed",
+      "bytes": 45275
+    }
+  }
+}

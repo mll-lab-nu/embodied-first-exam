@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-ram-module-install-i00-privileged"
-description = "Pick a DDR4 DIMM out of its anti-static foam holder with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2), turn it to match the socket key, insert it straight down into the outer DIMM socket of a fixed motherboard until its passive latch snaps closed, and let go. Task: Take the memory module out of its foam holder and install it in the motherboard's outer memory slot, the one nearest the board edge, the right way round; press it in until the latch snaps shut, then let go."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "assembly", "insertion", "connector", "latch", "thin-object-grasp", "electronics"]
+description = "Pick a DDR4 DIMM out of its anti-static foam holder with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Gento Luna V3.0 wheeled robot, turn it to match the socket key, insert it straight down into the outer DIMM socket of a fixed motherboard until its passive latch snaps closed, and let go. Task: Take the memory module out of its foam holder and install it in the motherboard's outer memory slot, the one nearest the board edge, the right way round; press it in until the latch snaps shut, then let go."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "assembly", "insertion", "connector", "latch", "thin-object-grasp", "electronics", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "ram_module_install"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/trajectory.npz replays the validated Sharpa Wave authoring trajectory in both modes (1,529 rows; the episode ends at success after 1,379 controls, with the source's 1.66 mm socket throat). Two fresh-process replays give identical state hashes; Harbor 0.23 oracle trials score 1 in privileged and standard mode, nop trials 0."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (1,382 controls: whole-body IK along the floating-hand path, the old finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

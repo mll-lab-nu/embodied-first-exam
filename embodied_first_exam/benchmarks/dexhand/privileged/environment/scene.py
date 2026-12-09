@@ -15,6 +15,7 @@ import mujoco
 
 import essential
 import hands
+import luna_rig
 
 PALM_BODY = "right_hand_C_MC"
 WRIST_JOINTS = ["wrist_x", "wrist_y", "wrist_z", "wrist_rx", "wrist_ry", "wrist_rz"]
@@ -584,6 +585,42 @@ def alias_wuji_geoms(source, record):
                 item.set("name", f"right_{finger}_wuji_{vendor}_collision{i}")
 
 
+def luna_scene(source, spec, hand_id, created):
+    """Gento Luna V3.0 (luna_rig.py) instead of the floating wrist stage: the whole family scene is translated rigidly
+    by parameters.luna_scene_offset (the old hand sat 0.29 m above the ground, below any Luna posture; objects built
+    from instance parameters, ``created``, already carry translated coordinates), the table gets legs to a floor at
+    z = 0 that the robot stands on (visual only: the table's collision slab is unchanged), the hand's frame body
+    wrist_stage hangs under the right D405GA bracket, and the 25 robot joints are locked by native joint equalities at
+    the instance's start (the runtime also refuses rows that move them)."""
+    world = source.find("worldbody")
+    offset = essential.scene_offset(spec)
+    for child in world:
+        if any(child is c for c in created) or child.get("name") == "wrist_stage":
+            continue
+        if child.tag in ("geom", "body", "light", "camera", "site"):
+            pos = [float(v) for v in child.get("pos", "0 0 0").split()]
+            child.set("pos", _s([round(pos[i] + offset[i], 9) for i in range(3)]))
+    table = world.find("geom[@name='table']")
+    if table is not None:
+        tx, ty, tz = (float(v) for v in table.get("pos").split())
+        hx, hy, hz = (float(v) for v in table.get("size").split())
+        bottom = tz - hz
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                node(world, "geom", name=f"table_leg_{'n' if sx < 0 else 'p'}{'n' if sy < 0 else 'p'}", type="box",
+                     size=(0.02, 0.02, bottom / 2), pos=(tx + sx * (hx - 0.04), ty + sy * (hy - 0.04), bottom / 2),
+                     rgba=table.get("rgba", "0.72 0.74 0.72 1"), contype=0, conaffinity=0, group=1, density=0)
+    if world.find("geom[@name='floor']") is None:
+        assets = source.find("asset")
+        node(assets, "texture", name="luna_floor_tex", type="2d", builtin="checker", rgb1="0.62 0.63 0.62",
+             rgb2="0.56 0.57 0.56", width=256, height=256)
+        node(assets, "material", name="luna_floor", texture="luna_floor_tex", texrepeat="6 6", reflectance="0.05")
+        node(world, "geom", name="floor", type="plane", size=(4, 4, 0.1), pos=(0, 0, 0), material="luna_floor",
+             condim=3)
+    luna_rig.mount_luna(source, hand_id, {"right": "wrist_stage"}, floor_z=0.0)
+    luna_rig.lock_robot(source, essential.initial_robot(spec, hand_id))
+
+
 def build(spec, asset_dir=None, hand="sharpa"):
     """Return (MjModel, task-joint initial positions, XML) without changing assets.
 
@@ -686,18 +723,8 @@ def build(spec, asset_dir=None, hand="sharpa"):
         if essential.is_essential(spec):
             alias_wuji_geoms(source, records[0])
     if essential.is_essential(spec):
-        # Lock all six wrist coordinates with native constraints. The runtime
-        # also rejects changes to these six targets, preventing actuator wiggle.
-        equality = source.find("equality")
-        if equality is None:
-            equality = node(source, "equality")
-        for name, value in zip(WRIST_JOINTS, essential.initial_wrist(spec)):
-            node(
-                equality, "joint", name="fixed_" + name, joint1=name,
-                polycoef=(value, 0, 0, 0, 0), solref=(0.002, 1),
-                solimp=(0.9999, 0.9999, 0.0001),
-            )
-        # The vendor's general actuators contain a positive velocity term.
+        # The wrist stage becomes the hand's frame on Luna's right D405GA bracket (below); the robot is locked by
+        # native joint constraints there. The vendor's general actuators contain a positive velocity term.
         # These new scenes use explicit dissipative position servos; the
         # original thirty scenes and read-only vendor assets are unchanged.
         velocity_gain = spec.get("parameters", {}).get("finger_velocity_gain", -0.9)
@@ -707,11 +734,14 @@ def build(spec, asset_dir=None, hand="sharpa"):
                 bias[2] = velocity_gain
                 act.set("biasprm", _s(bias))
         helper = essential.module(spec)
+        before = list(world)
         initial = helper.build(world, spec)
+        created = [c for c in world if not any(c is b for b in before)]
         if hasattr(helper, "configure"):
             helper.configure(source, spec)
         from essential_visual import configure as configure_presentation
         configure_presentation(source)
+        luna_scene(source, spec, hand_id, created)
     else:
         mechanism = Mechanism(world, spec)
         mechanism.build()

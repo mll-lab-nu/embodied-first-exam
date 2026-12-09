@@ -57,11 +57,12 @@ def contact_features(session):
 
 def reset(session):
     p=session.spec['parameters'];m,d=session.model,session.data
-    d.qpos[session._act_qpos[:6]]=p['initial_wrist']
+    n=session.n_robot  # Luna V3.0: the 25 locked robot joints (base, legs, head, arms) at the instance's start
+    d.qpos[session._act_qpos[:n]]=session.robot_start
     for name,value in p['initial_fingers'].items():
         j=m.joint(name).id;d.qpos[m.jnt_qposadr[j]]=np.clip(value,*m.jnt_range[j])
     a=int(m.joint('object_free').qposadr[0]);d.qpos[a:a+3]=p['initial_position'];d.qpos[a+3:a+7]=p['initial_quaternion']
-    d.ctrl[:]=d.qpos[session._act_qpos];d.ctrl[:6]=p['initial_wrist'];mujoco.mj_forward(m,d)
+    d.ctrl[:]=d.qpos[session._act_qpos];d.ctrl[:n]=session.robot_start;mujoco.mj_forward(m,d)
     for _ in range(p['settle_steps']):mujoco.mj_step(m,d)
     d.time=0.;mujoco.mj_forward(m,d)
     session._pen_initial_palm_contacts=contact_features(session)['pen_palm_contacts']

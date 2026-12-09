@@ -6,21 +6,22 @@ marked center line, take the hand away, and leave the folded sheet lying on the 
 
 ## Goal
 Success: the free half lies folded over onto the fixed half, its edge close to the fixed edge, with a crease along the
-center line that stays when let go; the whole sheet is over the table top and not stretched; and the hand has been off
+center line that stays when let go; the whole sheet is over the table top and not stretched; and the robot has been off
 the paper for two seconds. A replay ends as soon as the task is done; later rows are not run.
 
 Any of these ends the episode at once as a failure, which later actions cannot undo:
 - Any part of the paper sinks well below the table top, for example bent down over the table edge.
 - The paper leaves the work area.
 - The paper is stretched.
+- The left hand or the left arm touches the paper.
 - The physics becomes unstable.
 
-Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 28)` for `sharpa` or
-`(T, 26)` for `wuji`, at most 1500 rows, plus the `hand` it was made for, and `/app/output/gen.py`, the script that
-produced it. Each row is one 50 Hz control: `wrist_x, wrist_y, wrist_z` targets (metres), `wrist_rx, wrist_ry, wrist_rz`
-(radians, serial XYZ joints), then the finger targets in `s.actuator_names` order. Targets must lie within
-`s.model.actuator_ctrlrange`. Save it compressed with `numpy.savez_compressed` (`s.save_trajectory` does this). An
-archive larger than 64 MB is rejected. Save a valid one early and overwrite it when you have a better one.
+Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or `(T,
+65)` for `wuji`, at most 1500 rows, plus the `hand` it was made for, and `/app/output/gen.py`, the script that produced
+it. Each row is one 50 Hz control: Luna's 25 robot targets, then the left and the right hand's finger targets, in
+`s.actuator_names` order. Targets must lie within `s.model.actuator_ctrlrange`. Save it compressed with
+`numpy.savez_compressed` (`s.save_trajectory` does this). An archive larger than 64 MB is rejected. Save a valid one
+early and overwrite it when you have a better one.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed.
@@ -29,8 +30,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-One dexterous hand on a six-axis wrist stage (no arm), at a table (DexHand, MuJoCo). The scene is one fixed instance.
-You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table (DexHand, MuJoCo). The scene is one
+fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -53,31 +54,52 @@ s.model, s.data, s.shell                 # privileged MuJoCo model/data and the 
 ```
 
 ### Actions
-The first six targets of a row drive the wrist stage that carries the hand: `wrist_x`, `wrist_y`, `wrist_z` (metres,
-world frame) and `wrist_rx`, `wrist_ry`, `wrist_rz` (radians, serial XYZ joints); the finger targets follow in the
-hand's native actuator order.
+Each row is one 50 Hz control step: one target per actuator, in `s.actuator_names` order. The first 25 are Gento Luna
+V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g. `base_x_servo`): `base_x,
+base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading (position targets for a
+holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s); `Leg_J1_Joint` .. `Leg_J6_Joint`
+(legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso); `Head_J1_joint` (yaw), `Head_J2_Joint`
+(pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` .. `Arm_R7_Joint` (radians). The finger targets
+follow, left hand first, then the right hand, in radians:
+
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `left_thumb_CMC_FE` ... `left_pinky_DIP`, 22
+  right ones `right_thumb_CMC_FE` ... `right_pinky_DIP`.
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0..3` ... `l_wuji_l_LFJ0..3`,
+  20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
+
+Every target must lie within `s.model.actuator_ctrlrange`. At the start Luna stands past the table's hand-side edge, its
+chassis centre at (0.78, -0.48) m facing -x, knees slightly bent; the right hand's mount (the `wrist_stage` frame) is at
+(0.283, -0.080, 0.793) m and the left arm is parked. The frozen start row of each hand is in `task.json`
+(`initial_targets`). The right hand does the task; the left arm stays parked beside the body (its targets are part of
+every row).
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `28` wide for `sharpa` and `26` wide for `wuji`; `s.actuator_names` gives the exact order. Sharpa starts
-in a near-edge pregrasp; Wuji starts at the same six wrist targets with its fingers curled clear of the paper.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order. Both hand
+models sit on Luna's two wrist flanges the same way. Sharpa starts in a near-edge pregrasp; Wuji starts at the same
+robot targets with its fingers curled clear of the paper.
 
 ### Robot
-A dexterous hand on a six-DoF wrist positioning stage is your robot. The wrist stage is position actuated in the physics
-engine; folding and creasing need physical contact. Physics runs at 0.5 ms (40 substeps per 20 ms control), and the
-controller runs at 50 Hz.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Folding and creasing need physical contact; the base, legs, torso, head,
+arms and the other hand are bodies of the scene like any other. Physics runs at 0.5 ms (40 substeps per 20 ms control),
+and the controller runs at 50 Hz.
 
-The wrist targets `wrist_x, wrist_y, wrist_z` are world positions of the hand mount (metres) and
-`wrist_rx, wrist_ry, wrist_rz` serial XYZ joint angles (radians, not a quaternion).
+In the checks, any robot body counts as touching the paper: the released fold needs no contact of either hand, the arms
+or Luna's body with the sheet.
 
 ### Scene
 World frame, metres, z up.
 
-- Table top at z = 0.30 m, spanning x from -0.345 to 0.135 m (the edge on the hand's side) and y from -0.30 to 0.30 m.
-- The sheet starts flat at z = 0.3012 m, spanning x from 0 to 0.16 m and y from -0.05 to 0.05 m, in a 9 x 5 vertex grid
+- Table top at z = 0.75 m, spanning x from -0.345 to 0.135 m (the edge on the hand's side) and y from -0.30 to 0.30
+  m; the table is a block standing on the floor.
+- The sheet starts flat at z = 0.7512 m, spanning x from 0 to 0.16 m and y from -0.05 to 0.05 m, in a 9 x 5 vertex grid
   (20 mm by 25 mm spacing). Vertices with x <= 0.08 m are the glued half and never move. The fold line is the column at
   x = 0.08 m (an orange guide line marks it). A fold brings the free edge (x = 0.16 m) back over the glued edge (x = 0),
   turning the free half upward and over about the fold line.
@@ -95,6 +117,6 @@ World frame, metres, z up.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
   and read anything in your container, including the simulator's and the benchmark's source.
-- Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
+- Resources: 2 CPUs, 7 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU. Going over a cap can get a process killed (the CPU cap only slows you down). Usage: `/run/rcb-limits/usage.json`.
 - Resets: as many as you like (`s.reset()`).

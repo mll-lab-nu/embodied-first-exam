@@ -41,7 +41,7 @@ class Checker:
         self.catch_geom = model.geom("container_latch_catch").id
         self.tooth_face_x = float(self.c["tooth_face_x_m"])
         self.catch_half_x = float(model.geom_size[self.catch_geom][0])
-        # the robot: both wrist-stage subtrees (each hand on its own stage)
+        # the robot: Luna (base_link subtree) with both hands (wrist_stage, left_wrist_stage on its brackets)
         roots = {model.body(name).id for name in ("wrist_stage", "left_wrist_stage", "base_link")
                  if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name) >= 0}
         self.hand_body = np.zeros(model.nbody, dtype=bool)

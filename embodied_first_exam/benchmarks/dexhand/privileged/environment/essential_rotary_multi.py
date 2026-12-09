@@ -124,7 +124,8 @@ def build(world, spec):
 def reset(session):
     """Set the fixed instance's legal starting pose, exclusively at reset."""
     p, m, d = session.spec["parameters"], session.model, session.data
-    d.qpos[session._act_qpos[:6]] = p.get("initial_wrist", [-0.08, 0, 0.29, 0, 0, 0])
+    n = session.n_robot  # Luna V3.0: the 25 locked robot joints (base, legs, head, arms) at the instance's start
+    d.qpos[session._act_qpos[:n]] = session.robot_start
     for name, value in p.get("initial_fingers", {}).items():
         jid = m.joint(name).id
         if not m.jnt_range[jid, 0] <= value <= m.jnt_range[jid, 1]:
@@ -140,7 +141,9 @@ def reset(session):
     mujoco.mj_forward(m, d)
     if p.get("reset_gravity_compensation", False):
         dofs = m.jnt_dofadr[session._act_jids]
-        d.ctrl[6:] += d.qfrc_bias[dofs[6:]] / m.actuator_gainprm[6:, 0]
+        # finger targets offset by the static load the finger servos carry; on Luna the hand bodies are gravity
+        # compensated (luna_rig: gravcomp), so the compensated part is not counted twice
+        d.ctrl[n:] += (d.qfrc_bias[dofs[n:]] - d.qfrc_gravcomp[dofs[n:]]) / m.actuator_gainprm[n:, 0]
         d.ctrl[:] = np.clip(d.ctrl, *m.actuator_ctrlrange.T)
     if p.get("reset_settle_steps", 0):
         for _ in range(p["reset_settle_steps"]):

@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-binder-page-load-i00-privileged"
-description = "Open a mini ring binder with its booster lever, pick both loose punched pages up from the desk (drag each over the desk edge and pinch it), thread them over the open rings, close the rings and let go, with one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2); every ring must run through its hole, a dropped page or a displaced binder fails at once. Task: Open the rings of the ring binder on the desk, thread both punched pages onto them through their holes, close the rings and let go."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "office_mechanism", "office", "ring-binder", "threading", "passive-mechanism", "thin-sheets"]
+description = "Open a mini ring binder with its booster lever, pick both loose punched pages up from the desk (drag each over the desk edge and pinch it), thread them over the open rings, close the rings and let go, with one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Gento Luna V3.0 wheeled robot; every ring must run through its hole, a dropped page or a displaced binder fails at once. Task: Open the rings of the ring binder on the desk, thread both punched pages onto them through their holes, close the rings and let go."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "office_mechanism", "office", "ring-binder", "threading", "passive-mechanism", "thin-sheets", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "binder_page_load"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/ replays the validated Sharpa Wave authoring trajectory (2,192 controls, success after 2,042; standard mode submits the same float64 rows through the public client). Two fresh-process replays succeed with identical state hashes; float32-rounded rows also succeed."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (5,422 controls: whole-body planning along the floating-hand path with a staged base turn, page-tracking corrections and the old finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

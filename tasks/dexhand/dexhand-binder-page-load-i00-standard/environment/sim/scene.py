@@ -5,7 +5,7 @@ sha256 into `assets/source/`): a free binder with passive spine/cover hinges, tw
 split rings (1 in round rings, 1.3 mm wire), an over-centre spatial-tendon spring per plate (two stable stops: closed
 0 rad, open 0.6 rad) and two booster paddles linked to the plates. Pages are rigid punched cardstock plates whose
 collision geometry leaves three see-through holes (octagonal openings, 6.35 mm across flats), so a ring can only enter
-a page through its hole. A single Sharpa Wave (or Wuji Hand 2.2) hangs from the six-axis wrist stage.
+a page through its hole. A single Sharpa Wave (or Wuji Hand 2.2) on Gento's Luna V3.0 right arm (luna_rig.py) works it.
 """
 
 from __future__ import annotations
@@ -37,9 +37,10 @@ def _hands_module():
 
 
 hands = _hands_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 # --- Binder hardware (values of the accepted T37 source scene) ---------------------------------------------------
-BINDER_POS = np.array([0.48, 0.0, 0.705])
+BINDER_POS = np.array([0.48, 0.15, 0.705])
 RING_RADIUS = 0.0140
 WIRE_RADIUS = 0.0013
 STATIONS = np.array([-0.06985, 0.0, 0.06985])
@@ -280,7 +281,7 @@ def add_page(world, assets, index, pos, yaw, quat=None):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (right arm; left hand parked)."""
     hand_id = hands.canonical(hand)
     folder = Path(asset_dir or os.environ.get("DEXHAND_ASSET_DIR") or "/opt/dexhand/hand")
     root = ET.parse(folder / "right_hand.xml").getroot()
@@ -298,20 +299,11 @@ def build(config, asset_dir=None, hand="sharpa"):
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
     hand_body = world.find("body")
     world.remove(hand_body)
-    wrist = node(world, "body", name="wrist_stage", pos=config["wrist_base"])
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
+    # The hand's frame body: luna_rig.mount_luna hangs it under Luna's right D405GA bracket (no joints of its own).
+    wrist = node(world, "body", name="wrist_stage")
     # Mount: at zero wrist rotation the fingers point down (-z), the palm faces +x and the thumb is on the -y side.
     hand_body.set("quat", "0 1 0 0")
     wrist.append(hand_body)
-    ranges = config["wrist_ranges"]
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        wrist.insert(i, ET.Element("joint", name="wrist_" + name, type="slide" if i < 3 else "hinge",
-                                   axis=" ".join(map(str, axis)), range=" ".join(map(str, ranges[i])),
-                                   damping="15" if i < 3 else "1", armature=".02"))
-        actuator.insert(i, ET.Element("position", name="wrist_" + name + "_act", joint="wrist_" + name,
-                                      kp="2500" if i < 3 else "120", kv="80" if i < 3 else "8", inheritrange="1",
-                                      forcerange="-80 80" if i < 3 else "-10 10"))
     for a in actuator:
         if a.tag == "general":
             bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
@@ -348,10 +340,12 @@ def build(config, asset_dir=None, hand="sharpa"):
          **ground)
     node(world, "geom", name="desk", type="box", size=(0.39, 0.43, 0.022), pos=(0.59, 0.05, DESK_TOP - 0.022),
          rgba=(0.54, 0.40, 0.27, 1), material="desk_material", **ground)
+    # Solid legs to the floor. Luna's base stands under the desk top on the +y side, so the two legs on that side are
+    # set back 0.24 m from the edge (an overhanging top); no robot geom starts within 90 mm of them.
     for x in (0.25, 0.93):
-        for y in (-0.31, 0.41):
+        for y in (-0.31, 0.24):
             node(world, "geom", name=f"desk_leg_{x}_{y}", type="box", size=(0.022, 0.022, 0.339),
-                 pos=(x, y, 0.339), rgba=(0.25, 0.24, 0.21, 1), contype=0, conaffinity=0, group=1)
+                 pos=(x, y, 0.339), rgba=(0.25, 0.24, 0.21, 1), **ground)
     add_binder(world, tendon, equality)
     for i, (px, py) in enumerate(config["page_xy"]):
         # loose sheets lying flat on the desk as in the source (T37 scene.py: page origin = middle hole centre)
@@ -360,9 +354,9 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(world, "light", pos=(0.1, 1.2, 2.0), dir=(0.3, -0.3, -1), diffuse=(0.4, 0.4, 0.42), castshadow="false")
     cams = {
         "overview": ((1.08, -0.62, 1.28), (0.62, 0.0, 0.72), 42),
-        "closeup": ((0.74, -0.34, 0.98), (0.51, 0.0, 0.72), 45),
-        "rings": ((0.64, -0.21, 0.86), (0.49, 0.0, 0.725), 45),
-        "pages": ((0.62, -0.45, 1.00), (0.82, 0.10, 0.70), 50),
+        "closeup": ((0.74, -0.19, 0.98), (0.51, 0.15, 0.72), 45),
+        "rings": ((0.64, -0.06, 0.86), (0.49, 0.15, 0.725), 45),
+        "pages": ((0.62, -0.30, 1.00), (0.82, 0.25, 0.70), 50),
     }
     for name, (cpos, target, fovy) in cams.items():
         node(world, "camera", name=name, pos=cpos, xyaxes=look_at(cpos, target), fovy=fovy)
@@ -372,5 +366,10 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(v, "global", offwidth=1280, offheight=720)
     node(v, "quality", shadowsize=4096, offsamples=4)
     node(v, "headlight", ambient=(0.30, 0.30, 0.30), diffuse=(0.45, 0.45, 0.45), specular=(0.1, 0.1, 0.1))
+    # Gento Luna V3.0 with this hand on both flanges (left: the mirrored Wave / Wuji's left hand); the right hand's
+    # frame body wrist_stage hangs under the right D405GA bracket; the wheels stand on the scene's floor (luna_rig.py).
+    sibling = folder.parent / "wuji_v2_2"
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, sharpa_folder=folder,
+                        wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
     xml = ET.tostring(root, encoding="unicode")
     return mujoco.MjModel.from_xml_string(xml), xml

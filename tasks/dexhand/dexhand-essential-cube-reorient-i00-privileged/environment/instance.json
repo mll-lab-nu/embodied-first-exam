@@ -1,75 +1,17 @@
 {
+  "id": "essential_cube_reorient",
+  "title": "Fixed-wrist multi-axis marked sphere reorientation",
   "category": "in_hand",
   "description": "Reorient a free spherical object with three asymmetric direction markers through two different axes and return.",
-  "difficulty": "hard",
-  "id": "essential_cube_reorient",
   "instruction": "Keep the wrist still. Turn the marked ball a quarter turn so that its top moves toward the fingertips, then a quarter turn so that its top moves toward the thumb side, then back to how it started. Hold it still with at least 2 fingertips at each of these 3 poses, and keep it in the hand with nothing else supporting it the whole time.",
-  "invariants": {
-    "force": [
-      0,
-      80
-    ],
-    "object_displacement": [
-      0,
-      0.07
-    ],
-    "object_hand_contacts": [
-      1,
-      null
-    ],
-    "object_height": [
-      0.18,
-      0.6
-    ],
-    "palm_drift": [
-      0,
-      0.003
-    ],
-    "speed": [
-      0,
-      12
-    ],
-    "support": [
-      0,
-      0
-    ],
-    "wrist_rotation": [
-      0,
-      0.01
-    ]
-  },
+  "scene": "essential_cube_reorient",
   "mechanism": "free_orientation_sphere",
   "parameters": {
-    "collision_shape": "sphere",
-    "finger_velocity_gain": -0.9,
-    "initial_fingers": {
-      "right_index_DIP": 0.7028236563305357,
-      "right_index_MCP_AA": 0.15453226133591658,
-      "right_index_MCP_FE": 0.7166597755266415,
-      "right_index_PIP": 0.8986382476346705,
-      "right_middle_DIP": 1.3951423686761841,
-      "right_middle_MCP_AA": 0.19773233438593238,
-      "right_middle_MCP_FE": 0.7470390050898469,
-      "right_middle_PIP": 1.1100925485471025,
-      "right_pinky_CMC": 0.015593204482551009,
-      "right_pinky_DIP": 0.0012654762798868218,
-      "right_pinky_MCP_AA": 0.0031639161766404463,
-      "right_pinky_MCP_FE": 0.005307681672771885,
-      "right_pinky_PIP": 0.009277288386248535,
-      "right_ring_DIP": 0.0012648284250247038,
-      "right_ring_MCP_AA": 0.01140079451789127,
-      "right_ring_MCP_FE": 0.0027902412241618,
-      "right_ring_PIP": 0.009275548474810786,
-      "right_thumb_CMC_AA": -0.18973913911670495,
-      "right_thumb_CMC_FE": 0.7207039101053058,
-      "right_thumb_IP": 0.8212353295687925,
-      "right_thumb_MCP_AA": 0.10127948847131926,
-      "right_thumb_MCP_FE": 0.9806799131244058
-    },
+    "side_m": 0.028,
     "initial_position": [
       0.025,
       -0.02,
-      0.35
+      1.1
     ],
     "initial_quaternion": [
       1,
@@ -77,89 +19,196 @@
       0,
       0
     ],
-    "initial_wrist": [
-      -0.08,
-      0,
-      0.29,
-      0,
-      0,
-      0
-    ],
-    "locked_wrist": true,
-    "reset_gravity_compensation": true,
+    "initial_fingers": {
+      "right_thumb_CMC_FE": 0.7207039101053058,
+      "right_thumb_CMC_AA": -0.18973913911670495,
+      "right_thumb_MCP_FE": 0.9806799131244058,
+      "right_thumb_MCP_AA": 0.10127948847131926,
+      "right_thumb_IP": 0.8212353295687925,
+      "right_index_MCP_FE": 0.7166597755266415,
+      "right_index_MCP_AA": 0.15453226133591658,
+      "right_index_PIP": 0.8986382476346705,
+      "right_index_DIP": 0.7028236563305357,
+      "right_middle_MCP_FE": 0.7470390050898469,
+      "right_middle_MCP_AA": 0.19773233438593238,
+      "right_middle_PIP": 1.1100925485471025,
+      "right_middle_DIP": 1.3951423686761841,
+      "right_ring_MCP_FE": 0.0027902412241618,
+      "right_ring_MCP_AA": 0.01140079451789127,
+      "right_ring_PIP": 0.009275548474810786,
+      "right_ring_DIP": 0.0012648284250247038,
+      "right_pinky_CMC": 0.015593204482551009,
+      "right_pinky_MCP_FE": 0.005307681672771885,
+      "right_pinky_MCP_AA": 0.0031639161766404463,
+      "right_pinky_PIP": 0.009277288386248535,
+      "right_pinky_DIP": 0.0012654762798868218
+    },
     "settle_steps": 300,
-    "side_m": 0.028
+    "collision_shape": "sphere",
+    "reset_gravity_compensation": true,
+    "locked_wrist": true,
+    "finger_velocity_gain": -0.9,
+    "luna_scene_offset": [
+      0.0,
+      0.0,
+      0.75
+    ],
+    "luna_robot": {
+      "sharpa": [
+        -0.780000000218205,
+        0.4000000000428711,
+        0.0,
+        0.0,
+        0.5,
+        -1.2,
+        0.7,
+        0.0,
+        0.0,
+        -0.6344138466130858,
+        0.06149141217521137,
+        -0.565,
+        1.188,
+        1.943,
+        -1.651,
+        -2.492,
+        -0.769,
+        0.231,
+        -0.22991462806674276,
+        -0.8971932792038381,
+        -0.4935416723007357,
+        -0.6692597050157341,
+        -1.1543994727870834,
+        0.5276868881269569,
+        -0.07207813026708547
+      ],
+      "wuji": [
+        -0.780000000218205,
+        0.4000000000428711,
+        0.0,
+        0.0,
+        0.5,
+        -1.2,
+        0.7,
+        0.0,
+        0.0,
+        -0.6344138466130858,
+        0.06149141217521137,
+        -0.565,
+        1.188,
+        1.943,
+        -1.651,
+        -2.492,
+        -0.769,
+        0.231,
+        -0.22991462806674276,
+        -0.8971932792038381,
+        -0.4935416723007357,
+        -0.6692597050157341,
+        -1.1543994727870834,
+        0.5276868881269569,
+        -0.07207813026708547
+      ]
+    }
   },
-  "scene": "essential_cube_reorient",
   "stages": [
     {
+      "name": "first_axis_quarter_turn",
       "bounds": {
-        "contacts": [
-          2,
-          5
-        ],
         "cube_error_1": [
           0,
           0.16
         ],
+        "contacts": [
+          2,
+          5
+        ],
         "speed": [
           0,
           0.25
         ]
       },
-      "hold_steps": 5,
-      "name": "first_axis_quarter_turn"
+      "hold_steps": 5
     },
     {
+      "name": "second_axis_quarter_turn",
       "bounds": {
-        "contacts": [
-          2,
-          5
-        ],
         "cube_error_2": [
           0,
           0.16
         ],
-        "speed": [
-          0,
-          0.25
-        ]
-      },
-      "hold_steps": 5,
-      "name": "second_axis_quarter_turn"
-    },
-    {
-      "bounds": {
         "contacts": [
           2,
           5
         ],
+        "speed": [
+          0,
+          0.25
+        ]
+      },
+      "hold_steps": 5
+    },
+    {
+      "name": "return_to_initial",
+      "bounds": {
         "cube_error_3": [
           0,
           0.16
+        ],
+        "contacts": [
+          2,
+          5
         ],
         "speed": [
           0,
           0.25
         ]
       },
-      "hold_steps": 5,
-      "name": "return_to_initial"
+      "hold_steps": 5
     }
   ],
-  "start_state_sha": {
-    "sharpa": "cb88757f5797388687c9429e06bf3d1fcbbafae2d7eb6bb0b3c517b93fe7cc25",
-    "wuji": "b376e5a46fc9c098072ab0b21d86c1d2580fd50faaa1b0608c83babaa51fc5f8"
+  "invariants": {
+    "force": [
+      0,
+      80
+    ],
+    "speed": [
+      0,
+      12
+    ],
+    "palm_drift": [
+      0,
+      0.003
+    ],
+    "wrist_rotation": [
+      0,
+      0.01
+    ],
+    "support": [
+      0,
+      0
+    ],
+    "object_displacement": [
+      0,
+      0.07
+    ],
+    "object_height": [
+      0.93,
+      1.35
+    ],
+    "object_hand_contacts": [
+      1,
+      null
+    ]
   },
   "terminal": {
     "bounds": {
-      "contacts": [
-        2,
-        5
-      ],
       "cube_error_3": [
         0,
         0.16
+      ],
+      "contacts": [
+        2,
+        5
       ],
       "speed": [
         0,
@@ -168,5 +217,9 @@
     },
     "hold_steps": 25
   },
-  "title": "Fixed-wrist multi-axis marked sphere reorientation"
+  "difficulty": "hard",
+  "start_state_sha": {
+    "sharpa": "8c1cd8629d306dbeebea3ca3fc03296242c6acb24670cea17d9ec62fa2074273",
+    "wuji": "972d0231569370a6e55480f766e0f72890855eb4d25c509a5e45ed568f06db7c"
+  }
 }

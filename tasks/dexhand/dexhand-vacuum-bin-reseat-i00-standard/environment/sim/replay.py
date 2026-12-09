@@ -14,8 +14,8 @@ from runtime import Session
 from scene import hands
 
 TASK = "vacuum_bin_reseat"
-# Six wrist-stage targets followed by the selected hand's native finger actuators.
-WIDTHS = {"sharpa": 56, "wuji": 52}  # two floating hands: (6 stage + 22 fingers) x 2 (Sharpa) or (6 + 20) x 2 (Wuji)
+# Luna V3.0 (25 targets: base 3, legs 6, head 2, left arm 7, right arm 7), then the left and the right hand's fingers.
+WIDTHS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = 3000
 VIDEO_MAX_FRAMES = 300   # the replay video's frame budget: longer episodes are filmed at a larger stride
 MAX_BYTES = 64_000_000

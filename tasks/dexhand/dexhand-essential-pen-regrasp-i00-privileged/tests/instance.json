@@ -1,86 +1,18 @@
 {
+  "id": "essential_pen_regrasp",
+  "title": "Paper Mate palm-to-tripod pen regrasp",
   "category": "in_hand",
   "description": "Advance and reorient a real pen mesh with a fitted shaft, physical writing tip and tail into a marked three-finger grip.",
-  "difficulty": "hard",
-  "id": "essential_pen_regrasp",
   "instruction": "Keep the wrist fixed and never let go of the pen. Slide it about 3 cm along its length toward the fingertips, then swing its length about 45 degrees away from where it pointed, and hold it still by its marked grip band with the tips of the thumb, index and middle fingers, clear of the palm. The initial pen rests against the central palm surfaces; the final pen must clear those central palm surfaces. All three named fingertips must contact the marked band. Other finger links may also contribute contact; an exclusive fingertip-only grasp is not required. No table support, other hand or whole-object release is allowed.",
-  "invariants": {
-    "force": [
-      0,
-      80
-    ],
-    "object_displacement": [
-      0,
-      0.07
-    ],
-    "object_hand_contacts": [
-      1,
-      null
-    ],
-    "object_height": [
-      0.18,
-      0.6
-    ],
-    "palm_drift": [
-      0,
-      0.003
-    ],
-    "pen_initial_horizontal_error": [
-      0,
-      0.17453292519943295
-    ],
-    "pen_initial_palm_contacts": [
-      1,
-      null
-    ],
-    "speed": [
-      0,
-      12
-    ],
-    "support": [
-      0,
-      0
-    ],
-    "wrist_rotation": [
-      0,
-      0.01
-    ]
-  },
+  "scene": "essential_pen_regrasp",
   "mechanism": "free_pen",
   "parameters": {
-    "asset_variant": "paper_mate_size_adapted_150x12mm",
-    "finger_velocity_gain": -0.9,
-    "grip_band_half_width_m": 0.015,
-    "grip_band_z": 0.0247,
-    "initial_fingers": {
-      "right_index_DIP": 0.0,
-      "right_index_MCP_AA": 0.0,
-      "right_index_MCP_FE": 0.0,
-      "right_index_PIP": 0.0,
-      "right_middle_DIP": 1.2810972560042633,
-      "right_middle_MCP_AA": 0.0911864329114864,
-      "right_middle_MCP_FE": 0.14999999999999983,
-      "right_middle_PIP": 1.7452999999945786,
-      "right_pinky_CMC": 0.0,
-      "right_pinky_DIP": 0.0,
-      "right_pinky_MCP_AA": 0.0,
-      "right_pinky_MCP_FE": 0.0,
-      "right_pinky_PIP": 0.0,
-      "right_ring_DIP": 0.0,
-      "right_ring_MCP_AA": 0.0,
-      "right_ring_MCP_FE": 0.0,
-      "right_ring_PIP": 0.0,
-      "right_thumb_CMC_AA": 0.014009839196160351,
-      "right_thumb_CMC_FE": 0.2950539636598571,
-      "right_thumb_IP": 0.403770428528771,
-      "right_thumb_MCP_AA": 0.30920170251509566,
-      "right_thumb_MCP_FE": 1.2914982748622033
-    },
-    "initial_horizontal_max_deg": 10,
+    "radius_m": 0.006,
+    "length_m": 0.15,
     "initial_position": [
       0.010772750592476397,
       -0.02,
-      0.3183896846826882
+      1.0683896846826881
     ],
     "initial_quaternion": [
       0.754709580222772,
@@ -88,43 +20,139 @@
       0.6560590289905073,
       0
     ],
-    "initial_wrist": [
-      -0.08,
-      0,
-      0.29,
-      0,
-      0,
-      0
-    ],
-    "length_m": 0.15,
-    "locked_wrist": true,
-    "mass_kg": 0.00656,
-    "radius_m": 0.006,
+    "grip_band_z": 0.0247,
+    "initial_fingers": {
+      "right_thumb_CMC_FE": 0.2950539636598571,
+      "right_thumb_CMC_AA": 0.014009839196160351,
+      "right_thumb_MCP_FE": 1.2914982748622033,
+      "right_thumb_MCP_AA": 0.30920170251509566,
+      "right_thumb_IP": 0.403770428528771,
+      "right_index_MCP_FE": 0.0,
+      "right_index_MCP_AA": 0.0,
+      "right_index_PIP": 0.0,
+      "right_index_DIP": 0.0,
+      "right_middle_MCP_FE": 0.14999999999999983,
+      "right_middle_MCP_AA": 0.0911864329114864,
+      "right_middle_PIP": 1.7452999999945786,
+      "right_middle_DIP": 1.2810972560042633,
+      "right_ring_MCP_FE": 0.0,
+      "right_ring_MCP_AA": 0.0,
+      "right_ring_PIP": 0.0,
+      "right_ring_DIP": 0.0,
+      "right_pinky_CMC": 0.0,
+      "right_pinky_MCP_FE": 0.0,
+      "right_pinky_MCP_AA": 0.0,
+      "right_pinky_PIP": 0.0,
+      "right_pinky_DIP": 0.0
+    },
+    "settle_steps": 300,
+    "grip_band_half_width_m": 0.015,
     "require_initial_palm_contact": true,
-    "settle_steps": 300
+    "initial_horizontal_max_deg": 10,
+    "locked_wrist": true,
+    "finger_velocity_gain": -0.9,
+    "mass_kg": 0.00656,
+    "asset_variant": "paper_mate_size_adapted_150x12mm",
+    "luna_scene_offset": [
+      0.0,
+      0.0,
+      0.75
+    ],
+    "luna_robot": {
+      "sharpa": [
+        -0.7800000000443087,
+        0.4000000024794703,
+        0.0,
+        0.0,
+        0.5,
+        -1.2,
+        0.7,
+        0.0,
+        0.0,
+        -0.6344138466130858,
+        0.06149140993869484,
+        -0.565,
+        1.188,
+        1.943,
+        -1.651,
+        -2.492,
+        -0.769,
+        0.231,
+        -0.28330425450589397,
+        -0.8791035319168046,
+        -0.32974719991417867,
+        -0.6692590265730027,
+        -1.2930365400079842,
+        0.48518211613561,
+        -0.05449858838916166
+      ],
+      "wuji": [
+        -0.7800000000443087,
+        0.4000000024794703,
+        0.0,
+        0.0,
+        0.5,
+        -1.2,
+        0.7,
+        0.0,
+        0.0,
+        -0.6344138466130858,
+        0.06149140993869484,
+        -0.565,
+        1.188,
+        1.943,
+        -1.651,
+        -2.492,
+        -0.769,
+        0.231,
+        -0.28330425450589397,
+        -0.8791035319168046,
+        -0.32974719991417867,
+        -0.6692590265730027,
+        -1.2930365400079842,
+        0.48518211613561,
+        -0.05449858838916166
+      ]
+    }
   },
-  "scene": "essential_pen_regrasp",
   "stages": [
     {
+      "name": "advance_pen",
       "bounds": {
-        "contacts": [
-          2,
-          5
+        "pen_axial": [
+          0.024,
+          0.036
         ],
         "pen_angle": [
           0,
           0.2
         ],
+        "contacts": [
+          2,
+          5
+        ]
+      },
+      "hold_steps": 5
+    },
+    {
+      "name": "turn_and_tripod_grip",
+      "bounds": {
         "pen_axial": [
           0.024,
           0.036
-        ]
-      },
-      "hold_steps": 5,
-      "name": "advance_pen"
-    },
-    {
-      "bounds": {
+        ],
+        "pen_angle": [
+          0.65,
+          0.92
+        ],
+        "pen_grip_contacts": [
+          3,
+          5
+        ],
+        "contact_thumb": [
+          1,
+          1
+        ],
         "contact_index": [
           1,
           1
@@ -133,21 +161,13 @@
           1,
           1
         ],
-        "contact_thumb": [
+        "pen_palm_contacts": [
+          0,
+          0
+        ],
+        "pen_grip_thumb": [
           1,
           1
-        ],
-        "pen_angle": [
-          0.65,
-          0.92
-        ],
-        "pen_axial": [
-          0.024,
-          0.036
-        ],
-        "pen_grip_contacts": [
-          3,
-          5
         ],
         "pen_grip_index": [
           1,
@@ -156,59 +176,76 @@
         "pen_grip_middle": [
           1,
           1
-        ],
-        "pen_grip_thumb": [
-          1,
-          1
-        ],
-        "pen_palm_contacts": [
-          0,
-          0
         ]
       },
-      "hold_steps": 5,
-      "name": "turn_and_tripod_grip"
+      "hold_steps": 5
     }
   ],
-  "start_state_sha": {
-    "sharpa": "f9f96ca271cdd8d237fd6297c542269f687ab00b061799095928cfb9567bcf74",
-    "wuji": "9e996502c8552742b8080f69575b0caacf5f41ddf25915c04542db94efe12802"
+  "invariants": {
+    "force": [
+      0,
+      80
+    ],
+    "speed": [
+      0,
+      12
+    ],
+    "palm_drift": [
+      0,
+      0.003
+    ],
+    "wrist_rotation": [
+      0,
+      0.01
+    ],
+    "support": [
+      0,
+      0
+    ],
+    "object_displacement": [
+      0,
+      0.07
+    ],
+    "object_height": [
+      0.93,
+      1.35
+    ],
+    "object_hand_contacts": [
+      1,
+      null
+    ],
+    "pen_initial_palm_contacts": [
+      1,
+      null
+    ],
+    "pen_initial_horizontal_error": [
+      0,
+      0.17453292519943295
+    ]
   },
   "terminal": {
     "bounds": {
-      "contact_index": [
-        1,
-        1
-      ],
-      "contact_middle": [
-        1,
-        1
-      ],
-      "contact_thumb": [
-        1,
-        1
+      "pen_axial": [
+        0.024,
+        0.036
       ],
       "pen_angle": [
         0.65,
         0.92
       ],
-      "pen_axial": [
-        0.024,
-        0.036
-      ],
       "pen_grip_contacts": [
         3,
         5
       ],
-      "pen_grip_index": [
+      "contact_thumb": [
         1,
         1
       ],
-      "pen_grip_middle": [
+      "contact_index": [
         1,
         1
       ],
-      "pen_grip_thumb": [
+      "contact_middle": [
         1,
         1
       ],
@@ -219,9 +256,25 @@
       "speed": [
         0,
         0.06
+      ],
+      "pen_grip_thumb": [
+        1,
+        1
+      ],
+      "pen_grip_index": [
+        1,
+        1
+      ],
+      "pen_grip_middle": [
+        1,
+        1
       ]
     },
     "hold_steps": 25
   },
-  "title": "Paper Mate palm-to-tripod pen regrasp"
+  "difficulty": "hard",
+  "start_state_sha": {
+    "sharpa": "352f0350514d18ca5a0399b3c32e698e32f7b876bd8fe394f62ea5cdd872ea4f",
+    "wuji": "09650e6715a415d2bb5aa914c51960e71fa79952ef44a19a8e6d72e1c509e114"
+  }
 }

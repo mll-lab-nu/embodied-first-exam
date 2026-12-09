@@ -15,8 +15,8 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The bin and the vacuum are pressed into each other.
 - The physics becomes unstable.
 
-Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 56)` for `sharpa` or
-`(T, 52)` for `wuji`, at most 3000 rows, plus the `hand` member (`s.save_trajectory` writes both), and
+Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` for `sharpa` or
+`(T, 65)` for `wuji`, at most 3000 rows, plus the `hand` member (`s.save_trajectory` writes both), and
 `/app/output/gen.py`, the script that produced it. Save it compressed with `numpy.savez_compressed` (`s.save_trajectory`
 does this). An archive larger than 64 MB is rejected. Save a valid one early and overwrite it when you have a better
 one.
@@ -28,8 +28,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Two dexterous hands, each on its own six-axis wrist stage (no arm), at a counter (DexHand, MuJoCo). The scene is one
-fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter (DexHand,
+MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor
+targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -54,41 +55,47 @@ s.save_trajectory(actions, "/app/output/trajectory.npz")
 `catch_behind_tooth_m`, `hand_contacts`, the bin and vacuum speeds and `body_displacement_m`.
 
 ### Actions
-Each row is one 50 Hz control holding a position target for every actuator, in native actuator order:
+Each row is one 50 Hz control step: one target per actuator, in `s.actuator_names` order. The first 25 are Gento Luna
+V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g. `base_x_servo`): `base_x,
+base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading (position targets for a
+holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s); `Leg_J1_Joint` .. `Leg_J6_Joint`
+(legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso); `Head_J1_joint` (yaw), `Head_J2_Joint`
+(pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` .. `Arm_R7_Joint` (radians). The finger targets
+follow, left hand first, then the right hand, in radians:
 
-- `sharpa` (56 values): 0-5 the right stage `wrist_x, wrist_y, wrist_z` (metres, offsets from its origin, world axes)
-  and `wrist_rx, wrist_ry, wrist_rz` (radians, serial XYZ joints, not a quaternion); 6-27 the 22 right Sharpa Wave
-  finger targets `right_thumb_CMC_FE` ... `right_pinky_DIP`; 28-33 the left stage `left_wrist_x` ... `left_wrist_rz`
-  (same convention, its hand mounted without rotation); 34-55 the 22 left finger targets `left_thumb_CMC_FE` ...
-  `left_pinky_DIP`.
-- `wuji` (52 values): 0-5 the right stage, 6-11 the left stage, 12-31 the right Wuji Hand 2.2 fingers
-  `r_wuji_r_THJ0..3`, `r_wuji_r_FFJ0..3`, `r_wuji_r_MFJ0..3`, `r_wuji_r_RFJ0..3`, `r_wuji_r_LFJ0..3`, 32-51 the left
-  Wuji fingers in the same order (`l_wuji_l_...`); `s.actuator_names` is authoritative.
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `left_thumb_CMC_FE` ... `left_pinky_DIP`, 22
+  right ones `right_thumb_CMC_FE` ... `right_pinky_DIP`.
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0..3` ... `l_wuji_l_LFJ0..3`,
+  20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
 
-Every target must lie within `s.model.actuator_ctrlrange`. The frozen start targets of each hand are in `task.json`
-(`initial_targets`).
+Every target must lie within `s.model.actuator_ctrlrange`. At the start the robot stands with its chassis centre at
+(base_x, base_y) = (-0.047, 0.402) m, base_yaw = -0.349 rad (facing the counter, turned 20 degrees from +x toward -y),
+legs bent with the torso leaning 20 degrees forward. The right hand starts at (0.45, 0.0, 1.05) m (its frame
+`wrist_stage` turned 20 degrees about z) and the left hand at (0.55, 0.3, 0.95) m (`left_wrist_stage`, not turned). The
+frozen start row of each hand is in `task.json` (`initial_targets`). Both hands do the task (the right hand is
+`wrist_stage`, the left hand `left_wrist_stage`): one steadies the vacuum (or works the button) while the other handles
+the bin.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `56` wide for `sharpa` and `52` wide for `wuji`; `s.actuator_names` gives the exact order.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order.
 
 ### Robot
-You control two dexterous hands, each mounted on its own six-DoF wrist positioning stage (three prismatic and three
-serial revolute joints, no arm): the right hand on the stage `wrist_stage` (origin `task.json` `wrist_stage.origin`) and
-the left hand (the right hand's mirror image) on `left_wrist_stage` (origin `task.json` `left_wrist_stage.origin`). Both
-are needed as in the real task: one hand steadies the vacuum (or works the button) while the other handles the bin. The
-stages and the fingers are position actuated in the physics engine under native force bounds; the vacuum body, the dust
-bin and the release button move only through contact and their passive dynamics (the button is a spring-loaded slide).
-The controller runs at 50 Hz, with twenty 1 ms physics substeps.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. Grasping, carrying, inserting and releasing require physical contact. The
+controller runs at 50 Hz, with twenty 1 ms physics substeps.
 
-Each stage's `x, y, z` targets are offsets (metres, along the world axes) from its origin; the rotations are serial XYZ
-joints (radians).
-
-Two hands, each on its own six-axis wrist stage. The left hand is the right Wave mirrored in y; one row is one 50 Hz
-control (twenty 1 ms physics substeps).
+Both hands are needed as in the real task (the left hand is the right hand's mirror image): one hand steadies the vacuum
+(or works the button) while the other handles the bin. The vacuum body, the dust bin and the release button move only
+through contact and their passive dynamics (the button is a spring-loaded slide). In the checks, a hand contact is a
+contact with any part of the robot: both hands and Luna's own links (base, legs, torso, head, arms) all count as the
+robot.
 
 ### Scene
 The world frame has z up; lengths are in metres, angles in radians, quaternions WXYZ. A handheld vacuum (free body

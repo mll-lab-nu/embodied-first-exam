@@ -35,6 +35,7 @@ def _hands_module():
 
 
 hands = _hands_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 # ---- source rack constants (assets/source/rack.py, unchanged) ----
 WIDTH = 26 * 0.0254
@@ -123,15 +124,32 @@ def panel(body, side):
         node(body, "geom", name=f"{side}_assembly_button_{label}", type="sphere", size=".0025",
              pos=(sign * (HALF - 0.004), y - np.sign(y) * 0.007, z + 0.013), material="rack_foot",
              mass=0, contype=0, conaffinity=0, group=1)
-    # Woven net: visual only (declared reduced cloth treatment; no laundry is simulated).
+    # Woven net: taut solid strands (no laundry is simulated), with an open window over each leg so a hand can reach
+    # round the folded leg to pinch it.
+    WX0, WX1, WY = 0.100, 0.330, 0.045
+
+    def seg(lo, hi, cut_lo, cut_hi):
+        out = []
+        if cut_lo > lo:
+            out.append((lo, min(hi, cut_lo)))
+        if cut_hi < hi:
+            out.append((max(lo, cut_hi), hi))
+        return out
+
     for i, y in enumerate(np.linspace(-HALF + 0.016, HALF - 0.016, 35)):
-        node(body, "geom", name=f"{side}_net_x_{i}", type="capsule", size=".00045",
-             fromto=(sign * 0.008, y, z - 0.002, sign * (HALF - 0.008), y, z - 0.002),
-             material="rack_mesh", mass=0, contype=0, conaffinity=0, group=1)
-    for i, x in enumerate(sign * np.linspace(0.008, HALF - 0.008, 18)):
-        node(body, "geom", name=f"{side}_net_y_{i}", type="capsule", size=".00045",
-             fromto=(x, -HALF + 0.008, z - 0.002, x, HALF - 0.008, z - 0.002),
-             material="rack_mesh", mass=0, contype=0, conaffinity=0, group=1)
+        pieces = [(0.008, HALF - 0.008)]
+        if abs(abs(y) - LEG_Y) < WY:
+            pieces = seg(0.008, HALF - 0.008, WX0, WX1)
+        for j, (a, b) in enumerate(pieces):
+            rgeom(body, f"{side}_net_x_{i}" + ("" if len(pieces) == 1 else "abc"[j]), type="capsule", size=".00045",
+                  fromto=(sign * a, y, z - 0.002, sign * b, y, z - 0.002), material="rack_mesh")
+    for i, x in enumerate(np.linspace(0.008, HALF - 0.008, 18)):
+        pieces = [(-HALF + 0.008, HALF - 0.008)]
+        if WX0 < x < WX1:
+            pieces = [(-HALF + 0.008, -LEG_Y - WY), (-LEG_Y + WY, LEG_Y - WY), (LEG_Y + WY, HALF - 0.008)]
+        for j, (a, b) in enumerate(pieces):
+            rgeom(body, f"{side}_net_y_{i}" + ("" if len(pieces) == 1 else "abc"[j]), type="capsule", size=".00045",
+                  fromto=(sign * x, a, z - 0.002, sign * x, b, z - 0.002), material="rack_mesh")
     for y, label in [(LEG_Y, "l"), (-LEG_Y, "r")]:
         leg = node(body, "body", name=f"{side}_leg_{label}", pos=(sign * LEG_X, y, z))
         inward = -sign
@@ -162,7 +180,7 @@ def make_rack(world, centre, rotation):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (luna_rig.py)."""
     hand_id = hands.canonical(hand)
     folder = Path(
         asset_dir
@@ -185,41 +203,13 @@ def build(config, asset_dir=None, hand="sharpa"):
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
     hand_body = world.find("body")
     world.remove(hand_body)
-    stage = config["wrist_stage"]
-    wrist = node(world, "body", name="wrist_stage", pos=stage["origin"])
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
+    # The hand's frame body: luna_rig.mount_luna hangs it under Luna's right D405GA bracket (no joints of its own).
+    wrist = node(world, "body", name="wrist_stage")
     # Palm down at zero wrist angles: fingers +x, palm normal -z, thumb +y (the hamburger mount turned by Rx(pi)).
     base = np.empty(9)
     mujoco.mju_quat2Mat(base, np.array([0, 0.7071067811865476, 0, 0.7071067811865476]))
     hand_body.set("quat", fmt(quat_wxyz(np.diag([1.0, -1.0, -1.0]) @ base.reshape(3, 3))))
     wrist.append(hand_body)
-    ranges = stage["ranges"]
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        wrist.insert(
-            i,
-            ET.Element(
-                "joint",
-                name="wrist_" + name,
-                type="slide" if i < 3 else "hinge",
-                axis=" ".join(map(str, axis)),
-                range=fmt(ranges[name]),
-                damping="15" if i < 3 else "1",
-                armature=".02",
-            ),
-        )
-        actuator.insert(
-            i,
-            ET.Element(
-                "position",
-                name="wrist_" + name + "_act",
-                joint="wrist_" + name,
-                kp="2500" if i < 3 else "120",
-                kv="80" if i < 3 else "8",
-                inheritrange="1",
-                forcerange="-80 80" if i < 3 else "-10 10",
-            ),
-        )
     for a in actuator:
         if a.tag == "general":
             bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
@@ -263,5 +253,10 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(v, "global", offwidth=1280, offheight=720)
     node(v, "quality", shadowsize=4096, offsamples=4)
     node(v, "headlight", ambient=(0.32, 0.32, 0.32), diffuse=(0.5, 0.5, 0.5), specular=(0.12, 0.12, 0.12))
+    # Gento Luna V3.0 with this hand on both flanges (left: the mirrored Wave / Wuji's left hand); the right hand's
+    # frame body wrist_stage hangs under the right D405GA bracket; the wheels stand on the scene's floor (luna_rig.py).
+    sibling = folder.parent / "wuji_v2_2"
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, sharpa_folder=folder,
+                        wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
     xml = ET.tostring(root, encoding="unicode")
     return mujoco.MjModel.from_xml_string(xml), xml

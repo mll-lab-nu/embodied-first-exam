@@ -1,6 +1,6 @@
-FROM ghcr.io/mll-lab-nu/efe:dexhand-0.2.0@sha256:0d42994b83d95ab5301c592b35586550c9ee426490115e4b43f3b8cf8cc43350
+FROM ghcr.io/mll-lab-nu/efe:dexhand-0.3.0@sha256:421f4fd15c878fb05ee19d66ae4b72a3cb5a4d880f6ec90e04f717ecf0120210
 COPY . /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.11.0@sha256:0fac42ee8fe3c9987a4a1a37497aca8eb990881ae42408af32c42acc4df4b23c /privileged/environment/variants/653ead04f6/catalog.json /privileged/environment/hands.py /privileged/environment/variants/1ccb553961/replay.py /privileged/environment/variants/6efba74799/runtime.py /privileged/environment/variants/af13909348/scene.py /privileged/environment/variants/34b8665d5b/task.json /privileged/tests/grade.py /privileged/tests/checked_replay.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.13.0@sha256:a967045b6a452a50e4879311b6dffe5baa7ee125acfbfbdcbb7c0bd0284c4a3d /privileged/environment/variants/438e086bab/catalog.json /privileged/environment/hands.py /privileged/environment/luna_rig.py /privileged/environment/variants/8d16b712c9/replay.py /privileged/environment/variants/5f50554d3d/runtime.py /privileged/environment/variants/e4c112f4aa/scene.py /privileged/environment/variants/e9fea04873/task.json /privileged/tests/grade.py /privileged/tests/checked_replay.py /tests/
 ENV PYTHONPATH=/tests
 RUN chmod +x /tests/test.sh
 WORKDIR /tests

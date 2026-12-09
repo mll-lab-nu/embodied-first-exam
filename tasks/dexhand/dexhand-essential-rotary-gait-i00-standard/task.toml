@@ -4,19 +4,19 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 [task]
 name = "embodied-first-exam/dexhand-essential-rotary-gait-i00-standard"
 description = "Turn a real rotary-encoder cap on a complete controller housing through two forward revolutions and one reverse revolution, using continuous load-bearing contact and overlapping finger handoffs. Task: Keep the wrist fixed and never let go of the knob. Turn the knob two full turns clockwise, as seen looking at its face (which faces the thumb side), passing it from finger to finger at least four times, each new set of touching fingers keeping one finger of the set before; then turn it one full turn back and hold it still."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "finger_gaiting"]
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "finger_gaiting", "gento-luna-v3.0", "luna"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "essential_rotary_gait"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
 oracle = "full"
-oracle_evidence = "solution/trajectory.json with its 2 parts (trajectory.partNN.npz, concatenated in order and sha256-checked by the oracle) is the validated Sharpa Wave actuator trajectory of this frozen instance (15620 controls at 50 Hz, physical contact only). The privileged oracle hands it in; the standard oracle submits the same rows as float64 through the client's request path (the service executes the validated targets bit for bit). Both replay to success in two fresh processes with identical final state hashes; float32-rounded copies of all six oracles also score 1. Human solvability review is pending; release status stays provisional. solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (1,498 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on the locked Luna (15,661 controls: finger targets re-planned along the floating-hand episode); it succeeds in two fresh processes with identical state hashes."
 instance_seed = 0
 expert_time_estimate_hours = 2.0
 difficulty = "hard"

@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-assemble-hamburger-i00-privileged"
-description = "Pick up five freely moving ingredients with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) and assemble a centered, stable six-layer hamburger on a plate; a dropped or escaped ingredient fails the episode at once. Task: Build a hamburger on the serving plate, every layer upright and centred over the plate."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "food_assembly", "food-assembly", "stacking", "thin-layers"]
+description = "Pick up five freely moving ingredients with Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each: Sharpa Wave by default, or Wuji Hand 2.2) and assemble a centered, stable six-layer hamburger on a plate; a dropped or escaped ingredient fails the episode at once. Task: Build a hamburger on the serving plate, every layer upright and centred over the plate."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "food_assembly", "food-assembly", "stacking", "thin-layers", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "sharpa-wave-floating"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "assemble_hamburger"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/ replays the validated Sharpa Wave authoring trajectory (privileged: 6,090 controls, success after 5,794; standard: the recorded 5,793-control public-client episode). Both pass two fresh-process replays with identical state hashes. solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (5,847 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (6,125 controls: the base drives to the -y side of the table, whole-body IK along the floating-hand path, the old finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"
@@ -41,7 +41,7 @@ allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.
 [environment]
 build_timeout_sec = 1800.0
 cpus = 2
-memory_mb = 4096
+memory_mb = 7168
 storage_mb = 10240
 
 [verifier.env]

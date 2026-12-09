@@ -1,50 +1,17 @@
 {
-  "cameras": [
-    {
-      "fovy": 45,
-      "name": "overview",
-      "pos": [
-        -0.75,
-        -1.55,
-        1.85
-      ],
-      "target": [
-        0.62,
-        0.0,
-        0.92
-      ]
-    },
-    {
-      "fovy": 45,
-      "name": "side",
-      "pos": [
-        -0.75,
-        -0.9,
-        1.35
-      ],
-      "target": [
-        0.45,
-        0.0,
-        0.85
-      ]
-    },
-    {
-      "fovy": 40,
-      "name": "closeup",
-      "pos": [
-        0.3,
-        -0.95,
-        1.15
-      ],
-      "target": [
-        0.45,
-        0.0,
-        0.8
-      ]
-    }
-  ],
+  "schema_version": 1,
+  "id": "drying_rack_unfold",
+  "title": "Unfold a folding sweater dryer and stand it on its legs",
   "category": "articulated_manipulation",
+  "description": "Unfold a stored folding sweater dryer with Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each: Sharpa Wave by default, or Wuji Hand 2.2; the right hand does the task): swing the folded half open about the passive pole hinge, flip out all four passive legs, turn the open rack over and stand it on its four feet; a dropped, collapsed or fallen rack fails the episode at once.",
+  "difficulty": "hard",
+  "mechanism": "free rack with one passive pole hinge and four passive leg hinges (limits, damping, friction loss)",
+  "instruction": "Set up the folding sweater dryer on the kitchen counter with the robot's right hand. It starts fully folded and stored underside up, its four legs folded between the two frame halves. Open the two halves flat about the pole hinge, open all four legs onto their stops, turn the open rack over and stand it on its four feet, then let go: success needs the fold angle at most 0.314 rad, every leg at least 1.571 rad, the rack upright within 10 degrees on all four feet and nothing else, untouched by the right hand and still for 50 consecutive controls (1 s). Dropping the rack, pushing it off the counter, or letting it collapse or fall over after it stands ends the episode as a failure at once.",
+  "robot": "gento-luna-v3.0-sharpa-wave",
+  "physics_dt": 0.002,
   "control_dt": 0.02,
+  "max_steps": 6000,
+  "table_z": 0.75,
   "counter": {
     "center": [
       0.62,
@@ -55,14 +22,57 @@
       0.48
     ]
   },
-  "description": "Unfold a stored folding sweater dryer with one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2): swing the folded half open about the passive pole hinge, flip out all four passive legs, turn the open rack over and stand it on its four feet; a dropped, collapsed or fallen rack fails the episode at once.",
-  "difficulty": "hard",
-  "id": "drying_rack_unfold",
+  "rack_pos": [
+    0.3,
+    0.0,
+    0.762
+  ],
   "initial_targets": {
     "sharpa": [
+      0.6199999999999999,
+      -0.8656854249492381,
+      2.356194490192345,
       0.0,
-      -0.3,
-      0.45,
+      0.5,
+      -1.2,
+      0.7,
+      0.0,
+      0.0,
+      -1.0238653786938299,
+      0.017362734175058514,
+      -0.565,
+      1.188,
+      1.943,
+      -1.651,
+      -2.492,
+      -0.769,
+      0.231,
+      -0.8692788897498083,
+      -1.7704848027551325,
+      2.1645165398887096,
+      -1.8943999422418385,
+      -0.7095749622605397,
+      0.7272963743615382,
+      -1.460844,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
       0.0,
       0.0,
       0.0,
@@ -90,9 +100,48 @@
       0.0
     ],
     "wuji": [
+      0.6199999999999999,
+      -0.8656854249492381,
+      2.356194490192345,
       0.0,
-      -0.3,
-      0.45,
+      0.5,
+      -1.2,
+      0.7,
+      0.0,
+      0.0,
+      -1.0238653786938299,
+      0.017362734175058514,
+      -0.565,
+      1.188,
+      1.943,
+      -1.651,
+      -2.492,
+      -0.769,
+      0.231,
+      -0.8692788897498083,
+      -1.7704848027551325,
+      2.1645165398887096,
+      -1.8943999422418385,
+      -0.7095749622605397,
+      0.7272963743615382,
+      -1.460844,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
       0.0,
       0.0,
       0.0,
@@ -118,66 +167,64 @@
       0.0
     ]
   },
-  "instruction": "Set up the folding sweater dryer on the kitchen counter with the dexterous hand. It starts fully folded and stored underside up, its four legs folded between the two frame halves. Open the two halves flat about the pole hinge, open all four legs onto their stops, turn the open rack over and stand it on its four feet, then let go: success needs the fold angle at most 0.314 rad, every leg at least 1.571 rad, the rack upright within 10 degrees on all four feet and nothing else, untouched by the hand and still for 50 consecutive controls (1 s). Dropping the rack, pushing it off the counter, or letting it collapse or fall over after it stands ends the episode as a failure at once.",
-  "max_steps": 6000,
-  "mechanism": "free rack with one passive pole hinge and four passive leg hinges (limits, damping, friction loss)",
-  "modeling": "Rack geometry, masses, inertias, hinge ranges and contact law ported from the approved T20 source (legacy OXO sweater dryer, photo-dimensioned). Leg pivots: source friction loss 0.003 N m kept, damping raised from 0.003 to 0.03 N m s/rad (viscous plastic pivot) so a handled leg does not flutter. Woven net is visual only. Counter lengthened along x (1.1 -> 1.5 m) so the rack can be turned over on it.",
-  "physics_dt": 0.002,
-  "predicate": {
-    "drop_fall_speed_m_s": 0.05,
-    "fell_over_tilt_deg": 20.0,
-    "fold_open_max_rad": 0.3141592653589793,
-    "hold_angular_speed_rad_s": 0.2,
-    "hold_linear_speed_m_s": 0.02,
-    "leg_open_min_rad": 1.5707963267948966,
-    "max_height_above_table_m": 0.9,
-    "released_hold_steps": 50,
-    "standing_tilt_max_deg": 10.0
-  },
-  "rack_pos": [
-    0.3,
-    0.0,
-    0.762
-  ],
-  "robot": "sharpa-wave-floating",
-  "schema_version": 1,
-  "start_state_sha": {
-    "sharpa": "bb5e30c9ce60b4fa6bea7c7eb46b4bf2480c44e6c4a5198a3e53248cc74df3ac",
-    "wuji": "e89448a23710a6c7c24f9bcc1602b39055dd7549ec09d7b9a30782964961ed04"
-  },
-  "table_z": 0.75,
-  "title": "Unfold a folding sweater dryer and stand it on its legs",
-  "wrist_stage": {
-    "origin": [
-      0.62,
-      0.0,
-      0.75
-    ],
-    "ranges": {
-      "rx": [
-        -3.3,
-        3.3
+  "cameras": [
+    {
+      "name": "overview",
+      "pos": [
+        -0.75,
+        -1.55,
+        1.85
       ],
-      "ry": [
-        -1.6,
-        1.6
+      "target": [
+        0.62,
+        0.0,
+        0.92
       ],
-      "rz": [
-        -3.3,
-        3.3
+      "fovy": 45
+    },
+    {
+      "name": "side",
+      "pos": [
+        -0.75,
+        -0.9,
+        1.35
       ],
-      "x": [
-        -0.85,
+      "target": [
+        0.45,
+        0.0,
         0.85
       ],
-      "y": [
-        -0.6,
-        0.6
+      "fovy": 45
+    },
+    {
+      "name": "closeup",
+      "pos": [
+        0.3,
+        -0.95,
+        1.15
       ],
-      "z": [
-        -0.05,
-        1.0
-      ]
+      "target": [
+        0.45,
+        0.0,
+        0.8
+      ],
+      "fovy": 40
     }
+  ],
+  "predicate": {
+    "fold_open_max_rad": 0.3141592653589793,
+    "leg_open_min_rad": 1.5707963267948966,
+    "standing_tilt_max_deg": 10.0,
+    "fell_over_tilt_deg": 20.0,
+    "hold_linear_speed_m_s": 0.02,
+    "hold_angular_speed_rad_s": 0.2,
+    "released_hold_steps": 50,
+    "max_height_above_table_m": 0.9,
+    "drop_fall_speed_m_s": 0.05
+  },
+  "modeling": "Rack geometry, masses, inertias, hinge ranges and contact law ported from the approved T20 source (legacy OXO sweater dryer, photo-dimensioned). Leg pivots: source friction loss 0.003 N m kept, damping raised from 0.003 to 0.03 N m s/rad (viscous plastic pivot) so a handled leg does not flutter. Woven net is visual only. Counter lengthened along x (1.1 -> 1.5 m) so the rack can be turned over on it. The robot is Gento Luna V3.0 (official model, holonomic wheeled base, M6S Lite 615 arms) with the hand on its right arm.",
+  "start_state_sha": {
+    "sharpa": "a1d93fb6217df1901e7c80fd5c60455db6d5d58f75b15385169cb1a7b4ff49bf",
+    "wuji": "964dc540ccafc97d93ba3be8748816826ac12871afcea34edc2df6abecc8360c"
   }
 }
