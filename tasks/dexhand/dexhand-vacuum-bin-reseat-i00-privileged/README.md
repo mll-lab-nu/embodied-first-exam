@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `vacuum_bin_reseat`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Remove the dust bin from the handheld vacuum on the counter and reinstall it.
