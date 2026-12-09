@@ -15,7 +15,7 @@ scenes on the Gento Luna V3.0 wheeled two-arm robot, the robot of every family.
 | hands | Sharpa Wave (22 finger actuators, the default) or Wuji Hand 2.2 (20), selected per run |
 | tasks | 30 families × 2 modes; the family table is under Tasks |
 | image | `ghcr.io/mll-lab-nu/efe:dexhand-0.3.0` (the hands and the Gento Luna V3.0 files), from `images/dexhand/` (`images/dexhand/README.md` builds it); no GPU needed |
-| reference solutions | twenty-seven families: a Sharpa Wave reference authored on Luna (`oracle = "full"`; `pot_shelf_transfer` and `jar_lid_open` also carry a Wuji Hand 2.2 reference, which the oracle uses when the run selects Wuji); `drying_rack_unfold`, `fan_guard_install` and `vacuum_bin_reseat`: none (`oracle = "none"`, the reason in each `task.toml`) |
+| reference solutions | twenty-eight families: a Sharpa Wave reference authored on Luna (`oracle = "full"`; `pot_shelf_transfer` and `jar_lid_open` also carry a Wuji Hand 2.2 reference, which the oracle uses when the run selects Wuji); `fan_guard_install` and `vacuum_bin_reseat`: none (`oracle = "none"`, the reason in each `task.toml`) |
 
 There is no assisted grasp in any family: no welds, attachments, scripted object motion or applied forces. Objects move
 only through contact and gravity, and only the robot's actuator targets act on the scene. The agent's time limit is
@@ -215,7 +215,7 @@ privileged archive may hold at most "row limit" rows.
 
 Families with a Wuji Hand 2.2 reference solution (`solution/wuji/`, picked by `solve.sh` when the run selects Wuji):
 `pot_shelf_transfer` and `jar_lid_open`. The other families' oracles hand in Sharpa Wave rows authored on Luna (their
-Wuji variant has no reference solution); `drying_rack_unfold`, `fan_guard_install` and `vacuum_bin_reseat` have none.
+Wuji variant has no reference solution); `fan_guard_install` and `vacuum_bin_reseat` have none.
 
 The task directories are the deliverable; the tooling that built them is kept outside this repository. Every task
 carries the same copies (`ci_checks/check-tooling-identity.sh`) of `rcb_dexhand.py`, `hands.py`, the graders and the

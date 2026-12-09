@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `drying_rack_unfold`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Set up the folding sweater dryer on the kitchen counter with the dexterous hand.
