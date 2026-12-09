@@ -353,14 +353,17 @@ realtime_twin = "embodied-olympics-match-tabletennis-matchlow-i01-realtime"
 # lockstep). The x1 world's minimum (sport.toml [machine] min_world_vcpu, VCPUMIN in the release): 12 vCPU passes on a
 # Xeon Platinum 8488C (scripts/task_resources.toml); the image's sport.toml is unchanged (its release lock). The real-time
 # twins: sim/g1duel.py solves the toss speeds of the opponent's serves before play (the opponent's first toss solved it on
-# the world thread: one ~0.15 s step).
+# the world thread: one ~0.15 s step). The standard and real-time tasks: environment/sim/taskspec.json, the TaskSpec the
+# match service reads (/srv/taskspec.json) and reports by sha256, is tests/taskspec.json byte for byte (protocol
+# eai-standard/3.0; the image's own file still names the core's own id, and the verifier voids a match whose
+# reported TaskSpec differs from tests/taskspec.json: platform/taskspec_mismatch).
 
 [[tasks]]
 name = "embodied-olympics-match-tabletennisg1-matchcpu-i01-realtime"
 source_task = "roboolympics/tabletennis_g1-match-wallclock-program-engineer-standard"
 revision = "g1tt-10+core-0.5"
 source_commits = ["45ed806a5"]
-patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py", "environment/sim/sport/sim/g1duel.py"]
+patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/taskspec.json", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py", "environment/sim/sport/sim/g1duel.py"]
 
 # Its standard twin (the same task; the world in lockstep on core 0.5: environment/sim/core/lockstep.py, Embodied
 # First Exam's, with the platform's opponent held to the same rule: core/platform_seat.py live = False).
@@ -370,7 +373,7 @@ name = "embodied-olympics-match-tabletennisg1-matchcpu-i01-standard"
 source_task = "roboolympics/tabletennis_g1-match-wallclock-program-engineer-standard"
 revision = "g1tt-10+core-0.5"
 source_commits = ["45ed806a5"]
-patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "environment/sim/core/lockstep.py", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py"]
+patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/taskspec.json", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "environment/sim/core/lockstep.py", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py"]
 realtime_twin = "embodied-olympics-match-tabletennisg1-matchcpu-i01-realtime"
 
 # Its privileged twin (Embodied First Exam's: the full simulator in development; the program plays seat A of a fresh
@@ -391,7 +394,7 @@ name = "embodied-olympics-match-tabletennisg1-matchgpu-i01-realtime"
 source_task = "roboolympics/tabletennis_g1-match-wallclock-program-engineer-standard"
 revision = "g1tt-10+core-0.5"
 source_commits = ["45ed806a5"]
-patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py", "environment/sim/sport/sim/g1duel.py"]
+patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/taskspec.json", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py", "environment/sim/sport/sim/g1duel.py"]
 
 # Its standard twin (the same task; the world in lockstep on core 0.5: environment/sim/core/lockstep.py, Embodied
 # First Exam's, with the platform's opponent held to the same rule: core/platform_seat.py live = False).
@@ -401,7 +404,7 @@ name = "embodied-olympics-match-tabletennisg1-matchgpu-i01-standard"
 source_task = "roboolympics/tabletennis_g1-match-wallclock-program-engineer-standard"
 revision = "g1tt-10+core-0.5"
 source_commits = ["45ed806a5"]
-patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "environment/sim/core/lockstep.py", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py"]
+patched = ["instruction.md", "README.md", "task.toml", "environment/Dockerfile", "environment/docker-compose.yaml", "environment/sim/Dockerfile", "environment/sim/taskspec.json", "environment/sim/core/realtime.py", "environment/sim/core/service.py", "environment/sim/core/metering/think_clock.py", "environment/sim/core/phases.py", "environment/sim/core/http.py", "environment/match_end.sh", "environment/sim/core/lockstep.py", "tests/Dockerfile", "tests/test.sh", "tests/fexam_reward.py", "tests/eo_judge/verdict.py", "tests/eo_judge/evidence.py", "solution/solve.sh", "solution/ro_client.py"]
 realtime_twin = "embodied-olympics-match-tabletennisg1-matchgpu-i01-realtime"
 
 # Its privileged twin (Embodied First Exam's: the full simulator in development; the program plays seat A of a fresh
