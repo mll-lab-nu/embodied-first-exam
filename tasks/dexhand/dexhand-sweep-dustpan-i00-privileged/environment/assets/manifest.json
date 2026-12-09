@@ -2,9 +2,9 @@
  "schema_version": 1,
  "files": {
   "sweep_sharpa.xml": "0ef4e039b664a2cb2324a30742ca18f6cbbe76327399b49083a75fe187c59496",
-  "reset.npz": "257892a147be73a929e3daad7b717eef657ae643246fc52b534d8bfa115eb845",
-  "external_assets.json": "6b65f2c831744f34c366419a0d6cd4db8d8c586cddfd0ebc3cc5acf53ab5543b",
-  "reset_wuji.npz": "d14c5a6b3be411edc4086bb90a40e02483aa9b1be9ef1107d0e8163af9dde09e"
+  "reset.npz": "3f178974bd37ab1aa48d0b1d3f33f2106deb05b93e887476685aa60253cfde20",
+  "external_assets.json": "bc0475d405ca2a99b4abdc84ae6f20efeeebab20ee4c292a2192b1fbfcf00da6",
+  "reset_wuji.npz": "bab94d51ea3ce186da6d2ffb7bf945b08730c44ab7bfeaaf506e762906780872"
  },
- "derivation": "sweep_sharpa.xml: the frozen scene model with mesh paths tokenized and the task cameras added; reset.npz: the frozen initial joint positions and the initial (holding) motor targets; reset_wuji.npz: the Wuji Hand 2.2 start (the frozen arm/tool/debris/bristle coordinates with the formed Wuji finger joints) and its holding motor targets"
+ "derivation": "sweep_sharpa.xml: the frozen scene model (room, tools, debris, both hands) with mesh paths tokenized and the task cameras added; the runtime mounts its two hands on Gento Luna V3.0; reset.npz: the initial joint positions (Luna's start posture, tools, debris, bristles, fingers) and the initial (holding) motor targets; reset_wuji.npz: the Wuji Hand 2.2 start (the robot/tool/debris/bristle coordinates of reset.npz with the formed Wuji finger joints) and its holding motor targets"
 }

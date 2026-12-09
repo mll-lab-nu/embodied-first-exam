@@ -1,4 +1,5 @@
-"""T11 coffee cup, coffee surface and teaspoon on a stone worktop, with a genuine hand on the Tianji Marvin arm.
+"""T11 coffee cup, coffee surface and teaspoon on a stone worktop, with a genuine hand on Gento's Luna V3.0
+(luna_rig.py).
 
 Geometry follows the approved T11 scene (source: scene_expansion/repairs/coffee_tripod, refined presentation
 meshes in ``assets/``): cup 57 mm outer / 50 mm inner radius, 100 mm tall, 8 mm internal floor, rounded U handle
@@ -129,27 +130,12 @@ def add_spoon(world, assets, config):
     return spoon
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = HERE.parent.parent / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_rig_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 
 def add_rig(root, folder, hand_id, config):
-    """The Tianji Marvin dual-arm stand (``arm_rig.mount_marvin``): the right arm and hand do the task, the left
-    arm hangs parked beside the torso. The right hand's flange mount keeps the old name ``wrist_stage``."""
+    """Gento Luna V3.0 (``luna_rig.mount_luna``): the right arm and hand do the task, the left arm stays parked beside
+    the body. The right hand's frame body keeps the old name ``wrist_stage`` and hangs under the right D405GA bracket."""
     option = root.find("option")
     option.set("timestep", str(config["physics_dt"]))
     option.set("gravity", "0 0 -9.81")
@@ -169,15 +155,23 @@ def add_rig(root, folder, hand_id, config):
     for g in world.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.5 .005 .0001")
+    # The hand's frame body (no joints): the Wave root at its origin, as on the old flange mount.
+    hand_body = world.find("body")
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    stage = node(world, "body", name="wrist_stage")
+    stage.append(hand_body)
     sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
-    marvin = config["marvin"]
-    return arm_rig.mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                                mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                                wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    return luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=config["floor_z"],
+                               sharpa_folder=folder, wuji_folder=wuji)
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hands on the Marvin dual-arm stand (right arm active)."""
+    """Compose the frozen scene with the selected genuine hands on Gento's Luna V3.0 (right arm active)."""
     hand_id = hands.canonical(hand)
     verify_assets()
     folder = asset_dir or os.environ.get("DEXHAND_ASSET_DIR")
@@ -201,7 +195,7 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(assets, "material", name="coffee", rgba=(0.24, 0.13, 0.06, 1), specular=0.6, shininess=0.8, reflectance=0.08)
     node(assets, "material", name="cabinet", rgba=(0.93, 0.92, 0.89, 1), specular=0.1)
     table_z = config["table_z"]
-    floor_z = config["floor_z"]  # the Marvin stand's platform rests on the floor (ARM_RIG: base_z - 0.1)
+    floor_z = config["floor_z"]  # Luna's wheels stand on this floor
     node(world, "geom", name="floor", type="plane", size=(3, 3, 0.1), pos=(0, 0, floor_z), rgba=(0.55, 0.52, 0.48, 1),
          **MATTE)
     wt = config["worktop"]
@@ -210,11 +204,11 @@ def build(config, asset_dir=None, hand="sharpa"):
     for x in (wt["center"][0] - wt["half"][0] + 0.04, wt["center"][0] + wt["half"][0] - 0.04):
         for y in (-0.42, 0.42):
             node(world, "geom", name=f"table_leg_{x}_{y}", type="box", size=(0.02, 0.02, (table_z - 0.036 - floor_z) / 2),
-                 pos=(x, y, (table_z - 0.036 + floor_z) / 2), rgba=(0.30, 0.27, 0.24, 1), contype=0, conaffinity=0,
-                 group=1)
-    # Backsplash / cabinet set dressing (visual only, far from the workspace).
+                 pos=(x, y, (table_z - 0.036 + floor_z) / 2), rgba=(0.30, 0.27, 0.24, 1), group=1,
+                 **MATTE)
+    # Backsplash / cabinet set dressing: solid like the worktop (the mobile robot can reach it).
     node(world, "geom", name="backsplash", type="box", size=(1.4, 0.01, 0.40), pos=(0.30, 0.47, table_z + 0.40),
-         material="cabinet", contype=0, conaffinity=0, group=1)
+         material="cabinet", group=1, **MATTE)
     add_cup(world, assets, config)
     add_spoon(world, assets, config)
     node(world, "light", name="key", pos=(0.2, -0.6, 1.9), dir=(0.25, 0.5, -1), diffuse=(0.75, 0.73, 0.68),

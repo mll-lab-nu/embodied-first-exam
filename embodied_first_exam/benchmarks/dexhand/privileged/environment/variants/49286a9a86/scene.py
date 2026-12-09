@@ -1,4 +1,4 @@
-"""HARIO-style manual coffee grinder on a counter, composed with a Tianji Marvin dual-arm robot and two dexterous hands.
+"""HARIO-style manual coffee grinder on a counter, composed with Gento's Luna V3.0 wheeled robot and two dexterous hands.
 
 The grinder geometry, materials, masses and passive crank/knob joints come from the unchanged scene source
 ``assets/source/hario_mechanism.py`` (sha256 in ``assets/manifest.json``). Task-level overrides (grinding load,
@@ -41,23 +41,9 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
-        return arm_rig
-    except ModuleNotFoundError:
-        path = HERE.parents[1] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_rig_module()
-HAND_MOUNTS = {"right": "right_wrist_stage", "left": "left_wrist_stage"}  # flange mount bodies (hand roots)
+HAND_MOUNTS = {"right": "right_wrist_stage", "left": "left_wrist_stage"}  # hand frame bodies (hand roots)
 
 
 def _mechanism_module():
@@ -132,13 +118,15 @@ def add_grinder(root, config):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen grinder scene with the Marvin robot and two hands of the selected model.
+    """Compose the frozen grinder scene with Luna V3.0 and two hands of the selected model.
 
-    Actuator order: left arm (7), right arm (7), left-hand fingers, right-hand fingers (``arm_rig`` layout)."""
+    Actuator order: Luna (25: base, legs, head, left arm, right arm), left-hand fingers, right-hand fingers
+    (``luna_rig`` layout)."""
     hand_id = hands.canonical(hand)
     folder = sharpa_folder(asset_dir)
-    root = arm_rig.sharpa_root(folder)
-    root.set("model", "Marvin + " + hands.info(hand_id)["model"] + " manual coffee grinder")
+    root = ET.parse(folder / "right_hand.xml").getroot()
+    root.find("compiler").set("meshdir", str((folder / "assets/right").resolve()))
+    root.set("model", "Luna + " + hands.info(hand_id)["model"] + " manual coffee grinder")
     root.find("compiler").set("inertiafromgeom", "auto")
     option = root.find("option")
     option.set("timestep", repr(float(config["physics_dt"])))
@@ -150,7 +138,7 @@ def build(config, asset_dir=None, hand="sharpa"):
     # Several contact points for convex-convex pairs (the grinder's base disk resting on the counter box).
     node(option, "flag", multiccd="enable")
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
-    # The family's Sharpa tweaks on the right Wave before mounting (arm_rig mirrors it for the left flange):
+    # The family's Sharpa tweaks on the right Wave before mirroring it for the left hand:
     # dissipative finger velocity feedback and fingertip friction 1.5.
     for a in actuator:
         if a.tag == "general":
@@ -162,18 +150,36 @@ def build(config, asset_dir=None, hand="sharpa"):
     for g in world.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.5 .005 .0001")
-    robot = config["robot_base"]
+    # Two hand frame bodies (no joints), each holding its hand's root at its origin; luna_rig.mount_luna hangs them
+    # under Luna's D405GA brackets. The left Wave is the right one (with the tweaks above) mirrored in y.
     sibling = folder.parent / "wuji_v2_2"
-    arm_rig.mount_marvin(root, base_pos=robot["pos"], base_yaw=robot["yaw"], hand=hand_id, active=("left", "right"),
-                         sharpa_folder=folder, mount_names=HAND_MOUNTS,
-                         wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    right = world.find("body")
+    world.remove(right)
+    right.set("pos", "0 0 0")
+    right.set("quat", "1 0 0 0")
+    node(world, "body", name=HAND_MOUNTS["right"]).append(right)
+    left, meshes, excludes, finger_acts = luna_rig.mirrored_left_wave(root, folder)
+    assets.extend(meshes)
+    contact = root.find("contact")
+    if contact is None:
+        contact = node(root, "contact")
+    contact.extend(excludes)
+    actuator.extend(finger_acts)
+    left.set("pos", "0 0 0")
+    left.set("quat", "1 0 0 0")
+    node(world, "body", name=HAND_MOUNTS["left"]).append(left)
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    c = config["counter"]
+    luna_rig.mount_luna(root, hand_id, dict(HAND_MOUNTS), floor_z=float(c["floor_z"]), sharpa_folder=folder,
+                        wuji_folder=wuji)
     # ---- room, counter and lights (source scene layout: counter top z = 0.70 m, grinder at x = 0.45 m)
     node(assets, "texture", name="sky", type="skybox", builtin="gradient", rgb1=(0.63, 0.68, 0.67),
          rgb2=(0.85, 0.84, 0.79), width=512, height=512)
     node(assets, "texture", name="counter_tex", type="2d", builtin="flat", width=256, height=256,
          rgb1=(0.77, 0.75, 0.70), rgb2=(0.77, 0.75, 0.70), mark="random", random=0.04, markrgb=(0.80, 0.78, 0.73))
     node(assets, "material", name="counter_material", texture="counter_tex", texrepeat=(4, 4), reflectance=0.03)
-    c = config["counter"]
     node(world, "geom", name="floor", type="plane", size=(2, 2, 0.05), pos=(0, 0, c["floor_z"]),
          rgba=(0.63, 0.65, 0.61, 1))
     node(world, "geom", name="counter", type="box", size=c["half_size"], pos=c["center"],

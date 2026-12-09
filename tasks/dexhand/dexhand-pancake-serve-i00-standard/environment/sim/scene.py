@@ -3,7 +3,8 @@
 Geometry, masses and passive turner strips follow the T16 scene source
 (``scene_expansion/repairs/pan_sharpa/geometry.py``); its exported meshes and the browning texture are copied
 verbatim into ``assets/`` (sha256 in ``assets/manifest.json``). One genuine hand (Sharpa Wave by default, or
-Wuji Hand 2.2) hangs from a six-axis wrist stage. Every object is a free body moved only by contact.
+Wuji Hand 2.2) on the right arm of Gento's Luna V3.0 (luna_rig.py) does the task. Every object is a free body moved
+only by contact.
 """
 
 from __future__ import annotations
@@ -48,6 +49,7 @@ PAN_PROFILE = [(0.0001, 0), (0.096, 0), (0.111, 0.025), (0.108, 0.026), (0.093, 
 PLATE_PROFILE = [(0.0001, 0), (0.085, 0), (0.104, 0.004), (0.128, 0.019), (0.126, 0.023), (0.100, 0.008),
                  (0.0001, 0.006)]
 PLATE_RADIUS = 0.128
+COUNTER_CABINET_X0 = 0.77
 PANCAKE_RADIUS = 0.070
 PANCAKE_THICKNESS = 0.0095
 TURNER_BANDS = np.linspace(0.140, 0.2575, 4)
@@ -196,39 +198,7 @@ def make_pancake(assets, world):
         contact(body, f"pancake_sector_{i}", "pancake", type="mesh", mesh=f"pancake_sector_{i}")
 
 
-def add_wrist_stage(world, actuator, hand_body, ranges):
-    """Six-axis wrist stage (world-frame slides, then serial X/Y/Z hinges) carrying the hand."""
-    wrist = node(world, "body", name="wrist_stage")
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
-    hand_body.set("quat", "0 0.7071067811865476 0 0.7071067811865476")
-    wrist.append(hand_body)
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        lo, hi = ranges[name]
-        wrist.insert(i, ET.Element("joint", name="wrist_" + name, type="slide" if i < 3 else "hinge",
-                                   axis=" ".join(map(str, axis)), range=f"{lo:.17g} {hi:.17g}",
-                                   damping="15" if i < 3 else "1", armature=".02"))
-        actuator.insert(i, ET.Element("position", name="wrist_" + name + "_act", joint="wrist_" + name,
-                                      kp="2500" if i < 3 else "120", kv="80" if i < 3 else "8", inheritrange="1",
-                                      forcerange="-80 80" if i < 3 else "-10 10"))
-
-
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        for parent in HERE.parents:
-            path = parent / "shared/arm_rig.py"
-            if path.is_file():
-                spec = importlib.util.spec_from_file_location("arm_rig", path)
-                module = importlib.util.module_from_spec(spec)
-                sys.modules["arm_rig"] = module
-                spec.loader.exec_module(module)
-                return module
-        raise
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 
 def _repo_hand_dir():
@@ -239,7 +209,7 @@ def _repo_hand_dir():
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (right arm active)."""
     hand_id = hands.canonical(hand)
     verify_assets()
     folder = Path(asset_dir or os.environ.get("DEXHAND_ASSET_DIR") or _repo_hand_dir() or hands.sharpa_dir())
@@ -258,11 +228,14 @@ def build(config, asset_dir=None, hand="sharpa"):
     for key in root.findall("keyframe"):
         root.remove(key)
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
+    # The hand's frame body (no joints): the Wave root at its origin. luna_rig.mount_luna hangs it under Luna's right
+    # D405GA bracket; the checker finds the hand by this name.
     hand_body = world.find("body")
-    marvin = config.get("rig") == "marvin"
-    if not marvin:
-        world.remove(hand_body)
-        add_wrist_stage(world, actuator, hand_body, config["wrist_ranges"])
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    stage = node(world, "body", name="wrist_stage")
+    stage.append(hand_body)
     for a in actuator:
         if a.tag == "general":
             # The vendor's velocity bias term is +0.9 (energy injecting); make it dissipative as in the
@@ -272,14 +245,7 @@ def build(config, asset_dir=None, hand="sharpa"):
             a.set("biasprm", " ".join(map(str, bias)))
     sibling = folder.parent / "wuji_v2_2"
     wuji_folder = sibling if (sibling / "mjcf/right.xml").is_file() else None
-    if marvin:
-        # Tianji Marvin stand at the origin facing +x; the right arm serves, the left arm stays parked. The mount
-        # body on the right flange keeps the name "wrist_stage" (the checker's hand-root lookup).
-        rig = config["marvin"]
-        _arm_rig_module().mount_marvin(root, rig["base_pos"], rig["base_yaw"], hand=hand_id, active=("right",),
-                                       mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                                       wuji_folder=wuji_folder)
-    elif hand_id != "sharpa":
+    if hand_id != "sharpa":
         hands.replace_wave_hands(root, hand_id, folder=wuji_folder)
     add_materials(assets)
     node(world, "geom", name="floor", type="plane", pos=(0, 0, -0.1), size=(3, 3, 0.05), rgba=(0.55, 0.56, 0.55, 1),
@@ -287,17 +253,20 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(world, "geom", name="counter_top", type="box", pos=(0.68, -0.10, COUNTER_Z - 0.025),
          size=(0.45, 0.55, 0.025), material="oak", friction=(FRICTION["counter"][0], 0.002, 0.0001))
     height = (COUNTER_Z - 0.025 + 0.1) / 2
-    x0, x1 = 0.28, 1.12
-    if marvin:
-        # The stand's base plate reaches 0.75 m in front of the base: the cabinet starts behind it (the near part of
-        # the counter top is cantilevered), so no robot geom overlaps furniture.
-        x0 = max(x0, float(config["marvin"]["base_pos"][0]) + 0.77)
+    # The cabinet under the counter starts 0.54 m behind the top's front edge (an overhanging bar top with knee
+    # space); it is solid like the top, since the mobile robot can reach it.
+    x0, x1 = COUNTER_CABINET_X0, 1.12
     node(world, "geom", name="counter_cabinet", type="box", pos=((x0 + x1) / 2, -0.10, height - 0.1),
-         size=((x1 - x0) / 2, 0.52, height), material="cabinet", contype=0, conaffinity=0, group=2)
+         size=((x1 - x0) / 2, 0.52, height), material="cabinet", group=2,
+         friction=(FRICTION["counter"][0], 0.002, 0.0001))
     make_pan(assets, world)
     make_turner(assets, world)
     make_plate(assets, world)
     make_pancake(assets, world)
+    # Gento Luna V3.0 with this hand on both flanges (left: the mirrored Wave / Wuji's left hand, parked); the right
+    # hand's frame body wrist_stage hangs under the right D405GA bracket; the wheels stand on the floor (z = -0.1).
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=-0.1, sharpa_folder=folder,
+                        wuji_folder=wuji_folder)
     node(world, "light", name="key", pos=(0.2, -0.9, 2.4), dir=(0.25, 0.4, -1), diffuse=(0.78, 0.76, 0.72),
          castshadow="true")
     node(world, "light", name="fill", pos=(1.6, 0.9, 2.0), dir=(-0.5, -0.4, -1), diffuse=(0.40, 0.42, 0.45),

@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-bicycle-pump-stroke-i00-standard` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | standard |
 | Instance | `bicycle_pump_stroke`, seed 0 |
 | Time limit | 1 h |
@@ -32,7 +32,8 @@ The episode fails at once, checked after every 2 ms physics substep, when: after
 before the 28 strokes, the head moves more than 2 mm back from its seat or the lock lever drops below 1.2 rad; after
 the 28 strokes, the head is more than 2 mm back from its seat while the lever is at 1.2 rad or more; the pump tilts
 more than 15°, its base moves more than 30 mm sideways or rises more than 20 mm from its start; the pump's centre of
-mass is below the bench top (z = 0.7 m) or any part of the pump touches the floor; or the physics becomes unstable.
+mass is below the bench top (z = 0.7 m) or any part of the pump touches the floor; the parked left arm or hand
+touches the pump, its handle, the head or its lock; or the physics becomes unstable.
 The step budget is 5,000 control steps (100 s).
 
 Graded is the live episode on the simulator service; nothing is replayed. The service runs the hand the runner
@@ -70,4 +71,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

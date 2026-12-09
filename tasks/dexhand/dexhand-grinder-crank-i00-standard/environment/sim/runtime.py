@@ -14,13 +14,13 @@ import mujoco
 import numpy as np
 
 from checker import Checker
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
 TASK = "grinder_crank"
 # Targets may exceed a bound by float32 rounding (the public client sends float32); they are clipped to the bound.
 BOUND_TOL = 1e-6
-PHYSICS_KEYS = ("physics_dt", "control_dt", "max_steps", "counter", "grinder", "robot_base", "initial_targets",
+PHYSICS_KEYS = ("physics_dt", "control_dt", "max_steps", "counter", "grinder", "initial_targets", "initial_qpos",
                 "checker")
 
 
@@ -37,16 +37,21 @@ class Session:
         self.task = task
         self.hand = hands.selected(hand)
         self.hand_info = hands.info(self.hand)
-        self.robot = {"sharpa": "marvin-bimanual-sharpa-wave", "wuji": "marvin-bimanual-wuji-hand-2.2"}[self.hand]
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
         self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
         self.action_dim = self.model.nu
         names = [self.model.actuator(i).name for i in range(self.model.nu)]
-        # Start: the arm pose of task.json (named targets); every finger target 0 (open hands), clipped to its range.
+        # Start: the robot pose of task.json (named targets: base, legs, head, arms); every other target 0 (open
+        # hands), clipped to its range.
         targets = np.zeros(self.action_dim)
         for name, value in self.config["initial_targets"][self.hand].items():
             targets[names.index(name)] = value
         self.initial_targets = np.clip(targets, *self.model.actuator_ctrlrange.T)
+        # The robot joints' start positions (named); their servo targets above hold them there against gravity.
+        start = self.config.get("initial_qpos", {}).get(self.hand, {})
+        self.start_joints = np.array([self.model.jnt_qposadr[self.model.joint(n).id] for n in start], dtype=int)
+        self.start_values = np.array(list(start.values()), dtype=float)
         self.control_dt = float(self.config["control_dt"])
         self.substeps = round(self.control_dt / self.config["physics_dt"])
         self.max_control_steps = int(self.config["max_steps"])
@@ -63,6 +68,7 @@ class Session:
     def reset(self):
         mujoco.mj_resetData(self.model, self.data)
         self.data.qpos[self.qadr] = self.initial_targets
+        self.data.qpos[self.start_joints] = self.start_values
         self.data.ctrl[:] = self.initial_targets
         mujoco.mj_forward(self.model, self.data)
         self.steps = 0

@@ -1,15 +1,15 @@
 """T21 picture-hanging scene: a free 52 x 52 x 6 cm framed print with two passive hinged D-rings, two installed
-brass wall hooks, a console and a Tianji Marvin dual-arm robot with a dexterous hand on each arm.
+brass wall hooks, a console and Gento's Luna V3.0 wheeled robot (luna_rig.py) with a dexterous hand on each arm.
 
 Scene geometry, masses and materials follow the accepted T21 source scene (its authoring files are kept outside the
 repository).
 The only physical object that moves is the frame (with its two D-rings on passive hinges); hooks, wall and
 console are static. Nothing is attached to a hand.
 
-Robot (wave 3): the shared ``arm_rig.mount_marvin`` stand with two 7-DoF Marvin arms (position servos) stands in
-front of the console, facing the wall; the genuine Sharpa Wave right hand is on the right flange and its declared
-y-mirror on the left flange (``hand="wuji"``: the genuine right/left Wuji Hand 2.2). The flange mount bodies keep
-the old stage names ``l_wrist_stage`` / ``r_wrist_stage`` so that every hand geometry lies below them.
+Robot: ``luna_rig.mount_luna`` puts Gento Luna V3.0 (holonomic wheeled base, legs, head, two 7-DoF arms, position
+servos) on the floor in front of the console, facing the wall; the genuine Sharpa Wave right hand is on the right
+D405GA bracket and its declared y-mirror on the left one (``hand="wuji"``: the genuine right/left Wuji Hand 2.2). The
+hand frame bodies are named ``r_wrist_stage`` / ``l_wrist_stage`` so that every hand geometry lies below them.
 """
 
 from __future__ import annotations
@@ -46,22 +46,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = HERE.parents[1] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_rig_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 # ------------------------------------------------------------------------------------------------ source geometry
 WIDTH, HEIGHT, DEPTH = 0.52, 0.52, 0.060
@@ -70,8 +55,11 @@ RING_Y = (WIDTH - RAIL) / 2
 RING_PIVOT_Z = 0.478
 RING_BACK = DEPTH / 2 + 0.003
 WALL_X = 0.74
-HOOK_Z = 1.38
-START = np.array([0.50, 0.0, 0.72])
+# Heights: the whole T21 scene (console, frame, hooks, lights, cameras) stands 0.10 m lower than the source scene, so
+# that Luna's arms hold the frame and reach the hooks with the hands below shoulder height; the wall and the floor are
+# unchanged.
+HOOK_Z = 1.28
+START = np.array([0.50, 0.0, 0.62])
 FRAME_MASS = 2.0
 SIDES = ("l", "r")
 SIDE_SIGN = {"l": 1.0, "r": -1.0}  # +y is the viewer's left when facing the wall (+x)
@@ -231,12 +219,13 @@ def _numbers(text):
     return np.array([float(x) for x in text.split()])
 
 
-def build(config, hand="sharpa", asset_dir=None):
-    """Compose the frozen scene with the Marvin robot and the selected genuine hands; returns (model, xml)."""
+def build(config, asset_dir=None, hand="sharpa"):
+    """Compose the frozen scene with Gento's Luna V3.0 and the selected genuine hands; returns (model, xml)."""
     hand_id = hands.canonical(hand)
     folder = sharpa_folder(asset_dir)
-    root = arm_rig.sharpa_root(folder)
-    root.set("model", f"T21 picture hanging / Marvin + {hands.info(hand_id)['model']}")
+    root = ET.parse(folder / "right_hand.xml").getroot()
+    root.find("compiler").set("meshdir", str((folder / "assets/right").resolve()))
+    root.set("model", f"T21 picture hanging / Luna + {hands.info(hand_id)['model']}")
     root.find("compiler").set("autolimits", "true")
     option = root.find("option")
     for key, value in (("timestep", config["physics_dt"]), ("integrator", "implicitfast"), ("cone", "elliptic"),
@@ -254,29 +243,34 @@ def build(config, hand="sharpa", asset_dir=None):
          material="wall_paint")
     node(world, "geom", name="console_top", type="box", size=(0.15, 0.19, 0.015), pos=(0.50, 0, START[2] - 0.015),
          material="console_oak", friction=(0.8, 0.005, 0.0001))
-    # Wave 3: the console stands on its two rear legs only (a wall-side console), moved 15 mm back (x = 0.615 m) for
-    # clearance. The dual-arm stand's 0.79 m base
-    # plate occupies the floor under the console's front half; the source's front legs (x = 0.40 m) would pass
-    # through it. Top, height and the frame's start are unchanged; the legs are decor (never touched).
+    # A wall-side console: two solid rear legs at x = 0.615 m from the floor to the top, the top fixed to the wall
+    # side; the space under its front half is free.
+    leg_half = (START[2] - 0.03) / 2
     for j, y in enumerate((-0.15, 0.15)):
-        node(world, "geom", name=f"console_leg_1{j}", type="box", size=(0.025, 0.025, 0.345), pos=(0.615, y, 0.345),
+        node(world, "geom", name=f"console_leg_1{j}", type="box", size=(0.025, 0.025, leg_half), pos=(0.615, y, leg_half),
              material="console_oak")
     make_picture(world)
     make_hooks(world)
-    node(world, "light", pos=(0.2, -0.6, 2.0), dir=(0, 0.3, -1), diffuse=(0.8, 0.8, 0.8), castshadow="true")
-    node(world, "light", pos=(-0.2, 0.7, 1.6), dir=(1, -0.3, -0.4), diffuse=(0.5, 0.5, 0.5), castshadow="false")
+    node(world, "light", pos=(0.2, -0.6, 1.9), dir=(0, 0.3, -1), diffuse=(0.8, 0.8, 0.8), castshadow="true")
+    node(world, "light", pos=(-0.2, 0.7, 1.5), dir=(1, -0.3, -0.4), diffuse=(0.5, 0.5, 0.5), castshadow="false")
     for name, cam in config["cameras"].items():
         node(world, "camera", name=name, pos=cam["pos"], xyaxes=cam["xyaxes"], fovy=cam["fovy"])
-    robot = config["robot_base"]
-    # The stand is raised on a plinth exactly under its base plate (|x|, |y| <= 0.393 m about the base origin): the
-    # plinth top is the stand's floor, base_z - 0.1 (arm_rig convention; the feet reach 0.099 m below the origin).
-    # Visual only: the static stand never collides with static geometry.
-    plinth = robot["pos"][2] - 0.1
-    if plinth > 0:
-        node(world, "geom", name="robot_plinth", type="box", size=(0.393, 0.393, plinth / 2),
-             pos=(robot["pos"][0], robot["pos"][1], plinth / 2), rgba=(0.30, 0.31, 0.32, 1), contype=0, conaffinity=0)
-    arm_rig.mount_marvin(root, base_pos=robot["pos"], base_yaw=robot["yaw"], hand=hand_id, active=("left", "right"),
-                         sharpa_folder=folder, mount_names=HAND_MOUNTS)
+    # The family's Sharpa tweaks go on the right Wave before mounting, so the mirrored left Wave shares them.
     _hand_tweaks(root, hand_id)
+    # The right hand's frame body (no joints): the Wave root at its origin.
+    hand_body = world.find("body[@name='right_hand_C_MC']")
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    world.append(ET.Element("body", name=HAND_MOUNTS["right"]))
+    world[-1].append(hand_body)
+    # Gento Luna V3.0, both arms driven: r_wrist_stage under the right D405GA bracket, l_wrist_stage (the mirrored
+    # Wave, or Wuji's genuine left hand) under the left one; the wheels stand on the floor (z = 0).
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    luna_rig.mount_luna(root, hand_id, {"right": HAND_MOUNTS["right"]}, floor_z=0.0, sharpa_folder=folder,
+                        wuji_folder=wuji, left_mount_name=HAND_MOUNTS["left"])
     xml = ET.tostring(root, encoding="unicode")
     return mujoco.MjModel.from_xml_string(xml), xml

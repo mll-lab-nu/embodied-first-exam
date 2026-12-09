@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-envelope-letter-insert-i00-standard` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | standard |
 | Instance | `envelope_letter_insert`, seed 0 |
 | Time limit | 1 h |
@@ -26,14 +26,14 @@ step (50 Hz):
 3. Released, for 50 consecutive control steps (1 s): stage 2 holds, the hand touches neither the letter nor the
    envelope, and both move at most 0.01 m/s and turn at most 0.2 rad/s.
 
-The episode fails at once, checked after every 2 ms physics substep, when: the letter's or the envelope's origin is
-more than 2 mm below the desk top (z = 0.70 m), more than 0.30 m above it, or outside the desk's footprint (x 0.18 to
-0.78 m, y -0.40 to 0.40 m); the envelope moves more than 50 mm horizontally from its start or tilts more than
-0.35 rad; the letter or the envelope touches the floor; the letter and the envelope interpenetrate by more than
-0.7 mm; a point of the letter's mid-plane lies inside the envelope's back wall, front wall, a side seam, the bottom
-seam or the mouth lip; the robot's arm, stand or parked left hand touches the letter or the envelope; the letter or the
-envelope touches nothing while its centre of mass falls faster than 0.1 m/s; or the physics becomes unstable. The step
-budget is 6,000 control steps (120 s).
+The episode fails at once, checked after every 2 ms physics substep, when: the letter's or the envelope's origin is more
+than 2 mm below the desk top (z = 0.70 m), more than 0.30 m above it, or outside the desk's footprint (x 0.18 to 0.78 m,
+y -0.40 to 0.40 m); the envelope moves more than 50 mm horizontally from its start or tilts more than 0.35 rad; the
+letter or the envelope touches the floor; the letter and the envelope interpenetrate by more than 0.7 mm; a point of the
+letter's mid-plane lies inside the envelope's back wall, front wall, a side seam, the bottom seam or the mouth lip; any
+part of the robot other than the right hand (Luna's base, legs, torso, head, arms or the parked left hand) touches the
+letter or the envelope; the letter or the envelope touches nothing while its centre of mass falls faster than 0.1 m/s;
+or the physics becomes unstable. The step budget is 6,000 control steps (120 s).
 
 Graded is the live episode on the simulator service; nothing is replayed. The service runs the hand the runner
 selects (Sharpa Wave unless the Wuji Hand 2.2 is selected; `spec()["hand"]` names it). The agent may reset up to
@@ -70,4 +70,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

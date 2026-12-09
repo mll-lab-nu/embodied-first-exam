@@ -14,8 +14,9 @@ from runtime import BOUND_TOL, Session
 from scene import hands
 
 TASK = "grinder_crank"
-# Two six-axis wrist stages (12 targets) followed by both hands' native finger actuators (right, then left).
-WIDTHS = {"sharpa": 58, "wuji": 54}
+# Luna V3.0: 25 robot targets (base, legs, head, left arm, right arm), then the left and the right hand's finger
+# targets.
+WIDTHS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = 3000
 VIDEO_MAX_FRAMES = 300   # the replay video's frame budget: longer episodes are filmed at a larger stride
 VIDEO_LABEL = {"speed": 1}   # the overlay's playback speed, set by replay() from the filmed stride
@@ -85,7 +86,7 @@ def overlay(frame, f, phase, hand="Sharpa Wave"):
         label = "FAIL: " + f["failure"]
     draw.rectangle((0, 0, frame.shape[1], round(96 * scale)), fill=(23, 29, 35))
     phase = str(phase).replace("\n", " ").replace("\r", " ")[:64]
-    draw.text((round(18 * scale), round(10 * scale)), f"Marvin + {hand} x2 | manual coffee grinder | {label} | {phase}",
+    draw.text((round(18 * scale), round(10 * scale)), f"Luna + {hand} x2 | manual coffee grinder | {label} | {phase}",
               font=font, fill="white")
     draw.text(
         (round(18 * scale), round(39 * scale)),

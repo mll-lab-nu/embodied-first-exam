@@ -1,4 +1,5 @@
-"""Board-book page-turn scene: a free 6x6 in board book on a desk and the Tianji Marvin arm robot with dexterous hands.
+"""Board-book page-turn scene: a free 6x6 in board book on a desk and Gento's Luna V3.0 wheeled robot (luna_rig.py)
+with a dexterous hand on each arm.
 
 The book reuses the T39 scene's board-book design (eight rigid 1.2 mm laminated leaves with sixteen fixed printed
 pages, two covers, a teal flexible spine wrap). Every leaf is a passive hinge (with friction and damping) plus a small
@@ -40,22 +41,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = Path(__file__).resolve().parents[2] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_rig_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 # Board-book geometry (T39 source: common 6 x 6 in trim, two 350 gsm sheets laminated per leaf).
 WIDTH = HEIGHT = 0.1524
@@ -308,7 +294,7 @@ def verify_assets():
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen book scene with the Marvin robot carrying the selected genuine hands."""
+    """Compose the frozen book scene with Gento's Luna V3.0 carrying the selected genuine hands."""
     verify_assets()
     hand_id = hands.canonical(hand)
     folder = Path(
@@ -338,13 +324,21 @@ def build(config, asset_dir=None, hand="sharpa"):
     for g in hand_body.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.2 .005 .0001")
-    # Tianji Marvin robot standing at the desk (both 7-DoF arms; the right arm turns the page, the left arm is parked).
-    # Wuji: the genuine Wuji Hand 2.2 replaces both Waves inside mount_marvin.
-    marvin = config["marvin"]
-    sibling = folder.parent / "wuji_v2_2"
-    arm_rig.mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                         mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                         wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    # The right hand's frame body (no joints): the Wave root at its origin.
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    stage = node(world, "body", name="wrist_stage")
+    stage.append(hand_body)
+    # Gento Luna V3.0 at the desk, both 7-DoF arms driven: wrist_stage hangs under the right D405GA bracket, the
+    # left hand (the mirrored Wave, or Wuji's genuine left hand) in left_hand_mount under the left bracket; the wheels
+    # stand on the floor. Wuji: the genuine Wuji Hand 2.2 replaces the right Wave before mounting.
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=config.get("floor_z", 0.0),
+                        sharpa_folder=folder, wuji_folder=wuji)
     table = config["table"]
     node(assets, "texture", name="desk_grain", type="2d", builtin="flat", width=512, height=512,
          rgb1=(0.74, 0.48, 0.30), rgb2=(0.66, 0.42, 0.26), mark="random", random=0.04, markrgb=(0.62, 0.40, 0.25))
@@ -356,9 +350,8 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(world, "geom", name="floor", type="plane", pos=(0, 0, floor_z), size=(3, 3, 0.1), rgba=(0.30, 0.33, 0.34, 1),
          friction=(0.65, 0.002, 0.0001))
     top = config["table_z"] - 0.05
-    # Desk legs: the T39 desk's front legs (0.07 m from the front edge) would stand inside the Marvin stand's base
-    # plate (+-0.393 m around the stand origin); they are set back to desk_legs_x so that no robot geom (convex hull,
-    # collision or visual) overlaps any furniture geom. The desk top keeps the source pose and size.
+    # Desk legs (solid, like the top: the mobile robot can reach them) at desk_legs_x, set back from the front edge
+    # so the robot's chassis fits under the desk front. The desk top keeps the source pose and size.
     legs_x = config.get("desk_legs_x", [table["center_x"] - table["half_x"] + 0.07, table["center_x"] + table["half_x"] - 0.07])
     for lx in legs_x:
         for ly in (table["center_y"] - table["half_y"] + 0.05, table["center_y"] + table["half_y"] - 0.05):

@@ -1,9 +1,14 @@
-"""Privileged session of the DexHand `sweep_dustpan` task: fixed dual-arm robot, pre-held broom and dustpan.
+"""Privileged session of the DexHand `sweep_dustpan` task: Gento Luna V3.0 with a pre-held broom and dustpan.
 
-The scene is the frozen model `assets/sweep_sharpa.xml` (mesh paths tokenized, four fixed cameras) and its exact
-reset `assets/reset.npz` (Wuji Hand 2.2: `assets/reset_wuji.npz`, same arm/tool/debris state, Wuji fingers closed on
-the shafts). One control row sets every motor target for one native 0.5 ms physics step (2000 Hz); nothing
-else acts on the simulator. The predicate (`checker.py`) is evaluated after every physics step.
+The scene is the frozen model `assets/sweep_sharpa.xml` (mesh paths tokenized, four fixed cameras): the room, the
+broom, the dustpan, the debris and the two Sharpa Wave hands (palms `r_hand_palm` / `l_hand_palm`). `build_xml` takes
+the hands off the frozen file's stand robot (that robot is not part of this task), puts each palm at the origin of its
+own hand frame body (`r_wrist_stage` / `l_wrist_stage`, no joints) and mounts both on Gento's Luna V3.0
+(`luna_rig.mount_luna`: right hand on the right D405GA bracket, left hand on the left; the wheels stand on the floor).
+The exact reset is `assets/reset.npz` (Wuji Hand 2.2: `assets/reset_wuji.npz`, the same robot, tool, debris and bristle
+state with the Wuji fingers closed on the shafts). One control row sets every motor target for one native 0.5 ms
+physics step (2000 Hz); nothing else acts on the simulator. The predicate (`checker.py`) is evaluated after every
+physics step.
 """
 
 from __future__ import annotations
@@ -20,20 +25,25 @@ import mujoco
 import numpy as np
 
 import hands
+import luna_rig
 from checker import SweepChecker
 
 HERE = Path(__file__).resolve().parent
 TASK_ID = "sweep_dustpan"
 CONFIG_PATH = HERE / "task.json"
-ACTION_DIM = {"sharpa": 58, "wuji": 54}  # the hands this task accepts and their row widths
-# Wuji Hand 2.2 composes at the same flanges (54 actuators: 14 arm + 20 left + 20 right) and starts from its own
-# declared pre-grasp (assets/reset_wuji.npz): every arm, tool, debris and bristle coordinate of the frozen reset with the
-# Wuji finger joints closed on the same shafts (README.md "Hands").
+ACTION_DIM = {"sharpa": 69, "wuji": 65}  # the hands this task accepts and their row widths
+# Row: Luna (25: base x, y, yaw | legs 6 | head 2 | left arm 7 | right arm 7), left hand fingers, right hand fingers.
+# Wuji Hand 2.2 composes in the same hand frames (65 actuators: 25 Luna + 20 left + 20 right) and starts from its own
+# declared pre-grasp (assets/reset_wuji.npz): every robot, tool, debris and bristle coordinate of the Sharpa reset with
+# the Wuji finger joints closed on the same shafts and Luna's own holding targets for this hand (README.md "Hands").
 UNSUPPORTED_WIDTH = {}
 WUJI_RESET = "assets/reset_wuji.npz"
 RANGE_TOLERANCE = 1e-9
 UNHASHED_KEYS = ("start_state_sha",)  # the hash of the start state cannot hash itself
 UNSTABLE = (mujoco.mjtWarning.mjWARN_BADQPOS, mujoco.mjtWarning.mjWARN_BADQVEL, mujoco.mjtWarning.mjWARN_BADQACC)
+STAND_ROOT = "base_link"  # the frozen file's stand robot, removed by build_xml (Luna brings its own base_link)
+PALMS = {"right": "r_hand_palm", "left": "l_hand_palm"}
+HAND_FRAMES = {"right": "r_wrist_stage", "left": "l_wrist_stage"}
 
 
 def _config(instance=None) -> dict:
@@ -41,21 +51,6 @@ def _config(instance=None) -> dict:
     if not path.is_file():
         path = HERE / "instance.json"
     return json.loads(path.read_text())
-
-
-def tianji_dir() -> Path:
-    """TIANJI_ASSET_DIR, else the image path, else the repository asset folders next to the Sharpa assets."""
-    if os.environ.get("TIANJI_ASSET_DIR"):
-        return Path(os.environ["TIANJI_ASSET_DIR"])
-    sharpa = hands.sharpa_dir()
-    for candidate in (
-        Path("/opt/dexhand/tianji"),
-        sharpa.parent / "tianji",
-        sharpa.parents[2] / "everyday_dexterity/assets/tianji",
-    ):
-        if (candidate / "converted_collision").is_dir():
-            return candidate
-    raise FileNotFoundError("Tianji Marvin arm meshes not found (set TIANJI_ASSET_DIR or use the eai-dexhand image)")
 
 
 def _sha(data: bytes) -> str:
@@ -66,12 +61,12 @@ _VERIFIED: dict = {}
 
 
 def scene_xml(config: dict) -> str:
-    """The frozen Sharpa scene with every asset hash checked and the path tokens resolved."""
+    """The frozen Sharpa scene file with every asset hash checked and the path tokens resolved."""
     manifest = json.loads((HERE / "assets/manifest.json").read_text())
     for name, digest in manifest["files"].items():
         if _sha((HERE / "assets" / name).read_bytes()) != digest:
             raise ValueError(f"frozen task asset changed: assets/{name}")
-    roots = {"DEXHAND_ASSET_DIR": hands.sharpa_dir(), "TIANJI_ASSET_DIR": tianji_dir()}
+    roots = {"DEXHAND_ASSET_DIR": hands.sharpa_dir()}
     key = tuple(str(v.resolve()) for v in roots.values())
     if key not in _VERIFIED:
         for item in json.loads((HERE / config["external_assets"]).read_text())["files"]:
@@ -83,6 +78,51 @@ def scene_xml(config: dict) -> str:
     for token, root in roots.items():
         xml = xml.replace("${" + token + "}", str(root))
     return xml
+
+
+def _find_body(root, name):
+    for parent in root.iter():
+        for child in parent.findall("body"):
+            if child.get("name") == name:
+                return parent, child
+    return None, None
+
+
+def build_xml(config: dict, hand: str = "sharpa") -> str:
+    """The task model for ``hand``: the frozen scene's room, tools, debris and hands on Gento Luna V3.0.
+
+    The frozen file's stand robot (its ``base_link`` subtree with its actuators, contact exclusions and meshes) is
+    removed; each palm keeps every child, geom, finger joint and finger actuator and sits at the origin of its hand
+    frame body. Wuji Hand 2.2 replaces the Waves in the same frames (hands.replace_wave_hands) before Luna is mounted."""
+    root = ET.fromstring(scene_xml(config))
+    world = root.find("worldbody")
+    stand = next(b for b in world.findall("body") if b.get("name") == STAND_ROOT)
+    for side in ("right", "left"):
+        parent, palm = _find_body(stand, PALMS[side])
+        parent.remove(palm)
+        palm.set("pos", "0 0 0")
+        palm.set("quat", "1 0 0 0")
+        frame = ET.SubElement(world, "body", name=HAND_FRAMES[side])
+        frame.append(palm)
+    gone = {item.get("name") for item in stand.iter() if item.get("name")}
+    joints = {item.get("name") for item in stand.iter("joint")}
+    world.remove(stand)
+    for act in list(root.find("actuator")):
+        if act.get("joint") in joints:
+            root.find("actuator").remove(act)
+    for item in list(root.find("contact")):
+        if item.get("body1") in gone or item.get("body2") in gone:
+            root.find("contact").remove(item)
+    used = {g.get("mesh") for g in root.iter("geom") if g.get("mesh")}
+    for mesh in list(root.find("asset").findall("mesh")):
+        if mesh.get("name") not in used:
+            root.find("asset").remove(mesh)
+    hand = hands.canonical(hand)
+    if hand != "sharpa":
+        hands.replace_wave_hands(root, hand)
+    luna_rig.mount_luna(root, hand, dict(HAND_FRAMES), sharpa_folder=hands.sharpa_dir())
+    root.set("model", "sweep_dustpan: Gento Luna V3.0, a hand on each arm")
+    return ET.tostring(root, encoding="unicode")
 
 
 class Session:
@@ -100,12 +140,7 @@ class Session:
             raise ValueError(f"{TASK_ID} supports only {sorted(ACTION_DIM)}; {self.hand!r} is not available in this task")
         self.config = _config(instance)
         self.spec = self.config
-        xml = scene_xml(self.config)
-        self.hand_records = None
-        if self.hand != "sharpa":
-            root = ET.fromstring(xml)
-            self.hand_records = hands.replace_wave_hands(root, self.hand)
-            xml = ET.tostring(root, encoding="unicode")
+        xml = build_xml(self.config, self.hand)
         self.xml = xml
         self.model = mujoco.MjModel.from_xml_string(xml)
         self.data = mujoco.MjData(self.model)
@@ -118,7 +153,7 @@ class Session:
         self.ctrl_range = self.model.actuator_ctrlrange.copy()
         self._lo, self._hi = self.ctrl_range[:, 0].copy(), self.ctrl_range[:, 1].copy()
         self.control_dt = float(self.model.opt.timestep)
-        self.robot = "marvin-bimanual-" + ("sharpa-wave" if self.hand == "sharpa" else "wuji-hand-2.2")
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
         self.tcp_bodies = ["l_hand_palm", "r_hand_palm"]
         self.max_rows = int(self.config["max_rows"])
         self.max_control_steps = self.max_rows  # published by the standard service; the episode horizon
@@ -136,7 +171,8 @@ class Session:
 
     # ----------------------------------------------------------------------------------------- setup
     def _structure_check(self) -> None:
-        """Robot-only actuation, free tools/debris, no welds, mocap, gravity compensation or disabled gravity."""
+        """Robot-only actuation, free tools/debris, no welds or mocap, gravity on, gravity compensation only on the robot
+        (Luna's links, the hand brackets and the palms: luna_rig.py), never on a tool, a debris piece or the room."""
         m = self.model
         robot = set()
         base = m.body(self.config["predicate"]["robot_root"]).id
@@ -153,8 +189,9 @@ class Session:
             joint = int(m.body_jntadr[body])
             if m.body_jntnum[body] != 1 or m.jnt_type[joint] != mujoco.mjtJoint.mjJNT_FREE:
                 problems.append(name + " is not a free body")
-        if m.neq or m.nmocap or np.any(m.body_gravcomp) or m.opt.disableflags & mujoco.mjtDisableBit.mjDSBL_GRAVITY:
-            problems.append("equality, mocap, gravity compensation or disabled gravity")
+        others = np.array([body not in robot for body in range(m.nbody)])
+        if m.neq or m.nmocap or np.any(m.body_gravcomp[others]) or m.opt.disableflags & mujoco.mjtDisableBit.mjDSBL_GRAVITY:
+            problems.append("equality, mocap, gravity compensation outside the robot or disabled gravity")
         if not np.allclose(m.opt.gravity, [0, 0, -9.81], atol=0, rtol=0):
             problems.append("gravity changed")
         if any(m.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE and int(m.jnt_bodyid[j]) in robot for j in range(m.njnt)):
@@ -164,7 +201,9 @@ class Session:
 
     def _check_hand_reset(self) -> None:
         """The declared Wuji start must describe exactly this model (joint layout and actuator order) and keep every
-        non-finger coordinate of the frozen reset bit for bit."""
+        non-finger coordinate of the Sharpa reset bit for bit. Luna's holding targets may differ (each hand's are set so
+        that the robot holds its start pose under that hand's weight and the tools' load); the finger targets are the
+        Wuji hand's own."""
         m, saved, frozen = self.model, self._reset_hand, self._reset
         names = [m.joint(j).name for j in range(m.njnt)]
         if list(saved["joint_names"]) != names or list(saved["actuator_names"]) != self.actuator_names:
@@ -180,7 +219,7 @@ class Session:
                     raise ValueError(f"assets/reset_wuji.npz changes the frozen coordinate {name}")
         known = {str(n): float(v) for n, v in zip(frozen["actuator_names"], frozen["initial_ctrl"])}
         for i, name in enumerate(self.actuator_names):
-            if name in known and saved["initial_ctrl"][i] != known[name]:
+            if name in known and name not in luna_rig.ROBOT_ACTUATORS and saved["initial_ctrl"][i] != known[name]:
                 raise ValueError(f"assets/reset_wuji.npz changes the frozen target {name}")
 
     def reset(self) -> dict:

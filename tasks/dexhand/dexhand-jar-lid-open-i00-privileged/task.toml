@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-jar-lid-open-i00-privileged"
-description = "Unscrew the twist-off lid of a filled jam jar with a dexterous hand on a Tianji Marvin arm (Sharpa Wave by default, or Wuji Hand 2.2), lift it clear and set it down upright on the worktop beside the jar; the lid releases only through a contact-only lug thread, and a tipped or slid jar or a dropped lid fails the episode at once. Task: Open the jam jar with the robot's right hand, then set the lid upright on the worktop, clear of the jar, and let go."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_manipulation", "twist-off-lid", "lug-thread", "unscrewing", "pick-and-place", "contact-mechanism"]
+description = "Unscrew the twist-off lid of a filled jam jar with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Gento Luna V3.0 wheeled robot, lift it clear and set it down upright on the worktop beside the jar; the lid releases only through a contact-only lug thread, and a tipped or slid jar or a dropped lid fails the episode at once. Task: Open the jam jar with the robot's right hand, then set the lid upright on the worktop, clear of the jar, and let go."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "articulated_manipulation", "twist-off-lid", "lug-thread", "unscrewing", "pick-and-place", "contact-mechanism", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "jar_lid_open"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/ replays the validated Sharpa Wave episode on the Marvin right arm (1,159 controls, success after 1,009); it passes two fresh-process replays with identical state hashes, float32 rounding, and the Harbor oracle in both modes (standard: the same rows submitted through the public client). solution/wuji/trajectory.npz is a validated Wuji Hand 2.2 trajectory of this instance (1,242 controls, motor targets only, physical contact only); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (1,159 controls, success after 1,009; whole-body IK along a recorded hand path with its finger targets); it succeeds in two fresh processes with identical state hashes, also with the rows rounded to float32, with no contact of Luna's body with the scene and no contact of the parked left arm. solution/wuji/trajectory.npz is a Wuji Hand 2.2 reference authored the same way (1,222 controls, success after 1,072); the oracle uses it when the run selects wuji (privileged: DEXHAND_HAND=wuji; standard: the sim service's hand), and it replays to success in two fresh processes with identical state hashes."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

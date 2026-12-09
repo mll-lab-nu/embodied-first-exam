@@ -63,7 +63,7 @@ class PumpChecker:
         self.release_depth = release["max_depth_fraction"] * self.travel
         fail = config["fail_fast"]
         self.table_z = float(config["table_z"])
-        # Body ownership: pump (pump + piston), hand (every robot body: both hands, both arms, the stand).
+        # Body ownership: pump (pump + piston), hand (every robot body: both hands and Luna itself).
         from scene import robot_body_ids
 
         robot = robot_body_ids(model)

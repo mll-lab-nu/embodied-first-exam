@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-paper-staple-i00-standard"
-description = "Square up three loose, misaligned A5 sheets with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Tianji Marvin arm, slide their corner into a NOVUS B2 desk stapler's throat against its paper stop, press the spring-loaded head (about 10 N rising to 25 N) through its full stroke and let it spring back; a sheet pushed off the desk, a knocked-over stapler or an arm link hitting the desk fails the episode at once. Task: Square up the 3 loose A5 sheets and staple them together at a corner with the desk stapler, then let go."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "office_tools", "arm-mounted-hand", "articulated-mechanism", "edge-alignment", "office-tools", "paper", "pushing", "stapler"]
+description = "Square up three loose, misaligned A5 sheets with a dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2) on a Gento Luna V3.0 wheeled robot, slide their corner into a NOVUS B2 desk stapler's throat against its paper stop, press the spring-loaded head (about 10 N rising to 25 N) through its full stroke and let it spring back; a sheet pushed off the desk, a knocked-over stapler or the robot's body hitting the desk fails the episode at once. Task: Square up the 3 loose A5 sheets and staple them together at a corner with the desk stapler, then let go."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "office_tools", "arm-mounted-hand", "articulated-mechanism", "edge-alignment", "office-tools", "paper", "pushing", "stapler", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "paper_staple"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
 oracle = "full"
-oracle_evidence = "solution/trajectory.npz replays the validated Sharpa Wave authoring trajectory on the Marvin right arm (942 controls; success after 742, then 200 unexecuted hold rows of slack). Two fresh-process replays succeed with identical state hashes. The standard oracle submits the same rows through the public client."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (916 controls: whole-body IK along a recorded hand-frame path with its finger targets); it succeeds in two fresh-process replays with identical state hashes, with no robot-scene contact other than the right hand's and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

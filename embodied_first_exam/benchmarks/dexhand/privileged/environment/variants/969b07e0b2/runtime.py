@@ -1,8 +1,8 @@
-"""picture_hang: a dual-arm robot with two dexterous hands hangs a 2 kg framed print on two wall hooks (actuator-only
+"""picture_hang: Gento's Luna V3.0 wheeled robot with two dexterous hands hangs a 2 kg framed print on two wall hooks (actuator-only
 physics).
 
 One ``step(row)`` applies the row's position targets for ``substeps`` physics steps of ``physics_dt`` (50 Hz control).
-Only the robot's position servos (two 7-joint Marvin arms and the two hands' fingers) act; the frame and its passive D-rings move only
+Only the robot's position servos (Luna's base, legs, head and two 7-joint arms, and the two hands' fingers) act; the frame and its passive D-rings move only
 through contact, gravity and their passive hinges. The verdict (``checker.Checker``) is evaluated from simulator
 state after every control: ordered stages, fail-fast failures, terminal released hold.
 """
@@ -20,14 +20,13 @@ import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 
 from checker import Checker  # noqa: E402
-from scene import build, hands  # noqa: E402
+from scene import build, hands, luna_rig  # noqa: E402
 
 TASK_ID = "picture_hang"
 CONFIG_PATH = Path(__file__).with_name("task.json")
 STATE = mujoco.mjtState.mjSTATE_INTEGRATION
 # task.json fields that define the physics and the verdict (hashed into state_sha); texts and cameras are not.
-PHYSICS_KEYS = ("physics_dt", "control_dt", "max_steps", "robot_base", "start", "initial_targets", "predicate")
-ROBOTS = {"sharpa": "marvin-bimanual-sharpa-wave", "wuji": "marvin-bimanual-wuji-hand-2.2"}
+PHYSICS_KEYS = ("physics_dt", "control_dt", "max_steps", "start", "initial_targets", "predicate")
 
 
 class Session:
@@ -42,8 +41,8 @@ class Session:
         self.spec = self.config
         self.hand = hands.selected(hand)
         self.hand_info = hands.info(self.hand)
-        self.robot = ROBOTS[self.hand]
-        self.model, self.xml = build(self.config, self.hand, asset_dir)
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
         self.action_dim = int(self.model.nu)
         self.control_dt = float(self.config["control_dt"])
@@ -52,12 +51,11 @@ class Session:
         self.actuator_names = [self.model.actuator(i).name for i in range(self.model.nu)]
         self.joint_names = [self.model.joint(int(j)).name for j in self.model.actuator_trnid[:, 0]]
         self.qadr = self.model.jnt_qposadr[self.model.actuator_trnid[:, 0]]
-        self.tcp_bodies = ["l_wrist_stage", "r_wrist_stage"]  # flange mount bodies (hand roots)
+        self.tcp_bodies = ["l_wrist_stage", "r_wrist_stage"]  # hand frame bodies under Luna's D405GA brackets
         self.ctrl_lo, self.ctrl_hi = self.model.actuator_ctrlrange.T.copy()
-        init = self.config["initial_targets"][self.hand]
-        targets = np.zeros(self.action_dim)
-        for name, value in init.items():
-            targets[self.actuator_names.index(name)] = value
+        targets = np.asarray(self.config["initial_targets"][self.hand], dtype=float)
+        if targets.shape != (self.action_dim,):
+            raise ValueError(f"initial_targets[{self.hand}] must have {self.action_dim} values")
         self.initial_targets = np.clip(targets, self.ctrl_lo, self.ctrl_hi)
         self.checker = Checker(self.model, self.config)
         self.renderer = None

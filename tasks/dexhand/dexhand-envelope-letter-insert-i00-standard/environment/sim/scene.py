@@ -1,4 +1,5 @@
-"""T38 desk scene (DL wallet envelope + tri-folded A4 letter) with a dexterous hand on a six-axis wrist stage.
+"""T38 desk scene (DL wallet envelope + tri-folded A4 letter) with a dexterous hand on the right arm of Gento's Luna
+V3.0 (luna_rig.py; left arm parked).
 
 Geometry and layout follow the approved T38 scene (`envelope_meta_delivery`): writing desk top at z = 0.70 m, the
 110 x 220 mm envelope centred at (0.48, 0.16) with its open mouth facing +X and the open flap lying on the desk, and
@@ -8,7 +9,8 @@ the 99 x 210 mm folded letter at (0.48, -0.14). Physics simplifications (documen
   are solid walls, the front wall ends in a hinged mouth lip (closed at the start) and the open flap is a thin ramp on the desk;
 * the folded letter is one light free rigid card (2 mm thick, the paper's bending is not simulated).
 
-Nothing is attached to the hand; both objects move only through contact.
+Nothing is attached to the hand; both objects move only through contact. The desk's legs are solid like its top (the
+mobile robot can reach them).
 """
 
 from __future__ import annotations
@@ -43,19 +45,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = Path(__file__).resolve().parents[2] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 PAPER_FRICTION = (0.35, 0.005, 0.0001)
 DESK_FRICTION = (0.5, 0.005, 0.0001)
@@ -212,7 +202,7 @@ def add_desk(world, assets, cfg):
     for i, x in enumerate((d["center"][0] - d["half_x"] + 0.05, d["center"][0] + d["half_x"] - 0.05)):
         for j, y in enumerate((d["center"][1] - d["half_y"] + 0.06, d["center"][1] + d["half_y"] - 0.06)):
             node(world, "geom", name=f"desk_leg_{i}{j}", type="box", size=(0.022, 0.022, leg), pos=(x, y, leg),
-                 rgba=(0.22, 0.23, 0.21, 1), contype=0, conaffinity=0)
+                 rgba=(0.22, 0.23, 0.21, 1), friction=DESK_FRICTION)
 
 
 def look_at(position, target):
@@ -233,62 +223,8 @@ def _default_hand_dir():
     return Path("/opt/dexhand/hand")
 
 
-def _wrist_stage(root, config, hand_id, folder):
-    """The wave-2 floating six-axis wrist stage (authoring reference rig; the task uses the Marvin arm)."""
-    world, actuator = root.find("worldbody"), root.find("actuator")
-    hand_body = world.find("body")
-    world.remove(hand_body)
-    stage = config["wrist_stage"]
-    wrist = node(world, "body", name="wrist_stage", pos=stage["origin"])
-    node(wrist, "inertial", pos=(0, 0, 0), mass=0.01, diaginertia=(0.00001,) * 3)
-    # Mount: at zero wrist rotation the fingers point down (-Z), the palm faces -X (towards the envelope mouth) and
-    # the thumb side is +Y, so the task's working orientations stay far from the +-pi wrist limits.
-    hand_body.set("quat", "0 0 1 0")
-    wrist.append(hand_body)
-    for i, name in enumerate(("x", "y", "z", "rx", "ry", "rz")):
-        axis = [int(i % 3 == j) for j in range(3)]
-        lo, hi = stage["range"][i]
-        wrist.insert(
-            i,
-            ET.Element(
-                "joint",
-                name="wrist_" + name,
-                type="slide" if i < 3 else "hinge",
-                axis=" ".join(map(str, axis)),
-                range=f"{lo} {hi}",
-                damping="15" if i < 3 else "1",
-                armature=".02",
-            ),
-        )
-        actuator.insert(
-            i,
-            ET.Element(
-                "position",
-                name="wrist_" + name + "_act",
-                joint="wrist_" + name,
-                kp="2500" if i < 3 else "120",
-                kv="80" if i < 3 else "8",
-                inheritrange="1",
-                forcerange="-80 80" if i < 3 else "-10 10",
-            ),
-        )
-    for a in actuator:
-        if a.tag == "general":
-            bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
-            bias[2] = -0.9
-            a.set("biasprm", " ".join(map(str, bias)))
-    for g in hand_body.iter("geom"):
-        if "fingertip_collision" in g.get("name", ""):
-            g.set("friction", "1.5 .005 .0001")
-    if hand_id != "sharpa":
-        # Swap the Wave body under the unchanged wrist stage for the genuine Wuji Hand 2.2 model; the vendor's
-        # joints, actuators, gains and contact geometry are kept as published. Wrist actuators stay first.
-        sibling = folder.parent / "wuji_v2_2"
-        hands.replace_wave_hands(root, hand_id, folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
-
-
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the same six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Luna's right arm (left arm parked)."""
     hand_id = hands.canonical(hand)
     folder = Path(asset_dir or os.environ.get("DEXHAND_ASSET_DIR") or _default_hand_dir())
     root = ET.parse(folder / "right_hand.xml").getroot()
@@ -304,24 +240,27 @@ def build(config, asset_dir=None, hand="sharpa"):
     for key in root.findall("keyframe"):
         root.remove(key)
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
-    if config.get("rig", "floating") == "marvin":
-        # Marvin arm rig (wave 3): the Sharpa tweaks first (they reach the mirrored left Wave too), then the stand and
-        # both 7-DoF arms; the right hand hangs from the right flange under the mount body "wrist_stage".
-        for a in actuator:
-            if a.tag == "general":
-                bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
-                bias[2] = -0.9
-                a.set("biasprm", " ".join(map(str, bias)))
-        for g in world.iter("geom"):
-            if "fingertip_collision" in g.get("name", ""):
-                g.set("friction", "1.5 .005 .0001")
-        sibling = folder.parent / "wuji_v2_2"
-        marvin = config["marvin"]
-        _arm_rig_module().mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                                       mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                                       wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
-    else:
-        _wrist_stage(root, config, hand_id, folder)
+    # Gento Luna V3.0 (``luna_rig.mount_luna``): the Sharpa tweaks first (they reach the mirrored left Wave too), then
+    # the robot; the right hand hangs under the right D405GA bracket in the frame body "wrist_stage", the left arm stays
+    # parked with its hand, and the wheels stand on the floor at z = 0.
+    for a in actuator:
+        if a.tag == "general":
+            bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
+            bias[2] = -0.9
+            a.set("biasprm", " ".join(map(str, bias)))
+    for g in world.iter("geom"):
+        if "fingertip_collision" in g.get("name", ""):
+            g.set("friction", "1.5 .005 .0001")
+    hand_body = world.find("body")
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    node(world, "body", name="wrist_stage").append(hand_body)
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=0.0, sharpa_folder=folder, wuji_folder=wuji)
     texture_dir = HERE / "assets"
     node(assets, "texture", name="letter_print_tex", type="2d", file=str((texture_dir / "letter.png").resolve()))
     node(assets, "material", name="letter_print", texture="letter_print_tex", specular=0.05, rgba=(1, 1, 1, 1))

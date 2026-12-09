@@ -15,8 +15,8 @@ from runtime import Session
 from scene import hands
 
 TASK = "paper_staple"
-# Six wrist-stage targets followed by the selected hand's native finger actuators.
-WIDTHS = {"sharpa": 58, "wuji": 54}
+# 25 Luna V3.0 targets (base, legs, head, left arm, right arm), then the left and the right hand's finger targets.
+WIDTHS = {"sharpa": 69, "wuji": 65}
 MAX_ROWS = 6000
 VIDEO_MAX_FRAMES = 300   # the replay video's frame budget: longer episodes are filmed at a larger stride
 VIDEO_LABEL = {"speed": 1}   # the overlay's playback speed, set by replay() from the filmed stride

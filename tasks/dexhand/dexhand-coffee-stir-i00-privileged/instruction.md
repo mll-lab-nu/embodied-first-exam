@@ -16,11 +16,11 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - The mug touches the floor.
 - The spoon or the mug goes below the worktop, or the spoon leaves the work area.
 - A fingertip dips into the coffee.
-- An arm link, the stand or the parked left hand touches the mug, the spoon or the worktop.
+- Luna's base, legs, torso, head or arms, or the parked left arm or hand, touches the mug, the spoon or the worktop.
 - The physics becomes unstable.
 
 Deliverable: `/app/output/trajectory.npz` and `/app/output/gen.py`, the script that produced it. The archive holds a
-finite numeric `actions` array of shape `(T, 58)` for `sharpa` or `(T, 54)` for `wuji`, at most 3000 rows, plus the
+finite numeric `actions` array of shape `(T, 69)` for `sharpa` or `(T, 65)` for `wuji`, at most 3000 rows, plus the
 `hand` member; `s.save_trajectory` writes both. Save it compressed with `numpy.savez_compressed` (`s.save_trajectory`
 does this). An archive larger than 64 MB is rejected. Save a valid one early and overwrite it when you have a better
 one.
@@ -32,8 +32,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-The right arm and hand of a fixed Tianji Marvin robot (two 7-joint arms, a dexterous hand on each wrist; the left arm
-stays parked), at a stone worktop (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a stone worktop (DexHand, MuJoCo). The
+scene is one fixed instance. You have the full simulator to
 develop with; you hand in a trajectory of motor targets.
 
 ### Session
@@ -57,38 +57,52 @@ s.save_trajectory(actions, "/app/output/trajectory.npz")
 ```
 The world frame has z up; lengths are in metres and angles in radians. The worktop top is at z = 0.75 m and the mug axis
 at x = 0.48 m, y = 0.015 m; the spoon start pose is `task.json` `spoon_pos` (position, quaternion WXYZ). The right
-hand's mount body is `wrist_stage` (on the right arm's flange); the robot stand is at the world origin (`task.json`
-`marvin`).
+hand's frame body is `wrist_stage` (the hand mount).
 
 ### Actions
-Each row is one 50 Hz control, every actuator target in model order (radians):
+Each row is one 50 Hz control step: one target per actuator, in `s.actuator_names` order. The first 25 are Gento Luna
+V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g. `base_x_servo`): `base_x,
+base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading (position targets for a
+holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s); `Leg_J1_Joint` .. `Leg_J6_Joint`
+(legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso); `Head_J1_joint` (yaw), `Head_J2_Joint`
+(pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` .. `Arm_R7_Joint` (radians). The finger targets
+follow, left hand first, then the right hand, in radians:
 
-- columns 0-6: left arm
-  `SHOULDER_PITCH_L_J1, SHOULDER_ROLL_L_J2, ELBOW_PITCH_L_J3, ELBOW_YAW_L_J4, WRIST_PITCH_L_J5, WRIST_YAW_L_J6, WRIST_ROLL_L_J7`
-  (actuators `<joint>_target`); columns 7-13: the same right-arm joints (`..._R_J1` to `..._R_J7`);
-- `sharpa` (58 values): then the 22 left Sharpa Wave finger targets `left_thumb_CMC_FE` ... `left_pinky_DIP`, then the
-  22 right ones `right_thumb_CMC_FE` ... `right_pinky_DIP`;
-- `wuji` (54 values): then the 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0..3`, `l_wuji_l_FFJ0..3`,
-  `l_wuji_l_MFJ0..3`, `l_wuji_l_RFJ0..3`, `l_wuji_l_LFJ0..3`, then the 20 right ones (`r_wuji_r_...`).
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `left_thumb_CMC_FE` ... `left_pinky_DIP`, 22
+  right ones `right_thumb_CMC_FE` ... `right_pinky_DIP`.
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0..3` ... `l_wuji_l_LFJ0..3`,
+  20 right ones `r_wuji_r_THJ0..3` ... `r_wuji_r_LFJ0..3`.
 
-Every target must lie within `s.model.actuator_ctrlrange`. The frozen start state of each hand (`task.json`
-`initial_qpos`) and its start targets (`initial_targets`) are part of the task; `s.hold_action()` returns the current
-targets.
+Every target must lie within `s.model.actuator_ctrlrange`. The robot starts in front of the worktop with its legs
+straight (all six leg joints 0) and the left arm parked. With `sharpa` the base centre is at (-0.073, -0.089) m, heading
+0.524 rad (30 degrees from +x toward +y), and the right hand holds the spoon upright above the mug (frame `wrist_stage`
+at (0.35, -0.02, 1.09) m); with `wuji` the base centre is at (-0.140, 0.015) m facing +x (`base_yaw` 0) and the open
+right hand hangs above the mug (frame `wrist_stage` at (0.36, 0.015, 1.05) m). The frozen start state of each hand
+(`task.json` `initial_qpos`) and its start row (`initial_targets`) are part of the task. The right hand does the task;
+the left arm stays parked beside the body with the left hand open (its targets are part of every row).
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `58` wide for `sharpa` and `54` wide for `wuji`; `s.actuator_names` gives the exact order.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order.
+Both hand models sit on the same Luna V3.0 arms with the same mount; the two hands start in different postures (see
+Actions), so each has its own 25 robot start targets.
 
 ### Robot
-You control the right arm and right hand of a Tianji Marvin dual-arm stand (two 7-joint arms, a dexterous hand on each
-wrist; the stand sits at the world origin facing +x, its plate on the floor at z = -0.1 m). The left arm starts parked,
-hanging beside the torso, and should stay there. Every arm and finger joint is a position servo in the physics engine
-under native force bounds (arm servos: stiffness 700 N m/rad, damping 48 N m s/rad, no gravity compensation, so a held
-target sags under the arm's weight unless your targets account for it); stirring and laying the spoon down require
-physical contact. The controller runs at 50 Hz, with ten 2 ms physics substeps.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand); its wheels stand on the floor at z = -0.1 m. Every joint is position actuated in the physics engine under
+the official effort limits, with gravity compensation of the robot and the hands; the arm servos are compliant (about
+0.2 s of lag at speed, and a pushed hand gives way), so watch where the hand really is. Stirring and laying the spoon
+down require physical contact; the base, legs, torso, head, arms and the other hand are bodies of the scene like any
+other. The controller runs at 50 Hz, with ten 2 ms physics substeps.
+
+The right hand's frame `wrist_stage` (the hand mount; the tcp the service reports) has no targets of its own: the hand
+moves with the arm, the torso and the base. In the checks "the hand" is the right hand (`wrist_stage` and every body
+below it); Luna's base, legs, torso, head and arms are other bodies of the scene and must not touch the mug, the spoon
+or the worktop, and neither may the parked left arm and hand.
 
 ### Scene
 The mug (inner radius 50 mm, 100 mm tall, 8 mm floor), a cream glazed mug with a rounded handle pointing +x, stands on

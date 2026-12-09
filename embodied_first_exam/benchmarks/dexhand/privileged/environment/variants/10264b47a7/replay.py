@@ -19,7 +19,7 @@ import numpy as np
 import hands
 from runtime import ACTION_DIM, TASK_ID, Session, _config
 
-MAX_BYTES = 96_000_000  # expanded members: 160,000 float64 rows of 58 targets are 74.2 MB; the archive file itself is capped at 64 MB by tests/grade.py (save it compressed)
+MAX_BYTES = 96_000_000  # expanded members: 160,000 float64 rows of 69 targets are 88.3 MB; the archive file itself is capped at 64 MB by tests/grade.py (save it compressed)
 
 
 def load(path, trusted: bool, expected_hand: str | None):

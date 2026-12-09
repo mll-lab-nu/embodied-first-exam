@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-grinder-crank-i00-privileged"
-description = "With a fixed dual-arm robot (Tianji Marvin, a dexterous hand on each arm: two Sharpa Wave hands by default, or two Wuji Hand 2.2), counterhold a free-standing manual coffee grinder with one hand and turn its passive, friction-loaded crank two full turns clockwise by the knob with the other, then let go and leave it standing; tipping, sliding, spinning or reversing the crank fails at once. Task: Hold the coffee grinder steady with one hand, turn its crank by the knob two full turns clockwise (seen from above) with the other, then let go of the grinder."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "tool_mechanism", "bimanual", "dual-arm", "tool-mechanism", "crank", "counterhold", "passive-mechanism"]
+description = "Gento Luna V3.0, a wheeled two-arm robot with a dexterous hand on each arm (two Sharpa Wave hands by default, or two Wuji Hand 2.2), counterholds a free-standing manual coffee grinder with one hand and turns its passive, friction-loaded crank two full turns clockwise by the knob with the other, then lets go and leaves it standing; tipping, sliding, spinning or reversing the crank fails at once. Task: Hold the coffee grinder steady with one hand, turn its crank by the knob two full turns clockwise (seen from above) with the other, then let go of the grinder."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "tool_mechanism", "bimanual", "dual-arm", "tool-mechanism", "crank", "counterhold", "passive-mechanism", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "grinder_crank"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "full"
-oracle_evidence = "solution/trajectory.npz: 1,096 Sharpa Wave rows on the Marvin dual-arm robot (success after 996 controls, 100 rows of slack), recorded from the authoring controller through its arm layer (IK to arm joint targets; motor targets only). Two fresh-process replays end with identical state hashes; float32-rounded rows also succeed. Wave-3 port of the 2026-10-14 floating-stage oracle."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (983 controls: both arms by whole-body IK along the floating-hand paths with the base fixed, the floating-hand finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact."
 instance_seed = 0
 expert_time_estimate_hours = 3.0
 difficulty = "hard"

@@ -9,9 +9,10 @@ Objects (all passive, contact and gravity only):
   cohesion force, no weld).
 - ``brush``: free 84 g shoe brush (beech back, 32 tufts). The bristle field touches the world through one compliant
   bristle pad (box); the 32 tufts are drawn with their fine fibres but individual fibre bending is not simulated.
-- ``tray`` (floor + four walls) on the counter, the fixed ``rack`` (base + peg) inside the tray.
-The hand is mounted on the right arm of the Tianji Marvin bimanual robot (``arm_rig.py``: stand, torso, two 7-DoF arms,
-both hands; the left arm stays parked); the stand stands on the floor in front of the counter's -y side.
+- ``tray`` (floor + four walls) on the counter, the fixed ``rack`` (base + peg) inside the tray; the counter top stands
+  on four legs.
+The hand is mounted on the right arm of Gento's Luna V3.0 (``luna_rig.py``: wheeled base, legs, torso, head, two 7-DoF
+arms, both hands; the left arm stays parked); its wheels stand on the floor in front of the counter's -y side.
 """
 
 from __future__ import annotations
@@ -47,22 +48,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = HERE.parents[1] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_rig_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 
 def _fmt(x):
@@ -122,10 +108,10 @@ def clod_vertices(i):
     return mesh * rng.uniform(0.83, 1.13, mesh.shape)
 
 
-def add_marvin_rig(root, config, hand_id, folder):
-    """The Tianji Marvin stand with two 7-DoF arms (``arm_rig``): the right arm carries the working hand under the
-    fixed mount body ``wrist_stage`` (the checker's hand root), the left arm hangs parked with its hand
-    (``arm_rig.PARK``). The stand stands on the floor (``base_z = floor + 0.1``) beside the counter."""
+def add_luna_rig(root, config, hand_id, folder):
+    """Gento Luna V3.0 (``luna_rig.mount_luna``): the right arm carries the working hand under the fixed body
+    ``wrist_stage`` (the checker's hand root, under the right D405GA bracket), the left arm stays parked with its hand
+    (``luna_rig.PARK``); the wheels stand on the floor (z = 0) beside the counter."""
     world, actuator = root.find("worldbody"), root.find("actuator")
     hand_body = world.find("body")
     # The family's Sharpa tweaks, applied before mounting so the mirrored (parked) left Wave gets them too.
@@ -137,23 +123,30 @@ def add_marvin_rig(root, config, hand_id, folder):
     for g in hand_body.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.5 .005 .0001")
-    sibling = folder.parent / "wuji_v2_2"
-    marvin = config["marvin"]
-    return arm_rig.mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                                mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                                wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    # The hand's frame body (no joints): the Wave root at its origin.
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    stage = node(world, "body", name="wrist_stage")
+    stage.append(hand_body)
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    return luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=0.0, sharpa_folder=folder,
+                               wuji_folder=wuji)
 
 
 def robot_parts(model):
-    """(right hand bodies, other robot bodies): the working hand is the ``wrist_stage`` mount subtree; the stand,
-    torso, both arms (links + flanges) and the parked left hand are the rest of the robot."""
-    right = set(arm_rig.hand_body_ids(model, "right"))
-    rest = set(arm_rig.robot_body_ids(model)) | set(arm_rig.hand_body_ids(model, "left"))
+    """(right hand bodies, other robot bodies): the working hand is the ``wrist_stage`` subtree; Luna's base, legs,
+    torso, head, both arms (links, flanges, brackets) and the parked left hand are the rest of the robot."""
+    right = set(luna_rig.hand_body_ids(model, "right"))
+    rest = set(luna_rig.robot_body_ids(model)) | set(luna_rig.hand_body_ids(model, "left"))
     return right, rest - right
 
 
-def build(config, hand="sharpa", asset_dir=None):
-    """Return ``(model, xml)`` for the frozen scene with the selected hand on the Marvin arm rig."""
+def build(config, asset_dir=None, hand="sharpa"):
+    """Return ``(model, xml)`` for the frozen scene with the selected hand on Luna V3.0."""
     hand_id = hands.canonical(hand)
     folder = Path(asset_dir or hands.sharpa_dir())
     if not (folder / "right_hand.xml").is_file():
@@ -175,8 +168,8 @@ def build(config, hand="sharpa", asset_dir=None):
         root.remove(key)
     asset, world = root.find("asset"), root.find("worldbody")
 
-    # ------------------------------------------------------------------ hand on the Marvin arm rig
-    add_marvin_rig(root, config, hand_id, folder)
+    # ------------------------------------------------------------------ hand on Luna V3.0
+    add_luna_rig(root, config, hand_id, folder)
 
     # ------------------------------------------------------------------ room, counter, tray, rack
     table_z = config["table_z"]
@@ -194,6 +187,14 @@ def build(config, hand="sharpa", asset_dir=None):
     c = config["counter"]
     node(world, "geom", name="counter", type="box", size=c["half"], pos=(c["center"][0], c["center"][1],
          table_z - c["half"][2]), material="counter_mat", friction=(0.7, 0.005, 0.0001), **hard)
+    # Four solid legs under the counter top (the mobile robot can reach them), 4 cm in from its corners.
+    leg_h = (table_z - 2 * c["half"][2]) / 2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            node(world, "geom", name=f"counter_leg_{'n' if sx < 0 else 'p'}{'n' if sy < 0 else 'p'}", type="box",
+                 size=(0.025, 0.025, leg_h), pos=(c["center"][0] + sx * (c["half"][0] - 0.04),
+                 c["center"][1] + sy * (c["half"][1] - 0.04), leg_h), material="steel_mat",
+                 friction=(0.7, 0.005, 0.0001), **hard)
     t = config["tray"]
     tx, ty = t["center"]
     hx, hy = t["half"]

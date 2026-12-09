@@ -50,7 +50,7 @@ class Checker:
                 if p in stages:
                     owner = stages[p]
                     break
-                if model.body(p).name == "base_link":  # Marvin stand, torso and arm links (above the hand mounts)
+                if model.body(p).name == "base_link":  # Luna's chassis, legs, torso, head and arms (above the hand frames)
                     owner = "robot"
                     break
                 p = int(model.body_parentid[p])
@@ -61,6 +61,7 @@ class Checker:
         self.robot_geom = np.array([o == "robot" for o in self.geom_owner])
         self.base_geom = model.geom("mill_base").id
         self.counter_geom = model.geom("counter").id
+        self.floor_geom = model.geom("floor").id
         self.required = 2 * math.pi * float(self.cfg["required_turns"])
 
     # ------------------------------------------------------------------ episode state
@@ -153,10 +154,11 @@ class Checker:
         n = data.ncon
         if n:
             g = data.contact.geom[:n]
-            hit = self.robot_geom[g[:, 0]] | self.robot_geom[g[:, 1]]
+            hit = (self.robot_geom[g[:, 0]] | self.robot_geom[g[:, 1]]) & (g[:, 0] != self.floor_geom) & (
+                g[:, 1] != self.floor_geom)
             if hit.any():
-                # Only the hands may touch anything: an arm, torso or stand link touching the grinder, the counter,
-                # the floor or the other hand is a robot collision.
+                # Only the hands may touch anything: a part of Luna (chassis, legs, torso, head, arm links) touching the
+                # grinder, the counter or a hand is a robot collision (its wheels stand on the floor).
                 i = int(np.flatnonzero(hit)[0])
                 names = [self.model.geom(int(x)).name or self.model.body(int(self.model.geom_bodyid[x])).name
                          for x in g[i]]

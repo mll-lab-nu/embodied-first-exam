@@ -4,8 +4,9 @@ Geometry follows the accepted T49 source (scene_expansion/tasks/batter_mix): cou
 Roesle 150672 deep bowl (12 cm, 233 g) and the Roesle 950633 balloon whisk (345 mm, 220 g, 25 mm handle).
 The original authored bowl and wire meshes are used for the look; contact uses convex proxies of the same
 profile (thin meridional wall strips, floor disc, rolled rim; handle cylinder and wire-loop capsules).
-Robot (``config["rig"] == "marvin"``): the Tianji Marvin stand at the world origin facing +x with both 7-DoF arms and a
-dexterous hand on each flange (``arm_rig.mount_marvin``); the right hand whisks, the left hand holds the bowl.
+Robot (``config["rig"] == "luna"``): Gento's Luna V3.0 wheeled robot (``luna_rig.mount_luna``) with a dexterous hand
+on each arm, in the hand frame bodies ``right_hand_mount`` / ``left_hand_mount`` under its D405GA brackets; the right
+hand whisks, the left hand may steady the bowl. Luna's wheels stand on the floor plane.
 Legacy rig (no ``rig`` key): one hand on a six-axis wrist stage at the world origin (wrist_x/y/z = world position of the
 grip point, wrist_rx/ry/rz serial XYZ rotations about it).
 """
@@ -42,22 +43,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        for parent in HERE.parents:
-            path = parent / "shared/arm_rig.py"
-            if path.is_file():
-                spec = importlib.util.spec_from_file_location("arm_rig", path)
-                module = importlib.util.module_from_spec(spec)
-                sys.modules["arm_rig"] = module
-                spec.loader.exec_module(module)
-                return module
-        raise
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 # Bowl inner profile (radius, height) in the bowl frame, from the T49 source geometry.
 PROFILE = np.array(
@@ -249,17 +235,14 @@ def add_room(world, config):
          material="stone", friction=(0.4, 0.002, 0.0001), condim=3, solref=(0.004, 1),
          solimp=(0.95, 0.99, 0.0005))
     x0, x1 = cx - hx + 0.01, cx + hx - 0.01
-    if config.get("rig") == "marvin":
-        # The stand's base plate reaches 0.75 m in front of the base: the cabinet under the counter starts behind it
-        # (the near part of the counter top is cantilevered), so no robot geom overlaps furniture.
-        x0 = max(x0, float(config["marvin"]["base_pos"][0]) + 0.77)
+    solid = dict(contype=0, conaffinity=0) if config.get("rig") != "luna" else {}
+    # Under the counter top: a cabinet (solid on Luna: the mobile robot can reach it).
     node(world, "geom", name="cabinet", type="box", pos=((x0 + x1) / 2, cy, (z - 0.05 + floor_z) / 2),
-         size=((x1 - x0) / 2, hy - 0.02, (z - 0.05 - floor_z) / 2), material="cabinet", contype=0, conaffinity=0,
-         group=2)
-    if config.get("rig") == "marvin":
-        # The robot stands at the origin facing +x: the wall is behind the counter (far side).
+         size=((x1 - x0) / 2, hy - 0.02, (z - 0.05 - floor_z) / 2), material="cabinet", group=2, **solid)
+    if config.get("rig") == "luna":
+        # The robot faces +x: the wall is behind the counter (far side).
         node(world, "geom", name="backsplash", type="box", pos=(cx + hx + 0.02, cy, z + 0.35),
-             size=(0.01, hy + 0.4, 0.35 + 0.025), material="wall", contype=0, conaffinity=0, group=2)
+             size=(0.01, hy + 0.4, 0.35 + 0.025), material="wall", group=2, **solid)
     else:
         node(world, "geom", name="backsplash", type="box", pos=(cx, cy + hy + 0.02, z + 0.35),
              size=(hx + 0.4, 0.01, 0.35 + 0.025), material="wall", contype=0, conaffinity=0, group=2)
@@ -317,10 +300,27 @@ def build(config, asset_dir=None, hand="sharpa"):
             g.set("friction", "1.5 .005 .0001")
     sibling = folder.parent / "wuji_v2_2"
     wuji_folder = sibling if (sibling / "mjcf/right.xml").is_file() else None
-    if config.get("rig") == "marvin":
-        marvin = config["marvin"]
-        _arm_rig_module().mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id,
-                                       active=("left", "right"), sharpa_folder=folder, wuji_folder=wuji_folder)
+    if config.get("rig") == "luna":
+        # Two hand frame bodies (no joints), each holding its hand's root at its origin; mount_luna hangs them under
+        # Luna's D405GA brackets. The left Wave is the right one (with the tweaks above) mirrored in y.
+        world.remove(hand)
+        hand.set("pos", "0 0 0")
+        hand.set("quat", "1 0 0 0")
+        node(world, "body", name="right_hand_mount").append(hand)
+        left, meshes, excludes, finger_acts = luna_rig.mirrored_left_wave(root, folder)
+        assets.extend(meshes)
+        contact = root.find("contact")
+        if contact is None:
+            contact = node(root, "contact")
+        contact.extend(excludes)
+        actuator.extend(finger_acts)
+        left.set("pos", "0 0 0")
+        left.set("quat", "1 0 0 0")
+        node(world, "body", name="left_hand_mount").append(left)
+        if hand_id != "sharpa":
+            hands.replace_wave_hands(root, hand_id, folder=wuji_folder)
+        luna_rig.mount_luna(root, hand_id, {"right": "right_hand_mount", "left": "left_hand_mount"},
+                            floor_z=float(config["floor_z"]), sharpa_folder=folder, wuji_folder=wuji_folder)
     else:
         world.remove(hand)
         add_hand_stage(root, world, actuator, hand, config)

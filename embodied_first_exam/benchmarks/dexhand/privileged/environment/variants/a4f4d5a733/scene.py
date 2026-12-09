@@ -1,4 +1,4 @@
-"""Jam jar with a contact-only twist-off (lug) lid and one dexterous hand on a six-axis wrist stage.
+"""Jam jar with a contact-only twist-off (lug) lid and a genuine dexterous hand on Gento's Luna V3.0 (luna_rig.py).
 
 Scene: the T14 "Open a jam jar" objects (real-size 297 ml jam jar, 67 mm body, 110 mm tall, 550 g filled; red
 steel 64.8 mm twist-off lid, 32 g) on a plain worktop. Both objects are free bodies. The thread is contact geometry
@@ -43,22 +43,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = Path(__file__).resolve().parents[2] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 ASSETS = Path(__file__).resolve().with_name("assets")
 
 # ---------------------------------------------------------------------------------------------- jar geometry
@@ -245,9 +230,10 @@ def add_jar(root, position):
 
 # ---------------------------------------------------------------------------------------------- robot
 def robot_bodies(model):
-    """(hand body ids, arm + stand body ids) of the Marvin rig in a compiled model (both hands count as hands)."""
-    hand = set(arm_rig.hand_body_ids(model, "left")) | set(arm_rig.hand_body_ids(model, "right"))
-    return hand, set(arm_rig.robot_body_ids(model))
+    """(hand body ids, Luna body ids) in a compiled model: both hands count as hands; Luna's chassis, legs, torso,
+    head, arms, flanges and brackets are the robot's body."""
+    hand = set(luna_rig.hand_body_ids(model, "left")) | set(luna_rig.hand_body_ids(model, "right"))
+    return hand, set(luna_rig.robot_body_ids(model))
 
 
 def look_at(pos, target):
@@ -261,7 +247,7 @@ def look_at(pos, target):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (right arm active)."""
     hand_id = hands.canonical(hand)
     folder = Path(
         asset_dir
@@ -292,13 +278,19 @@ def build(config, asset_dir=None, hand="sharpa"):
     for g in hand_body.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.5 .005 .0001")
-    sibling = folder.parent / "wuji_v2_2"
-    marvin = config["marvin"]
-    # Tianji Marvin stand + both 7-DoF arms; the right arm carries the working hand under the fixed body
-    # "wrist_stage" (the checker's hand root), the left arm is parked (arm_rig.PARK) with its hand.
-    arm_rig.mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                         mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                         wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    # The hand's frame body "wrist_stage" (no joints; the checker's hand root) holds the Wave root at its origin and
+    # hangs under Luna's right D405GA bracket; the left arm is parked (luna_rig.PARK) with the other hand.
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    stage = node(world, "body", name="wrist_stage")
+    stage.append(hand_body)
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=config["floor_z"], sharpa_folder=folder,
+                        wuji_folder=wuji)
     assets = root.find("asset")
 
     node(assets, "texture", name="worktop_tex", type="2d", builtin="flat", width=512, height=512,
@@ -309,8 +301,7 @@ def build(config, asset_dir=None, hand="sharpa"):
          rgb1=(0.62, 0.64, 0.64), rgb2=(0.86, 0.86, 0.84))
     tz = config["table_z"]
     half = config["table_half"]
-    # Floor 0.1 m below the robot stand's origin: the stand's platform (z -0.099..0.104 in its frame) rests on it.
-    floor_z = config["marvin"]["base_pos"][2] - 0.1
+    floor_z = config["floor_z"]  # Luna's wheels stand on this floor
     node(world, "geom", name="floor", type="plane", size=(3, 3, 0.1), pos=(0, 0, floor_z), rgba=(0.40, 0.42, 0.41, 1))
     node(world, "geom", name="worktop", type="box", size=(half[0], half[1], 0.02), pos=(0, 0, tz - 0.02),
          material="worktop_material", friction=(0.6, 0.002, 0.0001), condim=3)
@@ -318,7 +309,7 @@ def build(config, asset_dir=None, hand="sharpa"):
         for sy in (-1, 1):
             node(world, "geom", name=f"table_leg_{sx}_{sy}", type="box", size=(0.02, 0.02, (tz - 0.04 - floor_z) / 2),
                  pos=(sx * (half[0] - 0.05), sy * (half[1] - 0.05), (tz - 0.04 + floor_z) / 2),
-                 rgba=(0.32, 0.28, 0.22, 1), contype=0, conaffinity=0)
+                 rgba=(0.32, 0.28, 0.22, 1), friction=(0.6, 0.002, 0.0001), condim=3)
     add_jar(root, (*config["jar_xy"], tz))
     jar = np.array([*config["jar_xy"], tz])
     node(world, "light", name="key", pos=jar + (0.5, -0.6, 1.1), dir=(-0.4, 0.5, -1), diffuse=(0.75, 0.72, 0.66),

@@ -13,10 +13,10 @@ Any of these ends the episode at once as a failure, which later actions cannot u
 - Any part of the robot touches a piece (sweep with the broom only).
 - After the short settling period at the start, a tool slips in its hand or falls out of it.
 - A tool is pressed by any robot part other than its own hand.
-- The arms, the torso or the two hands collide with each other.
+- Two parts of the robot touch each other, other than two parts of the same hand.
 - The physics becomes unstable.
 
-Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 58)` (Sharpa) or `(T, 54)`
+Deliverable: `/app/output/trajectory.npz` with a finite numeric `actions` array of shape `(T, 69)` (Sharpa) or `(T, 65)`
 (Wuji), 1 <= T <= 160000, as a compressed archive of at most 64 MB, and `/app/output/gen.py`, the script that produced
 it. Use `s.save_trajectory(actions, "/app/output/trajectory.npz")`, which compresses and records the hand. Row `i` holds
 the motor targets for physics step `i` after the frozen reset, in `s.actuator_names` order, within
@@ -30,7 +30,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-A fixed Tianji Marvin robot with two 7-joint arms and a dexterous hand on each wrist, over a floor (DexHand, MuJoCo).
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, over a floor (DexHand,
+MuJoCo).
 The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
@@ -54,37 +55,54 @@ s.replay(rows)                        # reset, then execute rows as the grader d
 s.save_trajectory(rows, "/app/output/trajectory.npz")
 s.model, s.data                       # privileged MuJoCo model and state
 ```
-World frame: metres and radians, z up, the robot base at the origin, the floor the plane z = -0.10 m; quaternions are
-`wxyz`. The arm and finger targets are joint angles; there is no Cartesian or inverse-kinematics controller.
+World frame: metres and radians, z up, the floor the plane z = -0.10 m; quaternions are `wxyz`. The base targets are
+the chassis centre's world position and heading, every other target a joint angle; there is no Cartesian or
+inverse-kinematics controller.
 
 ### Actions
-Every row holds both arms' joint targets and both hands' finger targets (layout below). Sharpa rows (58 targets): the 7
-left-arm joints `SHOULDER_PITCH_L_J1_target ... WRIST_ROLL_L_J7_target`, the 7 right-arm joints
-`SHOULDER_PITCH_R_J1_target ... WRIST_ROLL_R_J7_target` (radians), then the 22 left-hand and the 22 right-hand Sharpa
-Wave finger targets (`l_hand_thumb_CMC_FE ... l_hand_pinky_DIP`, `r_hand_thumb_CMC_FE ... r_hand_pinky_DIP`, radians).
-Wuji rows (54 targets): the same 14 arm targets, then the 20 left-hand and the 20 right-hand Wuji Hand 2.2 finger
-targets (`l_wuji_l_THJ0 ... l_wuji_l_LFJ3`, `r_wuji_r_THJ0 ... r_wuji_r_LFJ3`: thumb CMC flexion, CMC abduction, MCP,
-IP, then index/middle/ring/pinky MCP flexion, MCP abduction, PIP, DIP; radians).
+Each row is one 0.5 ms physics step (2000 Hz): one target per actuator, in `s.actuator_names` order. The first 25 are
+Gento Luna V3.0's (listed here by joint; each actuator is named after its joint plus `_servo`, e.g. `base_x_servo`):
+`base_x, base_y` (metres) and `base_yaw` (radians), the chassis centre's world position and heading (position targets
+for a holonomic base: force-capped at 600 N / 300 N m, at most about 0.6 m/s and 1.2 rad/s); `Leg_J1_Joint` ..
+`Leg_J6_Joint` (legs and waist: J2-J4 fold the legs and lean the torso, J6 turns the torso); `Head_J1_joint` (yaw),
+`Head_J2_Joint` (pitch, + = down); `Arm_L1_Joint` .. `Arm_L7_Joint` and `Arm_R1_Joint` .. `Arm_R7_Joint` (radians). The
+finger targets follow, left hand first, then the right hand, in radians:
+
+- `sharpa`: 69 values: 25 robot targets, 22 left Sharpa Wave finger targets `l_hand_thumb_CMC_FE` ...
+  `l_hand_pinky_DIP`, 22 right ones `r_hand_thumb_CMC_FE` ... `r_hand_pinky_DIP`.
+- `wuji`: 65 values: 25 robot targets, 20 left Wuji Hand 2.2 finger targets `l_wuji_l_THJ0 ... l_wuji_l_LFJ3`, 20
+  right ones `r_wuji_r_THJ0 ... r_wuji_r_LFJ3` (thumb CMC flexion, CMC abduction, MCP, IP, then index/middle/ring/
+  pinky MCP flexion, MCP abduction, PIP, DIP).
+
+Every target must lie within `s.model.actuator_ctrlrange`. At the start the robot stands beside the work area with its
+chassis centre at (base_x, base_y) = (0.056, -0.036) m, base_yaw = 0 (facing +x, toward the debris), legs slightly bent
+with the torso upright (`Leg_J2_Joint` .. `Leg_J4_Joint` = 0.3, -0.6, 0.3) and the head turned toward the floor in front
+of it. The right hand holds the broom with its palm (`r_hand_palm`) at (0.464, -0.383, 0.843) m; the left hand holds the
+dustpan with its palm (`l_hand_palm`) at (0.648, 0.311, 0.914) m; the broom's head and the pan's ramp rest on the floor.
 
 ### Hands
 Two hand models: `sharpa` (Sharpa Wave, 22 finger actuators; the default) and `wuji` (Wuji Hand 2.2, 20 finger
 actuators); the task is the same for both. Choose the hand with `Session(..., hand="wuji")` or the environment variable
 `DEXHAND_HAND=wuji` (default `sharpa`). `s.save_trajectory(actions, path)` records the hand in the archive as the `hand`
 member; an archive without it counts as `sharpa`. A trajectory whose row width does not match its hand is rejected.
-Action rows are `58` wide for `sharpa` and `54` wide for `wuji`; `s.actuator_names` gives the exact order. This task
-uses two hands of one model on the two arms of a fixed robot: Sharpa Wave (default) or Wuji Hand 2.2. With Wuji the
-start differs only in the finger joints and their targets: both Wuji hands start closed on the same broom and dustpan
-(the arm, tool, debris and bristle coordinates and the arm targets are those of the Sharpa start), and `s.hold_action()`
-keeps them.
+Action rows are `69` wide for `sharpa` and `65` wide for `wuji`; `s.actuator_names` gives the exact order. This task
+uses two hands of one model, one on each of Luna's arms: Sharpa Wave (default) or Wuji Hand 2.2. With Wuji the start
+differs only in the finger joints and the motor targets: both Wuji hands start closed on the same broom and dustpan (the
+robot, tool, debris and bristle coordinates are those of the Sharpa start; Luna's targets differ by a few milliradians
+so that it holds the same pose with the other hands), and `s.hold_action()` keeps them.
 
 ### Robot
-The robot is a fixed Tianji Marvin base with two seven-joint arms. The left arm's hand holds the dustpan by its handle;
-the right arm's hand holds the broom by its shaft. Arms and fingers are position servos with native force bounds; the
-broom, the dustpan and the debris move only through contact and gravity. At the reset the motor targets
-(`s.hold_action()`) keep both tools in the hands; the first 1.2 s are a settling period in which the grip is not yet
-judged. MuJoCo 3.4.0 integrates at 0.5 ms (implicitfast, elliptic friction cones), and every control row is applied for
-exactly one physics step, so a row is a 2000 Hz control. Simulating one second of this scene costs a few seconds of CPU:
-plan with `snapshot()`/`restore()` instead of replaying from the start. Save a deliverable early and improve it.
+Gento Luna V3.0 (official model: M6S Lite 615 arms, D405GA wrist camera brackets) on a holonomic wheeled base, with the
+task's dexterous hand on each arm's flange (the hand's mount face on the bracket, the wrist camera behind the back of
+the hand). Every joint is position actuated in the physics engine under the official effort limits, with gravity
+compensation of the robot and the hands; the arm servos are compliant (about 0.2 s of lag at speed, and a pushed hand
+gives way), so watch where the hand really is. The left hand holds the dustpan by its handle; the right hand holds the
+broom by its shaft. The broom, the dustpan and the debris move only through contact and gravity. In the checks "the
+robot" is Luna (base, legs, torso, head, arms) and both hands; the wheels stand on the floor. At the reset the motor
+targets (`s.hold_action()`) keep both tools in the hands; the first 1.2 s are a settling period in which the grip is not
+yet judged. MuJoCo 3.4.0 integrates at 0.5 ms (implicitfast, elliptic friction cones), and every control row is applied
+for exactly one physics step, so a row is a 2000 Hz control. Simulating one second of this scene costs a few seconds of
+CPU: plan with `snapshot()`/`restore()` instead of replaying from the start. Save a deliverable early and improve it.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

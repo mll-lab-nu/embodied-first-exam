@@ -1,4 +1,4 @@
-"""Batter-whisk Session: one dexterous hand on a six-axis wrist stage, actuator targets only."""
+"""Batter-whisk Session: two dexterous hands on Gento's Luna V3.0 wheeled robot, actuator targets only."""
 
 from __future__ import annotations
 
@@ -13,12 +13,12 @@ import mujoco
 import numpy as np
 
 from checker import STAGES, Checker
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
 TASK = "batter_whisk"
 # task.json entries that define the physics and the predicate (hashed by state_sha; texts and cameras are not).
-PHYSICS_KEYS = ("rig", "marvin", "floor_z", "physics_dt", "control_dt", "max_steps", "table_z", "counter", "bowl_pos",
+PHYSICS_KEYS = ("rig", "floor_z", "physics_dt", "control_dt", "max_steps", "table_z", "counter", "bowl_pos",
                 "bowl_sectors",
                 "bowl_wall_proxy_m", "whisk_pos", "wire_proxy_radius_m", "wire_points_per_strand", "head_point_z",
                 "stage", "workspace", "predicate", "reset_state")
@@ -39,8 +39,8 @@ class Session:
         self.task = task
         self.hand = hands.selected(hand)
         self.hand_info = hands.info(self.hand)
-        self.marvin = self.config.get("rig") == "marvin"
-        self.robot = "marvin-bimanual-sharpa-wave" if self.marvin else self.hand_info["robot"] + "-floating"
+        self.luna = self.config.get("rig") == "luna"
+        self.robot = luna_rig.ROBOT_IDS[self.hand] if self.luna else self.hand_info["robot"] + "-floating"
         self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
         self.action_dim = self.model.nu
@@ -53,7 +53,8 @@ class Session:
         self.substeps = round(self.control_dt / self.config["physics_dt"])
         self.joint_names = [self.model.joint(int(j)).name for j in self.model.actuator_trnid[:, 0]]
         self.actuator_names = [self.model.actuator(i).name for i in range(self.model.nu)]
-        self.tcp_body = "right_hand_mount" if self.marvin else "wrist_stage"
+        # The right hand's frame body under Luna's right D405GA bracket (legacy rig: the six-axis wrist stage).
+        self.tcp_body = "right_hand_mount" if self.luna else "wrist_stage"
         self.max_control_steps = int(self.config["max_steps"])
         self.checker = Checker(self.model, self.config)
         self.renderer = None

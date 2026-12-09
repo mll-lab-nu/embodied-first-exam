@@ -7,9 +7,9 @@ documented in README.md: each port is an open rectangular cavity with generous c
 receptacle tongue, the plug's polarized insert and all gold contacts are visual only (polarity is part of the success
 predicate instead); retention leaf springs are omitted; the hub's own upstream cable is a visual, rigidly attached
 to the hub and lying on the counter; the plug's 0.5 m cable is a passive 20-link ball-joint rod. The hand is carried by
-the right arm of the Tianji Marvin robot (``arm_rig``; left arm parked) standing on the floor in front of the desk;
-the floor sits 0.10 m lower than in the source (desk top unchanged) and the desk's two visual front legs stand back
-under the top (``counter_legs_xy``) so that no robot geom overlaps them.
+the right arm of Gento's Luna V3.0 (``luna_rig``; left arm parked) standing on the floor in front of the desk; the
+floor sits 0.10 m lower than in the source (desk top unchanged) and the desk's two front legs stand back under the top
+(``counter_legs_xy``). The desk's legs are solid like its top (the mobile robot can reach them).
 """
 
 from __future__ import annotations
@@ -45,22 +45,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = Path(__file__).resolve().parents[2] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
-
-
-arm_rig = _arm_rig_module()
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 ASSETS = Path(__file__).with_name("assets")
 
 
@@ -274,12 +259,12 @@ def add_room(root, world, assets, cfg):
          friction=(0.8, 0.005, 0.0001))
     part(world, "counter", "box", "counter_top", size=(hx, hy, 0.025), pos=(cx, cy, top - 0.025),
          friction=(0.4, 0.005, 0.0001))
-    # Legs (visual only): the source corners, or ``counter_legs_xy`` when the robot's stand plate needs the room.
+    # Legs (solid like the top): the source corners, or ``counter_legs_xy`` (standing back under the top).
     legs = cfg.get("counter_legs_xy") or [(x, y) for x in (cx - hx + 0.04, cx + hx - 0.04)
                                           for y in (cy - hy + 0.06, cy + hy - 0.06)]
     for x, y in legs:
         leg_half = (top - 0.05 - cfg["floor_z"]) / 2
-        part(world, f"leg_{x:.2f}_{y:.2f}", "box", "leg_material", collide=False, size=(0.022, 0.022, leg_half),
+        part(world, f"leg_{x:.2f}_{y:.2f}", "box", "leg_material", size=(0.022, 0.022, leg_half),
              pos=(x, y, cfg["floor_z"] + leg_half))
     node(world, "light", name="key", pos=(0.7, -0.7, 1.9), dir=(0, 0.35, -1), diffuse=(0.8, 0.8, 0.8), castshadow="true")
     node(world, "light", name="fill", pos=(0.2, 0.9, 1.7), dir=(0.2, -0.3, -1), diffuse=(0.5, 0.5, 0.5),
@@ -289,14 +274,15 @@ def add_room(root, world, assets, cfg):
 
 
 def robot_parts(model):
-    """(hand bodies of the working right hand, every other robot body: stand, torso, both arms, parked left hand)."""
-    right = set(arm_rig.hand_body_ids(model, "right"))
-    other = set(arm_rig.robot_body_ids(model)) | set(arm_rig.hand_body_ids(model, "left"))
+    """(hand bodies of the working right hand, every other robot body: Luna's chassis, legs, torso, head, both arms and
+    brackets, and the parked left hand)."""
+    right = set(luna_rig.hand_body_ids(model, "right"))
+    other = set(luna_rig.robot_body_ids(model)) | set(luna_rig.hand_body_ids(model, "left"))
     return right, other
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the Marvin right arm (left arm parked)."""
+    """Compose the frozen scene with the selected genuine hand on Luna's right arm (left arm parked)."""
     hand_id = hands.canonical(hand)
     folder = Path(
         asset_dir
@@ -327,14 +313,19 @@ def build(config, asset_dir=None, hand="sharpa"):
     for g in hand_body.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.5 .005 .0001")
-    # Tianji Marvin stand with two 7-DoF arms: the right arm carries the working hand under the fixed body
-    # ``wrist_stage`` (the checker's hand root), the left arm is parked with its hand (arm_rig.PARK). With
-    # hand="wuji" both Waves are swapped for the genuine Wuji Hand 2.2 (vendor joints, gains and contacts).
-    sibling = folder.parent / "wuji_v2_2"
-    marvin = config["marvin"]
-    arm_rig.mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                         mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                         wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    # Gento Luna V3.0 (``luna_rig.mount_luna``): the right arm carries the working hand under the frame body
+    # ``wrist_stage`` (the checker's hand root, under the right D405GA bracket), the left arm stays parked with its
+    # hand. With hand="wuji" both Waves are the genuine Wuji Hand 2.2 (vendor joints, gains and contacts).
+    world.remove(hand_body)
+    hand_body.set("pos", "0 0 0")
+    hand_body.set("quat", "1 0 0 0")
+    node(world, "body", name="wrist_stage").append(hand_body)
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=config["floor_z"], sharpa_folder=folder,
+                        wuji_folder=wuji)
     add_room(root, world, assets, config)
     add_hub(world, config)
     add_plug(world, config)

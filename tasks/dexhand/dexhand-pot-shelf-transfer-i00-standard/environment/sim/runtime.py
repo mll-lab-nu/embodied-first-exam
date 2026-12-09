@@ -1,9 +1,11 @@
-"""Two-handle pot to shelf transfer: frozen dual-arm scene, actuator-only stepping and a strict fail-fast predicate.
+"""Two-handle pot to shelf transfer: frozen scene on Gento Luna V3.0, actuator-only stepping and a strict fail-fast
+predicate.
 
-The scene is frozen (fixed Tianji Marvin stand with two 7-joint arms, a dexterous hand on each wrist,
-a free 1 kg two-handle stockpot on a worktop and an open kitchen shelf). One action row is one 2 ms physics step
-(500 Hz): every actuator target is applied for exactly one ``mj_step``. Nothing but the robot's position servos acts
-on the world; the pot moves only through contact and gravity.
+The scene is frozen (a free 1 kg two-handle stockpot on a worktop, an open kitchen shelf and a dexterous hand in each
+hand frame body ``r_wrist_stage`` / ``l_wrist_stage``); ``luna_rig.mount_luna`` hangs both hand frames under the
+D405GA brackets of Gento's Luna V3.0 wheeled robot (planar base, legs, head, two 7-joint arms) at build time. One
+action row is one 2 ms physics step (500 Hz): every actuator target is applied for exactly one ``mj_step``. Nothing but
+the robot's position servos acts on the world; the pot moves only through contact and gravity.
 
 The success predicate is evaluated after every physics step from simulator state only (contacts, poses, velocities,
 geometry distances); see ``task.json`` ``predicate`` for every threshold and ``Session._evaluate`` for the logic.
@@ -23,6 +25,7 @@ import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 
 import hands  # noqa: E402
+import luna_rig  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 TASK_ID = "pot_shelf_transfer"
@@ -30,7 +33,7 @@ CONFIG = json.loads((HERE / "task.json").read_text())
 P = CONFIG["predicate"]
 SUPPORTED_HANDS = ("sharpa", "wuji")
 STATE = mujoco.mjtState.mjSTATE_INTEGRATION
-# Owner codes of bodies/geoms: the pot, each hand (everything below its wrist mount), the rest of the robot, the world.
+# Owner codes of bodies/geoms: the pot, each hand (everything below its palm), the rest of the robot (Luna), the world.
 WORLD, POT, LEFT, RIGHT, ROBOT = 0, 1, 2, 3, 4
 OWNER_NAMES = {WORLD: "world", POT: "pot", LEFT: "left_hand", RIGHT: "right_hand", ROBOT: "robot"}
 
@@ -86,16 +89,23 @@ def frozen_sharpa_xml() -> str:
     return text
 
 
+STAGES = {"right": "r_wrist_stage", "left": "l_wrist_stage"}   # hand frame bodies: each holds its palm at identity
+
+
 def build(hand: str):
-    """Compile the frozen scene for ``hand``; returns (model, xml, records)."""
-    xml = frozen_sharpa_xml()
-    if hand == "sharpa":
-        return mujoco.MjModel.from_xml_string(xml), xml, None
-    root = ET.fromstring(xml)
-    records = hands.replace_wave_hands(root, hand)
-    root.set("model", root.get("model", "pot") + f" / {hand}")
+    """Compile the frozen scene for ``hand`` on Gento Luna V3.0; returns (model, xml, records, rig record).
+
+    Wuji Hand 2.2 replaces both Wave palms in their hand frame bodies first (``hands.replace_wave_hands``), then
+    ``luna_rig.mount_luna`` hangs ``r_wrist_stage`` / ``l_wrist_stage`` under Luna's right / left D405GA bracket (the
+    wheels stand on the scene's floor plane)."""
+    root = ET.fromstring(frozen_sharpa_xml())
+    records = None
+    if hand != "sharpa":
+        records = hands.replace_wave_hands(root, hand)
+        root.set("model", root.get("model", "pot") + f" / {hand}")
+    rig = luna_rig.mount_luna(root, hand, dict(STAGES))
     xml = ET.tostring(root, encoding="unicode")
-    return mujoco.MjModel.from_xml_string(xml), xml, records
+    return mujoco.MjModel.from_xml_string(xml), xml, records, rig
 
 
 class Session:
@@ -118,7 +128,7 @@ class Session:
             raise hands.HandError(f"hand {self.hand!r} is not available in {TASK_ID}")
         self.config = CONFIG
         self.spec = CONFIG
-        self.model, self.xml, self.hand_records = build(self.hand)
+        self.model, self.xml, self.hand_records, self.rig = build(self.hand)
         self.data = mujoco.MjData(self.model)
         m = self.model
         if abs(float(m.opt.timestep) - self.control_dt) > 1e-15:
@@ -129,12 +139,15 @@ class Session:
         self.actuator_ranges = m.actuator_ctrlrange.copy()
         self.max_rows = int(CONFIG["max_rows"])
         self.robot = CONFIG["robot"][self.hand]
+        if self.robot != luna_rig.ROBOT_IDS[self.hand]:
+            raise AssetError("task.json robot differs from the mounted Luna rig")
         self.tcp_body = "r_hand_palm"
         self.tcp_bodies = ["l_hand_palm", "r_hand_palm"]
         # Path-independent scene identity: the pinned scene/asset manifest, the hand (and its pinned asset manifest)
         # and the frozen instance. Every file named there was verified byte for byte before compiling.
         identity = {"manifest": _sha((HERE / "assets/manifest.json").read_bytes()), "hand": self.hand,
-                    "config": CONFIG}
+                    "config": CONFIG, "robot": self.rig["config_id"],
+                    "reset": _sha((HERE / "assets/reset.json").read_bytes())}
         if self.hand == "wuji":
             # The pinned physics files (MJCF + meshes) only: the image ships a subset manifest of the same files.
             pinned = hands.verify_wuji()
@@ -181,6 +194,9 @@ class Session:
         self.pot_geoms = np.flatnonzero((self.geom_owner == POT) & collides)
         self.hand_geoms = np.flatnonzero(((self.geom_owner == LEFT) | (self.geom_owner == RIGHT)) & collides)
         self.counter_geom = m.geom("source_counter").id
+        # Luna's wheels stand on the floor: robot-floor contact is the robot's support, never a collision.
+        self.floor_geom = m.geom("floor").id
+        self._check_structure()
         self.shelf_geom = m.geom("target_shelf").id
         robot_joints = np.flatnonzero(m.jnt_type == mujoco.mjtJoint.mjJNT_HINGE)
         self.limit_qadr = m.jnt_qposadr[robot_joints]
@@ -195,11 +211,38 @@ class Session:
         self.bay_top = float(top.pos[2] - top.size[2])
         self.target = np.asarray(CONFIG["target_pot_xyz_m"], dtype=float)
 
-    def _reset_targets(self) -> None:
-        """Per-hand reset: Sharpa = the frozen keyframe; Wuji = the same arm/pot state with neutral (0) fingers."""
+    def _check_structure(self) -> None:
+        """Only the robot's joint servos act: every actuator drives a robot or finger joint, the pot is the one free
+        body, no equality / mocap / weld; gravity compensation only on Luna's links, brackets and hand frames (the
+        palms carry their hand's weight, luna_rig.py), never on the pot or a finger link."""
         m = self.model
-        record = json.loads((HERE / "assets/reset.json").read_text())
-        self._keyframe = int(m.key(record["keyframe"]).id) if self.hand == "sharpa" else None
+        problems = []
+        for i in range(m.nu):
+            joint = int(m.actuator_trnid[i, 0])
+            if m.actuator_trntype[i] != mujoco.mjtTrn.mjTRN_JOINT or self.body_owner[m.jnt_bodyid[joint]] == WORLD \
+                    or self.body_owner[m.jnt_bodyid[joint]] == POT:
+                problems.append("non-robot actuator " + m.actuator(i).name)
+        free = [j for j in range(m.njnt) if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE]
+        if [int(m.jnt_bodyid[j]) for j in free] != [self.pot_body]:
+            problems.append("the pot is not the only free body")
+        if m.neq or m.nmocap or not np.allclose(m.opt.gravity, [0, 0, -9.81], atol=0, rtol=0):
+            problems.append("equality, mocap or changed gravity")
+        allowed = set(luna_rig.robot_body_ids(m))
+        for side in luna_rig.SIDES:
+            allowed |= {b for b in luna_rig.hand_body_ids(m, side) if int(m.body_weldid[b]) == int(m.body_weldid[
+                m.body(luna_rig.BRACKET_BODY[side]).id])}
+        if any(m.body_gravcomp[b] and b not in allowed for b in range(m.nbody)):
+            problems.append("gravity compensation outside Luna and its hand frames")
+        if problems:
+            raise AssetError("scene structure check failed: " + "; ".join(problems))
+
+    def _reset_targets(self) -> None:
+        """The frozen start of the selected hand (assets/reset.json, one record per hand): joint positions and servo
+        targets by name (Luna's 25 joints, the pot on the worktop, the fingers). Luna's targets carry the static sag of
+        its servos, so a zero-motion hold stays at the start. A finger joint the record does not name starts at 0
+        (clipped to its range)."""
+        m = self.model
+        record = json.loads((HERE / "assets/reset.json").read_text())[self.hand]
         qpos = m.qpos0.copy()
         for joint in range(m.njnt):
             name = m.joint(joint).name
@@ -220,12 +263,9 @@ class Session:
     # ------------------------------------------------------------------ episode
     def reset(self) -> dict:
         m, d = self.model, self.data
-        if self._keyframe is not None:
-            mujoco.mj_resetDataKeyframe(m, d, int(self._keyframe))
-        else:
-            mujoco.mj_resetData(m, d)
-            d.qpos[:] = self._reset_qpos
-            d.ctrl[:] = self._reset_ctrl
+        mujoco.mj_resetData(m, d)
+        d.qpos[:] = self._reset_qpos
+        d.ctrl[:] = self._reset_ctrl
         mujoco.mj_forward(m, d)
         self.steps = 0
         self.actions: list[np.ndarray] = []
@@ -377,6 +417,8 @@ class Session:
                         result["bad"].append(("pot_robot_link_contact", self._geom_name(other_geom)))
                 elif a == b and a in (LEFT, RIGHT):
                     continue  # inherited internal hand self-contact (disclosed, not judged)
+                elif ROBOT in (a, b) and self.floor_geom in (g1, g2):
+                    continue  # Luna's wheels on the floor (its support)
                 else:
                     result["bad"].append(("robot_collision", f"{self._geom_name(g1)}|{self._geom_name(g2)}"))
         position = d.xpos[self.pot_body].copy()

@@ -55,16 +55,16 @@ class Checker:
         self.bowl = m.body("bowl").id
         self.whisk = m.body("whisk").id
         self.head_site = m.site("whisk_head").id
-        # Robot = every body that is neither the world nor a task object (wrist stages / arms and hands).
+        # Robot = every body that is neither the world nor a task object (Luna's body, arms and hands).
         roots = {int(m.body_rootid[b]) for b in (self.bowl, self.whisk)}
         robot_bodies = {b for b in range(1, m.nbody) if int(m.body_rootid[b]) not in roots}
-        # The bowl-holding hand (Marvin rig): the hand on the arm named by predicate["bowl_holder"] ("left").
+        # The bowl-holding hand: the hand on the arm named by predicate["bowl_holder"] ("left").
         holder = self.c.get("bowl_holder")
         holder_bodies = set()
         if holder:
-            from scene import _arm_rig_module
+            from scene import luna_rig
 
-            holder_bodies = set(_arm_rig_module().hand_body_ids(m, holder))
+            holder_bodies = set(luna_rig.hand_body_ids(m, holder))
         body_of = m.geom_bodyid
         self.is_hand = np.array([int(body_of[g]) in robot_bodies for g in range(m.ngeom)], dtype=bool)
         self.is_holder = np.array([int(body_of[g]) in holder_bodies for g in range(m.ngeom)], dtype=bool)

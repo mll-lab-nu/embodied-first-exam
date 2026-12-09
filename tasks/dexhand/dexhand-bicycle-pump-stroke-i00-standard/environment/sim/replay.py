@@ -21,7 +21,7 @@ import numpy as np
 from runtime import TASK, Session
 from scene import hands
 
-WIDTHS = {"sharpa": 58, "wuji": 54}  # 14 Marvin arm targets + the left and the right hand's finger actuators
+WIDTHS = {"sharpa": 69, "wuji": 65}  # 25 Luna targets + the left and the right hand's finger actuators
 MAX_ROWS = 5000
 VIDEO_MAX_FRAMES = 300   # the replay video's frame budget: longer episodes are filmed at a larger stride
 

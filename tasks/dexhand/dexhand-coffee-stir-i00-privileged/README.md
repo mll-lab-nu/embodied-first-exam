@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-coffee-stir-i00-privileged` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | privileged |
 | Instance | `coffee_stir`, seed 0 |
 | Time limit | 1 h |
@@ -30,17 +30,18 @@ Three stages, in this order, checked once per control step (50 Hz):
 
 The coffee is not simulated: it exerts no force, and only the bowl's revolutions in it are measured.
 
-The episode fails at once, checked after every 2 ms physics substep, when: the mug tilts more than 10°, slides more
-than 20 mm or rises more than 5 mm; the spoon touches the floor, or touches the worktop before stage 2 is complete;
-the spoon touches neither the hand, the mug nor the worktop while its centre of mass falls faster than 0.2 m/s; the
-mug touches the floor; the bowl centre, bowl tip, bowl neck or handle end is more than 3 mm below the worktop top
-(z = 0.75 m), or the mug base more than 5 mm below it; the bowl centre or the handle end leaves the box x 0 to 0.96 m,
-y -0.48 to 0.48 m, z 0.70 to 1.60 m; a fingertip is inside the mug radius below the coffee surface; an arm link or
-the stand, or the parked left hand, touches the mug, the spoon, the worktop or the floor; or the physics becomes
-unstable. The step budget is 3,000 control steps (60 s).
+The episode fails at once, checked after every 2 ms physics substep, when: the mug tilts more than 10°, slides more than
+20 mm or rises more than 5 mm; the spoon touches the floor, or touches the worktop before stage 2 is complete; the spoon
+touches neither the hand, the mug nor the worktop while its centre of mass falls faster than 0.2 m/s; the mug touches
+the floor; the bowl centre, bowl tip, bowl neck or handle end is more than 3 mm below the worktop top (z = 0.75 m), or
+the mug base more than 5 mm below it; the bowl centre or the handle end leaves the box x 0 to 0.96 m, y -0.48 to 0.48 m,
+z 0.70 to 1.60 m; a fingertip is inside the mug radius below the coffee surface; any part of Luna (base, legs, torso,
+head, arms, wrist brackets) or the parked left hand touches the mug, the spoon or the worktop (the wheels stand on the
+floor), or the parked left arm or hand touches the mug or the spoon; or the physics becomes unstable. The step budget is
+3,000 control steps (60 s).
 
 The graded file is `/app/output/trajectory.npz`, as `s.save_trajectory` writes it: a finite numeric `actions` array
-with one row of motor targets per control step (58 values for the Sharpa Wave hand, 54 for
+with one row of motor targets per control step (69 values for the Sharpa Wave hand, 65 for
 the Wuji Hand 2.2), 1 to 3,000 rows, and a `hand` member that names the hand (an archive without it counts as
 Sharpa Wave). After the agent's session, the verifier rebuilds the frozen scene with that hand in a fresh process of a
 separate container without network and replays the rows once, open-loop. The replay stops at the first success or the
@@ -73,4 +74,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).

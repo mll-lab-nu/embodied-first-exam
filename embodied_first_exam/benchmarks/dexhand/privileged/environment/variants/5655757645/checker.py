@@ -15,16 +15,16 @@ STAGES = ("cover_open", "old_cell_in_tray", "new_cell_seated", "cover_closed")
 
 
 def left_side_bodies(model) -> set:
-    """Body ids of the parked left arm (the links from its shoulder to its flange) and of the left hand."""
-    from scene import _arm_rig_module  # noqa: PLC0415 - the shared rig, registered by scene.py
-
-    arm_rig = _arm_rig_module()
-    out = set(arm_rig.hand_body_ids(model, "left"))
-    base = model.body("base_link").id
-    body = model.body(arm_rig.FLANGE_BODY["left"]).id
-    while body not in (0, base):
-        out.add(body)
-        body = int(model.body_parentid[body])
+    """Body ids of the parked left side: Luna's left arm from its first link down, its D405GA bracket and the left
+    hand."""
+    arm = model.body("Arm_L1_Link").id
+    out = set()
+    for b in range(model.nbody):
+        up = b
+        while up > 0 and up != arm:
+            up = int(model.body_parentid[up])
+        if up == arm:
+            out.add(b)
     return out
 
 
@@ -54,7 +54,7 @@ class Checker:
                 if name in TASK_OBJECTS:
                     self.owner[bid] = name
                     break
-                if name in ("wrist_stage", "base_link"):  # the hand(s), the arms and the stand: all robot
+                if name in ("wrist_stage", "base_link"):  # the hands and Luna's body: all robot
                     self.owner[bid] = "hand"
                     break
                 parent = int(m.body_parentid[parent])

@@ -3,20 +3,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/dexhand-batter-whisk-i00-standard"
-description = "Pick a balloon whisk up off the rim of a steel bowl with a dexterous hand on a Tianji Marvin arm (Sharpa Wave by default, or Wuji Hand 2.2; the second arm and hand may steady the bowl), whisk the batter with at least five revolutions, lift the whisk out to drain over the bowl and lay it down on the counter; the bowl must not tip or slide. Task: Pick up the balloon whisk, whisk the batter in the steel bowl, drain the whisk over the bowl and lay it down on the counter."
-keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "tool_use", "tool-use", "whisking", "kitchen", "free-object", "pick-up", "bimanual", "arm", "set-down"]
+description = "Gento Luna V3.0, a wheeled two-arm robot, picks a balloon whisk up off the rim of a steel bowl with one dexterous hand (Sharpa Wave by default, or Wuji Hand 2.2; the other hand may steady the bowl), whisks the batter with at least five revolutions, lifts the whisk out to drain over the bowl and lays it down on the counter; the bowl must not tip or slide. Task: Pick up the balloon whisk, whisk the batter in the steel bowl, drain the whisk over the bowl and lay it down on the counter."
+keywords = ["robotics", "dexterous-hand", "mujoco", "sharpa-wave", "wuji-hand-2.2", "tool_use", "tool-use", "whisking", "kitchen", "free-object", "pick-up", "bimanual", "arm", "set-down", "luna", "mobile-manipulation"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "mujoco"
-robot = "marvin-bimanual-sharpa-wave"
+robot = "gento-luna-v3.0-sharpa-wave"
 hands = ["sharpa", "wuji"]
 default_hand = "sharpa"
 family = "batter_whisk"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
 oracle = "full"
-oracle_evidence = "solution/ replays the validated Sharpa Wave authoring trajectory on the Marvin arm rig (1,971 controls; the replay ends at success after 1,871 controls) in both modes; it succeeds in two fresh processes with identical state hashes, also with float32-rounded rows."
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (1,822 controls: both arms by whole-body IK along the floating-hand paths with the base fixed, the whisking as a circle of the whisk-head point about the bowl axis, the floating-hand finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact (the right fingertips touch the counter top only while closing on the whisk there and while letting go of it)."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

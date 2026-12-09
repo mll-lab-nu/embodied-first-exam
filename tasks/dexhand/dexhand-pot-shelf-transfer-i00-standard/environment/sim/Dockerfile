@@ -1,12 +1,13 @@
 # The `sim` sidecar's image (environment/docker-compose.yaml builds it): its base image, this directory at /srv, and at
 # their paths under /srv the files it shares with other tasks, from pinned files-only images (images/<name>/
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
-FROM ghcr.io/mll-lab-nu/efe:dexhand-0.2.0@sha256:0d42994b83d95ab5301c592b35586550c9ee426490115e4b43f3b8cf8cc43350
+FROM ghcr.io/mll-lab-nu/efe:dexhand-0.3.0@sha256:421f4fd15c878fb05ee19d66ae4b72a3cb5a4d880f6ec90e04f717ecf0120210
 COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.13.0@sha256:a967045b6a452a50e4879311b6dffe5baa7ee125acfbfbdcbb7c0bd0284c4a3d \
      /sim/finalize.py \
      /sim/finalize.sh \
      /privileged/environment/hands.py \
+     /privileged/environment/luna_rig.py \
      /sim/rcb_dexhand.py \
      /sim/server.py \
      /srv/

@@ -1,4 +1,5 @@
-"""T07 remote battery replacement: MJCF scene (approved presentation geometry) with the shared hand rig."""
+"""T07 remote battery replacement: MJCF scene (approved presentation geometry) with a genuine hand on Gento's Luna V3.0
+(luna_rig.py)."""
 
 from __future__ import annotations
 
@@ -32,19 +33,7 @@ def _hands_module():
 hands = _hands_module()
 
 
-def _arm_rig_module():
-    """The shared Marvin arm rig (copied next to this file in generated task dirs)."""
-    try:
-        import arm_rig
-
-        return arm_rig
-    except ModuleNotFoundError:
-        path = HERE.parents[1] / "shared/arm_rig.py"
-        spec = importlib.util.spec_from_file_location("arm_rig", path)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["arm_rig"] = module
-        spec.loader.exec_module(module)
-        return module
+import luna_rig  # noqa: E402  (next to this file; imports the same hands module)
 
 # Remote geometry (remote body frame; x = long axis, the cover opens toward -x). The approved source shell is
 # 160 x 64 x 30 mm with a 94 x 52 mm battery cavity, kept at source size (WIDTH_SCALE 1).
@@ -161,6 +150,10 @@ def add_remote(world, assets, config):
     box(remote, "negative_terminal_block", ((minus_face - 0.004 - NEG_BLOCK_X0) / 2, 0.009,
                                             (axis_z - CAVITY_FLOOR) / 2 + 0.003),
         ((minus_face - 0.004 + NEG_BLOCK_X0) / 2, 0, (axis_z + CAVITY_FLOOR) / 2 + 0.003), **plastic)
+    # Its visible twin (the shell mesh does not show the block's rear end).
+    visual(remote, "negative_terminal_block_visual", "box", (0.065, 0.075, 0.085, 1),
+           size=((minus_face - 0.004 - NEG_BLOCK_X0) / 2, 0.009, (axis_z - CAVITY_FLOOR) / 2 + 0.003),
+           pos=((minus_face - 0.004 + NEG_BLOCK_X0) / 2, 0, (axis_z + CAVITY_FLOOR) / 2 + 0.003))
     node(remote, "geom", name="positive_contact", type="cylinder", size=(0.005, 0.0005),
          pos=(plus_face + 0.0005, 0, axis_z), euler=(0, np.pi / 2, 0), rgba=GOLD, friction=(0.6, 0.005, 0.0001),
          condim=4, solref=(0.005, 1), solimp=(0.95, 0.99, 0.0005), mass=0, group=2)
@@ -230,14 +223,11 @@ def add_tray(world, config):
     return tray
 
 
-def arm_rig_id():
-    return _arm_rig_module().ROBOT_ID
-
-
-def add_marvin_rig(root, config, hand_id, folder):
-    """The Tianji Marvin stand with both 7-DoF arms (shared arm_rig); the right arm/hand works, the left is parked."""
-    arm_rig = _arm_rig_module()
-    actuator, hand = root.find("actuator"), root.find("worldbody").find("body")
+def add_luna_rig(root, config, hand_id, folder):
+    """Gento Luna V3.0 (``luna_rig.mount_luna``): the right arm and hand work, the left arm stays parked beside the body.
+    The right hand's frame body keeps the name ``wrist_stage`` and hangs under the right D405GA bracket."""
+    actuator, world = root.find("actuator"), root.find("worldbody")
+    hand = world.find("body")
     for a in actuator:  # the family's Sharpa tweaks, before mounting (the mirrored left Wave inherits them)
         if a.tag == "general":
             bias = [float(v) for v in a.get("biasprm", "0 0 0").split()]
@@ -246,11 +236,18 @@ def add_marvin_rig(root, config, hand_id, folder):
     for g in hand.iter("geom"):
         if "fingertip_collision" in g.get("name", ""):
             g.set("friction", "1.5 .005 .0001")
-    sibling = folder.parent / "wuji_v2_2"
-    marvin = config["marvin"]
-    return arm_rig.mount_marvin(root, marvin["base_pos"], marvin["base_yaw"], hand=hand_id, active=("right",),
-                                mount_names={"right": "wrist_stage"}, sharpa_folder=folder,
-                                wuji_folder=sibling if (sibling / "mjcf/right.xml").is_file() else None)
+    # The hand's frame body (no joints): the Wave root at its origin.
+    world.remove(hand)
+    hand.set("pos", "0 0 0")
+    hand.set("quat", "1 0 0 0")
+    stage = node(world, "body", name="wrist_stage")
+    stage.append(hand)
+    sibling = Path(os.environ.get("WUJI_ASSET_DIR") or folder.parent / "wuji_v2_2")
+    wuji = sibling if (sibling / "mjcf/right.xml").is_file() else None
+    if hand_id != "sharpa":
+        hands.replace_wave_hands(root, hand_id, folder=wuji)
+    return luna_rig.mount_luna(root, hand_id, {"right": "wrist_stage"}, floor_z=config["floor_z"],
+                               sharpa_folder=folder, wuji_folder=wuji)
 
 
 def add_wrist_stage(root, hand, hand_id, folder):
@@ -301,8 +298,8 @@ def add_wrist_stage(root, hand, hand_id, folder):
 
 
 def build(config, asset_dir=None, hand="sharpa"):
-    """Compose the frozen scene with the selected genuine hand on the Marvin arm rig (``config["rig"] == "marvin"``;
-    the left arm is parked) or, for authoring only, on the legacy six-axis wrist stage."""
+    """Compose the frozen scene with the selected genuine hand on Gento's Luna V3.0 (``config["rig"] == "luna"``; the
+    left arm is parked) or, for authoring only, on the legacy six-axis wrist stage."""
     hand_id = hands.canonical(hand)
     folder = Path(
         asset_dir
@@ -325,8 +322,8 @@ def build(config, asset_dir=None, hand="sharpa"):
         root.remove(key)
     assets, world, actuator = root.find("asset"), root.find("worldbody"), root.find("actuator")
     hand = world.find("body")
-    if config.get("rig", "floating") == "marvin":
-        add_marvin_rig(root, config, hand_id, folder)
+    if config.get("rig", "floating") == "luna":
+        add_luna_rig(root, config, hand_id, folder)
     else:
         add_wrist_stage(root, hand, hand_id, folder)
     # Family meshes/textures are referenced by absolute path so the hand's meshdir stays untouched.
@@ -348,10 +345,11 @@ def build(config, asset_dir=None, hand="sharpa"):
     node(world, "geom", name="table", type="box", size=(th[0], th[1], 0.025), pos=(tc[0], tc[1], tz - 0.025),
          rgba=(0.87, 0.78, 0.70, 1), material="table_material", friction=(0.9, 0.005, 0.0001), **world_geom)
     leg_h = (tz - 0.05 - floor_z) / 2
-    inset = config.get("table_leg_inset", [0.04, 0.04])  # (robot side, far side): the robot's stand feet sit under
-    for i, (sx, sy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):  # the front edge, so its legs stand back
-        visual(world, f"table_leg_{i}", "box", (0.30, 0.27, 0.24, 1), size=(0.02, 0.02, leg_h),
-               pos=(tc[0] + sx * (th[0] - inset[0 if sx < 0 else 1]), tc[1] + sy * (th[1] - 0.04), floor_z + leg_h))
+    inset = config.get("table_leg_inset", [0.04, 0.04])  # (robot side, far side): the robot-side legs stand back
+    for i, (sx, sy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):
+        node(world, "geom", name=f"table_leg_{i}", type="box", size=(0.02, 0.02, leg_h), rgba=(0.30, 0.27, 0.24, 1),
+             pos=(tc[0] + sx * (th[0] - inset[0 if sx < 0 else 1]), tc[1] + sy * (th[1] - 0.04), floor_z + leg_h),
+             group=1, friction=(0.9, 0.005, 0.0001), **world_geom)
     add_remote(world, assets, config)
     add_tray(world, config)
     add_cell(world, assets, "old_cell", config["old_cell_pos"], config["old_cell_quat"], "old_aa_wrap.png")

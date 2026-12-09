@@ -1,8 +1,8 @@
-"""Privileged session of ``boot_sole_brush``: a dexterous hand on the right arm of the Tianji Marvin robot brushes six
-clods off the sole of a boot that stands sole-up on a rack peg; the clods must fall into the collection tray.
+"""Privileged session of ``boot_sole_brush``: a dexterous hand on the right arm of Gento's Luna V3.0 brushes six clods
+off the sole of a boot that stands sole-up on a rack peg; the clods must fall into the collection tray.
 
-Only actuator targets act on the simulator (14 arm joint targets + both hands' finger targets, 50 Hz, 10 physics
-substeps of 2 ms; the left arm stays parked). The boot, clods and brush are free bodies moved by contact and gravity only. The predicate
+Only actuator targets act on the simulator (25 Luna targets: base, legs, head, both arms; then both hands' finger
+targets; 50 Hz, 10 physics substeps of 2 ms; the left arm stays parked). The boot, clods and brush are free bodies moved by contact and gravity only. The predicate
 (``checker.py``) is evaluated from simulator state after every physics substep (fail-fast) and every control (stages).
 """
 
@@ -19,14 +19,53 @@ import mujoco
 import numpy as np
 
 from checker import STAGES, BrushChecker
-from scene import arm_rig, build, hands, robot_parts
+from scene import build, hands, luna_rig, robot_parts
 
 HERE = Path(__file__).resolve().parent
 TASK_ID = "boot_sole_brush"
-ACTION_DIM = {"sharpa": 58, "wuji": 54}  # 14 Marvin arm targets + left and right hand finger targets
+ACTION_DIM = {"sharpa": 69, "wuji": 65}  # 25 Luna targets + left and right hand finger targets
 # task.json keys that describe the task in words or place cameras; they never enter the physics or the predicate.
 PROSE_KEYS = {"schema_version", "title", "category", "difficulty", "description", "instruction", "mechanism", "modeling",
               "release_status", "cameras"}
+
+
+def parked_left_geoms(model):
+    """(left, objects): geom masks of the parked left arm (``Arm_L1_Link`` and every body under it: the forearm, the
+    D405GA bracket and the left hand) and of the task's objects (bodies neither welded to the world nor part of Luna or
+    its hands). The left arm stays parked: its touching an object ends the episode (``left_arm_contact``)."""
+
+    def under(body, top):
+        while body > 0 and body != top:
+            body = int(model.body_parentid[body])
+        return body == top
+
+    arm, robot = model.body("Arm_L1_Link").id, model.body("base_link").id
+    owner = [int(model.geom_bodyid[g]) for g in range(model.ngeom)]
+    left = np.array([under(b, arm) for b in owner], dtype=bool)
+    objects = np.array([int(model.body_weldid[b]) != 0 and not under(b, robot) for b in owner], dtype=bool)
+    return left, objects
+
+
+def parked_left_touch(model, data, left, objects, flex_objects=False):
+    """Name of the first object an active contact joins to the parked left arm, else None (flex_objects: a contact
+    with a flex, e.g. the paper sheet, counts as an object)."""
+    count = data.ncon
+    if not count:
+        return None
+    contact = data.contact
+    active = contact.efc_address[:count] >= 0
+    geoms = contact.geom[:count]
+    flexes = contact.flex[:count]
+    for i in np.flatnonzero(active):
+        g1, g2 = int(geoms[i, 0]), int(geoms[i, 1])
+        for a, b, fb in ((g1, g2, int(flexes[i, 1])), (g2, g1, int(flexes[i, 0]))):
+            if a < 0 or not left[a]:
+                continue
+            if b >= 0 and objects[b]:
+                return model.body(int(model.geom_bodyid[b])).name
+            if b < 0 and flex_objects and fb >= 0:
+                return model.flex(fb).name or "flex"
+    return None
 
 
 def _config(instance=None):
@@ -49,7 +88,7 @@ class Session:
         if self.hand not in ACTION_DIM:
             raise ValueError(f"{TASK_ID} supports only {sorted(ACTION_DIM)}")
         self.hand_info = hands.info(self.hand)
-        self.model, self.xml = build(self.config, self.hand, asset_dir)
+        self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
         m = self.model
         if m.nu != ACTION_DIM[self.hand]:
@@ -66,15 +105,17 @@ class Session:
         self.control_dt = float(self.config["control_dt"])
         self.substeps = int(round(self.control_dt / self.config["physics_dt"]))
         self.max_control_steps = int(self.config["max_steps"])
-        self.robot = arm_rig.ROBOT_ID
-        self.tcp_body = "wrist_stage"
-        self.layout = arm_rig.layout(m)
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.tcp_body = "wrist_stage"  # the right hand's frame body under Luna's right D405GA bracket
+        self.layout = luna_rig.layout(m)
+        self.left_geoms, self.object_geoms = parked_left_geoms(m)
         self.checker = BrushChecker(m, self.data, self.config)
         self.renderer = None
         self.reset()
 
     def _structure_check(self):
-        """Robot-only actuation; boot, brush and clods are free bodies; no welds, mocap or gravity tricks."""
+        """Robot-only actuation; boot, brush and clods are free bodies; no welds, mocap or gravity tricks (gravity
+        compensation only on the robot, through its own actuators)."""
         m = self.model
         right, rest = robot_parts(m)
         robot = right | rest
@@ -87,7 +128,8 @@ class Session:
             b = m.body(name).id
             if m.body_jntnum[b] != 1 or m.jnt_type[int(m.body_jntadr[b])] != mujoco.mjtJoint.mjJNT_FREE:
                 problems.append(name + " is not a free body")
-        if m.neq or m.nmocap or np.any(m.body_gravcomp) or not np.allclose(m.opt.gravity, [0, 0, -9.81]):
+        scene_bodies = [b for b in range(m.nbody) if b not in robot]
+        if m.neq or m.nmocap or np.any(m.body_gravcomp[scene_bodies]) or not np.allclose(m.opt.gravity, [0, 0, -9.81]):
             problems.append("equality, mocap, gravity compensation or changed gravity")
         if problems:
             raise ValueError("scene structure check failed: " + "; ".join(problems))
@@ -143,6 +185,11 @@ class Session:
         d.ctrl[:] = np.clip(values, self.lo, self.hi)
         for sub in range(self.substeps):
             mujoco.mj_step(m, d)
+            touched = parked_left_touch(m, d, self.left_geoms, self.object_geoms)
+            if touched:
+                # The parked left arm and hand must not touch the boot, the brush or a clod.
+                c._fail("left_arm_contact", self.steps, sub, part=touched)
+                break
             if c.substep(self.steps, sub):
                 break
         self.steps += 1

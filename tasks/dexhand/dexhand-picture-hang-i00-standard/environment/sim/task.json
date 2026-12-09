@@ -1,28 +1,20 @@
 {
  "id": "picture_hang",
  "title": "Hang a large picture on two wall hooks",
- "description": "A fixed dual-arm robot (Tianji Marvin) with a dexterous hand on each arm lifts a free 2 kg 52 x 52 cm framed print from a console, carries it to the wall, engages both of its passive D-rings on the two installed brass wall hooks, releases it and withdraws; the picture must hang level and still from both hooks.",
- "instruction": "Hang the framed picture on the two wall hooks. The free 2.0 kg frame (52 x 52 x 6 cm) stands upright on a console; two brass picture hooks are installed on the wall and two D-rings on passive hinges are screwed to the back of the frame. Lift the frame off the console with both hands, hook the left D-ring on the left hook and the right D-ring on the right hook, and let go, so that the picture hangs still and level from both hooks with no hand touching it. Success requires, in this order: (1) lift-off: the frame origin (the centre of its bottom edge) at least 0.02 m above its start height z = 0.72 m and no contact with the console; (2) engagement: both rings threaded on their own hooks (the hook's load saddle passes through the ring's D loop, with the ring between the hook's upturned lip and the wall; a ring resting on top of the lip does not count) and each ring touching its hook; (3) a released hang for 50 consecutive controls (1 s): both rings threaded, each hook carrying at least 20 % of the frame's weight vertically through its ring and both hooks together at least 85 %, no hand touching the frame, no frame contact with the console or the floor, the frame's top edge level within 3 degrees, its tilt from upright at most 0.10 rad, its centre-of-mass speed at most 0.02 m/s and its angular speed at most 0.15 rad/s. The episode ends with success at that moment; one engaged hook, or rings left on the hook lips, never counts. The episode ends immediately with failure, checked after every 2 ms physics substep, when the frame touches the floor, when its origin leaves the workspace box x in [0.20, 0.76] m, y in [-0.45, 0.45] m, z in [0.60, 1.30] m, when it tilts more than 0.6 rad from upright, when after lift-off its origin falls more than 0.01 m below its start height, when after both rings were engaged no hand touches the frame while a ring is not threaded (it fell off a hook), when an arm, torso or stand link of the robot touches anything (only the hands may make contact), or when the physics becomes unstable; and when after lift-off the frame is held by nothing (no hand contact, no console contact and not hanging threaded on both hooks with both rings touching them): at the end of any control, or at any substep where its centre of mass is also moving down faster than 0.2 m/s (dropped, even if caught again, released early, dangling from one hook or resting on the hook lips). Later actions cannot undo a failure. Only the robot's actuator targets (14 arm joints and the fingers of both hands) are allowed; no grasp welds, scripted object motion or forces on the frame. The episode allows at most 3000 controls at 50 Hz; reaching that limit without success is a failure.",
+ "description": "Gento Luna V3.0, a wheeled two-arm robot with a dexterous hand on each arm (Sharpa Wave by default, or Wuji Hand 2.2), lifts a free 2 kg 52 x 52 cm framed print from a console, carries it to the wall, engages both of its passive D-rings on the two installed brass wall hooks, releases it and withdraws; the picture must hang level and still from both hooks.",
+ "instruction": "Hang the framed picture on the two wall hooks. The free 2.0 kg frame (52 x 52 x 6 cm) stands upright on a console; two brass picture hooks are installed on the wall and two D-rings on passive hinges are screwed to the back of the frame. Lift the frame off the console with both hands, hook the left D-ring on the left hook and the right D-ring on the right hook, and let go, so that the picture hangs still and level from both hooks with no hand touching it. Success requires, in this order: (1) lift-off: the frame origin (the centre of its bottom edge) at least 0.02 m above its start height z = 0.62 m and no contact with the console; (2) engagement: both rings threaded on their own hooks (the hook's load saddle passes through the ring's D loop, with the ring between the hook's upturned lip and the wall; a ring resting on top of the lip does not count) and each ring touching its hook; (3) a released hang for 50 consecutive controls (1 s): both rings threaded, each hook carrying at least 20 % of the frame's weight vertically through its ring and both hooks together at least 85 %, no hand touching the frame, no frame contact with the console or the floor, the frame's top edge level within 3 degrees, its tilt from upright at most 0.10 rad, its centre-of-mass speed at most 0.02 m/s and its angular speed at most 0.15 rad/s. The episode ends with success at that moment; one engaged hook, or rings left on the hook lips, never counts. The episode ends immediately with failure, checked after every 2 ms physics substep, when the frame touches the floor, when its origin leaves the workspace box x in [0.20, 0.76] m, y in [-0.45, 0.45] m, z in [0.50, 1.20] m, when it tilts more than 0.6 rad from upright, when after lift-off its origin falls more than 0.01 m below its start height, when after both rings were engaged no hand touches the frame while a ring is not threaded (it fell off a hook), when any part of the robot other than its hands (Luna's base, legs, torso, head or arms) touches anything but the floor (only the hands may make contact), or when the physics becomes unstable; and when after lift-off the frame is held by nothing (no hand contact, no console contact and not hanging threaded on both hooks with both rings touching them): at the end of any control, or at any substep where its centre of mass is also moving down faster than 0.2 m/s (dropped, even if caught again, released early, dangling from one hook or resting on the hook lips). Later actions cannot undo a failure. Only the robot's actuator targets (Luna's 25 base, leg, head and arm joints and the fingers of both hands) are allowed; no grasp welds, scripted object motion or forces on the frame. The episode allows at most 3000 controls at 50 Hz; reaching that limit without success is a failure.",
  "difficulty": "hard",
  "category": "bimanual-manipulation",
  "release_status": "provisional",
  "physics_dt": 0.002,
  "control_dt": 0.02,
  "max_steps": 3000,
- "robot_base": {
-  "pos": [
-   0.18,
-   0.0,
-   0.2
-  ],
-  "yaw": 0.0
- },
  "cameras": {
   "overview": {
    "pos": [
     -0.62,
     -1.95,
-    1.62
+    1.52
    ],
    "xyaxes": [
     0.87289,
@@ -38,7 +30,7 @@
    "pos": [
     -0.35,
     1.75,
-    1.55
+    1.45
    ],
    "xyaxes": [
     -0.89951,
@@ -54,7 +46,7 @@
    "pos": [
     0.12,
     -1.15,
-    1.42
+    1.32
    ],
    "xyaxes": [
     0.89907,
@@ -70,7 +62,7 @@
    "pos": [
     0.7,
     -0.43,
-    1.43
+    1.33
    ],
    "xyaxes": [
     0.98268,
@@ -99,12 +91,12 @@
    "min": [
     0.2,
     -0.45,
-    0.6
+    0.5
    ],
    "max": [
     0.76,
     0.45,
-    1.3
+    1.2
    ]
   },
   "fall_speed_m_s": 0.2
@@ -112,40 +104,148 @@
  "start": [
   0.5,
   0.0,
-  0.72
+  0.62
  ],
  "initial_targets": {
-  "sharpa": {
-   "SHOULDER_PITCH_L_J1_target": 1.6559220649629909,
-   "SHOULDER_ROLL_L_J2_target": 0.7825148449457775,
-   "ELBOW_PITCH_L_J3_target": -1.4056268738853603,
-   "ELBOW_YAW_L_J4_target": -2.2101338300542035,
-   "WRIST_PITCH_L_J5_target": -0.828278006671139,
-   "WRIST_YAW_L_J6_target": 0.3364949787986437,
-   "WRIST_ROLL_L_J7_target": -0.9094516705293015,
-   "SHOULDER_PITCH_R_J1_target": -1.6541914268113553,
-   "SHOULDER_ROLL_R_J2_target": 0.7749699117970009,
-   "ELBOW_PITCH_R_J3_target": 1.407408953369677,
-   "ELBOW_YAW_R_J4_target": -2.2098813302174145,
-   "WRIST_PITCH_R_J5_target": 0.8222198111517985,
-   "WRIST_YAW_R_J6_target": 0.34136707717156045,
-   "WRIST_ROLL_R_J7_target": 0.9146964574221651
-  },
-  "wuji": {
-   "SHOULDER_PITCH_L_J1_target": 1.6559220649629909,
-   "SHOULDER_ROLL_L_J2_target": 0.7825148449457775,
-   "ELBOW_PITCH_L_J3_target": -1.4056268738853603,
-   "ELBOW_YAW_L_J4_target": -2.2101338300542035,
-   "WRIST_PITCH_L_J5_target": -0.828278006671139,
-   "WRIST_YAW_L_J6_target": 0.3364949787986437,
-   "WRIST_ROLL_L_J7_target": -0.9094516705293015,
-   "SHOULDER_PITCH_R_J1_target": -1.6541914268113553,
-   "SHOULDER_ROLL_R_J2_target": 0.7749699117970009,
-   "ELBOW_PITCH_R_J3_target": 1.407408953369677,
-   "ELBOW_YAW_R_J4_target": -2.2098813302174145,
-   "WRIST_PITCH_R_J5_target": 0.8222198111517985,
-   "WRIST_YAW_R_J6_target": 0.34136707717156045,
-   "WRIST_ROLL_R_J7_target": 0.9146964574221651
-  }
- }
+  "sharpa": [
+   -0.04004685873965841,
+   -2.870194090084932e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.050000000000000044,
+   0.2809090909090908,
+   -0.39988679743571853,
+   -0.7348348607858113,
+   0.9325776712669779,
+   -1.4563500103060243,
+   2.5389712947600014,
+   -0.3175000379894325,
+   0.9735717619044403,
+   0.39979971785972357,
+   -0.7349421629879972,
+   -0.9325243834886635,
+   -1.4560894993920748,
+   -2.5389571864859555,
+   -0.31727042448688386,
+   -0.9737478711261132,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "wuji": [
+   -0.04004685873965841,
+   -2.870194090084932e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.050000000000000044,
+   0.2809090909090908,
+   -0.39988679743571853,
+   -0.7348348607858113,
+   0.9325776712669779,
+   -1.4563500103060243,
+   2.5389712947600014,
+   -0.3175000379894325,
+   0.9735717619044403,
+   0.39979971785972357,
+   -0.7349421629879972,
+   -0.9325243834886635,
+   -1.4560894993920748,
+   -2.5389571864859555,
+   -0.31727042448688386,
+   -0.9737478711261132,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "robot": "gento-luna-v3.0-sharpa-wave",
+ "modeling": "Gento Luna V3.0 (holonomic wheeled base, legs, head, two 7-DoF arms; position servos under the official efforts, gravity compensated) stands on the floor (z = 0) in front of the console, chassis centre at (-0.04, 0.00) m facing the wall (+x), with a dexterous hand on each arm; both hands start palm-inward above the frame's side rails (hand frames at (0.46, +-0.335, 1.15) m)."
 }

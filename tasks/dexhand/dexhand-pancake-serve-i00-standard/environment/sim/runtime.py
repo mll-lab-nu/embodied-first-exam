@@ -13,10 +13,49 @@ import mujoco
 import numpy as np
 
 from checker import STAGES, Checker
-from scene import build, hands
+from scene import build, hands, luna_rig
 
 CONFIG_PATH = Path(__file__).with_name("task.json")
 TASK = "pancake_serve"
+
+
+def parked_left_geoms(model):
+    """(left, objects): geom masks of the parked left arm (``Arm_L1_Link`` and every body under it: the forearm, the
+    D405GA bracket and the left hand) and of the task's objects (bodies neither welded to the world nor part of Luna or
+    its hands). The left arm stays parked: its touching an object ends the episode (``left_arm_contact``)."""
+
+    def under(body, top):
+        while body > 0 and body != top:
+            body = int(model.body_parentid[body])
+        return body == top
+
+    arm, robot = model.body("Arm_L1_Link").id, model.body("base_link").id
+    owner = [int(model.geom_bodyid[g]) for g in range(model.ngeom)]
+    left = np.array([under(b, arm) for b in owner], dtype=bool)
+    objects = np.array([int(model.body_weldid[b]) != 0 and not under(b, robot) for b in owner], dtype=bool)
+    return left, objects
+
+
+def parked_left_touch(model, data, left, objects, flex_objects=False):
+    """Name of the first object an active contact joins to the parked left arm, else None (flex_objects: a contact
+    with a flex, e.g. the paper sheet, counts as an object)."""
+    count = data.ncon
+    if not count:
+        return None
+    contact = data.contact
+    active = contact.efc_address[:count] >= 0
+    geoms = contact.geom[:count]
+    flexes = contact.flex[:count]
+    for i in np.flatnonzero(active):
+        g1, g2 = int(geoms[i, 0]), int(geoms[i, 1])
+        for a, b, fb in ((g1, g2, int(flexes[i, 1])), (g2, g1, int(flexes[i, 0]))):
+            if a < 0 or not left[a]:
+                continue
+            if b >= 0 and objects[b]:
+                return model.body(int(model.geom_bodyid[b])).name
+            if b < 0 and flex_objects and fb >= 0:
+                return model.flex(fb).name or "flex"
+    return None
 
 
 class Session:
@@ -33,6 +72,7 @@ class Session:
         self.hand_info = hands.info(self.hand)
         self.model, self.xml = build(self.config, asset_dir, self.hand)
         self.data = mujoco.MjData(self.model)
+        self.left_geoms, self.object_geoms = parked_left_geoms(self.model)
         self.action_dim = self.model.nu
         self.initial_targets = np.asarray(self.config["initial_targets"][self.hand], dtype=float)
         if self.initial_targets.shape != (self.action_dim,):
@@ -46,9 +86,8 @@ class Session:
         self.qadr = self.model.jnt_qposadr[self.model.actuator_trnid[:, 0]]
         self.joint_names = [self.model.joint(int(j)).name for j in self.model.actuator_trnid[:, 0]]
         self.actuator_names = [self.model.actuator(i).name for i in range(self.model.nu)]
-        self.marvin = self.config.get("rig") == "marvin"
-        self.robot = "marvin-bimanual-sharpa-wave" if self.marvin else self.hand_info["robot"] + "-floating"
-        self.tcp_body = "wrist_stage"
+        self.robot = luna_rig.ROBOT_IDS[self.hand]
+        self.tcp_body = "wrist_stage"  # the right hand's frame body under Luna's right D405GA bracket
         self.checker = Checker(self.model, self.config)
         self.renderer = None
         self.reset()
@@ -104,6 +143,11 @@ class Session:
             mujoco.mj_step(self.model, self.data)
             if self.checker.substep(self.data, self.steps, substep):
                 break  # fail fast at the physics substep that broke an invariant
+            touched = parked_left_touch(self.model, self.data, self.left_geoms, self.object_geoms)
+            if touched:
+                # The parked left arm (and its hand) must not touch a task object: fail fast at this substep.
+                self.checker._fail("left_arm_contact", self.steps, substep, part=touched)
+                break
         self.steps += 1
         mujoco.mj_forward(self.model, self.data)
         self.last = self.checker.control(self.model, self.data, self.steps)

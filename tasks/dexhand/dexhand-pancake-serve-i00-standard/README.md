@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | `dexhand-pancake-serve-i00-standard` |
 | Benchmark | [DexHand](https://www.embodied-first-exam.ai/suite/dexhand/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
-| Robot | Tianji Marvin fixed stand with two 7-joint arms and a dexterous hand on each wrist: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
+| Robot | Gento Luna V3.0: holonomic wheeled base, legs and waist, head and two 7-joint M6S Lite 615 arms with D405GA wrist camera brackets, a dexterous hand on each arm: Sharpa Wave (22 finger actuators each) by default, or Wuji Hand 2.2 (20 each) |
 | Mode | standard |
 | Instance | `pancake_serve`, seed 0 |
 | Time limit | 1 h |
@@ -25,12 +25,13 @@ Three stages, in this order, checked at the end of each control step (50 Hz, twe
    the pancake's centre horizontally (10 mm beyond its rim).
 
 The episode fails at once, checked after every physics substep, when: the pancake touches nothing while its centre of
-mass falls faster than 0.35 m/s; the turner does not touch the robot while its centre of mass falls faster than
-0.35 m/s; the pancake touches the counter top or the floor; any part of the robot touches the pancake; the turner
+mass falls faster than 0.35 m/s; the turner does not touch the robot while its centre of mass falls faster than 0.35
+m/s; the pancake touches the counter top or the floor; any part of the robot (Luna's base, legs, torso, head, arms or
+either hand) touches the pancake; the parked left arm or hand touches the pan, the plate or the turner; the turner
 touches the floor; the pancake's or the turner's origin is below the counter top (z = 0.85 m); the pan or the plate
 moves more than 30 mm from its start or tilts more than 15°; the pancake, the pan, the plate or the turner leaves the
-box x 0.23 to 1.13 m, y -0.65 to 0.45 m, z 0.80 to 1.50 m; or the physics becomes unstable. The step budget is
-3,000 control steps (60 s).
+box x 0.23 to 1.13 m, y -0.65 to 0.45 m, z 0.80 to 1.50 m; or the physics becomes unstable. The step budget is 3,000
+control steps (60 s).
 
 Graded is the live episode on the simulator service; nothing is replayed. The service runs the hand the runner
 selects (Sharpa Wave unless the Wuji Hand 2.2 is selected; `spec()["hand"]` names it). The agent may reset up to
@@ -67,4 +68,4 @@ inertias from Genesis' `dual_arms_primitives.urdf` (MIT License), see `images/de
 assets are original geometry of this repository, CC0 (the Poly Haven rubber boot, the Innerscene stockpot, Monet's
 public-domain Water Lilies, original page and letter artwork) or CC BY 4.0 (the Joy-Con, pen, rotary-knob and walnut
 meshes; credits in each task's `object_assets/*/CREDITS.txt`); printed text uses the DejaVu fonts (Bitstream Vera
-license). No non-commercial terms apply.
+license). No non-commercial terms apply. The Gento Luna V3.0 robot of this task is built when the image is built, from Gento Robotics' official simulation model (`Gento Luna_V3.0_M6SLite_615_D405GA_Gripper urdf.rar`, docs.gentorobotics.ai, pinned by sha256 in `images/dexhand/luna/source-manifest.json`); the package states no licence, and the repository holds no Luna file (`images/dexhand/luna/NOTICE.md`).
