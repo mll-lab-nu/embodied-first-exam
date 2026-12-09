@@ -230,7 +230,7 @@ def make_fan(root, tendon, asset_dir, clip_initial):
         bracket = node(fan, "body", name=f"clip_{i}_snap_bracket", pos=localpos, quat=quat(B))
         for gname, pos, size in [
             ("shelf", (0.010, 0.00265, 0.0065), (0.0018, 0.001, 0.0004)),
-            ("mount", (0.0045, 0.00365, 0.012), (0.0113, 0.001, 0.0004)),
+            ("mount", (0.0115, 0.00365, 0.012), (0.0043, 0.001, 0.0004)),  # hand-side end 14 mm short of the source part: finger clearance
             ("return", (0.015, 0.00365, 0.00925), (0.0008, 0.001, 0.00315)),
             ("shelf_link", (0.01265, 0.00365, 0.0065), (0.00165, 0.001, 0.0004)),
         ]:

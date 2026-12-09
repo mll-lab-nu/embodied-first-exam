@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.14.0@sha256:742e15fe53956cfd8b989872e070c40f0d7c24b71cfae277a3cec2b377bb2ca7",
+ "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.15.0@sha256:cb3b42e9fa60b2f12c325a753e116d380d3ec3596e020c75ceb30a8b3365ec91",
  "source": "embodied_first_exam/benchmarks/dexhand",
  "files": {
   "privileged/environment/arm_rig.py": "a36cb88a056658c8bf833932619918c2d05dace08c518a7e833467854de54d19",
@@ -379,7 +379,7 @@
   "privileged/environment/essential_rotary_multi.py": "7a4fe4d3d168a542d6b583691107381b3997be465067899629bdf251f6bf7d81",
   "privileged/environment/essential_two_object_scene.py": "c4a15189102800794a2eb63539f8bbc2927185584314ff2ff79d40dbb94d26b9",
   "privileged/environment/essential_visual.py": "5ad7c29ab913de92a41fbcd403644777104ae0c31c162b12bd26eebcb02030cf",
-  "privileged/environment/geometry.py": "f4f947214e89a37effc5f021aeba20b1f75d3ac779e9ed1bf44d2471c53652d0",
+  "privileged/environment/geometry.py": "abea6cdb54e2a5d01bd90f2a0aeef062cb9ce0454fe250ccbc7199b602caae69",
   "privileged/environment/hands.py": "9566ac370f95cea9d48d0e04eee53f5cab8b02078fbf20175ea7dd6fd3c08990",
   "privileged/environment/luna_rig.py": "308d4fda981854dcb7b87abdbbd789cec87706e5ea13cf021ba4f088d390fe3a",
   "privileged/environment/object_assets/essential_held_joystick/joycon_Base_Combined_Red_Sections_0.obj": "b0864750de053ba4f80c11e0f8931fdcc60d02c785eaad7f9827a547f51ba48b",
