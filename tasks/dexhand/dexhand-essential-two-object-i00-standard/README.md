@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `essential_two_object`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Keep the wrist still. Holding walnut A in the fingers, turn it a quarter turn so that its top moves toward the

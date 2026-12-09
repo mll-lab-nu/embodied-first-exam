@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `essential_pen_regrasp`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Keep the wrist fixed and never let go of the pen. Slide it a short way (about two finger-widths) along its length toward

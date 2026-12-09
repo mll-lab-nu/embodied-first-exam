@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `essential_held_joystick`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Keep the wrist locked and hold the controller steady with your other fingers. Tilt the joystick about halfway (not to

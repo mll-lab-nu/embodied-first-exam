@@ -15,8 +15,8 @@ default_hand = "sharpa"
 family = "binder_page_load"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
-oracle = "none"
-oracle_evidence = "No Luna oracle. The floating-hand reference (2,940 controls, success) was re-authored for Luna by collision-aware whole-body planning along its hand path: with the base kept clear of the desk legs, the binder is about 0.6 m from the base, holding the arm out there takes up to 91 % of the right shoulder's 22 N m limit, and the carried page swings 10-35 mm while the rings catch it only within about 10 mm; the best replay threads the first page and drops the second."
+oracle = "full"
+oracle_evidence = "solution/ replays a Sharpa Wave reference authored on Luna (5,422 controls: whole-body planning along the floating-hand path with a staged base turn, page-tracking corrections and the old finger targets); it succeeds in two fresh processes with identical state hashes, with no robot-scene contact and no contact of the parked left arm."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

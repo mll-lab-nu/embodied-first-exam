@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `assemble_hamburger`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Build a hamburger on the serving plate, every layer upright and centred over the plate.

@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `stool_brace_insert`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Assemble the cross brace of a pine stool dry frame.

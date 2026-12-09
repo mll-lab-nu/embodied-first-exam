@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `binder_page_load`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Open the rings of the ring binder on the desk, thread both punched pages onto them through their holes, close the rings

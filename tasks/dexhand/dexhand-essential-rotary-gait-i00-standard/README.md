@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `essential_rotary_gait`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Keep the wrist fixed and never let go of the knob. Turn the knob two full turns clockwise, as seen looking at its face

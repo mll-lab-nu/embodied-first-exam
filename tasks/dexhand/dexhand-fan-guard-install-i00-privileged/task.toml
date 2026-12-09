@@ -16,7 +16,7 @@ family = "fan_guard_install"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 
 oracle = "none"
-oracle_evidence = "No Luna oracle (best effort, 2026-12-07). The wrist-stage oracle (2,485 controls, success) turns the hand by up to 179 degrees at up to 6.6 rad/s; converted to Luna rows by arm IK along its hand-frame path (retimed to 3,299 controls, torso yaw, servo-lag feed-forward, iterative learning control) only 39 % of the path is reachable from the start base, and a whole-body IK fallback (base moves up to 1.9 m, torso yaw up to 2.9 rad) misses waypoints by up to 9 cm; no replay reached stage 1. The old 28-wide solution rows do not fit the Luna row layout and are not shipped."
+oracle_evidence = "No reference solution: the floating-hand episode (wrist-stage rows) does not carry over to Luna's arms."
 instance_seed = 0
 expert_time_estimate_hours = 4.0
 difficulty = "hard"

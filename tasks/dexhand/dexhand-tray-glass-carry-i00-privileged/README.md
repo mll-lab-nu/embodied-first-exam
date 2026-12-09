@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `tray_glass_carry`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Carry the serving tray with the two filled glasses from the source counter to the receiving counter.

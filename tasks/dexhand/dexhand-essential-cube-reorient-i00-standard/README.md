@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `essential_cube_reorient`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Keep the wrist still. Turn the marked ball a quarter turn so that its top moves toward the fingertips, then a quarter

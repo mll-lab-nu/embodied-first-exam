@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `essential_cube_layer`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Keep the wrist locked and hold the cube body steady with your other fingers. Turn only the top layer a quarter turn

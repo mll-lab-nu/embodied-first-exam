@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `ram_module_install`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take the memory module out of its foam holder and install it in the motherboard's outer memory slot, the one nearest the

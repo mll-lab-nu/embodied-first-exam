@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `paper_half_fold`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Fold the sheet of paper on the table in half: lift its free half over its fixed half, press a permanent crease along the
