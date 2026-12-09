@@ -15,7 +15,7 @@ scenes on the Gento Luna V3.0 wheeled two-arm robot (nine) or on the fixed Tianj
 | hands | Sharpa Wave (22 finger actuators, the default) or Wuji Hand 2.2 (20), selected per run |
 | tasks | 30 families × 2 modes; the family table is under Tasks |
 | image | `ghcr.io/mll-lab-nu/efe:dexhand-0.2.0` (Marvin families) and `ghcr.io/mll-lab-nu/efe:dexhand-0.3.0` (the same plus the Gento Luna V3.0 files; Luna families), both from `images/dexhand/` (`images/dexhand/README.md` builds them); no GPU needed |
-| reference solutions | the fifteen Marvin families: a recorded physical Sharpa Wave episode (`oracle = "full"`; two also carry a Wuji Hand 2.2 episode, which the oracle uses when the run selects Wuji); twelve Luna families: a Sharpa Wave reference authored on Luna (`oracle = "full"`); `drying_rack_unfold`, `fan_guard_install` and `vacuum_bin_reseat`: none (`oracle = "none"`, the reason in each `task.toml`) |
+| reference solutions | the fifteen Marvin families: a recorded physical Sharpa Wave episode (`oracle = "full"`; two also carry a Wuji Hand 2.2 episode, which the oracle uses when the run selects Wuji); thirteen Luna families: a Sharpa Wave reference authored on Luna (`oracle = "full"`); `fan_guard_install` and `vacuum_bin_reseat`: none (`oracle = "none"`, the reason in each `task.toml`) |
 
 There is no assisted grasp in any family: no welds, attachments, scripted object motion or applied forces. Objects move
 only through contact and gravity, and only the robot's actuator targets act on the scene. The agent's time limit is
@@ -214,9 +214,9 @@ privileged archive may hold at most "row limit" rows.
 | `bicycle_pump_stroke` | one Tianji Marvin 7-DoF arm and hand (the other arm parked) | 58 / 54 | 50 Hz, 10 x 2 ms | 5,000 (100 s) | 5,000 |
 
 Families with a Wuji Hand 2.2 reference solution (`solution/wuji/`, picked by `solve.sh` when the run selects Wuji):
-`pot_shelf_transfer` and `jar_lid_open`. The other Marvin families' oracles hand in the Sharpa Wave rows; twelve Luna
-families' oracles hand in Sharpa Wave rows authored on Luna, and `drying_rack_unfold`, `fan_guard_install` and
-`vacuum_bin_reseat` have none.
+`pot_shelf_transfer` and `jar_lid_open`. The other Marvin families' oracles hand in the Sharpa Wave rows; thirteen Luna
+families' oracles hand in Sharpa Wave rows authored on Luna, and `fan_guard_install` and `vacuum_bin_reseat` have
+none.
 
 The task directories are the deliverable; the tooling that built them is kept outside this repository. Every task
 carries the same copies (`ci_checks/check-tooling-identity.sh`) of `rcb_dexhand.py`, `hands.py`, the graders and the
