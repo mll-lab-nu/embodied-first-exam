@@ -1840,6 +1840,21 @@ def validated_of(task: Path) -> bool:
 CORE_SET_FILE = Path(os.environ.get("RCB_CORE_SET_FILE") or Path(__file__).resolve().parents[1] / "docs" / "core_set.toml")
 # RCB_CORE_SET_FILE: tests only (scripts/tests: a summary test whose fixed tasks must not move with the list)
 CORE_FIELDS = ("task",)
+# Mode dirs of a listed task that are not core: the core set's dirs are fixed per mode on main (the paper's), and a mode
+# dir added later for a listed task does not join it. Realtime with sim access is never core; the realtime twins added
+# with the YAM realtime set (pandadyn D05, S06, roboarc buzz-wire-3d) are not core. check_core_set() checks that each
+# listed dir exists.
+CORE_MODES = ("standard", "privileged", "realtime")
+CORE_EXCLUDED_DIRS = frozenset({
+    "pandadyn-d05-moving-ramp-relay-i00-realtime",
+    "pandadyn-s06-cube-flip-route-recover-i00-realtime",
+    "roboarc-buzz-wire-3d-01-i01-realtime",
+})
+
+
+def is_core_dir(name: str, cs: "frozenset[str]") -> bool:
+    """Is this task dir (its name) core: a mode dir of a listed task, of a core mode, and not excluded."""
+    return base_of(Path(name)) in cs and mode_suffix(name) in CORE_MODES and name not in CORE_EXCLUDED_DIRS
 
 
 @functools.lru_cache(maxsize=8)
@@ -1869,12 +1884,14 @@ def core_set(path: Path = CORE_SET_FILE) -> frozenset[str]:
 
 def core_tasks(modes: "set[str] | None" = None, path: Path = CORE_SET_FILE, tasks_dir: Path | None = None,
                missing: "dict[str, list[str]] | None" = None) -> list[str]:
-    """The task dirs of the core tasks: every mode dir of each core task; with modes, its dir of each of those modes
-    (a task without that mode is skipped and added to missing[mode] when given)."""
+    """The task dirs of the core tasks: every core mode dir of each core task (is_core_dir()); with modes, its dir of each
+    of those modes (a task without that mode is skipped and added to missing[mode] when given)."""
     out = []
     for t in core_set(path):
         for m in sorted(modes) if modes else MODES:
             d = f"{t}-{m}"
+            if m not in CORE_MODES or d in CORE_EXCLUDED_DIRS:
+                continue
             if not (task_dir(d, tasks_dir) / "task.toml").is_file():
                 if modes and missing is not None:
                     missing.setdefault(m, []).append(t)
@@ -1897,7 +1914,7 @@ def set_of(task: Path) -> str:
             print(f"WARN {CORE_SET_FILE.name}: {e} (every task counts as core; task_conventions.py core-set --check)",
                   file=sys.stderr)
         return "core"
-    return "core" if base_of(Path(task)) in cs else "excluded"
+    return "core" if is_core_dir(Path(task).name, cs) else "excluded"
 
 
 _CORE_WARNED: set[str] = set()
@@ -2145,6 +2162,9 @@ def check_core_set(tasks_dir: Path | None = None, path: Path = CORE_SET_FILE) ->
             continue
         if not any((task_dir(f"{t}-{m}", tasks_dir) / "task.toml").is_file() for m in MODES):
             bad.append(f"{t}: no task directory {t}-<mode> under tasks/")
+    for d in sorted(CORE_EXCLUDED_DIRS):
+        if not (task_dir(d, tasks_dir) / "task.toml").is_file():
+            bad.append(f"CORE_EXCLUDED_DIRS: {d}: no such task directory")
     return bad
 
 

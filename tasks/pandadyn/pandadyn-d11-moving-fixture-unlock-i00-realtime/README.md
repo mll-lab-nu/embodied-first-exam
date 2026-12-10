@@ -5,7 +5,7 @@
 | Task ID | `pandadyn-d11-moving-fixture-unlock-i00-realtime` |
 | Benchmark | [Panda Dynamic Scenes](https://www.embodied-first-exam.ai/suite/pandadyn/) (Wang et al., 2026), upstream `mll-lab-nu/embodied-first-exam@b2280d8` |
 | Robot | Two I2RT YAM arms, each with 6 joints and its linear two-finger gripper |
-| Mode | realtime, slowdown 4 |
+| Mode | realtime, slowdown 5 |
 | Instance | `d11_moving_fixture_unlock`, seed 0 |
 | Time limit | 1 h |
 | Reference solution | Included |
@@ -69,7 +69,7 @@ Failures shared by every task (each ends the episode at once, in any phase):
 
 Graded: the live episode, judged by the simulator service as it runs; nothing is replayed. The clock does not stop: an
 episode starts paused at the frozen start, and from the agent's first `submit` one 10 ms control step runs every 10 ms
-× S of wall time (slowdown S = 4) whether or not the agent sends anything; when the planned targets run out
+× S of wall time (slowdown S = 5) whether or not the agent sends anything; when the planned targets run out
 the last ones are held. The task is judged as an event: once the last phase is complete at some control step with no
 failure recorded by then, the episode is a success, even if a failure above ends it afterwards; a failure before that
 scores 0. Completing the task neither ends the episode nor is shown to the agent. Otherwise the episode ends at the

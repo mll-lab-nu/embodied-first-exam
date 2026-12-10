@@ -5,7 +5,7 @@
 | Task ID | `roboarc-blanket-flatten-01-i01-realtime` |
 | Benchmark | [RoboARC](https://github.com/mll-lab-nu/RoboARC) (The RoboARC authors, 2026), upstream `mll-lab-nu/RoboARC@153eb8c` |
 | Robot | Two I2RT YAM arms, each with 6 joints and its linear parallel-jaw gripper (MuJoCo Menagerie) |
-| Mode | realtime, slowdown 32 |
+| Mode | realtime, slowdown 33 |
 | Instance | `blanket_flatten`, seed 0 |
 | Time limit | 3 h |
 | Reference solution | Included |
@@ -48,7 +48,7 @@ Failures:
 The graded episode is the last live episode in the `sim` service; nothing is replayed. The agent has 3 resets, each
 starting a new, paused episode from the frozen start; an episode reset away is never graded. The clock does not stop:
 an episode starts paused at the frozen start, and from the agent's first `submit` one control step runs every control
-step's robot time x S of wall time (slowdown S = 32) whether or not the agent sends anything; when the planned
+step's robot time x S of wall time (slowdown S = 33) whether or not the agent sends anything; when the planned
 targets run out the last ones are held. The episode ends when the agent sends `/finish` or when the agent's session ends
 (at the latest after 3 h, counted from the agent's first request), or after 200,000 control steps (holds count).
 
@@ -58,12 +58,13 @@ end counts. Meeting them earlier in the episode does not count, and the service 
 episode runs. A task failure (above) ends the episode at once and scores 0, even after a success; so does a simulator
 error caused by the agent's actions.
 
-Slowdown: S = 32 = ceil(1.5 / 0.048), the real-time factor the realtime service reached on this base with the reference
-solution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator
-keeps up with its clock. The high slowdown is a property of the simulator (MuJoCo cloth on the GPU solver), not of the
-task: the agent gets that much less robot time per wall-clock second. Before it serves the agent, the service runs one
-control step and rewinds it (the start state checked unchanged), so the cloth solver's GPU kernels are compiled (a few
-minutes) before the clock can start.
+Slowdown: S = 33 = ceil(1.5 / 0.048) + 1, from the real-time factor the realtime service reached on this base with the
+reference solution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the
+simulator keeps up with its clock. One notch above that rule: the oracle's clock stalled 34% of the live time at S = 32
+on a loaded host (2026-12-10), and the pool's hosts are often loaded. The high slowdown is a property of the simulator
+(MuJoCo cloth on the GPU solver), not of the task: the agent gets that much less robot time per wall-clock second.
+Before it serves the agent, the service runs one control step and rewinds it (the start state checked unchanged), so the
+cloth solver's GPU kernels are compiled (a few minutes) before the clock can start.
 
 After the agent's first command, a simulator error or a simulator crash inside a control step is the agent's 0;
 anything before the first command, a killed service, a failed resume or a reset that does not rebuild the scene is an

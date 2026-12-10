@@ -184,8 +184,10 @@ Hugging Face dataset, keyed by run id `<harness>-<model>-<effort>` (the model to
   together. Totals count every core task. The flag is shown as a marker and may be used as a filter.
 
 **The core set.** The main table and every headline number (success rates, rankings, totals) count the core set
-only: every mode directory of the tasks listed in [`core_set.toml`](../core_set.toml) (`task_conventions.core_tasks()`;
-`set_of`: `core` for every mode of a listed task, else `excluded`). Task directories the list leaves out stay in the
+only: the standard, privileged and realtime directories of the tasks listed in [`core_set.toml`](../core_set.toml)
+(`task_conventions.core_tasks()`; `set_of`: `core` for those, else `excluded`). Realtime with sim access is never core,
+and a realtime directory added to a listed task after the core set was fixed is not core either
+(`task_conventions.CORE_EXCLUDED_DIRS`). Task directories the list leaves out stay in the
 repository under their names and are not evaluated by official runs. Results they already have are kept and shown
 marked. The batch summary marks them in their configuration's table and leaves them out of its rate. `set` in
 `config.json` is the value when the result was written; a report derives it from `docs/core_set.toml` at the commit

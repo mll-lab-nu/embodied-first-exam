@@ -158,13 +158,13 @@ coloured green.
 | D02 | Strike, catch and merge two balls (`StrikeCatchMerge`) | 2 | 6 | 0 | 1,031 | 25 s | 3 |
 | D03 | Cooperative puck course (`CooperativePuckCourse`) | 2 | 4 | 0 | 2,203 | 25 s | 3 |
 | D04 | Shared tray transport and discharge (`SharedTrayTransportDischarge`) | 2 | 5 | 0 | 967 | 25 s | 4 |
-| D05 | Moving ramp relay (`MovingRampRelay`) | 2 | 6 | 0 | 2,774 | 32 s | 3 |
+| D05 | Moving ramp relay (`MovingRampRelay`) | 2 | 6 | 0 | 2,774 | 32 s | 4 |
 | D06 | Moving bank relay (`MovingBankRelay`) | 2 | 5 | 0 | 2,110 | 25 s | 3 |
 | D07 | Spring gate switchyard (`SpringGateSwitchyard`) | 2 | 5 | 0 | 2,115 | 35 s | 3 |
-| D08 | Pendulum energy relay (`PendulumEnergyRelay`) | 2 | 5 | 0 | 497 | 25 s | 2 |
+| D08 | Pendulum energy relay (`PendulumEnergyRelay`) | 2 | 5 | 0 | 497 | 25 s | 3 |
 | D09 | Lever launch, catch and reload (`LeverLaunchCatchReload`) | 2 | 6 | 0 | 1,609 | 25 s | 3 |
 | D10 | Moving grasp handover (`MovingGraspHandover`) | 2 | 5 | 0 | 1,488 | 25 s | 6 |
-| D11 | Moving fixture unlock (`MovingFixtureUnlock`) | 2 | 5 | 0 | 1,161 | 25 s | 4 |
+| D11 | Moving fixture unlock (`MovingFixtureUnlock`) | 2 | 5 | 0 | 1,161 | 25 s | 5 |
 | D12 | Reciprocal sliding transfer (`ReciprocalSlidingTransfer`) | 2 | 5 | 0 | 1,344 | 25 s | 3 |
 | D13 | Supported cube flip relay (`SupportedCubeFlipRelay`) | 2 | 5 | 0 | 783 | 25 s | 3 |
 | S01 | Cup catch, route pour, rebound recatch and cart delivery (`CupRouteDelivery`) | 1 | 5 | 0 | 1,594 | 25 s | 2 |
@@ -204,6 +204,10 @@ succeeds.
   wait for the robot." is written for 19 families; the six others (D05, D08, D11, D12, D13, S06) say "Nothing moves by
   itself". Those six also have realtime and realtime-sim tasks: there the clock still runs from the first command, so
   the robot's own timing is judged.
+- Slowdown S (realtime and realtime-sim) is ceil(1.5 / RTF) of the family's measured real-time factor, one notch higher
+  where the oracle's clock stalled more than 5 % of its live time at that S on a loaded host (2026-12-10): D05 (20 % at
+  S = 3), D08 (21 % at S = 2), D11 (5.4 % at S = 4). Measured at S: D05 0.4 % at 4, D12 0 % at 3, D13 0 % at 3, S06 1-2 %
+  at 2. Each task's environment/docker-compose.yaml states its measurement.
 - The realtime-sim practice copy (`environment/sim/server.py` `PandaDyn.perturb`) moves each free object's start by at
   most 3 mm and 2° and scales masses and friction within ±10 % (D08, with no free object: its pendulum's links). A pose
   candidate is kept only if the scene held still for 2 s ends as the unperturbed one does; after 8 rejected candidates

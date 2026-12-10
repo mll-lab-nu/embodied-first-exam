@@ -26,8 +26,8 @@ Rules:
 ## Robot Interface
 Two 6-DoF I2RT YAM arms with linear parallel-jaw grippers on fixed bases, at a table (RoboARC, MuJoCo). First you get a
 practice simulator of the same scene, pausable. Then the robot runs as a service you reach through its client or its MCP
-tools, as if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 7: the world runs at
-1/S of real speed, one control step (25 ms of robot time) every 175 ms of wall-clock time
+tools, as if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 8: the world runs at
+1/S of real speed, one control step (25 ms of robot time) every 200 ms of wall-clock time
 (`spec()["timing"]["slowdown"]`).
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
@@ -197,7 +197,7 @@ r.finish()
 
 ### Episode clock
 Time does not stop: an episode starts paused, on the frozen starting state, the arms holding their starting joints. Its
-clock starts at your first `submit` and from then on the simulator runs one control step (25 ms of robot time) every 175
+clock starts at your first `submit` and from then on the simulator runs one control step (25 ms of robot time) every 200
 ms of wall-clock time, whether or not you send anything, until the episode ends. Between your commands each arm executes
 what you planned, then holds its last targets; nothing pauses for you, not your thinking, not your tool calls. The scene
 itself is static: nothing moves unless the robot moves it. When the episode ends at your `/finish` (or when your time is

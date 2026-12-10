@@ -36,8 +36,8 @@ Rules:
 Two simulated I2RT YAM arms (6 joints each, each with its linear two-finger gripper and the task's tool where it has
 one) on a table (ManiSkill 3 / SAPIEN, rigid-body physics at 1000 Hz). `yam-0` is on the left and `yam-1` on the right.
 First you get a practice simulator of the same scene, pausable. Then the robot runs as a service you reach through its
-client or its MCP tools, as if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 2:
-the world runs at 1/S of real speed, one control step (10 ms of robot time) every 20 ms of wall-clock time
+client or its MCP tools, as if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 3:
+the world runs at 1/S of real speed, one control step (10 ms of robot time) every 30 ms of wall-clock time
 (`spec()["timing"]["slowdown"]`).
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
@@ -173,10 +173,10 @@ start fully open, at 0.0939 m.
 
 ### Episode clock
 Time does not stop: an episode starts paused, on the frozen starting state, the arms holding their starting joints. Its
-clock starts at your first `submit` and from then on the simulator runs one control step (10 ms of robot time) every 20
+clock starts at your first `submit` and from then on the simulator runs one control step (10 ms of robot time) every 30
 ms of wall-clock time, whether or not you send anything, until the episode ends. Between your commands each arm executes
 what you planned, then holds its last targets; nothing pauses for you, not your thinking, not your tool calls. The
-episode lasts at most 25 s of robot time (the task's horizon, 2500 control steps, about 50 s of wall-clock time). If the
+episode lasts at most 25 s of robot time (the task's horizon, 2500 control steps, about 75 s of wall-clock time). If the
 horizon is reached before the task is complete, the task has failed.
 
 ### Safety

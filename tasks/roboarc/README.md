@@ -101,8 +101,9 @@ in what the tasks add around the simulator:
   first `submit` starts an episode, one 25 ms control step runs every 25 ms x S of wall time whatever the agent does;
   `ee_pose` is solved by IK at every control step; there is no `/kinematics` endpoint (`spec()["kinematics"]` gives
   the facts). Slowdown S = ceil(1.5 / RTF) per base, from the realtime service's real-time factor with the reference
-  solution and the clock flat out (each task README gives the measurement): 4 (hedgehog-in-cage) to 46
-  (slotted-post-ring); the rope, chain and cloth bases are slow in MuJoCo, so their S is high. The blanket service
+  solution and the clock flat out, and one notch higher where the oracle's clock stalled more than 5 % of its live
+  time at that S on a loaded host (blanket-flatten, cast-coil, hedgehog-in-cage, knot-untying; each task README gives
+  the measurements): 5 (hedgehog-in-cage) to 46 (slotted-post-ring); the rope, chain and cloth bases are slow in MuJoCo, so their S is high. The blanket service
   runs one control step and rewinds it before it serves the agent (the start state checked unchanged), so the cloth
   solver's GPU kernels are compiled (a few minutes) before the clock can start. Reset budget below.
 - **Realtime with sim access** (`-realtime-sim`). The realtime task plus, until the live clock first starts, a pausable

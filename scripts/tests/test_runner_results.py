@@ -317,8 +317,12 @@ def test_core_set():
         (Path(td) / "toplevel.toml").write_text('generated_from = "x"\n' + entry(ANY))
         check(any("top-level" in x for x in tc.check_core_set(path=Path(td) / "toplevel.toml")), "an unknown top-level key passes")
     core = set(tc.core_tasks())
-    check(core == {t for t in names if tc.base_of(Path(t)) in cs} and {tc.base_of(Path(d)) for d in core} == set(cs),
-          "core_tasks(): not every mode dir of every core task")
+    check(core == {t for t in names if tc.is_core_dir(t, cs)} and {tc.base_of(Path(d)) for d in core} == set(cs),
+          "core_tasks(): not every core mode dir of every core task")
+    check(not any(t.endswith("-realtime-sim") for t in core) and not core & tc.CORE_EXCLUDED_DIRS,
+          "core_tasks(): a realtime-sim dir or an excluded dir is core")
+    for d in sorted(tc.CORE_EXCLUDED_DIRS)[:1]:
+        check(tc.base_of(Path(d)) in cs and tc.set_of(tc.task_dir(d)) == "excluded", f"set_of: {d} is not excluded")
     # a listed standard dir and an unlisted one in the same configuration (one summary table); the list changes over
     # time, so both are looked up
     key = functools.lru_cache(maxsize=None)(lambda t: tc.config_key(tc.effective_config(tc.task_dir(t))))
