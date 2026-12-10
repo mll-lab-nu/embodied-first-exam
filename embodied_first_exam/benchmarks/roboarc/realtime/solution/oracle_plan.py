@@ -5,7 +5,8 @@ own step (`at`) while the one before it still runs, never more than max_ahead_st
 control step it was recorded for however the wall clock goes (rows whose step has run when they arrive would be dropped:
 meta late_steps). After the last row the targets are held for settle_s (oracle_meta.json, default 1 s) and the episode
 is ended with POST /finish (judged on its end state, with the task's confirmation window). Uses no privileged
-information at run time. Shared by every RoboARC realtime task (roboarc-files: /realtime/solution/oracle_plan.py)."""
+information at run time. Shared by every RoboARC realtime task (its one source:
+embodied_first_exam/benchmarks/roboarc/realtime/solution/oracle_plan.py)."""
 import json, os, sys, time
 import numpy as np
 sys.path.insert(0, "/opt/tools")

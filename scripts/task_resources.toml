@@ -438,6 +438,60 @@ recommended_gpu = "L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer)"
 measured = "MuJoCo measurements with rendering off, not of every family; GPU memory: a per-trial peak of 1.1 GB on 24 GB cards"
 caps_measured = "per-container peaks in 166 past trials: the agent's container memory 16.0 GiB (OOM-killed at the cap in 10 trials), 1158 threads, CPU at its cap (4), disk 5.9 GiB; the sim service memory 5.4 GiB, 134 threads, CPU at its cap (4), GPU memory 1.2 GiB; the sim service's memory covers its largest legal call (4 cameras 480x848 with depth, 250 frames each (2000 images)): 2.3 GiB to build the response on top of the simulator's 5.4 GiB"
 
+# realtime RoboARC
+[[cap]]
+match = "^roboarc-(interlocked-claws|buzz-wire-3d|cast-keyhole|cast-coil|hedgehog-in-cage|horseshoe-ring|lock-picking)-.*-realtime$"
+main = { cpus = 4, memory_gb = 16, pids = 4096, disk_gb = 10 }
+sim = { cpus = 4, memory_gb = 14, pids = 1024, gpu_memory_gb = 4 }
+recommended_gpu = "L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, Nyx RGB on the GPU: a per-container peak of 5.4 GiB and 1.2 GiB of GPU memory), on the realtime layer: the live scene, plus the scene that films the graded episode after the verdict while the live one is still up (two scenes at once); oracle and nop runs of every base on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for rendering and the requests"
+caps_measured = "derived from the standard caps (no realtime trial on record yet): the sim service's memory covers two scenes of 5.4 GiB plus 2.3 GiB to build the largest legal answer; its GPU memory covers two Nyx scenes (1.2 GiB each)"
+
+# realtime RoboARC
+[[cap]]
+match = "^roboarc-(interlocked-claws|buzz-wire-3d|cast-keyhole|cast-coil|hedgehog-in-cage|horseshoe-ring|lock-picking)-.*-realtime-sim$"
+main = { cpus = 4, memory_gb = 16, pids = 4096, disk_gb = 10 }
+sim = { cpus = 4, memory_gb = 20, pids = 1024, gpu_memory_gb = 6 }
+recommended_gpu = "L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, Nyx RGB on the GPU: a per-container peak of 5.4 GiB and 1.2 GiB of GPU memory), on the realtime layer: the live scene, plus the scene that films the graded episode after the verdict while the live one is still up (two scenes at once); oracle and nop runs of every base on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for rendering and the requests, plus the practice copy (docs/protocol/eai-standard.md, Realtime with sim access), a second process in the sim service with one scene of its own until the live clock starts"
+caps_measured = "derived from the standard caps (no realtime trial on record yet): the sim service's memory covers two scenes of 5.4 GiB plus 2.3 GiB to build the largest legal answer, plus the practice copy's scene and its answers; its GPU memory covers three Nyx scenes (1.2 GiB each)"
+
+# realtime RoboARC
+[[cap]]
+match = "^roboarc-(rope-threading|knot-untying|fiber-bundling|slotted-post-ring|orbits)-.*-realtime$"
+main = { cpus = 4, memory_gb = 16, pids = 1024, disk_gb = 10 }
+sim = { cpus = 4, memory_gb = 14, pids = 1024, gpu_memory_gb = 4 }
+recommended_gpu = "L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, Nyx RGB on the GPU: a per-container peak of 5.4 GiB and 1.2 GiB of GPU memory), on the realtime layer: the live scene, plus the scene that films the graded episode after the verdict while the live one is still up (two scenes at once); oracle and nop runs of every base on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for rendering and the requests"
+caps_measured = "derived from the standard caps (no realtime trial on record yet): the sim service's memory covers two scenes of 5.4 GiB plus 2.3 GiB to build the largest legal answer; its GPU memory covers two Nyx scenes (1.2 GiB each)"
+
+# realtime RoboARC
+[[cap]]
+match = "^roboarc-(rope-threading|knot-untying|fiber-bundling|slotted-post-ring|orbits)-.*-realtime-sim$"
+main = { cpus = 4, memory_gb = 16, pids = 1024, disk_gb = 10 }
+sim = { cpus = 4, memory_gb = 20, pids = 1024, gpu_memory_gb = 6 }
+recommended_gpu = "L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, Nyx RGB on the GPU: a per-container peak of 5.4 GiB and 1.2 GiB of GPU memory), on the realtime layer: the live scene, plus the scene that films the graded episode after the verdict while the live one is still up (two scenes at once); oracle and nop runs of every base on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for rendering and the requests, plus the practice copy (docs/protocol/eai-standard.md, Realtime with sim access), a second process in the sim service with one scene of its own until the live clock starts"
+caps_measured = "derived from the standard caps (no realtime trial on record yet): the sim service's memory covers two scenes of 5.4 GiB plus 2.3 GiB to build the largest legal answer, plus the practice copy's scene and its answers; its GPU memory covers three Nyx scenes (1.2 GiB each)"
+
+# realtime RoboARC
+[[cap]]
+match = "^roboarc-(blanket-flatten|blanket-fold)-.*-realtime$"
+main = { cpus = 3, memory_gb = 4, pids = 1024, disk_gb = 10 }
+sim = { cpus = 8, memory_gb = 14, pids = 1024, gpu_memory_gb = 4 }
+recommended_gpu = "L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, Nyx RGB on the GPU: a per-container peak of 5.4 GiB and 1.2 GiB of GPU memory), on the realtime layer: the live scene, plus the scene that films the graded episode after the verdict while the live one is still up (two scenes at once); oracle and nop runs of every base on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for rendering and the requests"
+caps_measured = "derived from the standard caps (no realtime trial on record yet): the sim service's memory covers two scenes of 5.4 GiB plus 2.3 GiB to build the largest legal answer; its GPU memory covers two Nyx scenes (1.2 GiB each)"
+
+# realtime RoboARC
+[[cap]]
+match = "^roboarc-(blanket-flatten|blanket-fold)-.*-realtime-sim$"
+main = { cpus = 3, memory_gb = 4, pids = 1024, disk_gb = 10 }
+sim = { cpus = 8, memory_gb = 20, pids = 1024, gpu_memory_gb = 6 }
+recommended_gpu = "L40S 48GB / RTX 4090 24GB / L4 24GB (sm_86 or newer)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, Nyx RGB on the GPU: a per-container peak of 5.4 GiB and 1.2 GiB of GPU memory), on the realtime layer: the live scene, plus the scene that films the graded episode after the verdict while the live one is still up (two scenes at once); oracle and nop runs of every base on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for rendering and the requests, plus the practice copy (docs/protocol/eai-standard.md, Realtime with sim access), a second process in the sim service with one scene of its own until the live clock starts"
+caps_measured = "derived from the standard caps (no realtime trial on record yet): the sim service's memory covers two scenes of 5.4 GiB plus 2.3 GiB to build the largest legal answer, plus the practice copy's scene and its answers; its GPU memory covers three Nyx scenes (1.2 GiB each)"
+
 # 31 task(s)
 [[cap]]
 match = "^roboarc-(rope-threading|knot-untying|fiber-bundling|slotted-post-ring|orbits)-.*-privileged$"
