@@ -95,7 +95,9 @@ class RcbTools:
         import requests
         if TOOLS_DIR not in sys.path:
             sys.path.append(TOOLS_DIR)
-        cands = [os.environ["SIM_URL"]] if os.environ.get("SIM_URL") else list(CANDIDATES)   # an explicit address only
+        cands = ([os.environ["SIM_URL"]] if os.environ.get("SIM_URL")              # an explicit address only
+                 else [c.strip() for c in os.environ["SIM_URLS"].split(",") if c.strip()] if os.environ.get("SIM_URLS")
+                 else list(CANDIDATES))
         t0, last = time.time(), None
         while time.time() - t0 < timeout:
             refused = None

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Realtime tasks (docs/protocol/tasks.md): each task declares its slowdown S and its reset budget, and the
 declarations agree. The values are the task's own choice (docs/protocol/tasks.md gives the defaults); this check holds no
-per-benchmark list. For every task whose directory ends in `-realtime`:
+per-benchmark list. For every task on the realtime clock (its directory ends in `-realtime` or `-realtime-sim`,
+task_conventions.REALTIME_MODES):
   - slowdown: its sim service sets `RCB_SLOWDOWN` with a default (`"${RCB_SLOWDOWN:-S}"`, S > 0) in
     environment/docker-compose.yaml (a task a benchmark exports with its own service, docs/protocol/tasks.md#modes, may set its own
     variable instead: `RO_SLOWDOWN`); task.toml keeps no copy of it (`[metadata] slowdown`); the instruction states it,
@@ -9,7 +10,14 @@ per-benchmark list. For every task whose directory ends in `-realtime`:
   - reset budget: a service on the realtime layer declares it, `RCB_RESET_BUDGET` with a whole-number default
     (`"${RCB_RESET_BUDGET:-N}"`, or a fixed `"N"`); a benchmark's own service may declare none (then it has no reset: N = 0);
     task.toml keeps no copy of it (`[metadata] reset_budget`); every "K resets" the instruction states is N; with
-    N > 0 the instruction states N or points to `spec()["budget"]["reset"]`; with a declared N = 0 it says "no reset".
+    N > 0 the instruction states N or points to `spec()["budget"]["reset"]`; with a declared N = 0 it says "no reset";
+  - evidence: a task on the shared realtime layer collects /data/latency.jsonl (task.toml artifacts;
+    task_conventions.realtime_artifacts, added by normalize);
+  - practice copy (a `-realtime-sim` task, docs/protocol/eai-standard.md "Practice service"): its `-realtime` twin exists;
+    its sim service runs `rcb_practice.py --then` before the live service; its sim image copies
+    `/practice/rcb_practice.py`; its agent image copies `/practice/practice_client.py` and the standard client to
+    `/opt/tools/practice/rcb_client.py`; it collects /data/practice/; task.toml declares the efe-practice MCP server;
+    its instruction has the "### Practice simulator" section.
 
     python3 ci_checks/check-realtime.py [task dirs]      # default: every task
 Standard library only.
@@ -52,6 +60,30 @@ def check(task: Path) -> list[str]:
         if not re.search(rf"\bS = {re.escape(tc.slowdown_text(S))}\b", text) and not (S == 1 and REAL_TIME.search(text)):
             errs.append(f"{task.name}: instruction.md must state the slowdown as `S = {tc.slowdown_text(S)}`"
                         + (" (or say the robot runs `in real time`)" if S == 1 else ""))
+    # evidence and the practice copy
+    toml_text = (task / "task.toml").read_text()
+    for w in tc.realtime_artifacts(task):
+        if f'source = "{w}"' not in toml_text:
+            errs.append(f"{task.name}: task.toml must collect {w} from the sim service (run scripts/task_conventions.py "
+                        f"on the task: normalize adds it)")
+    if tc.mode_of(task) == "realtime-sim":
+        sim_df = tc.read_text(task / "environment/sim/Dockerfile") or ""
+        agent_df = tc.read_text(task / "environment/Dockerfile") or ""
+        twin = task.name[: -len("-realtime-sim")] + "-realtime"
+        if not ((task.parent / twin).is_dir() or tc.task_dir(twin).is_dir()):
+            errs.append(f"{task.name}: a -realtime-sim task needs its -realtime twin ({twin})")
+        if not re.search(r"\brcb_practice\.py --then\b", compose):
+            errs.append(f"{task.name}: its sim service must start the practice copy first "
+                        f"(`command: python /srv/rcb_practice.py --then python /srv/rcb_realtime.py`)")
+        if "/practice/rcb_practice.py" not in sim_df:
+            errs.append(f"{task.name}: environment/sim/Dockerfile must copy /practice/rcb_practice.py")
+        if "/practice/practice_client.py" not in agent_df or "/opt/tools/practice/" not in agent_df:
+            errs.append(f"{task.name}: environment/Dockerfile must copy /practice/practice_client.py and the standard "
+                        f"client to /opt/tools/practice/ (the practice client)")
+        if not re.search(r'(?m)^name = "efe-practice"$', toml_text):
+            errs.append(f"{task.name}: task.toml must declare the efe-practice MCP server (scripts/task_conventions.py)")
+        if not re.search(r"(?m)^### Practice simulator$", text):
+            errs.append(f"{task.name}: instruction.md must have the \"### Practice simulator\" section")
     # reset budget N
     r = RESET_DECL.search(compose)
     if r is None and (RESET_ANY.search(compose) or not own):
@@ -76,7 +108,7 @@ def check(task: Path) -> list[str]:
 
 def main(argv: list[str]) -> int:
     dirs = [Path(a) for a in argv] or tc.iter_tasks()
-    tasks = [d for d in dirs if d.name.endswith("-realtime")]
+    tasks = [d for d in dirs if tc.is_realtime(d)]   # -realtime and -realtime-sim (tc.REALTIME_MODES)
     errs = [e for t in tasks for e in check(t)]
     if errs:
         print("FAIL realtime tasks (docs/protocol/tasks.md: the slowdown S and the reset budget declared and consistent):")

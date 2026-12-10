@@ -13,7 +13,8 @@ it is a rule a task must follow.
 | shared | `rcb_limited.py`, `rcb_client.py`, `rcb1.py`, `run.sh`, `agent_end/rcb_agent_end.py` | the base and the shared capability |
 | realtime | `realtime/rcb_realtime.py`, `realtime/rcb_client.py`, over `sidecar/rcb_service.py` | the base, the reset capability and the realtime capability |
 | operations | `operations/rcb_limited.py`, `operations/rcb_client.py`, with the shared layer's `rcb1.py`, `run.sh` and `agent_end/` | the shared capability and the operations capability (standard mode only) |
-| MCP | `mcp/server.py` and its modules, `mcp/inject.py` | every agent-facing endpoint as an MCP tool |
+| MCP | `mcp/server.py` and its modules, `mcp/inject.py` | every agent-facing endpoint as an MCP tool (`--practice`: the practice copy's, as `efe-practice`) |
+| practice | `practice/rcb_practice.py`, `practice/practice_client.py`, over the sidecar layer | a `-realtime-sim` task's practice copy beside its realtime service ([eai-standard.md](../../docs/protocol/eai-standard.md#realtime-with-sim-access)) |
 
 Also here:
 
@@ -194,6 +195,7 @@ image or GPU.
 | `frames_selftest.py` | the per-call image budget of the sidecar, shared and realtime layers |
 | `agent_end/agent_end_selftest.py`, `agent_end/agent_end_sidecar_selftest.py` | agent-ended episodes on every layer |
 | `mcp/tests/` | the MCP server: an oracle run once over HTTP and once through the tools leaves the same episode |
+| `practice/practice_selftest.py` | realtime with sim access on a toy robot: the practice copy perturbed, pausable and closed at the live clock's start; latency, `episode_log`, `success_any`, an adapter's infra end, `reward.json` |
 
 `ci_checks/check-openapi-contract.py` runs the reference layers and checks their answers against
 [docs/protocol/eai-standard.openapi.yaml](../../docs/protocol/eai-standard.openapi.yaml).

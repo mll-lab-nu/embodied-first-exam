@@ -223,7 +223,13 @@ Every response carries `meta`:
 - `cameras`: per camera `intrinsic_cv`, `extrinsic_cv`, `cam2world_gl` (and `image_size` on the shared layer). It is
   the calibration of the state the response ends in. An adapter that reads `RCB_OBS_CALIBRATION` leaves it out when
   the task sets it to 0. The sidecar layer sends none;
-- `done`, `reason`.
+- `done`, `reason`;
+- the adapter's own readings, where it declares `extra_meta()` (optional; a dict, e.g. `{"safety": ...}`). They are
+  merged into every `meta` and `/status`. A key that `meta` already has, that the service reserves, that a client
+  reads as the service's own signal (`error`, `degraded`, `gave_up`, `detail`) or a value that carries a success key at
+  any depth is refused (logged once as `extra_meta_refused`) and never overrides the service's own. Values must be
+  JSON (numpy scalars and arrays are converted); an `extra_meta()` that raises or returns anything else is left out
+  (logged once as `extra_meta_error`), never failing the answer. They carry no success or progress field.
 
 | Answer | Adds |
 |---|---|
@@ -374,6 +380,15 @@ The match extension is exempt: a match ends by its own rules ([Match extension](
   protocol says about a trial that failed for infrastructure reasons is the runner's rerun (H.5).
 - A host on which the frozen instance does not rebuild to its stored initial state reports
   `reason = "instance_mismatch"` with `infra_error = 1`.
+- An adapter may report that its simulator broke down: a step that returns done with `info = {"infra": "<reason>"}`
+  (optional; meant for a failure the agent's actions cannot cause, such as a lost external process or device). The
+  episode ends with `reason = "error"`. Where it happens before the agent's first command of the episode (a realtime
+  episode's held steps), it is infrastructure: `infra_error = 1` and `infra_reason` in `final.json`, not a result
+  (H.5). After the agent has commanded the robot its commands may have caused it, so it is the agent's 0, held for
+  review: `final.json` `infra_suspect` (the reason) and `held_for_review = true`, `reward.json` `held_for_review = 1`.
+  A held trial is reclassified offline: its commands are replayed deterministically in a fresh simulator; if the
+  breakdown reproduces the 0 stands, if not the trial becomes infrastructure. The `infra` key is never in an answer
+  to the agent, live or practice.
 
 ### Evidence and grading
 
@@ -392,6 +407,19 @@ The agent never sees any of this.
 - With resets, the shared sidecar grader also keeps the first episode: `trajectory.first.npz` and `replay.first.mp4`.
   `final.json` says how it ended (`first_success`, `first_reason`). It decides nothing. A benchmark's own service
   keeps no first episode and reports `resets` only; `first_success` is then `success` without a reset, else 0.
+- Every episode of the trial, the abandoned ones included, is a row of `final.json`'s `episode_log`: `episode`,
+  `reason` (`reset` for one the agent abandoned), `success` (the episode's own end judgement as it ended, before any
+  settle window or `live_verdict`; an abandoned episode's is 0; the graded verdict is `final.json` `success`),
+  `state_success` (whether the state it ended in met the task's success rule, raw, any end), `judged_success` (an
+  earlier episode only: see `success_any`), `control_steps`, `t_start` (episode 1: the service's start), `t_end`, and
+  `infra_reason` or `infra_suspect` where it has one. (`episodes` stays the count.)
+- `success_any` (evidence only): 1 if the graded episode succeeded or an earlier one would have. An earlier episode
+  is judged when the reset that leaves it arrives, as the graded one is judged: only for an end the graded rule
+  judges on its state (`finished`, `timeout`, `step_limit`, the reset itself; a failure under a goal of events), on
+  the state's success, then the same settle window and `live_verdict()` (`judged_success`). The verdict is `success`,
+  the last episode's; `first_success` and `success_any` stand beside it.
+- An episode that ends in `timeout` (the agent's session ended without `/finish`) is judged on the state it ended
+  in, as any other end. It is the agent's result, not infrastructure, and it is not rerun.
 - A separate verifier transcribes `final.json` into `reward.json` (`graded_by_live = 1`).
 - `infra_error = 1` means there is no verdict on the agent: `final.json` is missing, unreadable or not finalized, or
   the service reported `sim_crashed`, `resume_failed`, `instance_mismatch`, `call_watchdog` or `gpu_lost`.
@@ -549,6 +577,21 @@ at every control step, so the graded trajectory reproduces the live run whatever
 - the graders repeat the clock's record, `requests_refused` and `request_busy_s` in `reward.json`. None of it decides
   a verdict.
 
+**Latency.** How long the agent takes to answer what it sees, in wall seconds and in control steps the robot ran
+meanwhile. Evidence only.
+- `latency.jsonl`: one line per answered request (`/submit`, `/observe`, `/reset`, `/finish`, `/status`): `kind`,
+  `code`, `episode`, `call`, `t_recv` (the request arrived), `step_recv`, `t_answer` and `step_answer` (the simulator's
+  thread answered), `t_sent` (the answer was sent), `obs_step` (the control step the answer shows: `frame_step`, else
+  `control_steps`), and for a submit `start_step` and `late_steps`.
+- `final.json` `latency` and the same fields in `reward.json`, over the trial's answered (200) requests:
+  `n_submits`, `decide_s_p50`, `decide_s_p90`, `decide_s_max` (from the `t_sent` of the latest `/observe`, `/submit`
+  or `/reset` answer to the next submit's `t_recv`; a `/status` poll is not an observation), `decide_steps_p50`,
+  `decide_steps_p90` (the next submit's `start_step` minus that answer's `obs_step`: control steps between the step
+  the agent saw and the step its plan starts at, any `at` look-ahead included) and `queue_s_p90` (every answered
+  request's `t_answer − t_recv`, or `t_sent − t_recv` for `/status` and `/finish`). `t_recv` is when the request's
+  headers arrived. The first submit of every episode is left out: it starts the clock. −1 where there is nothing to
+  measure. `latency.jsonl` is collected with the trial (task.toml artifacts).
+
 **Keeping the clock.**
 - The simulator's thread runs a due control step before any waiting request. Behind the clock it runs the missed
   steps back to back. More than 0.5 s behind, it drops the debt (a stall, counted, its seconds added to `stalled_s`)
@@ -583,6 +626,46 @@ and by kind. "After the first command" means after the first control step that r
 
 **Agent code** runs where it does in standard mode, in the agent's own container: a controller that streams targets
 through the client, never code uploaded next to the simulator.
+
+## Realtime with sim access
+
+A `-realtime-sim` task is a realtime task with a practice simulator before its live episode
+([tasks.md](tasks.md#modes)). The live service, its clock, grading and evidence are those of [Realtime](#realtime).
+
+**The practice service.**
+- A copy of the same scene on the sidecar layer: the standard mode's service, pausable (time passes only inside
+  `/submit`, which answers when its rows have run), with resets as often as the agent likes (`RCB_PRACTICE_RESETS`,
+  default 1000). It never shows the success and is never graded.
+- It is the benchmark's own adapter, in the `sim` container beside the live service, at port 8001
+  (`RCB_PRACTICE_PORT`; the live service keeps 8000; a service's port is `RCB_PORT`). It is reached through
+  `practice_client.Robot` (the standard client, on the practice copy only) and the MCP server `efe-practice`.
+- It closes when the live episode's clock first starts (the live service's flag file, written again on its resume, or
+  its event log's `clock_start`: a lost flag cannot keep it open). A practice `/submit` in flight stops at its next
+  control step and is answered 409; the practice process then exits, freeing its simulator, and every request on the
+  port, `GET /spec` included, is answered 409 `{"practice_closed": true}`. Nothing reopens it, a live reset included.
+- It is reached at `PRACTICE_URL` where that is set, else `sim:8001`, else `localhost:8001`, as the live client tries
+  `sim:8000` and `localhost:8000`.
+
+**The perturbation.** The practice copy is not the live scene. After its build and after every reset the service
+calls the adapter's `perturb(seed)`, which every adapter of a `-realtime-sim` task declares: it moves the practice
+scene off the frozen instance by a small, physically valid amount and returns what it applied, or None (or
+`perturb = None`) where the adapter cannot. The shared default moves the start position of every movable object by at
+most 3 mm and its orientation by at most 2° about the vertical, and scales masses and friction by at most ±10 % where
+the adapter exposes them. The live scene is never perturbed. `/data/practice/perturbation.json` records the seed, the
+values and whether the copy is perturbed. A copy that is not is the exact twin, and the result says so
+(`practice_perturbed = 0`).
+
+**Time.** The run's two times are recorded apart: `prep_s`, from the agent's first request to either service until
+the live clock's first start, and `live_s`, from then until the end. Both count against the one cutoff, which is the
+realtime task's (`same_cutoff_as`). A plain `-realtime` task has no preparation phase: `prep_s = 0` and `live_s` runs
+from the agent's first request to the end.
+
+**Evidence.** `final.json` and `reward.json` add `practice = 1`, `practice_calls`, `practice_resets`,
+`practice_control_steps`, `practice_perturbed`, `practice_seed` (−1 in `reward.json` when there is none), `prep_s` and
+`live_s`; `final.json` also `practice_perturbation` (`declared` and the applied `values` from `perturbation.json`, at
+most 20 kB; `reward.json` takes numbers only), and the verifier copies `perturbation.json` next to `reward.json` as
+`practice_perturbation.json`. The practice copy's own record (`episode.jsonl`, `final.json`, `perturbation.json`) is
+kept under `/data/practice/`, collected with the trial (task.toml artifacts). None of it decides a verdict.
 
 ## Operations
 
@@ -734,6 +817,10 @@ file under `/app/obs/` (arrays `.npy`, exact; uint8 images also `.png`; video `.
 
 A match has the same `spec`, `observe` and `submit` tools, plus `start`, `ready` (and `say`, `team` in a team format).
 It has no `finish`, `reset` or `kinematics`.
+
+A `-realtime-sim` task adds a second server, `efe-practice` (`server.py --practice`), with `spec`, `observe`, `submit`
+and `reset` on its practice copy ([Realtime with sim access](#realtime-with-sim-access)). It never reaches the live
+robot and has no `finish`.
 
 Three kinds of task keep only their own interface, and their READMEs say so: roboEngineer (the agent hands in a
 policy, no live robot), the `matchlow` matches (the player delivers skill code the platform runs), and a match

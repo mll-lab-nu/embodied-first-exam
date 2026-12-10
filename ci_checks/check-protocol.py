@@ -40,7 +40,7 @@ def has_internal_name(data: bytes) -> bool:
 
 # an absolute /data/<dir>/ path is a host path, except the sim sidecar's own data directory inside its container
 # (/data/<file>, and its subdirectories calls/, live_video/, operations/)
-HOST_DATA_PATH = re.compile(rb"(?<![\w./~-])/data/(?!(?:calls|live_video|operations)/)[A-Za-z0-9_.-]+/")
+HOST_DATA_PATH = re.compile(rb"(?<![\w./~-])/data/(?!(?:calls|live_video|operations|practice)/)[A-Za-z0-9_.-]+/")
 TEXT_SUFFIXES = {".md", ".toml", ".py", ".sh", ".yaml", ".yml", ".json", ".jsonl", ".txt", ".TXT", ".cfg", ".xml", ".urdf", ".env",
                  ".lock", ".patch", ".in", ".example", ".c", ".svg", ".sha256", ".js", ".html", ".csv", ".ipynb",
                  ".cpp", ".h", ""}

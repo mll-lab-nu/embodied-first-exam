@@ -150,7 +150,7 @@ def check_task(task: Path) -> list[str]:
     ins = tc.read_text(task / "instruction.md") or ""
     if m is None:
         why = I.exception(tc.bench_dir(task), task.name, str(tc.metadata_of(task).get("protocol") or ""), task)
-        if tc.mode_of(task) in ("standard", "realtime") and not why:
+        if tc.mode_of(task) in ("standard", "realtime", "realtime-sim") and not why:
             errs.append(f"{task.name}: a standard or realtime task with no MCP tools and no exception (inject.EXCEPTIONS)")
         if d.exists() or I.DOCKER_LINE in df or "/opt/tools/efe_mcp/" in df or I.TOML_MARK in toml or I.SECTION in ins:
             errs.append(f"{task.name}: has MCP tool files or text but no MCP tools ({why or 'not a standard mode'})")
@@ -212,7 +212,7 @@ def main(argv: list[str]) -> int:
     errs = check_table() + check_match_table()
     n = 0
     for task in dirs:
-        if tc.mode_of(task) in ("standard", "realtime"):
+        if tc.mode_of(task) in ("standard", "realtime", "realtime-sim"):
             n += 1
         errs += check_task(task)
     if errs:

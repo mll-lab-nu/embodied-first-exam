@@ -54,8 +54,8 @@ tasks/<benchmark>/<task>/
     solve.sh              executable; required unless oracle = "none"
 ```
 
-- **Name.** The directory is `<base>-<mode>`. The mode is the whole suffix: `-privileged`, `-standard` or
-  `-realtime`. `<base>` is `<benchmark>-<family>-i<NN>` or the upstream task name. Names carry no versions or
+- **Name.** The directory is `<base>-<mode>`. The mode is the whole suffix: `-privileged`, `-standard`,
+  `-realtime` or `-realtime-sim`. `<base>` is `<benchmark>-<family>-i<NN>` or the upstream task name. Names carry no versions or
   durations. The naming rules per benchmark are in [TAXONOMY.md](../TAXONOMY.md#task-names).
 - **Self-contained.** All task code is in the directory, or in a pinned image its Dockerfiles take it from: the
   benchmark's base image, or a files-only image (`COPY --from=<image@digest>`). Nothing imports repository code at
@@ -83,8 +83,28 @@ them. Each task is independent: it has its own instruction, README and grading.
 | privileged | The simulator in its own container: privileged state, free resets, planning tools. | A deliverable under `/app/output/`: a trajectory (`trajectory.npz`) or code (`task_type = "policy"`), replayed by the separate verifier. |
 | standard | A robot service in a `sim` sidecar it cannot open, reached through the shipped client or the MCP tools. The world stands still between calls. | The live episode the service ran, judged by the service (H.4). |
 | realtime | The same service on a clock that does not stop once the episode has started. The robot runs at 1/S of real speed and holds its last targets while the agent thinks. | The live episode, as in standard mode. |
+| realtime-sim | Realtime with sim access: first a practice simulator of the same scene, perturbed and pausable, with resets; it closes when the live clock first starts. Then the realtime episode. | The live episode, as in realtime mode. The practice copy is never graded. |
 
 - The wire protocol of the standard modes is `eai-standard/3.0` ([eai-standard.md](eai-standard.md)).
+- The realtime modes are realtime and realtime-sim. What this document says of realtime tasks applies to both. A
+  realtime-sim task shares the cutoff of its realtime twin; its practice service is in
+  [eai-standard.md](eai-standard.md#realtime-with-sim-access).
+- A realtime-sim instruction is its realtime twin's, plus a `### Practice simulator` section (under Robot Interface,
+  before `### Client`). In plain words, the section says:
+  - that a practice copy of the scene is there before the live episode, and what differs in it: the perturbed
+    quantities and their size (for example "each object's start position by a few millimetres, its heading by a few
+    degrees, its mass and friction within 10 %"), with no values;
+  - that it is pausable (time passes only inside `submit` and `hold`), and `reset` starts a new practice episode as
+    often as the agent likes;
+  - that it never shows success and is never graded;
+  - how to reach it: `from practice_client import Robot` (`/opt/tools/practice_client.py`) or the MCP server
+    `efe-practice`;
+  - that it closes for good at the live clock's first start (the first live `submit`), after which every practice call
+    fails with `practice_closed`;
+  - that practising counts against the time limit.
+
+  `scripts/realtime_sim_twin.py` writes this section when it makes a realtime-sim twin, so an author doesn't write it by
+  hand. `ci_checks/check-realtime.py` only checks that the heading is there.
 - Every standard and realtime episode is agent-ended. The service never shows the success. The agent ends the
   episode with `POST /finish`, and the state it ends in is judged
   ([eai-standard.md](eai-standard.md#agent-ended-episodes)).
@@ -339,6 +359,10 @@ applies:
 | `replays`, `replays_succeeded`, `deterministic` | Privileged trajectory tasks: the fresh replays run and how many succeeded |
 | `live_success`, `graded_by_live` | Standard modes: how the live episode ended; `graded_by_live = 1` |
 | `first_success` | Standard modes: the first episode's own result, the no-reset performance |
+| `success_any` | Standard modes: the graded episode succeeded, or an earlier one would have by the same rule, settle window and `live_verdict` (evidence; [eai-standard.md](eai-standard.md#evidence-and-grading)) |
+| `held_for_review` | Standard modes: the graded episode ended on an adapter's `infra` breakdown after the agent's first command; the agent's 0 until an offline replay decides ([eai-standard.md](eai-standard.md#evidence-and-grading)) |
+| `prep_s`, `live_s`, `practice_*` | Realtime modes: the run's preparation and live times, and the practice copy's record |
+| `n_submits`, `decide_s_*`, `decide_steps_*`, `queue_s_p90` | Realtime modes: latency ([eai-standard.md](eai-standard.md#realtime)) |
 | `infra_error`, `sim_error`, `grader_error` | Why there is no verdict, or why the agent's actions failed |
 | `progress`, `n_actions`, `sim_steps` | Progress and cost fields |
 | resource fields | [running.md](resources.md#the-record) |

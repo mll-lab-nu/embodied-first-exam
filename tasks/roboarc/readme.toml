@@ -2284,6 +2284,13 @@ vars = { max_rows = "13,000" }   # roboarc-knot-untying-03-i01-privileged/tests/
 
 [tasks."roboarc-knot-untying-04-i01"]
 vars = { max_rows = "13,000" }   # roboarc-knot-untying-04-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot. The puzzle, its goal and the success rule are unchanged. The two arms stand side
+  by side on the table top, both facing the same way. The rope lies on the table in front of the two arms. In the
+  reference each arm pinches the rope from above, the two arms work the knot open in several pulls along the table, then
+  both let go and lift clear of the rope.
+"""
 
 [tasks."roboarc-knot-untying-05-i01"]
 others = """

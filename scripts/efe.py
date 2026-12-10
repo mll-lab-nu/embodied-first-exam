@@ -7,7 +7,7 @@ to the installed version after PEP 440 normalization) made on first use in ~/.ca
 (find_root).
 
   harbor run -a codex -m openai/gpt-6-astra            # core: every mode dir of each core task (the default)
-  harbor run --core --privileged -a codex -m openai/gpt-6-astra   # the core tasks in one mode (also --standard, --realtime)
+  harbor run --core --privileged -a codex -m openai/gpt-6-astra   # the core tasks in one mode (also --standard, --realtime, --realtime-sim)
   harbor run --all -a codex -m openai/gpt-6-astra      # every task dir
   harbor run --all --privileged -i 'robotwin_2_0_*' -a oracle          # mode flags and -i / -x filter within the set
   harbor run --benchmark roboarc -a codex -m openai/gpt-6-astra   # one benchmark's core tasks
@@ -19,7 +19,7 @@ to the installed version after PEP 440 normalization) made on first use in ~/.ca
 
 Set: --core (default) or --all. core = every mode dir of the tasks of docs/core_set.toml; with mode flags, each core
 task in those modes (a task without that mode is skipped, and counted). all = every task dir; mode flags filter it.
-Modes: any of --privileged, --standard, --realtime.
+Modes: any of --privileged, --standard, --realtime, --realtime-sim.
 -d embodied-first-exam[@core|@all] (also `efe`) is --core / --all (no version: core); any other -d is Harbor's.
 --benchmark <name> keeps a benchmark: its README label or its folder under tasks/ (repeatable). With any of these flags,
 -p <dir> (a task dir, a benchmark folder or tasks/) narrows the set to the task dirs under it, -l <n> keeps the first n of
@@ -156,7 +156,7 @@ tc = _Scripts("task_conventions")
 # ------------------------------------------------------------------------------------------------------------------------
 
 MODES = {"--privileged": "privileged", "--privilege": "privileged", "--standard": "standard",
-         "--realtime": "realtime"}
+         "--realtime": "realtime", "--realtime-sim": "realtime-sim"}
 DATASET = ("embodied-first-exam", "efe")
 SOURCES = ("-p", "--path", "-d", "--dataset", "-t", "--task", "-c", "--config", "--task-git-url")
 

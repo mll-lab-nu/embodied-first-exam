@@ -6,7 +6,7 @@ must have, and the settings it declares (`validated`: true · false), are in
 
 Not `[metadata]` fields:
 
-- the mode: the task directory's suffix, `-privileged` · `-standard` · `-realtime` ([protocol/tasks.md](protocol/tasks.md#modes); the list is `MODE_REGISTRY` in `scripts/task_conventions.py`);
+- the mode: the task directory's suffix, `-privileged` · `-standard` · `-realtime` · `-realtime-sim` ([protocol/tasks.md](protocol/tasks.md#modes); the list is `MODE_REGISTRY` in `scripts/task_conventions.py`);
 - the agent's egress: `[agent] network_mode`, `allowlist`, or `public` for open egress ([protocol/invariants.md](protocol/invariants.md#h6-egress));
 - the reset budget: the sim service's `RCB_RESET_BUDGET` default.
 
@@ -67,10 +67,13 @@ liquid or granular material the robot moves, a falling chain the robot started; 
 that only give back what the robot put in; a world change applied once and instantly when the robot comes near (a
 change on a clock, or a mechanism that keeps moving after the robot started it, is dynamic); visual-only or state-only
 change (a drawn flame, cooking states, an on/off flag); an episode horizon or step cap; a robot that must balance
-actively. The realtime mode is offered where a benchmark's tasks call for it, dynamic tasks in particular.
+actively. The realtime mode is offered where a benchmark's tasks call for it, dynamic tasks in particular. The
+realtime-sim mode (realtime with sim access: a perturbed practice copy of the scene before the live episode) is offered
+beside a realtime task where the benchmark's adapter can run a practice copy.
 
 ## Task names
-- `<base>-privileged`, `<base>-standard` and `<base>-realtime`: the same task in its modes, on one frozen instance
+- `<base>-privileged`, `<base>-standard`, `<base>-realtime` and `<base>-realtime-sim`: the same task in its modes, on
+  one frozen instance
   ([protocol/tasks.md](protocol/tasks.md#modes)). `<base>` is
   `<simulator>-<family-with-dashes>-i<NN>`, or the benchmark's own task name: `robotwin_2_0_<robotwin_task>`,
   `dextoolbench_<category>_<object>_<task>`, `mujoco_playground_<env>`, `kinder-<family>-i<NN>`,

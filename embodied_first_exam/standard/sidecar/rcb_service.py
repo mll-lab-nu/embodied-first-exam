@@ -75,6 +75,22 @@ command as the agent's (rcb_realtime.py). A reset whose scene does not rebuild e
 infrastructure in both (infra_error = 1: the agent's reset was legitimate); an error raised by the agent's own call
 is its 0. A verdict already on disk is never overwritten; a crash, a hang or a slow render
 of the video loses only the video.
+
+Episodes (evidence only, never a verdict): final.json's `episode_log` lists every episode of the trial once the verdict
+is in -- its number, how it ended (`reason`), its own end judgement (`success`; an episode abandoned by a reset is 0),
+whether the task's success held in the state it ended in (`state_success`), its control steps and its start and end
+wall times -- and `success_any` is 1 when the graded episode succeeded or an earlier one would have: an earlier
+episode is judged when it is left (by the reset that abandons it) as the graded one is, on its end state with the same
+settle window and live_verdict(), and only for an end the graded rule judges on its state (finished, timeout,
+step_limit, or a reset; a failure under a goal of events) (docs/protocol/eai-standard.md "Episodes").
+
+Practice (the `-realtime-sim` tasks, docs/protocol/eai-standard.md "Practice service"): with RCB_PRACTICE=1 this
+service is the practice copy that rcb_practice.py runs beside the live realtime service. Once the file RCB_PRACTICE_FLAG
+exists (the live service writes it when its clock first starts), or the live service's event log
+(RCB_PRACTICE_LIVE_EVENTS) records its clock's start, the practice copy closes: a /submit in flight stops at its next
+control step and is answered 409 {"practice_closed": true}, as every request after it, and the process exits between
+requests, freeing its simulator (rcb_practice.py then answers the same 409 on the port). Nothing of the practice copy is
+ever graded. RCB_PORT (default 8000) is the port served.
 """
 from __future__ import annotations
 
@@ -146,6 +162,31 @@ DEPTH_PAST = ("depth with last_s > 0: the recorder keeps no depth for these came
 SECONDS_GONE = ('observe never lets time pass (eai-standard/3.0): to let n seconds pass, submit a hold chunk '
                 '{"type": <type>, "interpolate": "hold", "seconds": n} with no rows; last_s = n returns the frames '
                 'recorded in the last n seconds')
+PRACTICE = os.environ.get("RCB_PRACTICE") == "1"        # this service is a practice copy (module docstring)
+PRACTICE_FLAG = os.environ.get("RCB_PRACTICE_FLAG") or ""  # written by the live service at its clock's first start
+PRACTICE_LIVE_EVENTS = os.environ.get("RCB_PRACTICE_LIVE_EVENTS") or ""   # the live service's episode.jsonl (fail-closed)
+PRACTICE_CLOSED = {"error": "practice is closed: the live episode has started (the practice simulator is available only "
+                            "before the live clock first starts)", "practice_closed": True}
+# meta keys the layers write themselves (an adapter's extra_meta() may not use them; Service._with_extra)
+RESERVED_META = frozenset({"calls", "rows", "control_steps", "done", "reason", "elapsed_s", "episode", "resets_left",
+                           "control_steps_total", "sim_time_s", "time_s", "time_left_s", "proprio", "clipped",
+                           "n_clipped", "frame_step", "chunk_id", "obs_id", "ok", "running", "planned_steps", "lag_s",
+                           "start_step", "late_steps", "plan_end_step", "end_step", "duration_s", "planned_duration_s",
+                           "step_limit", "steps_left", "frames_skipped", "frames_pending", "last_s", "seconds",
+                           "infra_reason", "practice_closed", "infra", "infra_suspect", "held_for_review"})
+# keys a client reads as the service's own signals (an adapter's extra_meta() may not set them)
+CLIENT_KEYS = frozenset({"error", "degraded", "gave_up", "success", "live_success", "detail"})
+
+
+def _names_success(v, hidden) -> bool:
+    """Does a nested extra_meta() value carry a success key (or a hidden one)?"""
+    if isinstance(v, dict):
+        return any(k in ("success", "live_success") or k in hidden or _names_success(x, hidden) for k, x in v.items())
+    if isinstance(v, (list, tuple)):
+        return any(_names_success(x, hidden) for x in v)
+    return False
+
+
 AE_FIELDS = ("success_signal", "ended_by", "hidden_success_seen", "hidden_success_first_step",
              "trial_hidden_success_seen", "finish_time_s", "step_limit", "steps_used", "end_judgement",
              "end_window_steps", "end_window_success")
@@ -189,6 +230,16 @@ class Sim:
     # optional: record_frames = True (default: the recorder renders every camera at its rate during a /submit) |
     #           "delivered" (it keeps only the images a call rendered for its own answer: no extra render, for an
     #           adapter whose rendering has effects of its own) | False (no recorder: last_s answers the current frame)
+    # optional: extra_meta() -> dict   readings the agent may see (e.g. RoboARC's safety maxima), merged into every meta;
+    #           a key the service writes itself (RESERVED_META, the meta's own) or a hidden key is dropped (logged once)
+    # optional: step() info {"infra": "<reason>"} with done = True   the simulator broke down (e.g. a lost external process
+    #           or device). Before the agent's first command of the episode the episode ends "error" as infrastructure
+    #           (infra_error = 1, final.json infra_reason). After it (the agent's commands may have caused it) it ends
+    #           "error" as the agent's 0, held for review (final.json infra_suspect = the reason, held_for_review =
+    #           true): an offline replay of the same commands in a fresh simulator keeps the 0 if the breakdown
+    #           reproduces, else makes the trial infrastructure. The key never reaches an answer (_shown).
+    # declared by every adapter of a `-realtime-sim` task: perturb(seed) -> dict | None (or perturb = None), the practice
+    #           copy's perturbation (standard/practice/rcb_practice.py); never called on a graded scene
     # build() may raise InstanceMismatch: the adapter's own loader found the frozen instance does not build (infra)
     def save_trajectory(self, rows: np.ndarray, path: str, meta: dict) -> None: ...
     def render_video(self, rows: np.ndarray, path: str) -> None: ...   # path and path.last.png: the episode's video, after
@@ -209,7 +260,8 @@ RESERVED = frozenset({"protocol", "success", "live_success", "done", "reason", "
                       "finalized", "n_actions", "graded_by", "replays", "state_sha", "video", "video_pending",
                       "video_source", "live_rule", "live_verdict_error", "finalize_error", "infra_error",
                       "instance_mismatch", "ev", "ts", "deterministic", "replay_success", "live_sha", "first_success",
-                      "first_reason", "first_n_actions", "first_video"} | set(AE_FIELDS))
+                      "first_reason", "first_n_actions", "first_video", "infra_reason", "infra_suspect",
+                      "held_for_review", "episode_log", "success_any"} | set(AE_FIELDS))
 
 
 def json_safe(d: dict) -> dict:
@@ -529,6 +581,10 @@ class Service:
         self.judged_before = False     # a process of this trial died inside live_verdict()
         self.error_infra = False       # the episode's "error" is the simulator's, not the agent's (a reset's rebuild)
         self._unwritten: list[np.ndarray] = []   # sim rows executed since the last checkpoint
+        self.practice_closed = False   # practice only: the live clock has started (PRACTICE_FLAG)
+        self.infra_reason = None       # an infrastructure end the adapter reported (step() info "infra")
+        self.infra_suspect = None      # an adapter "infra" end after the agent's first command (held for review)
+        self._live_off = 0             # practice only: how far the live event log has been read
 
     # ------------------------------------------------------------------ spec and status
     def _spec(self) -> dict:
@@ -584,14 +640,36 @@ class Service:
         return max(0, self.reset_budget - self.resets)
 
     def status(self) -> dict:
-        return {**self._counters(), "elapsed_s": round(self.clock(), 1)}
+        return self._with_extra({**self._counters(), "elapsed_s": round(self.clock(), 1)})
 
     def meta(self) -> dict:
         t = self.clock()
-        return {**self._counters(), "sim_time_s": round(len(self.episode) * self.sim.control_dt, 4),
+        base = {**self._counters(), "sim_time_s": round(len(self.episode) * self.sim.control_dt, 4),
                 "time_s": round(t, 2), "time_left_s": max(0.0, round(self.wall_clock_s - t, 1)),
                 "proprio": {"layout": list(self.sim.proprio_layout),
                             "now": np.asarray(self.sim.proprio(), np.float32).tolist()}}
+        return self._with_extra(base)
+
+    def _with_extra(self, base: dict) -> dict:
+        """The adapter's optional extra_meta() (e.g. RoboARC's safety readings) merged into a meta: a key the service
+        uses itself (base, RESERVED_META) or one that would tell the agent about its success (self.hidden) is dropped,
+        and logged once."""
+        fn = getattr(self.sim, "extra_meta", None)
+        if not callable(fn):
+            return base
+        try:                                         # evidence for the agent only: it never fails an answer
+            extra = json_safe(dict(fn() or {}))
+        except Exception as exc:  # noqa: BLE001
+            if not getattr(self, "_extra_failed", False):
+                self._extra_failed = True
+                self.log("extra_meta_error", error=repr(exc)[:300])
+            return base
+        bad = sorted(k for k in extra if not isinstance(k, str) or k in base or k in RESERVED_META or k in self.hidden
+                     or k in CLIENT_KEYS or _names_success(extra[k], self.hidden))
+        if bad and not getattr(self, "_extra_refused", False):
+            self._extra_refused = True
+            self.log("extra_meta_refused", keys=bad[:20])
+        return {**base, **{k: v for k, v in extra.items() if k not in bad}}
 
     # ------------------------------------------------------------------ evidence
     def log(self, ev: str, **kw) -> None:
@@ -616,8 +694,13 @@ class Service:
                  journal_rows=self.journal_rows, done=self.done, reason=self.reason, success=self.success,
                  error_infra=self.error_infra, state_sha=self.sim.state_sha(),
                  now_success=self.now_success, seen_step=self.seen_step, trial_seen=self.trial_seen,
-                 finish_t=self.finish_t)
+                 finish_t=self.finish_t, **self._infra_fields())
         self._write_final()
+
+    def _infra_fields(self) -> dict:
+        """An adapter's "infra" end, as a log entry keeps it (infra_reason, or infra_suspect when it was held for review)."""
+        return {**({"infra_reason": self.infra_reason} if self.infra_reason else {}),
+                **({"infra_suspect": self.infra_suspect} if self.infra_suspect else {})}
 
     def _write_final(self) -> None:
         end = self.t_end or time.time()
@@ -628,8 +711,12 @@ class Service:
              "sim_startups": self.starts, "finalized": self.finalized, **self.verdict, **self._ae_fields()}
         if self.verdict.get("graded_by") == "live":     # the verdict is in: the live episode's, nothing replayed
             d["success"] = bool(self.success and self.verdict.get("live_rule", True))
+        if self.infra_suspect and not self.error_infra:   # the agent's 0, held for review (an offline replay decides)
+            d.update(infra_suspect=self.infra_suspect, held_for_review=True)
         if self.reason == "error" and self.error_infra:  # the simulator failed, not the agent's commands
             d["infra_error"] = 1
+            if self.infra_reason:
+                d["infra_reason"] = self.infra_reason
         if not self.ep_start_ok:                        # the graded episode began off the frozen instance (a reset)
             d.update(success=False, instance_mismatch=True, infra_error=1)
         # The first attempt (evidence only). No reset: it is the graded episode. A success ends nothing and a
@@ -640,7 +727,41 @@ class Service:
         else:
             d.setdefault("first_success", None)
         d.setdefault("first_reason", self.reason if self.resets == 0 else None)
+        if "episode_log" in d:                          # the verdict is in: the graded episode's, or an earlier one's
+            d["success_any"] = bool(d["success"]) or any(bool(e.get("judged_success")) for e in d["episode_log"][:-1])
+        if PRACTICE:
+            d.update(practice=True, practice_closed=self.practice_closed)
         write_json_atomic(os.path.join(self.data, "final.json"), d)
+
+    def _episode_log(self) -> list[dict]:
+        """Every episode of the trial from episode.jsonl (evidence only): its number, how it ended and its own end
+        judgement (`success`, the "end" event's: no end window, no live_verdict; an episode abandoned by a reset is 0),
+        whether the task's success held in the state it ended in whatever ended it (`state_success`: a success the
+        agent reset away), its control steps, and its start and end wall times. The last entry is the graded episode,
+        as it stood when it ended."""
+        ev = self._events()
+        starts = {0: next((e["ts"] for e in ev if e["ev"] == "start"), None)}
+        for e in ev:
+            if e["ev"] == "reset" and "resets" in e:
+                starts.setdefault(int(e["resets"]), e["ts"])
+        ends: dict[int, dict] = {}
+        judged: dict[int, bool] = {}
+        for e in ev:
+            if e["ev"] == "end":
+                ends[int(e.get("resets", 0))] = e    # the last "end" of an episode (a resume may log it again)
+            elif e["ev"] == "episode_judged":
+                judged[int(e.get("resets", 0))] = bool(e.get("judged_success"))
+        out = []
+        for k in range(self.resets + 1):
+            e = ends.get(k, {})
+            n = int(e["journal_rows"]) - int(e["ep_start"]) if "journal_rows" in e and "ep_start" in e else None
+            out.append({"episode": k + 1, "reason": e.get("reason"), "success": bool(e.get("success")) if e else None,
+                        "state_success": bool(e.get("state_success")) if e else None,
+                        "judged_success": judged.get(k, False) if k < self.resets else None,
+                        "control_steps": n, "t_start": starts.get(k), "t_end": e.get("ts"),
+                        **({"infra_reason": e["infra_reason"]} if e.get("infra_reason") else {}),
+                        **({"infra_suspect": e["infra_suspect"]} if e.get("infra_suspect") else {})})
+        return out
 
     def _ae_fields(self) -> dict:
         """final.json's record of the agent-ended episode (evidence only)."""
@@ -667,8 +788,9 @@ class Service:
         return self.seen_step is not None if self.end_judgement == "events" else self.now_success
 
     def _shown(self, info: dict) -> dict:
-        """step()'s info as an answer may carry it: without the keys that would tell the agent about its success."""
-        return {k: v for k, v in info.items() if k not in self.hidden} if self.hidden else info
+        """step()'s info as an answer may carry it: without the keys that would tell the agent about its success, and
+        never an adapter's "infra" end (an agent must not learn which commands end a trial as infrastructure)."""
+        return {k: v for k, v in info.items() if k not in self.hidden and k != "infra"}
 
     def _save_call(self, meta: dict, actions: np.ndarray | None) -> None:
         d = os.path.join(self.data, "calls", f"{self.calls:06d}")
@@ -729,7 +851,8 @@ class Service:
         if end is not None:
             cp = {**cp, "done": True, "reason": end["reason"], "success": bool(end.get("success")),
                   "error_infra": bool(end.get("error_infra")),
-                  **({"finish_t": end["finish_t"]} if end.get("finish_t") is not None else {})}
+                  **({"finish_t": end["finish_t"]} if end.get("finish_t") is not None else {}),
+                  **{k: end[k] for k in ("infra_reason", "infra_suspect") if end.get(k)}}
         # The live outcome is decided when the graded episode has ended and nothing can follow it: a success, or a
         # failure with no reset left. Then crashes after it cannot take that outcome away: past the restarts, the
         # episode is resumed and finalized as it ended (its own verdict, live_verdict() included), not given up.
@@ -760,6 +883,8 @@ class Service:
         self.trial_seen, self.finish_t = bool(cp.get("trial_seen")), cp.get("finish_t")
         self.judged_before = any(e["ev"] == "live_verdict_begin" for e in ev)   # a process died in live_verdict()
         self.error_infra = bool(cp.get("error_infra", self.error_infra))
+        self.infra_reason = cp.get("infra_reason") or None
+        self.infra_suspect = cp.get("infra_suspect") or None
         if cp["ev"] == "end" and cp["reason"] == "reset":
             # The process died inside a reset, after the abandoned episode's end and before the new episode began: a
             # reset lost with its call never happened (as in server_mj.py), so that episode runs on and the reset is
@@ -807,10 +932,39 @@ class Service:
             self.t0 = time.time()
             self.log("first_request", t0=self.t0)
 
+    def _live_started(self) -> bool:
+        """The live service's clock has started: its flag file, or (fail-closed: a flag lost with a crash) its event log's
+        clock_start, read on from where the last look stopped."""
+        if PRACTICE_FLAG and os.path.exists(PRACTICE_FLAG):
+            return True
+        if not PRACTICE_LIVE_EVENTS:
+            return False
+        try:
+            with open(PRACTICE_LIVE_EVENTS, "rb") as f:
+                f.seek(self._live_off)
+                chunk = f.read()
+        except OSError:
+            return False
+        cut = chunk.rfind(b"\n") + 1                # whole lines only; a partial last line is read again next time
+        self._live_off += cut
+        return b'"ev": "clock_start"' in chunk[:cut]
+
+    def _closed_for_practice(self) -> bool:
+        """A practice copy whose live service has started its clock: closed for good (logged once)."""
+        if not PRACTICE or self.practice_closed:
+            return self.practice_closed
+        if self._live_started():
+            self.practice_closed = True
+            self.log("practice_closed", calls=self.calls, control_steps_total=self.journal_rows, resets=self.resets)
+            self._write_final()
+        return self.practice_closed
+
     def handle(self, method: str, path: str, body: bytes = b"", content_length: int | None = None) -> tuple[int, str, bytes]:
         """One request -> (status, content type, body): the whole HTTP surface, without the HTTP."""
         self.first_request()
         path = urlparse(path).path
+        if self._closed_for_practice():
+            return self._reply_json(409, PRACTICE_CLOSED)
         if method == "GET" and path in ("/spec", "/status"):
             return self._reply_json(200, self.spec if path == "/spec" else self.status())
         if method == "POST" and path == "/finish":
@@ -925,11 +1079,27 @@ class Service:
         self.journal_rows += 1
         self.episode.append(sim_row)
         self._hidden_success(success)  # the success is only recorded; a failure rule ends the episode, the step cap judges it
-        if done and not success and not info.get("step_cap"):
+        if done and info.get("infra"):
+            # the adapter says the simulator broke down. Before the agent's first command of the episode that is
+            # infrastructure (infra_error = 1, infra_reason); after it the agent's commands may have caused it: the
+            # agent's 0, held for review (infra_suspect, held_for_review; the Sim contract above)
+            why = str(info["infra"])[:300]
+            if self._commanded():
+                self.error_infra, self.infra_suspect = False, why
+                self.log("infra_suspect", reason=why, control_steps=len(self.episode))
+            else:
+                self.error_infra, self.infra_reason = True, why
+            self._end("error")
+        elif done and not success and not info.get("step_cap"):
             self._end("failed")
         elif len(self.episode) >= self.cap or (done and info.get("step_cap")):
             self._end("step_limit")
         return info
+
+    def _commanded(self) -> bool:
+        """Has a command of the agent run in this episode? On the sidecar layer every control step runs one (a step runs
+        only inside the agent's /submit); the realtime layer overrides it (held steps before the first command)."""
+        return True
 
     def _end(self, reason: str) -> None:
         if self.done:
@@ -942,12 +1112,15 @@ class Service:
         if reason == "finished":
             self.finish_t = time.time()
         self.t_end = time.time()
+        state_ok = bool(self._judged())              # evidence (episode_log): the state's success as it ended, any end
         try:
-            self._checkpoint("end")
+            self._checkpoint("end", state_success=state_ok)
         except Exception as exc:  # noqa: BLE001 -- a broken simulator may not even hash: the end is still logged
             # (with how it ended: a resume from the checkpoint before it keeps the episode ended, _resume)
             self.log("end", reason=reason, done=True, success=bool(self.success), error_infra=bool(self.error_infra),
-                     finish_t=self.finish_t, checkpoint_error=repr(exc)[:300])
+                     state_success=state_ok, **self._infra_fields(), finish_t=self.finish_t,
+                     resets=self.resets, ep_start=self.ep_start, journal_rows=self.journal_rows,
+                     checkpoint_error=repr(exc)[:300])
             self._write_final()
 
     def _agent_finish(self) -> dict:
@@ -1053,12 +1226,14 @@ class Service:
                 info = self._step(typ, row if interp == "hold" else prev + (row - prev) * (j / k))
                 rec.step()
                 self._record(rec, rec.images and rec.grabbed_at == rec.k)
-                if self.done or self.stopping or info.get("blocked"):
+                if self.done or self.stopping or info.get("blocked") or self._closed_for_practice():
                     stop = True
                     break
             executed, prev = i + 1, row
             if stop:
                 break
+        if self.practice_closed:                     # the live clock started meanwhile: this answer never reaches the agent
+            raise Refused(409, PRACTICE_CLOSED)
         rec.finish()
         self._record(rec, True, force=True)
         self.calls += 1
@@ -1090,8 +1265,10 @@ class Service:
             info = self._step(htyp, hrow)
             rec.step()
             self._record(rec, rec.images and rec.grabbed_at == rec.k)
-            if self.done or self.stopping or info.get("blocked"):     # as a chunk with rows stops
+            if self.done or self.stopping or info.get("blocked") or self._closed_for_practice():   # as a chunk with rows
                 break
+        if self.practice_closed:
+            raise Refused(409, PRACTICE_CLOSED)
         rec.finish()
         self._record(rec, True, force=True)
         self.calls += 1
@@ -1178,10 +1355,44 @@ class Service:
         with bad_request():
             return self._view(meta, "frames")
 
+    def _judge_left(self) -> None:
+        """Evidence only (episode_log judged_success, success_any): the episode a reset leaves, judged as the graded one
+        is had it ended here -- only for an end the graded rule judges on its state (END_STATE_REASONS or the reset
+        itself; a failure under a goal of events), on the state's success, then the same settle window and
+        live_verdict() as _finalize. A process that died in it does not judge that episode again (0)."""
+        k = self.resets
+        try:
+            if any(e["ev"] == "episode_judge_begin" and int(e.get("resets", -1)) == k for e in self._events()):
+                self.log("episode_judged", resets=k, judged_success=False, error="crashed: the process died judging it")
+                return
+            reason = self.reason
+            ok = (reason in END_STATE_REASONS + ("reset",) or (self.end_judgement == "events" and reason == "failed")) \
+                and self.ep_start_ok and bool(self._judged())
+            if ok:
+                self.log("episode_judge_begin", resets=k)
+                window = int(getattr(self.sim, "end_window_steps", 0) or 0)
+                if window > 0 and self.end_judgement == "state":
+                    typ, hold = self.sim.hold()
+                    for _ in range(window):
+                        d, s, i = self.sim.step(np.asarray(self.sim.to_sim(typ, hold), dtype=np.float64))
+                        ok = bool(s)
+                        if d and not s and not (i or {}).get("step_cap"):
+                            break
+                judge = getattr(self.sim, "live_verdict", None)
+                if ok and callable(judge):
+                    rows = np.asarray(self.episode, dtype=np.float64).reshape(-1, self.sim.raw_dim)
+                    extra = json_safe(dict(judge(rows, True) or {}))
+                    ok = extra.get("success", True) is True
+            self.log("episode_judged", resets=k, judged_success=bool(ok))
+        except Exception as exc:  # noqa: BLE001 -- evidence only
+            traceback.print_exc()
+            self.log("episode_judged", resets=k, judged_success=False, error=repr(exc)[:300])
+
     def _reset(self, meta: dict, parts: dict) -> tuple[dict, list]:
         cams, fps, video, depth = self._reset_view(meta)
         if not self.done:
             self._end("reset")                       # the running episode is abandoned
+        self._judge_left()                           # evidence only (success_any): never fails the reset
         try:
             self.sim.reset()
         except Exception:
@@ -1193,6 +1404,7 @@ class Service:
                 self._checkpoint("end", reset_failed=True)
             except Exception as exc:  # noqa: BLE001 -- a broken simulator may not even hash
                 self.log("end", reason="error", reset_failed=True, done=True, success=False, error_infra=True,
+                         resets=self.resets, ep_start=self.ep_start, journal_rows=self.journal_rows,
                          checkpoint_error=repr(exc)[:300])
                 self._write_final()
             raise
@@ -1201,7 +1413,7 @@ class Service:
         self.ep_start, self.episode = self.journal_rows, []
         self.done, self.reason, self.success, self.t_end = False, None, False, None
         self.now_success, self.seen_step = False, None
-        self.error_infra = False
+        self.error_infra, self.infra_reason, self.infra_suspect = False, None, None
         want = getattr(self.sim, "start_sha", None)
         got = self.sim.state_sha() if want else None
         self.ep_start_ok = not want or got == want   # the episode starts at the frozen instance
@@ -1230,7 +1442,11 @@ class Service:
         self.stopping = True
 
     def poll(self) -> None:
-        """Between requests (the HTTP loop calls it every 0.5 s): after SIGUSR1, end the episode and finalize."""
+        """Between requests (the HTTP loop calls it every 0.5 s): after SIGUSR1, end the episode and finalize. A closed
+        practice copy exits instead (never finalized: nothing of it is graded), freeing its simulator."""
+        if PRACTICE and self._closed_for_practice():
+            self.log("practice_exit")
+            raise SystemExit(0)
         if self.stopping and not self.finalized:
             if not self.done:
                 self._end("timeout")
@@ -1322,6 +1538,11 @@ class Service:
                     except Exception as exc:  # noqa: BLE001
                         traceback.print_exc()
                         verdict.update(live_rule=False, live_verdict_error=repr(exc)[:300])
+            try:                                     # every episode of the trial (evidence only)
+                verdict["episode_log"] = self._episode_log()
+            except Exception as exc:  # noqa: BLE001
+                traceback.print_exc()
+                self.log("episode_log_error", error=repr(exc)[:300])
             self.verdict = verdict
             self.log("verdict", **{k: v for k, v in verdict.items() if isinstance(v, (bool, int, float, str))})
         except Exception as exc:  # noqa: BLE001
@@ -1460,8 +1681,9 @@ def refuse_forever(reason: str, port: int = 8000) -> None:
 def main(build: Callable[[], Sim], port: int = 8000) -> None:
     """A sidecar's life: count the start, back off after a failed one, build the scene under a startup watchdog, resume
     or start the episode, serve. Settings: RCB_DATA (/data), RCB_RESET_BUDGET (0), RCB_WALL_CLOCK_S (3600),
-    RCB_STARTUP_TIMEOUT_S (300), RCB_MAX_RESUMES (2)."""
+    RCB_STARTUP_TIMEOUT_S (300), RCB_MAX_RESUMES (2), RCB_PORT (the port; default `port`)."""
     env = os.environ.get
+    port = int(env("RCB_PORT") or port)
     data = env("RCB_DATA", "/data")
     os.makedirs(data, exist_ok=True)
     starts = count_start(data)
