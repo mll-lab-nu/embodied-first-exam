@@ -207,7 +207,9 @@ succeeds.
 - Slowdown S (realtime and realtime-sim) is ceil(1.5 / RTF) of the family's measured real-time factor, one notch higher
   where the oracle's clock stalled more than 5 % of its live time at that S on a loaded host (2026-12-10): D05 (20 % at
   S = 3), D08 (21 % at S = 2), D11 (5.4 % at S = 4). Measured at S: D05 0.4 % at 4, D12 0 % at 3, D13 0 % at 3, S06 1-2 %
-  at 2. Each task's environment/docker-compose.yaml states its measurement.
+  at 2. Each task's environment/docker-compose.yaml states its measurement. D01 keeps S = 3 in both twins: its realtime
+  task had results at S = 3, and the realtime-sim oracle's 30 % stalled share at 3 was measured under the heaviest load
+  (CI and three trials at once); each trial's `stalled_share` (reward.json) shows a trial whose clock stalled.
 - The realtime-sim practice copy (`environment/sim/server.py` `PandaDyn.perturb`) moves each free object's start by at
   most 3 mm and 2° and scales masses and friction within ±10 % (D08, with no free object: its pendulum's links). A pose
   candidate is kept only if the scene held still for 2 s ends as the unperturbed one does; after 8 rejected candidates

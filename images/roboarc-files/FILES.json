@@ -1,10 +1,11 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:roboarc-files-0.9.0@sha256:8cf0d4497abe83771cb5ebd5547c3ac5ed8ea55e5fa92888f3d01cd808e7ff4b",
+ "image": "ghcr.io/mll-lab-nu/efe:roboarc-files-0.9.1@sha256:77d1362a0a09262ab70b2ad695680b0bfcfc2a0fb191375bee28aec74c9f13a2",
  "source": "embodied_first_exam/benchmarks/roboarc",
  "files": {
   "nyx_direct.py": "4809c45a7a5cd7725f95f9e49e55a1dc9d184d2b2b59e780aac19cdaf98fac20",
   "rcb_topogym.py": "d8692e15964ac9f4c536d52b1c86d0418a4f4e37ec94f98e5d91d0b4ad0dd766",
-  "realtime/sim/server.py": "65257ca871efb8bb65564f36a75b2185e9f1112be0197711b250cdabba0d5ba3",
+  "realtime/sim/server.py": "3bcf13b327d5892b0119f522c7eae5d7d4d140f54ba7c4d39ebbd830145afafb",
+  "realtime/tests/grade.py": "100ea573adb7ce7341a7ff2e576f97b6d27851d5867a04059f4d3a53e20d9345",
   "render_bridge.py": "0e04db54feded2929769443e183e2db1e6138eaec62701070fbd462925d8a2b0",
   "sim/run.sh": "ca027ba6e723544e80cd53f903730c608a744ef8c8190e5de1bc3b33f11b1261",
   "standard/sim/finalize.sh": "dc2e053daaeff5a1b0a678e1e7cbefffedad0c09647ef10b8c1137d03be136a4",

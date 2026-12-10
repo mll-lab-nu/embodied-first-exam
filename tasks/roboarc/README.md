@@ -168,8 +168,11 @@ The verdict comes from the simulated state only. Each task's README states its c
   itself from the task's per-tick `_goal_active`; a task without them refuses to start (`agent_end_unsupported`, an
   infrastructure error). After the verdict, one video-only replay renders `replay.mp4`; it never changes the verdict.
 - **Puzzle families, realtime.** The same rule on the last live episode (an episode reset away is never graded),
-  through the shared sidecar grader (`tests/test.sh`, `final.json`): at the end the adapter runs the rest of the
-  confirmation window with the last targets held, and a success with review events is held for review.
+  through the shared sidecar grader under RoboARC's review rule (`tests/grade.py`, from
+  `embodied_first_exam/benchmarks/roboarc/realtime/tests/grade.py`; `final.json`): at the end the adapter runs the rest
+  of the confirmation window with the last targets held, and a success with review events is held for review as in
+  the standard grader (`final.json` `task_review`; `reward.json` `held_for_review` = 1, `held_reason_code` = 2,
+  `success_pending_review` = 1; `review.json`).
 - **Review and forcing.** A success with a deep task contact (`rcb_topogym.CONTACT_RULE`: deeper than 3 mm, or than
   2 mm for 0.25 s; a finger on a held part 4 mm) is held for human review: it scores 0 and is flagged, with the
   events and frames around them. Forcing (an arm drive at 95 % of its torque cap while its gripper or a held part

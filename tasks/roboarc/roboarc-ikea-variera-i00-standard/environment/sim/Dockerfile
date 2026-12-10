@@ -11,7 +11,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.9.0@sha256:f87de91ca30f2e
      /sim/rig.json \
      /sim/server.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:roboarc-files-0.9.0@sha256:8cf0d4497abe83771cb5ebd5547c3ac5ed8ea55e5fa92888f3d01cd808e7ff4b /nyx_direct.py /srv/nyx_direct.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboarc-files-0.9.1@sha256:77d1362a0a09262ab70b2ad695680b0bfcfc2a0fb191375bee28aec74c9f13a2 /nyx_direct.py /srv/nyx_direct.py
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.10.1@sha256:88530823e5b6141122a66d9910c877a967db2e0b43c84b41ee6b046fe44d549e \
      /rcb1.py \
      /operations/rcb_limited.py \

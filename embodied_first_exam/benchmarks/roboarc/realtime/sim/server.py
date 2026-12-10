@@ -29,9 +29,10 @@ adapter keeps its semantics on the rcb_service.Sim contract:
   episode at once (reason "failed", 0). At an end-state end (finish, timeout, step cap) the rest of the window is run
   by the service with the last targets held (end_window_steps: the control steps still missing, the time the goal
   already held counting; 0 when the goal does not hold at the end, so the end is a 0 at once).
-- live_verdict(): a success whose episode has review events (a deep task contact, rcb_topogym.CONTACT_RULE) is taken
-  away (the standard grader holds it for review instead); the review / forcing / instability evidence goes into
-  final.json.
+- live_verdict(): a success whose episode has review events (a deep task contact, rcb_topogym.CONTACT_RULE) is held
+  for review, as the standard grader holds it: not credited (success false) and recorded as final.json `task_review`
+  ({"reason": "deep_task_contact", "review": ...}); the RoboARC realtime grader (realtime/tests/grade.py) reports it as
+  held_for_review = 1, held_reason_code = 2. The review / forcing / instability evidence goes into final.json.
 - Instance check: start_sha is the scene's state hash after the build (with the adapter's window setup), so a reset
   that does not bring the scene back is refused (instance_mismatch); Session(strict=True) already refused a scene that
   does not realize the frozen instance (InstanceMismatch at build).
@@ -386,7 +387,8 @@ class RoboARC:
         if S.episode_end is not None and S.episode_end != "success":
             info["why"] = str(S.episode_end)
             if S.episode_end == M.SIMULATOR_INSTABILITY:
-                # a breakdown without forcing: the simulator's, never the agent's (the standard grader's rule)
+                # reported, not classified: the shared service makes it infrastructure before the agent's first
+                # command of the episode and the agent's 0 held for review after it (sidecar/rcb_service.py)
                 info["infra"] = M.SIMULATOR_INSTABILITY
             return True, False, info
         return False, self._held(), info
@@ -403,16 +405,17 @@ class RoboARC:
 
     def live_verdict(self, rows: np.ndarray, success: bool) -> dict:
         """The standard service's evidence of the live episode; a success with review events (deep task contacts) is
-        taken away (held for review in the standard mode)."""
+        held for review: not credited here, recorded as task_review (the realtime grader holds it)."""
         S = self.S
         review, forcing = S.monitor.review(), S.monitor.forcing()
         out = {"review": review, "forcing": forcing, "instability": S.instability,
                "simulator_instability": S.episode_end == M.SIMULATOR_INSTABILITY, "episode_end": S.episode_end,
                "ae_window_s": self.window_s, "ae_end_held_s": round(self.hold_s, 4),
-               "held_for_review": bool(success and isinstance(review, dict))}
+               "task_review": ({"reason": "deep_task_contact", "review": review}
+                               if success and isinstance(review, dict) else None)}
         if self.perturbation is not None:
             out["perturbation"] = self.perturbation
-        out["success"] = not out["held_for_review"]
+        out["success"] = out["task_review"] is None
         return json.loads(json.dumps(out, default=lambda v: v.tolist() if hasattr(v, "tolist") else str(v)))
 
     def save_trajectory(self, rows: np.ndarray, path: str, meta: dict) -> None:

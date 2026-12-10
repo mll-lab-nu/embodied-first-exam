@@ -89,9 +89,11 @@ failure, not a score.
 # rules on the sidecar layer) + embodied_first_exam/standard/realtime/rcb_realtime.py (the clock: paused until the first
 # /submit, one control step every control_dt x slowdown s of wall time, the last targets held when the plan runs out;
 # after the first command a simulator error or a crash inside a control step is the agent's, before it a killed
-# service, a failed resume or a reset that does not rebuild is infrastructure) + standard/sidecar/grade.py (the live
-# verdict). End window: the adapter's end_window_steps (the rest of stable_duration_s, last targets held, the time
-# already held counting); review: live_verdict takes a success with review events away (held_for_review). The slowdown
+# service, a failed resume or a reset that does not rebuild is infrastructure) + standard/sidecar/grade.py under
+# realtime/tests/grade.py (the live verdict, RoboARC's review rule). End window: the adapter's end_window_steps (the rest
+# of stable_duration_s, last targets held, the time already held counting); review: live_verdict leaves a success with
+# review events uncredited and records final.json task_review; the grader holds it for review (held_for_review = 1,
+# held_reason_code = 2, success_pending_review = 1, review.json), as standard/grade.py does. The slowdown
 # S is the RCB_SLOWDOWN default of each task's environment/docker-compose.yaml, S = ceil(1.5 / RTF) of the base's
 # measured realtime-service RTF (vars realtime_speed). Reset budget: RCB_RESET_BUDGET default 3.
 [modes.realtime]

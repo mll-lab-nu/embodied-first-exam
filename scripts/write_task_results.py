@@ -212,7 +212,8 @@ def main(argv):
                     # beside the result, never deciding it (docs/protocol/running.md#results): the retry record and,
                     # in the realtime modes, the run's two times (sim preparation, live execution) and the latency
                     **{k: rw[k] for k in ("resets", "success_any", "prep_s", "live_s", "practice_perturbed",
-                                          "practice_seed", "decide_s_p50", "decide_s_p90", "held_for_review")
+                                          "practice_seed", "decide_s_p50", "decide_s_p90", "stalled_share",
+                                          "held_for_review", "held_reason_code")
                        if k in rw}})
         (out / "config.json").write_text(json.dumps(cfg, indent=1) + "\n")
         for f in ("replay.mp4", "replay.last.png", "replay.first.mp4", "replay.first.last.png"):

@@ -2108,9 +2108,9 @@ def readme_quick_start(tasks_dir: Path | None = None) -> str:
         "With a subscription: `codex login`, then `CODEX_FORCE_AUTH_JSON=1 harbor run ...`; or put the `claude "
         "setup-token` token in `.env` as `CLAUDE_CODE_OAUTH_TOKEN`, then `CLAUDE_FORCE_OAUTH=1 harbor run ... "
         "-a claude-code -m anthropic/claude-opus-5-5`.", "",
-        "Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The paper counts "
-        f"{len({p.parent.name for p in paper})} suites (all but HumanCLAW): {len({base_of(p) for p in paper})} tasks, "
-        f"{len(paper)} task dirs.", "",
+        "Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The "
+        f"{len({p.parent.name for p in paper})} suites other than HumanCLAW have {len({base_of(p) for p in paper})} "
+        f"tasks in {len(paper)} task dirs.", "",
     ])
 
 
