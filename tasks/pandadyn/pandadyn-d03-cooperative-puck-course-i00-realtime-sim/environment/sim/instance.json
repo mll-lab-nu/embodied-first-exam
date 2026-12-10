@@ -1,0 +1,39 @@
+{
+ "task": "D03-CooperativePuckCourse",
+ "env_id": "PandaMultiStage/D03-CooperativePuckCourse-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.035,
+  "tool_mass": 0.2,
+  "tool_half": 0.05,
+  "incoming_speed": 0.35,
+  "incoming_offset": 0.014,
+  "incoming_angle": 0.0,
+  "start_x": 0.23,
+  "start_spread": 0.0,
+  "volley_speed": 0.0,
+  "volley_window": 0.0,
+  "diagonal_angle": 0.0,
+  "puck_friction": 0.015,
+  "puck_restitution": 0.55,
+  "table_friction": 0.015,
+  "tool_friction": 0.3
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "left",
+  "yam-1": "right"
+ },
+ "action_dim": 14,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "left_first_pass",
+  "right_return_route",
+  "left_diagonal_pass",
+  "right_terminal_shot"
+ ],
+ "initial_sha": "fd823cd09dabe48038c3778f82eeba80b83d37655f75eecbbbfca637d8e64823"
+}

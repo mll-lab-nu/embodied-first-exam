@@ -1,0 +1,30 @@
+{
+ "task": "S10-SwingingLoadTransitDock",
+ "env_id": "PandaMultiStage/S10-SwingingLoadTransitDock-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.06,
+  "table_friction": 0.08,
+  "length": 0.15,
+  "initial_angle": 0.25,
+  "brake_speed": 0.025,
+  "dock_entry_speed": 0.05
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "single"
+ },
+ "action_dim": 7,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "grasp_settle_and_damp",
+  "obstacle_transit",
+  "turn_and_brake",
+  "residual_swing_cancel",
+  "load_dock"
+ ],
+ "initial_sha": "2453d031174052a9e569ba036659246545538689e52ebcc3409124410f2415dd"
+}

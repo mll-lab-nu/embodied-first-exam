@@ -5,7 +5,8 @@
 RoboARC is long-horizon physical manipulation on MuJoCo 3.14.0: topological puzzles (wire, ring and cast puzzles,
 claws, knots, ropes, fibers, cloth, a lock) and an IKEA furniture-assembly suite. Each task is one frozen scene, a robot
 and a grader that decides from the simulated state whether the task was done. Every base ships in two modes,
-privileged and standard: 106 bases, 212 task directories.
+privileged and standard: 106 bases, 212 task directories. The 11 YAM puzzle bases of the realtime set also ship in
+realtime and realtime-sim mode (22 more task directories, Interface).
 
 ```bash
 harbor run -d embodied-first-exam@all -p tasks/roboarc -a codex -m <model>
@@ -16,6 +17,7 @@ Every image is public: Harbor pulls it.
 |---|---|
 | upstream | [RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c` (RoboARC 1.0.0), MIT |
 | puzzle tasks | `tasks/roboarc/roboarc-<family>-<NN>-i01-{privileged,standard}`: 14 families, 98 bases |
+| realtime tasks | `tasks/roboarc/roboarc-<family>-01-i01-{realtime,realtime-sim}`: blanket-flatten, buzz-wire-3d, cast-coil, fiber-bundling, hedgehog-in-cage, horseshoe-ring, interlocked-claws, knot-untying, lock-picking, orbits, slotted-post-ring (two I2RT YAM arms) |
 | IKEA tasks | `tasks/roboarc/roboarc-ikea-<item>-i00-{privileged,standard}`: 8 items |
 | robots | ALOHA 2 (two ViperX 300 s arms), a Franka Panda with a Robotiq 2F-85, two Franka Pandas with the Panda hand, two I2RT YAM arms (the bases ported to the YAM, `images/roboarc/yam/`) |
 | time limit | 3 h in every task (`[agent] timeout_sec` = 10800) |
@@ -93,6 +95,22 @@ in what the tasks add around the simulator:
   Observations: four cameras (`cam_high`, `cam_low` static, one on each wrist; the single-arm families have their own
   set), 848 × 480 RGB from Nyx, optional depth, calibration with every frame, proprioception and, in the puzzle
   families, the safety readings below. No object poses, no reward, no success signal; no reset.
+- **Realtime mode** (the YAM bases above). The same robot, cameras, actions and rules as the standard twin, served by
+  `embodied_first_exam/benchmarks/roboarc/realtime/sim/server.py` (the adapter of `rcb_topogym.Session` to the
+  sidecar layer) under the realtime layer `embodied_first_exam/standard/realtime/rcb_realtime.py`: once the agent's
+  first `submit` starts an episode, one 25 ms control step runs every 25 ms x S of wall time whatever the agent does;
+  `ee_pose` is solved by IK at every control step; there is no `/kinematics` endpoint (`spec()["kinematics"]` gives
+  the facts). Slowdown S = ceil(1.5 / RTF) per base, from the realtime service's real-time factor with the reference
+  solution and the clock flat out (each task README gives the measurement): 4 (hedgehog-in-cage) to 46
+  (slotted-post-ring); the rope, chain and cloth bases are slow in MuJoCo, so their S is high. The blanket service
+  runs one control step and rewinds it before it serves the agent (the start state checked unchanged), so the cloth
+  solver's GPU kernels are compiled (a few minutes) before the clock can start. Reset budget below.
+- **Realtime with sim access** (`-realtime-sim`). The realtime task plus, until the live clock first starts, a pausable
+  practice copy of the scene on port 8001 (`/opt/tools/practice_client.py`, MCP `efe-practice`), never graded and with
+  the success hidden. The adapter's `perturb(seed)` moves each free-joint part by up to 3 mm in x and y and 2 degrees
+  about the vertical (a move that would press two parts more than 0.5 mm deeper than at the frozen start is halved, up
+  to four times, then dropped) and scales its mass, inertia and sliding friction by U(0.9, 1.1); a cloth's particles are
+  not moved.
 - **World-frame information.** The standard tasks' texts give no world coordinates: no object poses or positions, no
   table height, no world position of the robot base. Every pose the standard agent gets or gives is in the robot frame
   (puzzles: origin at the robot's root link on its mounting; IKEA: at the left arm's base link; +z up), which every
@@ -115,7 +133,10 @@ in what the tasks add around the simulator:
   | `table_guard` | the control steps whose gripper target the table guard stopped | where the guard applies |
   | `ik_jumps` | the last IK solutions far from the current joints (`ee_pose`) | when one occurred |
 
-- **Robot safety (puzzle tooling, both modes).** No gripper target goes lower than 15 mm below the tabletop; arm drive
+- **Reset budget (realtime).** 3 resets in realtime and realtime-sim mode (`RCB_RESET_BUDGET`, default 3 in each
+  task's `environment/docker-compose.yaml`; 0 gives one episode). Every reset rebuilds the same frozen start (checked
+  by its state hash); only the last episode is graded.
+- **Robot safety (puzzle tooling, every mode).** No gripper target goes lower than 15 mm below the tabletop; arm drive
   torques are capped; an arm more than 5 mm deep in a fixed object is stopped where it is for that control step.
 - **Grasping.** Puzzle families use assisted grasping where the instance declares grasp regions (the rule is in each
   instruction: the weld's slip force over 20 ms, 60 N for ALOHA, 65 N for the Robotiq and 30 N for the YAM); the IKEA suite uses physical
@@ -145,6 +166,9 @@ The verdict comes from the simulated state only. Each task's README states its c
   it already held counts). The service raises the task's own `stable_duration_s` out of reach and counts the window
   itself from the task's per-tick `_goal_active`; a task without them refuses to start (`agent_end_unsupported`, an
   infrastructure error). After the verdict, one video-only replay renders `replay.mp4`; it never changes the verdict.
+- **Puzzle families, realtime.** The same rule on the last live episode (an episode reset away is never graded),
+  through the shared sidecar grader (`tests/test.sh`, `final.json`): at the end the adapter runs the rest of the
+  confirmation window with the last targets held, and a success with review events is held for review.
 - **Review and forcing.** A success with a deep task contact (`rcb_topogym.CONTACT_RULE`: deeper than 3 mm, or than
   2 mm for 0.25 s; a finger on a held part 4 mm) is held for human review: it scores 0 and is flagged, with the
   events and frames around them. Forcing (an arm drive at 95 % of its torque cap while its gripper or a held part

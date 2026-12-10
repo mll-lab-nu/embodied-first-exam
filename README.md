@@ -102,16 +102,16 @@ cp .env.example .env   # add OPENAI_API_KEY or ANTHROPIC_API_KEY
 harbor run -d embodied-first-exam@all -a oracle \
   -p tasks/metaworldplus/metaworldplus-assembly-i00-privileged
 
-# core set: 481 tasks; one mode: --standard (481), --privileged (416), --realtime (54)
+# core set: 481 tasks; one mode: --standard (481), --privileged (416), --realtime (57)
 harbor run -d embodied-first-exam -a codex -m openai/gpt-6-astra
 
-# one benchmark (RoboARC, 212 task dirs); drop -p for every task (1211 tasks, 36 benchmarks)
+# one benchmark (RoboARC, 234 task dirs); drop -p for every task (1211 tasks, 36 benchmarks)
 harbor run -d embodied-first-exam@all -p tasks/roboarc -a codex -m openai/gpt-6-astra
 ```
 
 With a subscription: `codex login`, then `CODEX_FORCE_AUTH_JSON=1 harbor run ...`; or put the `claude setup-token` token in `.env` as `CLAUDE_CODE_OAUTH_TOKEN`, then `CLAUDE_FORCE_OAUTH=1 harbor run ... -a claude-code -m anthropic/claude-opus-5-5`.
 
-Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The paper counts 35 suites (all but HumanCLAW): 1156 tasks, 2294 task dirs.
+Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The paper counts 35 suites (all but HumanCLAW): 1156 tasks, 2347 task dirs.
 <!-- /quick-start -->
 
 ## Contribute

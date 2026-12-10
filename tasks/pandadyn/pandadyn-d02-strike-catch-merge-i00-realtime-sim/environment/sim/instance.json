@@ -1,0 +1,38 @@
+{
+ "task": "D02-StrikeCatchMerge",
+ "env_id": "PandaMultiStage/D02-StrikeCatchMerge-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.012,
+  "tool_mass": 0.2,
+  "tool_half": 0.07,
+  "radius": 0.016,
+  "table_friction": 0.08,
+  "tool_friction": 0.3,
+  "first_release": 0.25,
+  "first_release_jitter": 0.0,
+  "second_release": 3.8,
+  "second_release_jitter": 0.12,
+  "lane_end_z": 0.22,
+  "lane_end_jitter": 0.0
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "left",
+  "yam-1": "right"
+ },
+ "action_dim": 14,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "first_redirect",
+  "first_catch",
+  "loaded_cup_relocation",
+  "second_redirect",
+  "second_catch",
+  "both_delivery"
+ ],
+ "initial_sha": "9bae1bca735f0960164570dee658de8d21e4b9cdacdeafc5095629b8584ead0f"
+}

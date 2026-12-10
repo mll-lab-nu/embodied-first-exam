@@ -41,8 +41,8 @@ command = "python3"
 args = ["/opt/tools/efe_mcp/server.py"]
 """
 # With sim access (a `-realtime-sim` task): a second server, efe-practice, on the practice copy (manifest "practice";
-# docs/protocol/eai-standard.md "Practice service"): the same tools but finish, at its port, never the live robot
-PRACTICE_MARK = "# The practice copy's MCP tools (docs/protocol/eai-standard.md \"Practice service\"): with sim access only."
+# docs/protocol/eai-standard.md "Realtime with sim access"): the same tools but finish, at its port, never the live robot
+PRACTICE_MARK = "# The practice copy's MCP tools (docs/protocol/eai-standard.md \"Realtime with sim access\"): with sim access only."
 PRACTICE_BLOCK = PRACTICE_MARK + """
 [[environment.mcp_servers]]
 name = "efe-practice"

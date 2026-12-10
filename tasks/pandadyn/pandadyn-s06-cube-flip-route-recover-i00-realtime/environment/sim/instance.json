@@ -1,0 +1,34 @@
+{
+ "task": "S06-CubeFlipRouteRecover",
+ "env_id": "PandaMultiStage/S06-CubeFlipRouteRecover-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.05,
+  "tool_mass": 0.2,
+  "tool_half": 0.07,
+  "incoming_speed": 0.33,
+  "table_friction": 0.08,
+  "tool_friction": 0.3,
+  "cube_half": 0.022,
+  "chute_friction": 0.47,
+  "free_slide": 0.12,
+  "start_jitter_x": 0.0,
+  "start_jitter_y": 0.004
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "single"
+ },
+ "action_dim": 7,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "momentum_face_flip",
+  "oriented_chute_entry",
+  "downstream_intercept",
+  "pocket_delivery"
+ ],
+ "initial_sha": "f85daa53778e605c4d76748ee7b536763e8e739a06fb9810ec703a2de520f57d"
+}

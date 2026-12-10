@@ -1,0 +1,38 @@
+{
+ "task": "S01-CupRouteDelivery",
+ "env_id": "PandaMultiStage/S01-CupRouteDelivery-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.02,
+  "tool_mass": 0.2,
+  "tool_half": 0.07,
+  "radius": 0.018,
+  "preview": 0.65,
+  "incoming_speed": 0.35,
+  "fixture_speed": 0.04,
+  "restitution": 0.1,
+  "table_friction": 0.08,
+  "tool_friction": 0.3,
+  "tool_height": 0.028,
+  "track_height": 0.32,
+  "rebound_height": 0.24,
+  "track_drop": 0.001
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "single"
+ },
+ "action_dim": 7,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "incoming_catch",
+  "selected_route_entry",
+  "track_and_rebound",
+  "downstream_catch",
+  "moving_cart_delivery"
+ ],
+ "initial_sha": "6a4d52e0fd9858c9d778b811a2ede75c02899bd2771805389ac73abd65a01dee"
+}

@@ -13,7 +13,7 @@ in one episode. No language.
 |---|---|
 | simulator | `maniskill`: ManiSkill 3.0.1, SAPIEN 3.0.3, CPU PhysX at 1000 Hz (10 physics steps per 10 ms control step) |
 | robots | `i2rt-yam` (S01-S12, one arm) · `i2rt-yam-bimanual` (D01-D13, two arms); each arm has its linear two-finger gripper and, in most tasks, a rigid task tool on it (a plate, a cup, a paddle, a scoop, a fork, a receiver, a pusher) |
-| tasks | 25 families, one frozen instance each (i00): 25 privileged, 25 standard and 19 realtime tasks, 69 task directories |
+| tasks | 25 families, one frozen instance each (i00): 25 privileged, 25 standard, 25 realtime and 25 realtime-sim tasks, 100 task directories |
 | score | binary: every phase of the task completed in order, with no failure |
 | image | `ghcr.io/mll-lab-nu/efe:pandadyn-0.3.1` (`images/pandadyn/`) |
 | oracle | `full` in every mode: the benchmark's recorded reference rows for the frozen instance |
@@ -23,6 +23,7 @@ in one episode. No language.
 | privileged | the simulator and its full state | unlimited | its `trajectory.npz`, replayed once in a fresh process |
 | standard | two static cameras, the arms' proprioception, the world conventions and the task's goal geometry; the world is frozen between calls | 3 | the last episode, as it ran (live; nothing replayed) |
 | realtime | the same as standard on a clock that does not stop (one control step every 10 ms × S of wall time) | 3 | the last episode, as it ran (live; nothing replayed) |
+| realtime-sim | first a practice copy of the same scene, slightly perturbed and pausable (never graded); then the realtime service | 3 | the last live episode, as it ran (live; nothing replayed) |
 
 ## Upstream and license
 
@@ -101,7 +102,7 @@ what the safety limits are judged on.
 
 ### Reset budget
 
-3 resets in standard and realtime mode (`RCB_RESET_BUDGET`, default 3 in each task's `environment/docker-compose.yaml`;
+3 resets in standard, realtime and realtime-sim mode (the practice copy's resets are not counted) (`RCB_RESET_BUDGET`, default 3 in each task's `environment/docker-compose.yaml`;
 0 gives one episode). Every reset restores the same frozen start; only the last episode is graded. The budget allows
 one or two scouting episodes and a real attempt. The standard reference solution (`solution/oracle_replay.py`) uses it
 the same way: three one-second scouting episodes, then the reference rows.
@@ -146,8 +147,7 @@ client's `submit` rounds to float32; this costs an agent nothing, since its own 
 
 ## Tasks
 
-Task directories: `tasks/pandadyn/pandadyn-<code>-<name>-i00-{privileged,standard,realtime}`. The six static families
-(nothing in them moves by itself: D05, D08, D11, D12, D13, S06) have no realtime task. Every family
+Task directories: `tasks/pandadyn/pandadyn-<code>-<name>-i00-{privileged,standard,realtime,realtime-sim}`. Every family
 allows its frozen instance's seed only. S01's designated channel, S03's designated rail and S08's selected branch are
 drawn per seed; each instruction names this instance's choice (by direction, not by coordinates), and S03's rail is
 coloured green.
@@ -158,21 +158,21 @@ coloured green.
 | D02 | Strike, catch and merge two balls (`StrikeCatchMerge`) | 2 | 6 | 0 | 1,031 | 25 s | 3 |
 | D03 | Cooperative puck course (`CooperativePuckCourse`) | 2 | 4 | 0 | 2,203 | 25 s | 3 |
 | D04 | Shared tray transport and discharge (`SharedTrayTransportDischarge`) | 2 | 5 | 0 | 967 | 25 s | 4 |
-| D05 | Moving ramp relay (`MovingRampRelay`) | 2 | 6 | 0 | 2,774 | 32 s | – |
+| D05 | Moving ramp relay (`MovingRampRelay`) | 2 | 6 | 0 | 2,774 | 32 s | 3 |
 | D06 | Moving bank relay (`MovingBankRelay`) | 2 | 5 | 0 | 2,110 | 25 s | 3 |
 | D07 | Spring gate switchyard (`SpringGateSwitchyard`) | 2 | 5 | 0 | 2,115 | 35 s | 3 |
-| D08 | Pendulum energy relay (`PendulumEnergyRelay`) | 2 | 5 | 0 | 497 | 25 s | – |
+| D08 | Pendulum energy relay (`PendulumEnergyRelay`) | 2 | 5 | 0 | 497 | 25 s | 2 |
 | D09 | Lever launch, catch and reload (`LeverLaunchCatchReload`) | 2 | 6 | 0 | 1,609 | 25 s | 3 |
 | D10 | Moving grasp handover (`MovingGraspHandover`) | 2 | 5 | 0 | 1,488 | 25 s | 6 |
-| D11 | Moving fixture unlock (`MovingFixtureUnlock`) | 2 | 5 | 0 | 1,161 | 25 s | – |
-| D12 | Reciprocal sliding transfer (`ReciprocalSlidingTransfer`) | 2 | 5 | 0 | 1,344 | 25 s | – |
-| D13 | Supported cube flip relay (`SupportedCubeFlipRelay`) | 2 | 5 | 0 | 783 | 25 s | – |
+| D11 | Moving fixture unlock (`MovingFixtureUnlock`) | 2 | 5 | 0 | 1,161 | 25 s | 4 |
+| D12 | Reciprocal sliding transfer (`ReciprocalSlidingTransfer`) | 2 | 5 | 0 | 1,344 | 25 s | 3 |
+| D13 | Supported cube flip relay (`SupportedCubeFlipRelay`) | 2 | 5 | 0 | 783 | 25 s | 3 |
 | S01 | Cup catch, route pour, rebound recatch and cart delivery (`CupRouteDelivery`) | 1 | 5 | 0 | 1,594 | 25 s | 2 |
 | S02 | Plate catch, transport and release (`PlateCatchTransportRelease`) | 1 | 5 | 0 | 1,118 | 25 s | 2 |
 | S03 | Clear the blocker, recover and bank into the goal (`ClearGateHockey`) | 1 | 5 | 0 | 2,233 | 35 s | 2 |
 | S04 | Impact release, interception and passage relay (`ImpactReleaseRelay`) | 1 | 5 | 0 | 437 | 25 s | 2 |
 | S05 | Sliding receive, inertial staging and moving hand-off (`SlidingReceiveAlignDeliver`) | 1 | 5 | 0 | 910 | 25 s | 2 |
-| S06 | Inertial cube flip, chute run and pocket recovery (`CubeFlipRouteRecover`) | 1 | 4 | 0 | 1,030 | 25 s | – |
+| S06 | Inertial cube flip, chute run and pocket recovery (`CubeFlipRouteRecover`) | 1 | 4 | 0 | 1,030 | 25 s | 2 |
 | S07 | Conveyor pick, carriage load, braking and dock unload (`ConveyorLoadBrakeUnload`) | 1 | 5 | 0 | 1,572 | 25 s | 4 |
 | S08 | Load a coasting cart, throw the switch, recover the part (`LoadSwitchRecover`) | 1 | 5 | 0 | 2,261 | 25 s | 6 |
 | S09 | Catch, self-toss, recatch and deliver (`TossRecatchDelivery`) | 1 | 5 | 0 | 1,490 | 25 s | 2 |
@@ -201,5 +201,10 @@ succeeds.
   only at the moment of crossing.
 - S08's docks lie beyond its failure line (only the branch and the recovery count).
 - The privileged instruction's sentence "Things move by themselves from the first control step on: the scene does not
-  wait for the robot." is written for the 19 families with a realtime task only; the six others say "Nothing moves by
-  itself".
+  wait for the robot." is written for 19 families; the six others (D05, D08, D11, D12, D13, S06) say "Nothing moves by
+  itself". Those six also have realtime and realtime-sim tasks: there the clock still runs from the first command, so
+  the robot's own timing is judged.
+- The realtime-sim practice copy (`environment/sim/server.py` `PandaDyn.perturb`) moves each free object's start by at
+  most 3 mm and 2° and scales masses and friction within ±10 % (D08, with no free object: its pendulum's links). A pose
+  candidate is kept only if the scene held still for 2 s ends as the unperturbed one does; after 8 rejected candidates
+  only the masses and friction change. The reference rows are open-loop, so on the practice copy they may fail.

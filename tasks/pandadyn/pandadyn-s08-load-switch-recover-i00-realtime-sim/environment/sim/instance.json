@@ -1,0 +1,32 @@
+{
+ "task": "S08-LoadSwitchRecover",
+ "env_id": "PandaMultiStage/S08-LoadSwitchRecover-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.035,
+  "incoming_speed": 0.08,
+  "fixture_speed": 0.04,
+  "table_friction": 0.08,
+  "cart_start_y": -0.41,
+  "cart_phase": 0.01,
+  "part_phase": 0.0,
+  "coast_min_ratio": 0.75
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "single"
+ },
+ "action_dim": 7,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "moving_part_pickup",
+  "load_coasting_cart",
+  "physical_switch_operation",
+  "selected_branch",
+  "payload_recovery"
+ ],
+ "initial_sha": "b82608266bdd484cc98994efe02c90556ee06e399ba3aae0e6daa928d2449a02"
+}

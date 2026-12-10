@@ -85,6 +85,60 @@ Before the agent is served, the service checks the scene against the frozen inst
 failure, not a score.
 """
 
+# Realtime: embodied_first_exam/benchmarks/roboarc/realtime/sim/server.py (RoboARC, the adapter: the standard service's
+# rules on the sidecar layer) + embodied_first_exam/standard/realtime/rcb_realtime.py (the clock: paused until the first
+# /submit, one control step every control_dt x slowdown s of wall time, the last targets held when the plan runs out;
+# after the first command a simulator error or a crash inside a control step is the agent's, before it a killed
+# service, a failed resume or a reset that does not rebuild is infrastructure) + standard/sidecar/grade.py (the live
+# verdict). End window: the adapter's end_window_steps (the rest of stable_duration_s, last targets held, the time
+# already held counting); review: live_verdict takes a success with review events away (held_for_review). The slowdown
+# S is the RCB_SLOWDOWN default of each task's environment/docker-compose.yaml, S = ceil(1.5 / RTF) of the base's
+# measured realtime-service RTF (vars realtime_speed). Reset budget: RCB_RESET_BUDGET default 3.
+[modes.realtime]
+success = """
+The graded episode is the last live episode in the `sim` service; nothing is replayed. The agent has {resets} resets, each
+starting a new, paused episode from the frozen start; an episode reset away is never graded. The clock does not stop:
+an episode starts paused at the frozen start, and from the agent's first `submit` one control step runs every control
+step's robot time x S of wall time (slowdown S = {slowdown}) whether or not the agent sends anything; when the planned
+targets run out the last ones are held. The episode ends when the agent sends `/finish` or when the agent's session ends
+(at the latest after {timeout}, counted from the agent's first request){vars[step_cap]}.
+
+{vars[standard_rule]}
+
+{vars[realtime_speed]}
+
+After the agent's first command, a simulator error or a simulator crash inside a control step is the agent's 0;
+anything before the first command, a killed service, a failed resume or a reset that does not rebuild the scene is an
+infrastructure failure, not a score. Before the agent is served, the service checks the scene against the frozen
+instance; a mismatch is an infrastructure failure, not a score.
+"""
+
+# Realtime with sim access: as [modes.realtime], plus the practice copy (embodied_first_exam/standard/practice/
+# rcb_practice.py; the adapter's perturb(): free-joint parts +-3 mm in x and y and +-2 deg about the vertical, contacts at
+# most 0.5 mm deeper than at the frozen start, masses / inertias and sliding friction x U(0.9, 1.1); a cloth's particles
+# are not moved) beside the live service until the live clock first starts; it is never graded.
+[modes."realtime-sim"]
+success = """
+The graded episode is the last live episode in the `sim` service; nothing is replayed. Before it the agent may use a
+practice copy of the scene (pausable, with resets, the success hidden, its parts' start poses, masses and friction
+slightly perturbed); it closes when the live clock first starts and is never graded. The agent has {resets} resets of the
+live episode, each starting a new, paused episode from the frozen start; an episode reset away is never graded. The
+clock does not stop: an episode starts paused at the frozen start, and from the agent's first live `submit` one control
+step runs every control step's robot time x S of wall time (slowdown S = {slowdown}) whether or not the agent sends
+anything; when the planned targets run out the last ones are held. The episode ends when the agent sends `/finish` or
+when the agent's session ends (at the latest after {timeout}, counted from the agent's first request to either
+service){vars[step_cap]}.
+
+{vars[standard_rule]}
+
+{vars[realtime_speed]}
+
+After the agent's first live command, a simulator error or a simulator crash inside a control step is the agent's 0;
+anything before it, a killed service, a failed resume or a reset that does not rebuild the scene is an infrastructure
+failure, not a score. Before the agent is served, the service checks the scene against the frozen instance; a mismatch
+is an infrastructure failure, not a score.
+"""
+
 # ---------------------------------------------------------------------------------------------------------------------
 # The puzzle families (rcb_topogym.py tooling). Each base's text is the one the release tooling wrote from the frozen
 # instance and the task's predicate (topogym/tasks/<family>/, RoboARC @ 153eb8c source/topogym: the simulator source
@@ -152,7 +206,7 @@ others = """
   reference the right arm pinches the folded-in corner of the blanket from above, carries it back out until the blanket
   lies open, and lets go. The left arm stays at its home pose.
 """
-vars = { max_rows = "37,000" }   # roboarc-blanket-flatten-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "37,000" , realtime_speed = "Slowdown: S = 32 = ceil(1.5 / 0.048), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock. The high slowdown is a property of the simulator (MuJoCo cloth on the GPU solver), not of the\ntask: the agent gets that much less robot time per wall-clock second. Before it serves the agent, the service runs one\ncontrol step and rewinds it (the start state checked unchanged), so the cloth solver's GPU kernels are compiled (a few\nminutes) before the clock can start." }   # roboarc-blanket-flatten-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-blanket-flatten-02-i01"]
 vars = { max_rows = "37,000" }   # roboarc-blanket-flatten-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
@@ -489,7 +543,7 @@ others = """
   finish deck the left arm turns the wand part of the way about the post and the right arm turns it into the finish
   pose.
 """
-vars = { max_rows = "200,000" }   # roboarc-buzz-wire-3d-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "200,000" , realtime_speed = "Slowdown: S = 7 = ceil(1.5 / 0.243), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-buzz-wire-3d-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-buzz-wire-3d-02-i01"]
 vars = { max_rows = "200,000" }   # roboarc-buzz-wire-3d-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
@@ -587,7 +641,7 @@ others = """
   piece, each from its own outer side with the tool tilted down, and the two arms fit the pieces together above the
   table and set the cube down.
 """
-vars = { max_rows = "200,000" }   # roboarc-cast-coil-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "200,000" , realtime_speed = "Slowdown: S = 7 = ceil(1.5 / 0.232), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-cast-coil-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-cast-coil-02-i01"]
 others = """
@@ -852,7 +906,7 @@ Failures:
 - Any gripper touch of a fine fiber at any time ends the episode in failure, including a brief or zero-force touch.
 - A fiber link falling more than 100 mm below the tabletop ends the episode in failure.
 """
-vars = { max_rows = "200,000" }   # roboarc-fiber-bundling-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "200,000" , realtime_speed = "Slowdown: S = 12 = ceil(1.5 / 0.128), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-fiber-bundling-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-fiber-bundling-02-i01"]
 others = """
@@ -1218,7 +1272,7 @@ others = """
   reference the right arm takes the hedgehog ball out of the cage and carries it to the goal square, and the left arm
   stays at its home pose.
 """
-vars = { max_rows = "200,000" }   # roboarc-hedgehog-in-cage-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "200,000" , realtime_speed = "Slowdown: S = 4 = ceil(1.5 / 0.390), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-hedgehog-in-cage-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-hedgehog-in-cage-02-i01"]
 others = """
@@ -1599,7 +1653,7 @@ others = """
   drops to the table, lifts the pair clear of the ring, lays it down farther out, and finally sets the ring inside the
   goal square.
 """
-vars = { max_rows = "192,000" }   # roboarc-horseshoe-ring-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "192,000" , realtime_speed = "Slowdown: S = 9 = ceil(1.5 / 0.182), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-horseshoe-ring-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-horseshoe-ring-02-i01"]
 others = """
@@ -1915,7 +1969,7 @@ Failures:
   s; holding requires both fingers of the same hand to contact the same piece, or an active assisted grasp by that
   hand); a clean success is credited automatically. A task contact deeper than 10 mm is a simulator breakdown.
 """
-vars = { max_rows = "200,000" }   # roboarc-interlocked-claws-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "200,000" , realtime_speed = "Slowdown: S = 6 = ceil(1.5 / 0.260), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-interlocked-claws-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-interlocked-claws-02-i01"]
 others = """
@@ -2259,7 +2313,7 @@ others = """
   them. In the reference each arm pinches one end of the rope from above, the two arms pull the ends apart along the
   table until the loop has opened, then both let go and lift clear of the rope.
 """
-vars = { max_rows = "13,000" }   # roboarc-knot-untying-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "13,000" , realtime_speed = "Slowdown: S = 40 = ceil(1.5 / 0.038), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock. The high slowdown is a property of the simulator (MuJoCo rope / chain links at 4 substeps per\n2.5 ms tick), not of the task: the agent gets that much less robot time per wall-clock second." }   # roboarc-knot-untying-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-knot-untying-02-i01"]
 others = """
@@ -2407,7 +2461,7 @@ others = """
   the reference the right arm takes the key from its rest, passes it through the plates and lets it go, and the left arm
   stays at its home pose.
 """
-vars = { max_rows = "200,000" }   # roboarc-lock-picking-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "200,000" , realtime_speed = "Slowdown: S = 6 = ceil(1.5 / 0.256), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-lock-picking-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-lock-picking-02-i01"]
 others = """
@@ -2638,7 +2692,7 @@ others = """
   the handle and lifts the handle end over the ball onto the goal side, which frees the loop from the post; the right
   arm then draws the handle end a little deeper into the goal square.
 """
-vars = { max_rows = "192,000" }   # roboarc-orbits-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "192,000" , realtime_speed = "Slowdown: S = 14 = ceil(1.5 / 0.109), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-orbits-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [families."rope_threading"]
 # predicate: topogym/tasks/rope_threading/ (RoboARC @ 153eb8c, source/topogym)
@@ -2997,7 +3051,7 @@ others = """
   up the post with the ring tilted, carries it over the top of the post and sets it down in the goal square. The left
   arm stays at its home pose.
 """
-vars = { max_rows = "192,000" }   # roboarc-slotted-post-ring-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "192,000" , realtime_speed = "Slowdown: S = 46 = ceil(1.5 / 0.033), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 60-74, 2026-12-10), so the simulator\nkeeps up with its clock. The high slowdown is a property of the simulator (MuJoCo rope / chain links at 4 substeps per\n2.5 ms tick), not of the task: the agent gets that much less robot time per wall-clock second." }   # roboarc-slotted-post-ring-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-slotted-post-ring-02-i01"]
 others = """

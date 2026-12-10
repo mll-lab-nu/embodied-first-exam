@@ -1,0 +1,36 @@
+{
+ "task": "D10-MovingGraspHandover",
+ "env_id": "PandaMultiStage/D10-MovingGraspHandover-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.065,
+  "incoming_speed": 0.08,
+  "part_y_low": -0.15,
+  "part_y_high": -0.12,
+  "fixture_speed": 0.035,
+  "fixture_phase": 0.0,
+  "slot_offset_low": -0.06,
+  "slot_offset_high": -0.02,
+  "handover_speed": 0.04,
+  "release_slot_speed": 0.02,
+  "table_friction": 0.08
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "left",
+  "yam-1": "right"
+ },
+ "action_dim": 14,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "moving_pickup",
+  "moving_presentation",
+  "overlapping_grips",
+  "donor_release",
+  "receiver_slot_delivery"
+ ],
+ "initial_sha": "bdad75184bd4737f8a4a85cd37f404a4b75dc440392eadf5b1a3c45177b5dab8"
+}
