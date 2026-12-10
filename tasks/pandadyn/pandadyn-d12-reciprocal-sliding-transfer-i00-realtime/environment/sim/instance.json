@@ -1,0 +1,38 @@
+{
+ "task": "D12-ReciprocalSlidingTransfer",
+ "env_id": "PandaMultiStage/D12-ReciprocalSlidingTransfer-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.035,
+  "tool_mass": 0.2,
+  "tool_half": 0.08,
+  "radius": 0.018,
+  "table_friction": 0.08,
+  "tool_friction": 0.05,
+  "friction": 0.05,
+  "receiver_min_speed": 0.2,
+  "match_tolerance": 0.05,
+  "rest_speed": 0.02,
+  "brake_window": 1.5,
+  "start_spread_x": 0.0,
+  "start_spread_y": 0.004
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "left",
+  "yam-1": "right"
+ },
+ "action_dim": 14,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "left_inertial_slip",
+  "right_receive_and_brake",
+  "reverse_geometry",
+  "left_receive_and_brake",
+  "final_support_deposit"
+ ],
+ "initial_sha": "da1e4ddfce6d831e753a2787a8bf5f893e3f3102d3a9a29a4730f836e7d2a8e0"
+}

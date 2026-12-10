@@ -1,0 +1,33 @@
+{
+ "task": "S11-CylinderRescueRouteDeliver",
+ "env_id": "PandaMultiStage/S11-CylinderRescueRouteDeliver-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.035,
+  "tool_mass": 0.2,
+  "tool_half": 0.055,
+  "preview": 0.6,
+  "incoming_speed": 0.3,
+  "fixture_speed": 0.04,
+  "table_friction": 0.08,
+  "tool_friction": 0.3,
+  "guide_drop": 0.004
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "single"
+ },
+ "action_dim": 7,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "rolling_interception",
+  "axial_alignment",
+  "guide_rail_traverse",
+  "exit_reception",
+  "oriented_moving_delivery"
+ ],
+ "initial_sha": "f174ef400f6873b34294bc3dc9f760e8d95e3d7df8dbe7d88a7727fcc69d34b1"
+}

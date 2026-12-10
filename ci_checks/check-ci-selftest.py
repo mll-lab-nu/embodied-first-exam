@@ -515,6 +515,9 @@ MUTATIONS = [
     ("a realtime service that declares no reset budget",
      "humanoidbench-loco-walk-i00-realtime", COMPOSE, sub(r"^\s*RCB_RESET_BUDGET:.*\n", ""), REALTIME,
      "must declare its reset budget"),
+    ("a realtime-sim service that skips its practice copy",
+     "pandadyn-d01-reciprocal-cup-relay-i00-realtime-sim", COMPOSE, sub(r"python /srv/rcb_practice\.py --then ", ""),
+     REALTIME, "must start the practice copy first"),
     # docs/protocol/tasks.md#grading: every graded trial leaves a replay video
     ("a privileged verifier that renders no video", TWIN_P, None,
      {"tests/grade.py": sub(r"\.mp4\b", ".bin", count=0), "tests/rcb_traj.py": sub(r"\.mp4\b", ".bin", count=0)}, VIDEO,

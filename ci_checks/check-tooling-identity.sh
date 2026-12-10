@@ -98,7 +98,9 @@ def from_files_image(task_dir: str) -> dict:
         bad.extend(f"{os.path.basename(task_dir)}: {p} (regenerate the task)" for p in problems)
         for dest, f in out.items():
             side = ctx.count("/") and dest.startswith("/srv/")
-            got[f"{ctx}/{dest[len('/srv/'):] if side else os.path.basename(dest)}"] = PINNED[f][:16]
+            # the practice simulator's own copy of the sidecar client (a -realtime-sim task) is not the agent's client
+            practice = "practice/" if dest.startswith("/opt/tools/practice/") else ""
+            got[f"{ctx}/{dest[len('/srv/'):] if side else practice + os.path.basename(dest)}"] = PINNED[f][:16]
     return got
 
 

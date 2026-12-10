@@ -1,0 +1,24 @@
+{
+ "manifest": "efe-mcp-manifest/1",
+ "kind": "rcb",
+ "suite": "pandadyn",
+ "task": "pandadyn-d03-cooperative-puck-course-i00-realtime-sim",
+ "protocol": "eai-standard/3.0",
+ "realtime": true,
+ "tools": [
+  "spec",
+  "observe",
+  "submit",
+  "reset",
+  "finish"
+ ],
+ "practice": {
+  "url": "http://localhost:8001",
+  "tools": [
+   "spec",
+   "observe",
+   "submit",
+   "reset"
+  ]
+ }
+}

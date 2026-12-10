@@ -1,0 +1,34 @@
+{
+ "task": "S04-ImpactReleaseRelay",
+ "env_id": "PandaMultiStage/S04-ImpactReleaseRelay-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.035,
+  "tool_mass": 0.2,
+  "tool_half": 0.05,
+  "radius": 0.018,
+  "preview": 0.65,
+  "incoming_speed": 0.35,
+  "table_friction": 0.015,
+  "tool_friction": 0.3,
+  "latch_friction": 0.012,
+  "latch_spring": 0.014
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "single"
+ },
+ "action_dim": 7,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "cue_strike",
+  "mechanical_unlatch",
+  "payload_interception",
+  "passage_redirection",
+  "payload_braking"
+ ],
+ "initial_sha": "4b2f51245995aede690120989922006b11ce1a9bcae2e9da58c27156453b5d14"
+}

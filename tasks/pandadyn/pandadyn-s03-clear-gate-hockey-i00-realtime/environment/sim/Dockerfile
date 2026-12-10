@@ -7,7 +7,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.10.1@sha256:88530823e5b61411
      /rcb1.py \
      /realtime/rcb_realtime.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:pandadyn-files-0.9.0@sha256:7f1df4168af9a30212b13ec2a9f0d711f1dbc1d704a4506acaa8d9845df85468 \
+COPY --from=ghcr.io/mll-lab-nu/efe:pandadyn-files-0.10.1@sha256:84e5aa60db1cb6bf62262914d0e99506cb3c674e39636075f4e1a255857f4bdc \
      /privileged/environment/rcb_pandadyn.py \
      /sim/server.py \
      /srv/

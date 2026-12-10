@@ -66,7 +66,7 @@ UNITS: dict[str, list[str]] = {
     "RoboCasa": _own("robocasa"),
     "RoboCasa365": _own("robocasa365", "embodied_first_exam/benchmarks/robocasa/", "images/robocasa-files/"),   # RoboCasa's service and graders
     "LIBERO-MAX": _own("libero-max"),
-    "RoboARC": _own("roboarc", "images/roboarc-files/", "images/ikea-mujoco/", "images/ikea-mujoco-files/"),   # the IKEA suite's images keep their name
+    "RoboARC": _own("roboarc", "images/roboarc-files/", "images/roboarc-realtime-files/", "images/ikea-mujoco/", "images/ikea-mujoco-files/"),   # the IKEA suite's images keep their name
     "Embodied Olympics - Fun": _own("embodied-olympics-fun", "images/embodied-olympics-fun-files/"),
     "Embodied Olympics - Match": ["images/roboengineer-files/"],   # its simulator images are built from Embodied Olympics' tree, not here; its skill tasks use roboEngineer's files
     "BiGym 2.0": _own("bigym2"),

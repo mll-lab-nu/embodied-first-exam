@@ -167,9 +167,11 @@ Hugging Face dataset, keyed by run id `<harness>-<model>-<effort>` (the model to
 - `config.json`, the trial's effective configuration: `protocol_version`, `mode`, `cutoff_s`, `reset_budget`,
   `slowdown`, `seed`, `network`, `validated`, `set`, `oracle`, `service_protocol`, `digest`, the result, whether it
   counts, and the first-attempt result `first_success`; beside it, from `reward.json` where present, `resets`,
-  `success_any`, `held_for_review`, and in the realtime modes `prep_s`, `live_s`, `practice_perturbed`,
-  `practice_seed`, `decide_s_p50` and `decide_s_p90` (evidence, never the result). A trial with
-  `held_for_review = 1` counts as the agent's 0 until its offline replay reclassifies it (eai-standard.md). In the standard and realtime modes `first_success` is
+  `success_any`, `held_for_review`, `held_reason_code`, and in the realtime modes `prep_s`, `live_s`,
+  `practice_perturbed`, `practice_seed`, `decide_s_p50`, `decide_s_p90` and `stalled_share` (evidence, never the
+  result). A trial with `held_for_review = 1` counts as the agent's 0 until it is reviewed: `held_reason_code` 1 (or
+  absent) is an adapter's `infra` end after the agent's first command, reclassified by its offline replay; 2 is a
+  RoboARC success with a deep task contact, held for human review as the standard RoboARC grader holds it (eai-standard.md). In the standard and realtime modes `first_success` is
   `reward.json`'s. Where the verifier does not write it, it is the graded success if no reset was made, else 0. A
   trial whose digest is neither the task's `DIGEST` nor that of the runner's copy keeps only what its name says, and
   its other fields are `"legacy"`;
@@ -184,8 +186,10 @@ Hugging Face dataset, keyed by run id `<harness>-<model>-<effort>` (the model to
   together. Totals count every core task. The flag is shown as a marker and may be used as a filter.
 
 **The core set.** The main table and every headline number (success rates, rankings, totals) count the core set
-only: every mode directory of the tasks listed in [`core_set.toml`](../core_set.toml) (`task_conventions.core_tasks()`;
-`set_of`: `core` for every mode of a listed task, else `excluded`). Task directories the list leaves out stay in the
+only: the standard, privileged and realtime directories of the tasks listed in [`core_set.toml`](../core_set.toml)
+(`task_conventions.core_tasks()`; `set_of`: `core` for those, else `excluded`). Realtime with sim access is never core,
+and a realtime directory added to a listed task after the core set was fixed is not core either
+(`task_conventions.CORE_EXCLUDED_DIRS`). Task directories the list leaves out stay in the
 repository under their names and are not evaluated by official runs. Results they already have are kept and shown
 marked. The batch summary marks them in their configuration's table and leaves them out of its rate. `set` in
 `config.json` is the value when the result was written; a report derives it from `docs/core_set.toml` at the commit

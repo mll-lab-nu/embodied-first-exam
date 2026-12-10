@@ -1,0 +1,38 @@
+{
+ "task": "D09-LeverLaunchCatchReload",
+ "env_id": "PandaMultiStage/D09-LeverLaunchCatchReload-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.035,
+  "tool_mass": 0.2,
+  "tool_half": 0.07,
+  "radius": 0.018,
+  "preview": 0.65,
+  "incoming_speed": 0.35,
+  "fixture_speed": 0.04,
+  "fixture_offset": 0.025,
+  "fixture_phase": 0.0,
+  "restitution": 0.1,
+  "table_friction": 0.08,
+  "tool_friction": 0.3
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "left",
+  "yam-1": "right"
+ },
+ "action_dim": 14,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "physical_loading",
+  "first_launch",
+  "right_catch",
+  "reload_and_clear",
+  "second_launch",
+  "moving_receptacle_retention"
+ ],
+ "initial_sha": "75b53e84ed2c791f589eeb67f2573353bc4ac22fbfe84d5a744fb7790a3572b7"
+}

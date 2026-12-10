@@ -1,0 +1,40 @@
+{
+ "task": "D13-SupportedCubeFlipRelay",
+ "env_id": "PandaMultiStage/D13-SupportedCubeFlipRelay-v0",
+ "difficulty": "nominal",
+ "seed": 0,
+ "parameters": {
+  "horizon": 25.0,
+  "object_mass": 0.05,
+  "tool_mass": 0.2,
+  "tool_half": 0.07,
+  "table_friction": 0.08,
+  "tool_friction": 0.3,
+  "cube_half": 0.022,
+  "left_tool_half": 0.12,
+  "left_tool_mass": 0.22,
+  "left_tool_friction": 0.65,
+  "cube_friction": 0.65,
+  "cube_restitution": 0.25,
+  "cube_x_spread": 0.0,
+  "cube_y_spread": 0.003,
+  "cube_yaw_spread": 0.0,
+  "support_min_speed": 0.08
+ },
+ "physics_hz": 1000,
+ "arms": {
+  "yam-0": "left",
+  "yam-1": "right"
+ },
+ "action_dim": 14,
+ "control_hz": 100,
+ "horizon_s": 25.0,
+ "phases": [
+  "support_presentation",
+  "first_inertial_flip",
+  "second_contact_geometry",
+  "second_inertial_flip",
+  "oriented_output"
+ ],
+ "initial_sha": "2a64a4cab879b2378032e2eefc2f82e2308c62901865bca9566b8633b327dab0"
+}

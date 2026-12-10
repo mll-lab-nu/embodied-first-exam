@@ -195,6 +195,104 @@ class PandaDyn:
     def state_sha(self) -> str:
         return self.s.state_sha()
 
+    # ------------------------------------------------------------------ the practice copy (a -realtime-sim task)
+    # docs/protocol/eai-standard.md "Realtime with sim access": the practice copy (rcb_practice.py) perturbs its scene
+    # after every build and reset with the shared default: the start pose of every free object (Session.objects) by at
+    # most 3 mm in x and y and 2 degrees about the vertical, its mass and friction by at most +-10 %. The live scene is
+    # never perturbed. A reset rebuilds the scene from the instance, so each perturbation starts from the instance's values.
+    # A family without free objects (D08: the robot drives a pendulum) has the mass and friction of its fixtures' links
+    # perturbed instead.
+    PERTURB_TRIES = 8         # candidate perturbations tried, in order, until one is physically valid
+    PERTURB_CHECK_STEPS = 200  # each is first held still for 2 s of robot time (200 control steps)
+
+    def perturb(self, seed: int) -> dict | None:
+        """The shared default, physically checked. Candidate k uses the seed seed + 7919 k. A candidate is valid when its
+        scene, held still for PERTURB_CHECK_STEPS control steps, stays physically valid (e.g. no object pushed into a wall
+        past the 4 mm penetration rule) and ends no differently from the unperturbed scene held the same way. The first
+        valid candidate is chosen once per process and reapplied after every reset. If none is valid, only the masses
+        and friction are perturbed and the start poses stay the instance's."""
+        import rcb_practice                       # beside this file in a -realtime-sim task's sim sidecar
+        if getattr(self, "_perturb_choice", None) is None:
+            base = self._hold_outcome()           # the unperturbed scene, held still
+            choice = -1
+            for k in range(self.PERTURB_TRIES):
+                self.reset()
+                rcb_practice.default_perturb(self, seed + 7919 * k)
+                valid, reason = self._hold_outcome()
+                if valid and reason == base[1]:
+                    choice = k
+                    break
+            self._perturb_choice = choice
+            self.reset()
+        k = self._perturb_choice
+        if k >= 0:
+            out = rcb_practice.default_perturb(self, seed + 7919 * k)
+            if out is not None:
+                out["candidate"] = k
+            return out
+        rng = rcb_practice._rng(seed)             # no valid pose candidate: dynamics only
+        dyn = {n: {kk: v * float(rng.uniform(1.0 - rcb_practice.SCALE, 1.0 + rcb_practice.SCALE))
+                   for kk, v in sorted(d.items())} for n, d in sorted(self.dynamics().items())}
+        self.set_dynamics(dyn)
+        return {"poses": {}, "poses_note": f"no valid pose candidate in {self.PERTURB_TRIES}",
+                "dynamics": {n: {kk: round(v, 6) for kk, v in d.items()} for n, d in dyn.items()},
+                "scale": rcb_practice.SCALE, "candidate": -1}
+
+    def _hold_outcome(self) -> tuple:
+        """(still physically valid, failure reason) after holding the current scene still for PERTURB_CHECK_STEPS."""
+        hold = np.asarray(self.s.hold_action(), dtype=np.float64)
+        for _ in range(self.PERTURB_CHECK_STEPS):
+            if self.s.step(hold):
+                break
+        ev = self.s.u.events
+        return bool(ev.valid), ev.failure_reason
+
+    def _bodies(self) -> dict:
+        from panda_dynamics.props.primitives import body
+        return {n: (o, body(o)) for n, o in self.s.u.objects.items()
+                if not getattr(body(o), "kinematic", False)}
+
+    def movable_poses(self) -> dict:
+        return {n: [float(v) for v in np.asarray(rb.entity_pose.p).reshape(-1)]
+                + [float(v) for v in np.asarray(rb.entity_pose.q).reshape(-1)] for n, (_o, rb) in self._bodies().items()}
+
+    def set_poses(self, poses: dict) -> None:
+        import sapien
+        B = self._bodies()
+        for n, pq in poses.items():
+            B[n][0].set_pose(sapien.Pose(np.asarray(pq[:3], dtype=np.float32), np.asarray(pq[3:7], dtype=np.float32)))
+
+    def _dyn_bodies(self) -> dict:
+        """The bodies whose mass and friction the practice copy perturbs: the free objects, else the fixtures' links."""
+        B = {n: rb for n, (_o, rb) in self._bodies().items()}
+        if not B:
+            for n, f in self.s.u.fixtures.items():
+                link = getattr(f.link, "_objs", [f.link])[0]
+                B[f"fixture:{n}"] = link
+        return {n: rb for n, rb in B.items() if getattr(rb, "collision_shapes", None)}
+
+    def dynamics(self) -> dict:
+        if not hasattr(self, "_nominal_dyn"):     # the instance's values (a reset restores them; never compound)
+            self._nominal_dyn = {n: {"mass": float(rb.mass),
+                                     "friction": float(rb.collision_shapes[0].physical_material.static_friction)}
+                                 for n, rb in self._dyn_bodies().items()}
+        return {n: dict(d) for n, d in self._nominal_dyn.items()}
+
+    def set_dynamics(self, dyn: dict) -> None:
+        import sapien
+        nominal, B = self.dynamics(), self._dyn_bodies()
+        for n, d in dyn.items():
+            rb = B[n]
+            if "mass" in d:
+                rb.mass = float(d["mass"])
+            if "friction" in d:                   # static and dynamic friction scaled alike, restitution kept
+                k = float(d["friction"]) / nominal[n]["friction"] if nominal[n]["friction"] else 1.0
+                for sh in rb.collision_shapes:
+                    m = sh.physical_material
+                    sh.set_physical_material(sapien.physx.PhysxMaterial(float(m.static_friction) * k,
+                                                                        float(m.dynamic_friction) * k,
+                                                                        float(m.restitution)))
+
     def live_verdict(self, rows: np.ndarray, success: bool) -> dict:
         """The benchmark's own record of the live episode as it ended (no "success": the task's check already is the
         episode's end, so nothing is taken away): the phases completed and why the episode ended."""
