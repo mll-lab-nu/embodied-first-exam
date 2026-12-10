@@ -256,13 +256,35 @@ def run_in_image(task: Path, data: Path, timeout: float, keep: bool) -> dict:
         return json.loads(line[len(MARK):])
     finally:
         if not keep:
-            try:
-                subprocess.run(["docker", "compose", "-p", proj, *files, "down", "-v", "--remove-orphans",
-                                "--rmi", "local"], capture_output=True, timeout=600)
-            except (subprocess.TimeoutExpired, OSError) as exc:
-                print(f"warning: docker compose -p {proj} down did not finish ({exc!r}); take it down by hand",
-                      file=sys.stderr)
+            take_down(proj, files)
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def take_down(proj: str, files: list) -> None:
+    """The compose project gone: its containers (a timed-out `compose run` leaves its one-off container running, and
+    `down` alone then cannot drop the volumes it holds), then `down -v --rmi local`, then any volume still labelled
+    with the project."""
+    label = ["--filter", f"label=com.docker.compose.project={proj}"]
+
+    def ids(*what) -> list:
+        r = subprocess.run(["docker", *what, "-q", *label], capture_output=True, text=True, timeout=120)
+        return r.stdout.split()
+
+    try:
+        cs = ids("ps", "-a")
+        if cs:
+            subprocess.run(["docker", "rm", "-f", "-v", *cs], capture_output=True, timeout=300)
+        subprocess.run(["docker", "compose", "-p", proj, *files, "down", "-v", "--remove-orphans", "--rmi", "local"],
+                       capture_output=True, timeout=600)
+        vs = ids("volume", "ls")
+        if vs:
+            subprocess.run(["docker", "volume", "rm", *vs], capture_output=True, timeout=120)
+        left = ids("ps", "-a") + ids("volume", "ls")
+        if left:
+            print(f"warning: compose project {proj} left {' '.join(left)}; remove them by hand", file=sys.stderr)
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        print(f"warning: taking compose project {proj} down did not finish ({exc!r}); take it down by hand",
+              file=sys.stderr)
 
 
 def main(argv=None) -> int:
