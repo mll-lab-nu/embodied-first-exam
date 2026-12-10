@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6",
+ "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.10.0@sha256:729d52ec0c9f582e19884fe65c954356951c9e9d33ac8cb7aed4a67cbf2c4e5d",
  "source": "embodied_first_exam/standard",
  "files": {
   "agent_end/rcb_agent_end.py": "86c7174762d0c9c68062c907f2c598f6994f664cc2ac2a39b227f3c75b4cf8e4",
@@ -7,22 +7,24 @@
   "mcp/rcb_tools.py": "372fe8d0a3b17f8534f663663875262c4283fd57c01c7a8c339fed9d4a72006e",
   "mcp/schema.py": "384f9433c9fd7a69452b8b34acae280e00be4b68d283804776b6757128aa37d3",
   "mcp/schema/tools.json": "49c2e16b6d2dee96ba061a5348005b1dde2a8f40fea7893e8558717f636a903b",
-  "mcp/server.py": "f6e876218a99c9610a348c973362530dbb7bfdda77eda5b1df6135522efb096a",
+  "mcp/server.py": "2b52547735942f8e20bd2a80a0c076f3bc5d4e6c5052286d01c6c292600c23ae",
   "mcp/suites.py": "7592616e9a87e164b46f71453eae6c8021d795933c9a970e370bc6c37ae1b69a",
   "mcp/workspace.py": "9ba59ef4861ee53809fee7f07936aeb2d560e71c196a571d91e60fc2e2e29b58",
   "operations/rcb_client.py": "87578decc59a1d586f948c2bee538eb6a8dea912c6a43f5dcf75e39595e8411b",
   "operations/rcb_limited.py": "a87822106d54ccc139f7541b0e8bd97dee828c873e3da83521cc4df8146d0434",
+  "practice/practice_client.py": "1960a6b760195666a17e4a1c90c15f002ebbe02844d9f27fc870a1659502ce33",
+  "practice/rcb_practice.py": "c60c115efd3d8c5228935c1903484d055b8788cc41161a69e5cb40e865221793",
   "rcb1.py": "fecf9ae5fa8799b84b8d6afc2826db783429675729c0823aab1f4b6caac15a43",
   "rcb_client.py": "c3eb7e19f0efece00ae25725ff9ae31d8cfc3db39eab42fb0f8d1f7422f8f907",
   "rcb_limited.py": "5330549dd9589fd32cf48880e6928cb0863f67de731ec5f7e7520ccff2b29511",
   "realtime/rcb_client.py": "fbd7ca397a6d664aa9a6d95f06bb2da36ef1a20de48bd20691dd0a786340b0e3",
-  "realtime/rcb_realtime.py": "e2fbc683c7341737f41232940addd14eb8de4180c8281d37e136addc9d344b74",
+  "realtime/rcb_realtime.py": "3985c201e4b2424ae8d4c047616240ac9987a2141a68e1b35005d82a241230d8",
   "run.sh": "ca027ba6e723544e80cd53f903730c608a744ef8c8190e5de1bc3b33f11b1261",
   "sidecar/clients/compact/rcb_client.py": "d40f769cc55a16e8a1ce905d0095ee16d2e5a6e8d9c090ea49446e9a5290f501",
   "sidecar/clients/kinder/rcb_client.py": "fc270c49db2baa80db5ebfdadbda383d52a98fdba939d869bb28f068530627c7",
   "sidecar/clients/robocasa/rcb_client.py": "c2fd5a466cadf5ace5a8ee899373be4a332751a66bb1b06699f77b0f1ed71040",
-  "sidecar/grade.py": "acab587053e10e6b1ded175d653855dd14d56da0e9c0f3647d8dbb7d6c031b4c",
+  "sidecar/grade.py": "f0e70541e0595d6411fca9244b229e9841b901f4686d15faa2e77409f97fc454",
   "sidecar/rcb_client.py": "cff2d61ef321e0c41037d98ec0fe61d83ab82821682233209457a8ec007265ac",
-  "sidecar/rcb_service.py": "faf1f08633041baedc68d41fdf92580874722ec29d852014b586de2eeb5233a4"
+  "sidecar/rcb_service.py": "dc5aeb0ac6551aff7acfa7c9e0f9aa0ecc542d4311d323dc2a796784d1c86f6f"
  }
 }
