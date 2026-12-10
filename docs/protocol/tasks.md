@@ -89,6 +89,22 @@ them. Each task is independent: it has its own instruction, README and grading.
 - The realtime modes are realtime and realtime-sim. What this document says of realtime tasks applies to both. A
   realtime-sim task shares the cutoff of its realtime twin; its practice service is in
   [eai-standard.md](eai-standard.md#realtime-with-sim-access).
+- A realtime-sim instruction is its realtime twin's, plus a `### Practice simulator` section (under Robot Interface,
+  before `### Client`). In plain words, the section says:
+  - that a practice copy of the scene is there before the live episode, and what differs in it: the perturbed
+    quantities and their size (for example "each object's start position by a few millimetres, its heading by a few
+    degrees, its mass and friction within 10 %"), with no values;
+  - that it is pausable (time passes only inside `submit` and `hold`), and `reset` starts a new practice episode as
+    often as the agent likes;
+  - that it never shows success and is never graded;
+  - how to reach it: `from practice_client import Robot` (`/opt/tools/practice_client.py`) or the MCP server
+    `efe-practice`;
+  - that it closes for good at the live clock's first start (the first live `submit`), after which every practice call
+    fails with `practice_closed`;
+  - that practising counts against the time limit.
+
+  `scripts/realtime_sim_twin.py` writes this section when it makes a realtime-sim twin, so an author doesn't write it by
+  hand. `ci_checks/check-realtime.py` only checks that the heading is there.
 - Every standard and realtime episode is agent-ended. The service never shows the success. The agent ends the
   episode with `POST /finish`, and the state it ends in is judged
   ([eai-standard.md](eai-standard.md#agent-ended-episodes)).
