@@ -778,7 +778,7 @@ others = """
   the gold piece, lying flat, to a few centimetres above the table on the side away from the goal, lets it drop, and
   goes back home, and the left arm carries the silver piece over the goal square and holds it there.
 """
-vars = { max_rows = "200,000", realtime_speed = "Slowdown: S = 2 = ceil(1.5 / 0.828), the real-time factor the realtime service reached on this base with the reference\nsolution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 20-21, 2026-12-10), so the simulator\nkeeps up with its clock." }   # roboarc-cast-keyhole-01-yam-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+vars = { max_rows = "200,000", realtime_speed = "Slowdown: S = 4 = ceil(1.5 / 0.828) + 2, from the real-time factor the realtime service reached on this base with the\nreference solution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 20-21, 2026-12-10), so the\nsimulator keeps up with its clock. Two notches above that rule: the oracle's clock stalled 15% of the live time at S = 2\nand 8% at S = 3 on a loaded host (2026-12-10), and the pool's hosts are often loaded." }   # roboarc-cast-keyhole-01-yam-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
 [tasks."roboarc-cast-keyhole-02-i01"]
 vars = { max_rows = "200,000" }   # roboarc-cast-keyhole-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS

@@ -42,7 +42,7 @@ services:
       RCB_INSTANCE: /tmp/robotangle-instance/instance.json
       RCB_DATA: /data
       RCB_WALL_CLOCK_S: "10800"
-      RCB_SLOWDOWN: "${RCB_SLOWDOWN:-2}"                # S = 2 = ceil(1.5 / RTF): the world runs at 1/S of real speed (this base's measured realtime-service RTF 0.828, mll-4090-1 at host load 20-21 on 32 cores, 2026-12-10; docs/protocol/tasks.md)
+      RCB_SLOWDOWN: "${RCB_SLOWDOWN:-4}"                # S = 4 = ceil(1.5 / RTF) + 2: the oracle stalled 15% of the time at S = 2 and 8% at S = 3 on a loaded host; the world runs at 1/S of real speed (this base's measured realtime-service RTF 0.828, mll-4090-1 at host load 20-21 on 32 cores, 2026-12-10; docs/protocol/tasks.md)
       RCB_RESET_BUDGET: "${RCB_RESET_BUDGET:-3}"        # 3 resets (tasks/roboarc/README.md, Interface); 0: one episode
       RCB_STARTUP_TIMEOUT_S: "1800"  # >= 2 x the slowest measured scene build (tasks/roboarc/README.md)
       PYTHONPATH: /srv:/opt/topogym
