@@ -129,7 +129,13 @@ def practice_manifest(m: dict) -> dict:
     p = m.get("practice")
     if not isinstance(p, dict):
         raise SystemExit("efe-practice: this task has no practice copy (its manifest has no \"practice\")")
-    os.environ["SIM_URL"] = str(p["url"])
+    # the practice copy only, never the live robot: PRACTICE_URL where it is set, else its address in the manifest, the
+    # sim service's (sim:8001: when sim does not share this container's network) and localhost's, in that order
+    if os.environ.get("PRACTICE_URL"):
+        os.environ["SIM_URL"] = os.environ["PRACTICE_URL"]
+    else:
+        os.environ.pop("SIM_URL", None)
+        os.environ["SIM_URLS"] = ",".join(dict.fromkeys([str(p["url"]), "http://sim:8001", "http://localhost:8001"]))
     return {**{k: v for k, v in m.items() if k != "practice"}, "realtime": False, "tools": list(p["tools"]),
             "server_instructions": "The practice simulator of this task (a perturbed copy of the same scene, pausable: "
                                    "time passes only inside submit; reset as often as you like; never graded) as tools: "

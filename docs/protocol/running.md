@@ -167,8 +167,9 @@ Hugging Face dataset, keyed by run id `<harness>-<model>-<effort>` (the model to
 - `config.json`, the trial's effective configuration: `protocol_version`, `mode`, `cutoff_s`, `reset_budget`,
   `slowdown`, `seed`, `network`, `validated`, `set`, `oracle`, `service_protocol`, `digest`, the result, whether it
   counts, and the first-attempt result `first_success`; beside it, from `reward.json` where present, `resets`,
-  `success_any`, and in the realtime modes `prep_s`, `live_s`, `practice_perturbed`, `decide_s_p50` and
-  `decide_s_p90` (evidence, never the result). In the standard and realtime modes `first_success` is
+  `success_any`, `held_for_review`, and in the realtime modes `prep_s`, `live_s`, `practice_perturbed`,
+  `practice_seed`, `decide_s_p50` and `decide_s_p90` (evidence, never the result). A trial with
+  `held_for_review = 1` counts as the agent's 0 until its offline replay reclassifies it (eai-standard.md). In the standard and realtime modes `first_success` is
   `reward.json`'s. Where the verifier does not write it, it is the graded success if no reset was made, else 0. A
   trial whose digest is neither the task's `DIGEST` nor that of the runner's copy keeps only what its name says, and
   its other fields are `"legacy"`;

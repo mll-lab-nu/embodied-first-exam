@@ -432,9 +432,32 @@ def oracle_level(task: Path) -> tuple[str, str] | None:
     return None
 
 
+# Evidence a task on the shared realtime layer collects beyond its benchmark's list (docs/protocol/eai-standard.md
+# #realtime "Latency", "Practice service"): added after /data/ticks.f64 by normalize, required by check-realtime.py
+REALTIME_ARTIFACTS = ("/data/latency.jsonl",)
+PRACTICE_ARTIFACTS = ("/data/practice/",)
+
+
+def realtime_artifacts(task: Path) -> tuple[str, ...]:
+    """The sim artifacts a realtime task on the shared realtime layer must collect (none for any other task)."""
+    if not is_realtime(task) or service_layer(task) != "realtime":
+        return ()
+    return REALTIME_ARTIFACTS + (PRACTICE_ARTIFACTS if mode_of(task) == "realtime-sim" else ())
+
+
+def _with_realtime_artifacts(task: Path, s: str) -> str:
+    want = [w for w in realtime_artifacts(task) if f'source = "{w}"' not in s]
+    m = re.search(r'(\{ source = "/data/ticks\.f64", service = "sim" \},)([ \t]*\n?[ \t]*)', s)
+    if not want or not m:
+        return s
+    sep = m.group(2) or " "
+    return s[:m.end()] + "".join(f'{{ source = "{w}", service = "sim" }},{sep}' for w in want) + s[m.end():]
+
+
 def normalize_toml(task: Path) -> None:
     p = task / "task.toml"
     s = p.read_text()
+    s = _with_realtime_artifacts(task, s)
     s = re.sub(r'^name = "embodied-first-exam/[^"]*"', f'name = "embodied-first-exam/{task.name}"', s, count=1, flags=re.M)
     lvl = oracle_level(task)
     meta = tomllib.loads(s).get("metadata", {})

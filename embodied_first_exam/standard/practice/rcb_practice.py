@@ -13,9 +13,10 @@ service keeps the container's life and its crash recovery. Settings, with their 
 
     RCB_PRACTICE_PORT   8001                    the practice copy's port (the live service keeps 8000)
     RCB_PRACTICE_DATA   /data/practice          its record: episode.jsonl, final.json (kept current), perturbation.json
-    RCB_PRACTICE_FLAG   <data>/.live_started    written by the live service when its clock first starts: from then on
-                                                the practice copy answers every request but GET /spec with 409
-                                                {"practice_closed": true}
+    RCB_PRACTICE_FLAG   <data>/.live_started    written by the live service when its clock first starts (and again
+                                                on its resume); the practice copy also reads the live service's
+                                                event log (<RCB_DATA>/episode.jsonl) for the clock's start, so a lost
+                                                flag cannot keep it open
     RCB_PRACTICE_RESETS 1000                    its reset budget (in effect unlimited)
     RCB_PRACTICE_SEED   1                       the seed of its perturbation
 
@@ -36,6 +37,11 @@ records the seed, whether the copy is perturbed and the values; the live service
 (practice_perturbed false), which the results show.
 
 The practice copy starts its scene off the frozen instance on purpose: it has no start_sha check (start_sha = None).
+
+Closing. Once the live clock has started, a practice /submit in flight stops at its next control step and is answered
+409 {"practice_closed": true}; the practice process then exits, freeing its simulator, and the supervisor answers every
+request on the port (GET /spec included) with that 409 for the rest of the trial. A practice copy that crashes after
+the live start is not built again.
 """
 from __future__ import annotations
 
@@ -57,7 +63,63 @@ def settings() -> dict:
     data = env("RCB_PRACTICE_DATA") or "/data/practice"
     return {"port": int(env("RCB_PRACTICE_PORT") or 8001), "data": data,
             "flag": env("RCB_PRACTICE_FLAG") or os.path.join(data, ".live_started"),
+            "live_events": env("RCB_PRACTICE_LIVE_EVENTS") or os.path.join(env("RCB_DATA") or "/data", "episode.jsonl"),
             "resets": int(env("RCB_PRACTICE_RESETS") or 1000), "seed": int(env("RCB_PRACTICE_SEED") or 1)}
+
+
+def live_started(st: dict) -> bool:
+    """The live clock has started: its flag, or its event log's clock_start (fail-closed)."""
+    if os.path.exists(st["flag"]):
+        return True
+    try:
+        with open(st["live_events"], "rb") as f:
+            return b'"ev": "clock_start"' in f.read()
+    except OSError:
+        return False
+
+
+def _jsonable(v):
+    """perturbation.json's values as JSON (numpy scalars and arrays included)."""
+    if hasattr(v, "tolist"):
+        return v.tolist()
+    if hasattr(v, "item"):
+        return v.item()
+    return str(v)
+
+
+def answer_closed(port: int) -> None:
+    """After the live start: answer every request on the practice port 409 practice_closed, until the container goes."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    body = json.dumps({"error": "practice is closed: the live episode has started (the practice simulator is available "
+                                "only before the live clock first starts)", "practice_closed": True}).encode()
+
+    class Closed(BaseHTTPRequestHandler):
+        timeout = 30
+
+        def _closed(self):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if 0 < n <= (1 << 26):
+                    self.rfile.read(n)
+                self.send_response(409)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except (OSError, ValueError):
+                pass
+            self.close_connection = True
+
+        do_GET = do_POST = _closed
+
+        def log_message(self, *args):
+            pass
+
+    while True:
+        try:
+            ThreadingHTTPServer(("0.0.0.0", port), Closed).serve_forever()
+        except Exception:  # noqa: BLE001 -- the port still held by the exiting server: try again
+            time.sleep(1.0)
 
 
 # ------------------------------------------------------------------------------------------------ the perturbation
@@ -126,7 +188,7 @@ class PracticeSim:
                "values": values, "applied": self._applied, "ts": time.time()}
         tmp = self._record + ".tmp"
         with open(tmp, "w") as f:
-            json.dump(rec, f, indent=1, default=float)
+            json.dump(rec, f, indent=1, default=_jsonable)
         os.replace(tmp, self._record)
 
 
@@ -134,8 +196,8 @@ class PracticeSim:
 def serve() -> None:
     """The practice copy itself: this benchmark's adapter on the sidecar layer, on its own port and data directory."""
     st = settings()
-    os.environ.update(RCB_PRACTICE="1", RCB_PRACTICE_FLAG=st["flag"], RCB_DATA=st["data"], RCB_PORT=str(st["port"]),
-                      RCB_RESET_BUDGET=str(st["resets"]))
+    os.environ.update(RCB_PRACTICE="1", RCB_PRACTICE_FLAG=st["flag"], RCB_PRACTICE_LIVE_EVENTS=st["live_events"],
+                      RCB_DATA=st["data"], RCB_PORT=str(st["port"]), RCB_RESET_BUDGET=str(st["resets"]))
     os.makedirs(st["data"], exist_ok=True)
     sys.path.insert(0, HERE)
     import rcb_service                   # noqa: E402 -- reads RCB_PRACTICE and RCB_PRACTICE_FLAG at import
@@ -153,12 +215,16 @@ def supervise() -> None:
     with open(os.path.join(st["data"], "supervisor.pid"), "w") as f:
         f.write(str(os.getpid()))
     for _ in range(int(os.environ.get("RCB_MAX_RESUMES") or 2) + 1):
+        if live_started(st):                     # closed: no simulator is built again; the port answers 409
+            break
         with open(os.path.join(st["data"], "server.log"), "ab") as log:
             rc = subprocess.call([sys.executable, "-u", os.path.abspath(__file__), "--serve"], stdout=log,
                                  stderr=subprocess.STDOUT)
-        if rc == 0:
-            return
+        if rc == 0 or live_started(st):
+            break
         time.sleep(2.0)
+    if live_started(st):
+        answer_closed(st["port"])
 
 
 def main(argv: list[str]) -> int:

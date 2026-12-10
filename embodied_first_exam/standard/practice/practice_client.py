@@ -2,7 +2,7 @@
 on PYTHONPATH). docs/protocol/eai-standard.md "Practice service".
 
     from practice_client import Robot, EpisodeOver
-    p = Robot()            # the practice copy (http://localhost:8001 or PRACTICE_URL), waits until it is ready
+    p = Robot()            # the practice copy (PRACTICE_URL, else sim:8001, else localhost:8001), waits until ready
 
 The practice copy is a perturbed copy of the task's scene on the standard mode's service: time passes only inside
 submit() and hold(), which answer when their rows have run (with the video); between calls the world is frozen;
@@ -19,7 +19,8 @@ import os
 import sys
 import time
 
-PRACTICE_URL = os.environ.get("PRACTICE_URL") or "http://localhost:8001"
+PRACTICE_URL = os.environ.get("PRACTICE_URL") or ""
+CANDIDATES = ("http://sim:8001", "http://localhost:8001")   # as the live client's sim:8000, localhost:8000
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PATH = os.path.join(_HERE, "practice", "rcb_client.py")    # the standard (sidecar) client, unchanged
 if _HERE not in sys.path:
@@ -37,20 +38,21 @@ class Robot(_client.Robot):
 
     def __init__(self, base: str | None = None, timeout: float = 600.0):
         import requests
-        base = (base or PRACTICE_URL).rstrip("/")
+        cands = [c.rstrip("/") for c in ([base or PRACTICE_URL] if (base or PRACTICE_URL) else CANDIDATES)]
         t0, last = time.time(), None
         while time.time() - t0 < timeout:
-            try:
-                r = requests.get(base + "/spec", timeout=(5, 60))
-                if r.status_code == 503:
-                    last = "warming up"
-                elif r.status_code == 409:
-                    raise EpisodeOver(_client._over(r))
-                else:
-                    r.raise_for_status()
-                    self.base, self._spec = base, r.json()
-                    return
-            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
-                last = e
+            for b in cands:
+                try:
+                    r = requests.get(b + "/spec", timeout=(5, 60))
+                    if r.status_code == 503:
+                        last = "warming up"
+                    elif r.status_code == 409:
+                        raise EpisodeOver(_client._over(r))
+                    else:
+                        r.raise_for_status()
+                        self.base, self._spec = b, r.json()
+                        return
+                except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+                    last = e
             time.sleep(2)
         raise RuntimeError(f"practice simulator unavailable: {last}")

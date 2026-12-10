@@ -343,7 +343,8 @@ applies:
 | `replays`, `replays_succeeded`, `deterministic` | Privileged trajectory tasks: the fresh replays run and how many succeeded |
 | `live_success`, `graded_by_live` | Standard modes: how the live episode ended; `graded_by_live = 1` |
 | `first_success` | Standard modes: the first episode's own result, the no-reset performance |
-| `success_any` | Standard modes: any episode ended in a state that met the success rule (evidence; [eai-standard.md](eai-standard.md#evidence-and-grading)) |
+| `success_any` | Standard modes: the graded episode succeeded, or an earlier one would have by the same rule, settle window and `live_verdict` (evidence; [eai-standard.md](eai-standard.md#evidence-and-grading)) |
+| `held_for_review` | Standard modes: the graded episode ended on an adapter's `infra` breakdown after the agent's first command; the agent's 0 until an offline replay decides ([eai-standard.md](eai-standard.md#evidence-and-grading)) |
 | `prep_s`, `live_s`, `practice_*` | Realtime modes: the run's preparation and live times, and the practice copy's record |
 | `n_submits`, `decide_s_*`, `decide_steps_*`, `queue_s_p90` | Realtime modes: latency ([eai-standard.md](eai-standard.md#realtime)) |
 | `infra_error`, `sim_error`, `grader_error` | Why there is no verdict, or why the agent's actions failed |

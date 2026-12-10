@@ -20,8 +20,11 @@ episode's trajectory and video (trajectory.first.npz, replay.first.mp4, replay.f
 Also beside the verdict, never deciding it (docs/protocol/eai-standard.md "Episodes", #realtime "Latency", "Practice
 service"): success_any (1 when any episode of the trial succeeded by its own end judgement, the graded one by the
 verdict); a realtime service's run times prep_s and live_s, the practice copy's practice_calls, practice_resets,
-practice_control_steps and practice_perturbed (with sim access), and the latency figures n_submits, decide_s_p50 /
-_p90 / _max, decide_steps_p50 / _p90 and queue_s_p90 (a figure final.json does not have is -1).
+practice_control_steps, practice_perturbed and practice_seed (-1: none; with sim access; the perturbation's values
+are in final.json's practice_perturbation and in practice_perturbation.json, copied here), and the latency figures
+n_submits, decide_s_p50 / _p90 / _max, decide_steps_p50 / _p90 and queue_s_p90 (a figure final.json does not have is
+-1). held_for_review = 1: the graded episode ended on an adapter's "infra" end after the agent's first command, the
+agent's 0 until an offline replay of the same commands decides (final.json infra_suspect: the reason).
 """
 import json
 import math
@@ -76,7 +79,8 @@ def realtime_fields(d: dict) -> dict:
     out.update({k: num(lat.get(k), -1.0) for k in LATENCY})
     if "practice_calls" in d:                         # with sim access
         out.update({k: kind(num(d.get(k))) for k, kind in PRACTICE.items()},
-                   practice=1, practice_perturbed=int(bool(d.get("practice_perturbed"))))
+                   practice=1, practice_perturbed=int(bool(d.get("practice_perturbed"))),
+                   practice_seed=int(num(d.get("practice_seed"), -1.0)))
     return out
 
 
@@ -110,7 +114,7 @@ BASE = {"success": 0, "live_success": 0, "graded_by_live": 1, "replays": 0, "liv
         "finalized": 0, "missing_log": 0, "infra_error": 0, "grader_error": 0, "sim_error": 0, "sim_crashed_on_call": 0,
         "instance_mismatch": 0, "n_actions": 0, "sim_steps": 0, "calls": 0, "rows": 0, "resets": 0, "reset_budget": 0,
         "sim_startups": 0, "elapsed_s": 0.0, "video_rendered": 0, "first_success": 0, "first_reason_code": 0,
-        "success_any": 0}
+        "success_any": 0, "held_for_review": 0}
 
 
 def main() -> None:
@@ -142,6 +146,7 @@ def main() -> None:
                "sim_startups": int(d.get("sim_startups") or 0), "elapsed_s": float(d.get("elapsed_s") or 0.0),
                "video_rendered": int(bool(d.get("video"))), **first_attempt(d, ok, infra), **realtime_fields(d),
                "success_any": int((ok or bool(d.get("success_any"))) and not infra),
+               "held_for_review": int(bool(d.get("held_for_review")) and not infra),
                **agent_end_fields(d)}
     except Exception:  # noqa: BLE001 -- an unreadable final.json is the grader's failure, not the agent's
         traceback.print_exc()
@@ -154,6 +159,12 @@ def main() -> None:
                 shutil.copy(os.path.join(DATA, name), os.path.join(LOG, name))
         except OSError:
             traceback.print_exc()
+    try:                                             # the practice copy's perturbation (with sim access): evidence
+        src = os.path.join(DATA, "practice", "perturbation.json")
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(LOG, "practice_perturbation.json"))
+    except OSError:
+        traceback.print_exc()
     write(ok, out)
 
 

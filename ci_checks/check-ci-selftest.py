@@ -586,6 +586,32 @@ def twin_cutoffs(tmp: Path) -> int:
     return bad
 
 
+def realtime_sim_without_practice(tmp: Path) -> int:
+    """A `-realtime-sim` directory that is a plain realtime task under the new name (no practice copy: its compose runs the
+    live service alone, no practice files, artifacts, MCP server or instruction section): check-realtime.py must refuse
+    it, naming each missing piece (docs/protocol/eai-standard.md "Practice service"). Returns the number of failures."""
+    rt = next((t for t in sorted(tc.iter_tasks()) if tc.mode_of(t) == "realtime" and tc.service_layer(t) == "realtime"
+               and (t / "environment/sim/Dockerfile").is_file()), None)
+    if rt is None:
+        print("FAIL check-ci-selftest [realtime-sim without practice]: no realtime task on the shared layer to copy")
+        return 1
+    work = tmp / "rts"
+    shutil.copytree(rt, work / rt.name)
+    t = work / (rt.name + "-sim")
+    shutil.copytree(rt, t)
+    rc, out = run(REALTIME, t)
+    want = ("must start the practice copy first", "must copy /practice/rcb_practice.py", "efe-practice MCP server",
+            "### Practice simulator", "/data/practice/")
+    missing = [w for w in want if w not in out]
+    if rc == 0 or missing:
+        print(f"FAIL check-ci-selftest [realtime-sim without practice]: check-realtime.py "
+              + ("PASSED it: the rule is blind" if rc == 0 else f"did not name {missing}:\n{out[-600:]}"))
+        return 1
+    print(f"check-ci-selftest: {t.name} (a realtime task copied under the realtime-sim name) refused by "
+          "check-realtime.py, each missing practice piece named")
+    return 0
+
+
 def gpu_rule_change(tmp: Path) -> int:
     """A rule's GPU-memory cap changes (docs/protocol/resources.md): normalize replaces the generated `x-gpu-memory-gb` line with the new
     value (never keeps the old one), check-resources.py then refuses the copy against the repository's rule with a
@@ -694,6 +720,7 @@ def main(argv: list[str]) -> int:
         if tier != "advisory":
             bad += twin_cutoffs(Path(tmp))
             bad += gpu_rule_change(Path(tmp))
+            bad += realtime_sim_without_practice(Path(tmp))
     if not bad:
         print(f"check-ci-selftest ({tier}): {len(sel)} mutations of real tasks, each caught by its rule")
     return 1 if bad else 0
