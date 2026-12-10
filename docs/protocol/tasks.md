@@ -54,8 +54,8 @@ tasks/<benchmark>/<task>/
     solve.sh              executable; required unless oracle = "none"
 ```
 
-- **Name.** The directory is `<base>-<mode>`. The mode is the whole suffix: `-privileged`, `-standard` or
-  `-realtime`. `<base>` is `<benchmark>-<family>-i<NN>` or the upstream task name. Names carry no versions or
+- **Name.** The directory is `<base>-<mode>`. The mode is the whole suffix: `-privileged`, `-standard`,
+  `-realtime` or `-realtime-sim`. `<base>` is `<benchmark>-<family>-i<NN>` or the upstream task name. Names carry no versions or
   durations. The naming rules per benchmark are in [TAXONOMY.md](../TAXONOMY.md#task-names).
 - **Self-contained.** All task code is in the directory, or in a pinned image its Dockerfiles take it from: the
   benchmark's base image, or a files-only image (`COPY --from=<image@digest>`). Nothing imports repository code at
@@ -83,8 +83,12 @@ them. Each task is independent: it has its own instruction, README and grading.
 | privileged | The simulator in its own container: privileged state, free resets, planning tools. | A deliverable under `/app/output/`: a trajectory (`trajectory.npz`) or code (`task_type = "policy"`), replayed by the separate verifier. |
 | standard | A robot service in a `sim` sidecar it cannot open, reached through the shipped client or the MCP tools. The world stands still between calls. | The live episode the service ran, judged by the service (H.4). |
 | realtime | The same service on a clock that does not stop once the episode has started. The robot runs at 1/S of real speed and holds its last targets while the agent thinks. | The live episode, as in standard mode. |
+| realtime-sim | Realtime with sim access: first a practice simulator of the same scene, perturbed and pausable, with resets; it closes when the live clock first starts. Then the realtime episode. | The live episode, as in realtime mode. The practice copy is never graded. |
 
 - The wire protocol of the standard modes is `eai-standard/3.0` ([eai-standard.md](eai-standard.md)).
+- The realtime modes are realtime and realtime-sim. What this document says of realtime tasks applies to both. A
+  realtime-sim task shares the cutoff of its realtime twin; its practice service is in
+  [eai-standard.md](eai-standard.md#realtime-with-sim-access).
 - Every standard and realtime episode is agent-ended. The service never shows the success. The agent ends the
   episode with `POST /finish`, and the state it ends in is judged
   ([eai-standard.md](eai-standard.md#agent-ended-episodes)).
@@ -339,6 +343,9 @@ applies:
 | `replays`, `replays_succeeded`, `deterministic` | Privileged trajectory tasks: the fresh replays run and how many succeeded |
 | `live_success`, `graded_by_live` | Standard modes: how the live episode ended; `graded_by_live = 1` |
 | `first_success` | Standard modes: the first episode's own result, the no-reset performance |
+| `success_any` | Standard modes: any episode ended in a state that met the success rule (evidence; [eai-standard.md](eai-standard.md#evidence-and-grading)) |
+| `prep_s`, `live_s`, `practice_*` | Realtime modes: the run's preparation and live times, and the practice copy's record |
+| `n_submits`, `decide_s_*`, `decide_steps_*`, `queue_s_p90` | Realtime modes: latency ([eai-standard.md](eai-standard.md#realtime)) |
 | `infra_error`, `sim_error`, `grader_error` | Why there is no verdict, or why the agent's actions failed |
 | `progress`, `n_actions`, `sim_steps` | Progress and cost fields |
 | resource fields | [running.md](resources.md#the-record) |

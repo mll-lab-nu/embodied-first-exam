@@ -24,7 +24,7 @@ WALL = {"elapsed_s", "wall_s", "t", "ts", "time", "time_s", "t_wall", "wall", "s
         "busy_s", "dur_s", "startup_s", "build_s", "replay_s", "pid", "unix_s", "wall_clock_s", "elapsed", "deadline",
         "note", "operation_id", "request_deadline_unix_s", "host", "hostname", "stalled_s", "stalled_share", "stalls",
         "sim_wall_s", "real_time_factor", "rtf", "mem_mb", "rss_mb", "call_wall_s", "wall_time_s", "t0", "t1",
-        "finish_time_s"}
+        "finish_time_s", "prep_s", "live_s", "latency", "t_start", "t_end"}
 
 
 def free_port():

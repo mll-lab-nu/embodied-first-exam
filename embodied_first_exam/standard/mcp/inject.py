@@ -40,6 +40,18 @@ transport = "stdio"
 command = "python3"
 args = ["/opt/tools/efe_mcp/server.py"]
 """
+# With sim access (a `-realtime-sim` task): a second server, efe-practice, on the practice copy (manifest "practice";
+# docs/protocol/eai-standard.md "Practice service"): the same tools but finish, at its port, never the live robot
+PRACTICE_MARK = "# The practice copy's MCP tools (docs/protocol/eai-standard.md \"Practice service\"): with sim access only."
+PRACTICE_BLOCK = PRACTICE_MARK + """
+[[environment.mcp_servers]]
+name = "efe-practice"
+transport = "stdio"
+command = "python3"
+args = ["/opt/tools/efe_mcp/server.py", "--practice"]
+"""
+PRACTICE_URL = "http://localhost:8001"
+PRACTICE_TOOLS = ("spec", "observe", "submit", "reset")
 FORMAT = "efe-mcp-manifest/1"
 SECTION = "### MCP tools"
 
@@ -153,7 +165,7 @@ def serves_kinematics(task: pathlib.Path, folder: str) -> bool:
 def manifest(task: pathlib.Path, folder: str, mode: str, protocol: str, resets: int | None) -> dict | None:
     """The task's manifest.json, or None (a privileged task, an exception, a protocol without tools)."""
     task = pathlib.Path(task)
-    if mode not in ("standard", "realtime") or exception(folder, task.name, protocol, task):
+    if mode not in ("standard", "realtime", "realtime-sim") or exception(folder, task.name, protocol, task):
         return None
     if folder == EO:
         m = json.loads((HERE / "manifests/embodied-olympics-match.json").read_text())
@@ -167,8 +179,11 @@ def manifest(task: pathlib.Path, folder: str, mode: str, protocol: str, resets: 
     if service_layer(task) in ("shared", "operations") and serves_kinematics(task, folder):
         tools.append("kinematics")
     tools.append("finish")
-    return {"manifest": FORMAT, "kind": "rcb", "suite": folder, "task": task.name, "protocol": protocol,
-            "realtime": mode == "realtime", "tools": tools}
+    m = {"manifest": FORMAT, "kind": "rcb", "suite": folder, "task": task.name, "protocol": protocol,
+         "realtime": mode in ("realtime", "realtime-sim"), "tools": tools}
+    if mode == "realtime-sim":                    # with sim access: the practice copy's server (efe-practice)
+        m["practice"] = {"url": PRACTICE_URL, "tools": list(PRACTICE_TOOLS)}
+    return m
 
 
 def files_for(m: dict) -> tuple[str, ...]:
@@ -223,7 +238,7 @@ def apply(task: pathlib.Path, m: dict | None) -> None:
     tt = task / "task.toml"
     if tt.is_file():
         s = tt.read_text()
-        t = toml(s, m is not None)
+        t = toml(s, m is not None, bool(m and m.get("practice")))
         if t != s:
             tt.write_text(t)
 
@@ -242,15 +257,18 @@ def dockerfile(s: str, m: dict | None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def toml(s: str, on: bool) -> str:
-    """task.toml with TOML_BLOCK (on) right after the `[environment]` table's keys, or without it; one blank line around."""
+def toml(s: str, on: bool, practice: bool = False) -> str:
+    """task.toml with TOML_BLOCK (on), and PRACTICE_BLOCK after it (practice), right after the `[environment]` table's
+    keys, or without them; one blank line around."""
     lines = s.rstrip("\n").split("\n")
-    if TOML_MARK in lines:
-        a = lines.index(TOML_MARK)
-        b = next(k for k in range(a, len(lines)) if lines[k].startswith('args = ["/opt/tools/efe_mcp/server.py"]'))
-        while a > 0 and not lines[a - 1].strip():
-            a -= 1
-        lines[a:b + 1] = []
+    for mark, last in ((PRACTICE_MARK, 'args = ["/opt/tools/efe_mcp/server.py", "--practice"]'),
+                       (TOML_MARK, 'args = ["/opt/tools/efe_mcp/server.py"]')):
+        if mark in lines:
+            a = lines.index(mark)
+            b = next(k for k in range(a, len(lines)) if lines[k].startswith(last))
+            while a > 0 and not lines[a - 1].strip():
+                a -= 1
+            lines[a:b + 1] = []
     if on:
         env = next((k for k, ln in enumerate(lines) if ln.strip() == "[environment]"), None)
         if env is None:
@@ -259,7 +277,8 @@ def toml(s: str, on: bool) -> str:
             at = next((k for k in range(env + 1, len(lines)) if lines[k].startswith("[")), len(lines))
             while at > env + 1 and (not lines[at - 1].strip() or lines[at - 1].lstrip().startswith("#")):
                 at -= 1     # before the blank lines and the comment that belong to the next table
-        lines[at:at] = [""] + TOML_BLOCK.rstrip("\n").split("\n")
+        lines[at:at] = [""] + TOML_BLOCK.rstrip("\n").split("\n") + (
+            [""] + PRACTICE_BLOCK.rstrip("\n").split("\n") if practice else [])
     return "\n".join(lines) + "\n"
 
 
@@ -291,6 +310,11 @@ def section(m: dict) -> str:
              "A call still running after 45 s returns `pending` with an `operation` id; `observe(operation=id)` "
              "collects its reply.",
              "The client and the tools drive the same robot in the same episode; use either, or both."]
+        if m.get("practice"):
+            p = m["practice"]
+            b.append(f"The practice simulator is a second MCP server, `efe-practice`, with the tools "
+                     + ", ".join(f"`{t}`" for t in p["tools"]) + f" on the practice copy ({p['url']}); it closes "
+                     "when the live episode's clock first starts.")
         return SECTION + "\n" + "\n".join(_wrap(x, "- ", "  ") for x in b) + "\n"
     b = [f"The same service is also an MCP server, `efe-robot` (in your tool list), with one tool per endpoint: "
          f"{names}. A tool takes its endpoint's request fields (any other field in `fields`) and returns the "

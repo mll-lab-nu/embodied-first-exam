@@ -155,8 +155,20 @@ MODE_REGISTRY = {
     "realtime": {"short": "RT", "section": "§3", "sidecar": True, "limit_scope": "agent",
                           "protocols": ("eai-standard/3.0",), "twin": "privileged", "same_cutoff_as": None,
                           "agent_end": True},
+    # realtime with sim access (owner 12-10): the realtime episode, and before it a practice copy of the scene
+    # (docs/protocol/eai-standard.md "Practice service"); one cutoff with the realtime task
+    "realtime-sim": {"short": "RTS", "section": "§3", "sidecar": True, "limit_scope": "agent",
+                     "protocols": ("eai-standard/3.0",), "twin": "privileged", "same_cutoff_as": "realtime",
+                     "agent_end": True, "clock": "realtime"},
 }
 MODES = tuple(MODE_REGISTRY)
+# the modes on the realtime clock (docs/protocol/tasks.md#modes): realtime, and realtime with sim access
+REALTIME_MODES = tuple(m for m, d in MODE_REGISTRY.items() if m == "realtime" or d.get("clock") == "realtime")
+
+
+def is_realtime(task) -> bool:
+    """A task on the realtime clock: its directory ends in a mode of REALTIME_MODES."""
+    return mode_suffix(Path(task).name) in REALTIME_MODES
 SIDECAR_MODES = tuple(m for m, d in MODE_REGISTRY.items() if d["sidecar"])   # robot as a service (docs/protocol/tasks.md#modes)
 for _m, _d in MODE_REGISTRY.items():   # a registry that cannot parse names is refused at import (every check imports it)
     assert re.fullmatch(r"[a-z]+(?:-[a-z]+)*", _m) and not any(_m.endswith("-" + o) for o in MODE_REGISTRY if o != _m), \
@@ -913,6 +925,9 @@ LIMITS_TIME = {   # mode -> (what counts and what is graded at the end, the serv
                  "starts only at your first request"),
 }
 LIMITS_TIME["realtime"] = LIMITS_TIME["standard"]
+LIMITS_TIME["realtime-sim"] = ("Everything counts, including the practice simulator and waiting for the service. At the "
+                               "end you are stopped without warning and the live episode is graded as it stands.",
+                               LIMITS_TIME["standard"][1])
 assert set(MODE_REGISTRY) <= set(LIMITS_TIME), "every mode of MODE_REGISTRY needs its LIMITS_TIME (docs/protocol/tasks.md#instructionmd)"
 LIMITS_TIME_OWN = {("RoboDojo", "standard"): (   # agent-ended, judged per task (V2_AGENT_END_*): Goal says how
     "Everything counts, including waiting for the service. At the end you are stopped without warning and the episode "
@@ -967,6 +982,13 @@ V2_MODE_LINE = {
                      "hardware: one live episode."),
     "realtime+mcp": ("The robot runs as a service you reach through its client or its MCP tools, as if it were real "
                      "hardware, on a clock that does not stop while you think: one live episode."),
+    # with sim access: a practice simulator of the same scene first (docs/protocol/eai-standard.md "Practice service")
+    "realtime-sim": ("First you get a practice simulator of the same scene, pausable. Then the robot runs as a service "
+                     "you reach only through its client, as if it were real hardware, on a clock that does not stop "
+                     "while you think: one live episode."),
+    "realtime-sim+mcp": ("First you get a practice simulator of the same scene, pausable. Then the robot runs as a "
+                         "service you reach through its client or its MCP tools, as if it were real hardware, on a "
+                         "clock that does not stop while you think: one live episode."),
 }
 # owner 11-24: the fixed grading words carry each rule once (what is graded and when, who ends the episode), no
 # restatement. V2_FINAL_STATE is for a grader that judges the end state. An agent-ended episode closes its Goal with
@@ -1253,7 +1275,7 @@ def efe_mcp_manifest(task: Path) -> dict | None:
     """The manifest of the task's MCP tool server (embodied_first_exam/standard/mcp/inject.py), None for a task without
     one (a privileged task; RoboEngineer and the matchlow matches keep only their own interface: inject.EXCEPTIONS)."""
     mode = mode_of(task)
-    if mode not in ("standard", "realtime"):
+    if mode not in ("standard", "realtime", "realtime-sim"):
         return None
     return efe_mcp_inject.manifest(task, bench_dir(task), mode, str(metadata_of(task).get("protocol") or ""),
                                    reset_budget_of(task))
@@ -1264,7 +1286,7 @@ def _v2_route(task: Path, s: str) -> str:
     them (V2_MODE_LINE `<mode>` / `<mode>+mcp`, each with or without "one live episode"), and `### MCP tools` after
     `### Client` there (inject.place_section)."""
     m = efe_mcp_manifest(task)
-    for mode in ("standard", "realtime"):
+    for mode in ("standard", "realtime", "realtime-sim"):
         for full in (True, False):
             pick = V2_MODE_LINE if full else V2_MODE_LINE_RESETS
             old, new = (pick[mode], pick[mode + "+mcp"]) if m else (pick[mode + "+mcp"], pick[mode])
@@ -1559,7 +1581,7 @@ def render_readme(task: Path) -> str:
     robot = (data.get("robots") or {}).get(str(md.get("robot", "")))
     if not robot:
         raise ReadmeError(f"{where}: [robots] has no display name for `{md.get('robot', '')}` ({task.name})")
-    mode_txt = mode + (f", slowdown {slowdown_text(slowdown_of(task))}" if mode == "realtime" and slowdown_of(task) else "")
+    mode_txt = mode + (f", slowdown {slowdown_text(slowdown_of(task))}" if is_realtime(task) and slowdown_of(task) else "")
     rows = [("Task ID", f"`{task.name}`"), ("Benchmark", f"{name} ({b['citation']}), upstream `{b['repo']}@{b['commit']}`"),
             ("Robot", robot), ("Mode", mode_txt)]
     opp = readme_field(task, data, "opponent")
@@ -1731,7 +1753,7 @@ def realtime_of(task: Path) -> tuple[float, int | None] | None:
     """A realtime task's (slowdown S, reset budget) as its sim service starts by default: the `RCB_SLOWDOWN`
     and `RCB_RESET_BUDGET` defaults in environment/docker-compose.yaml (docs/protocol/tasks.md). None: not a realtime task,
     or a service without `RCB_SLOWDOWN` (ci_checks/check-realtime.py fails one on the realtime layer)."""
-    if mode_of(task) != "realtime":
+    if not is_realtime(task):
         return None
     c = read_text(task / "environment/docker-compose.yaml") or ""
     m, r = SLOWDOWN_RE.search(c) or OWN_SLOWDOWN_RE.search(c), RESET_DECL_RE.search(c)

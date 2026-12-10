@@ -17,6 +17,11 @@ The first attempt (docs/protocol/tasks.md#grading, the no-reset performance), re
 first_success = the verdict when no reset was made, else final.json's first_success (0 when the service does not write
 it: a success ends the trial); first_reason_code = how the first episode ended (FIRST_REASON). With resets the first
 episode's trajectory and video (trajectory.first.npz, replay.first.mp4, replay.first.last.png) are copied too.
+Also beside the verdict, never deciding it (docs/protocol/eai-standard.md "Episodes", #realtime "Latency", "Practice
+service"): success_any (1 when any episode of the trial succeeded by its own end judgement, the graded one by the
+verdict); a realtime service's run times prep_s and live_s, the practice copy's practice_calls, practice_resets,
+practice_control_steps and practice_perturbed (with sim access), and the latency figures n_submits, decide_s_p50 /
+_p90 / _max, decide_steps_p50 / _p90 and queue_s_p90 (a figure final.json does not have is -1).
 """
 import json
 import math
@@ -56,10 +61,23 @@ REALTIME = {"slowdown": float, "clock_s": float, "max_lag_s": float, "stalls": i
             "request_busy_s": float}
 
 
+RUN_TIMES = {"prep_s": float, "live_s": float}
+PRACTICE = {"practice_calls": int, "practice_resets": int, "practice_control_steps": int}
+LATENCY = ("n_submits", "decide_s_p50", "decide_s_p90", "decide_s_max", "decide_steps_p50", "decide_steps_p90",
+           "queue_s_p90")
+
+
 def realtime_fields(d: dict) -> dict:
     if not d.get("realtime"):
         return {}
-    return {"realtime": 1, **{k: kind(num(d.get(k))) for k, kind in REALTIME.items()}}
+    out = {"realtime": 1, **{k: kind(num(d.get(k))) for k, kind in REALTIME.items()},
+           **{k: kind(num(d.get(k))) for k, kind in RUN_TIMES.items()}}
+    lat = d.get("latency") if isinstance(d.get("latency"), dict) else {}
+    out.update({k: num(lat.get(k), -1.0) for k in LATENCY})
+    if "practice_calls" in d:                         # with sim access
+        out.update({k: kind(num(d.get(k))) for k, kind in PRACTICE.items()},
+                   practice=1, practice_perturbed=int(bool(d.get("practice_perturbed"))))
+    return out
 
 
 # How the first episode ended (final.json first_reason; the reason itself when no reset was made): 0 = not known.
@@ -91,7 +109,8 @@ def first_attempt(d: dict, ok: bool, infra: bool) -> dict:
 BASE = {"success": 0, "live_success": 0, "graded_by_live": 1, "replays": 0, "live_rule": 0, "live_verdict_error": 0,
         "finalized": 0, "missing_log": 0, "infra_error": 0, "grader_error": 0, "sim_error": 0, "sim_crashed_on_call": 0,
         "instance_mismatch": 0, "n_actions": 0, "sim_steps": 0, "calls": 0, "rows": 0, "resets": 0, "reset_budget": 0,
-        "sim_startups": 0, "elapsed_s": 0.0, "video_rendered": 0, "first_success": 0, "first_reason_code": 0}
+        "sim_startups": 0, "elapsed_s": 0.0, "video_rendered": 0, "first_success": 0, "first_reason_code": 0,
+        "success_any": 0}
 
 
 def main() -> None:
@@ -122,13 +141,14 @@ def main() -> None:
                "reset_budget": int(d.get("reset_budget") or 0),
                "sim_startups": int(d.get("sim_startups") or 0), "elapsed_s": float(d.get("elapsed_s") or 0.0),
                "video_rendered": int(bool(d.get("video"))), **first_attempt(d, ok, infra), **realtime_fields(d),
+               "success_any": int((ok or bool(d.get("success_any"))) and not infra),
                **agent_end_fields(d)}
     except Exception:  # noqa: BLE001 -- an unreadable final.json is the grader's failure, not the agent's
         traceback.print_exc()
         write(False, {**BASE, "infra_error": 1, "grader_error": 1})
         return
     for name in ("replay.mp4", "replay.last.png", "trajectory.npz", "episode.jsonl", "trajectory.first.npz",
-                 "replay.first.mp4", "replay.first.last.png"):
+                 "replay.first.mp4", "replay.first.last.png", "latency.jsonl"):
         try:
             if os.path.exists(os.path.join(DATA, name)):
                 shutil.copy(os.path.join(DATA, name), os.path.join(LOG, name))

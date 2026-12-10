@@ -58,6 +58,23 @@ dropped: the robot stood still that long while the clock should have run) and st
 what the requests cost: requests_refused (answered 4xx), request_mb (request bodies read) and request_busy_s (simulator
 thread time spent on requests). The graders copy the clock's figures into reward.json; none of them decides a verdict.
 
+Latency (evidence only; docs/protocol/eai-standard.md#realtime, "Latency"): latency.jsonl has one line per answered
+request (/observe, /submit, /reset, /finish, /status): `call`, `kind`, `t_recv` (its headers arrived), `t_answer`
+(its answer was built), `t_sent` (its body was written), `step_recv` and `step_answer` (control steps run in the
+episode then), `obs_step` (the step whose proprioception and frames the answer carries), and for a submit `start_step`
+and `late_steps`; `episode` and `code`. final.json adds `latency`: per submit, decide_s = its t_recv - the t_sent of
+the latest answer sent before it (the agent's time to decide its next action) and decide_steps = its start_step - that
+answer's obs_step (the same span in control steps), as n_submits, decide_s_p50 / _p90 / _max and decide_steps_p50 /
+_p90; and queue_s_p90 (t_answer - t_recv). The first submit of each episode is left out of decide_* (it follows the
+agent's reading of the task, not an observation of the running episode).
+
+With sim access (the `-realtime-sim` tasks; docs/protocol/eai-standard.md "Practice service"): RCB_PRACTICE_FLAG names
+the file this service writes when its clock first starts, which closes the practice copy (rcb_practice.py), and
+RCB_PRACTICE_DATA its data directory. The trial's time then counts from the agent's first request to either service, and
+final.json adds prep_s (that first request to the live clock's first start), live_s (the live clock's first start to
+the end of the last episode) and the practice copy's record (practice_calls, practice_resets, practice_control_steps,
+practice_perturbed, practice_seed). Without it prep_s is 0 and live_s is the same span.
+
 Threads: the simulator and its GL context belong to the main thread, which runs the clock and, between control steps,
 the part of a request that needs the simulator. Everything else about a request happens on its HTTP thread, off the
 clock: reading the body, decoding it, every check that does not depend on the episode's state, and encoding the answer.
@@ -133,6 +150,9 @@ SWITCH_INTERVAL_S = 0.001   # the interpreter's thread switch interval while ser
                             # hand the lock back to the simulator thread within a millisecond
 MAX_UNSENT_BODIES = 8    # answers with images built or being sent at a time (more: answered without their frames)
 SEND_TIMEOUT_S = 30.0    # a client that has not taken an answer within this loses it (and its connection)
+# the requests latency.jsonl records (module docstring, "Latency"): (method, path) -> kind
+LAT_KINDS = {("POST", "/submit"): "submit", ("POST", "/observe"): "observe", ("POST", "/reset"): "reset",
+             ("POST", "/finish"): "finish", ("GET", "/status"): "status"}
 FIELDS = ("type", "dt", "interpolate", "at", "cameras", "video_fps", "video", "include_depth", "note", "seconds", "last_s")
 # The camera worker (module docstring, "Cameras"): used when the adapter has render_state() and render_from() and
 # RCB_CAMERA_WORKER is not "0". The cameras are then rendered in a process of their own, from a copy of the state the
@@ -479,6 +499,13 @@ class RealtimeService(Service):
         self._pub: dict | None = None                      # the newest published "now" (simulator thread -> readers)
         self._prop_ring: collections.deque = collections.deque()   # (episode, step, proprio row) of recent steps
         self._calls_lock = threading.Lock()
+        self.clock_first_t: float | None = None          # wall time the clock first started (the live run's start)
+        self._lat_tls = threading.local()                  # latency.jsonl: the record of the request this thread serves
+        self._dispatch_lat: dict | None = None             # ... and of the one the simulator thread serves
+        self._sim_thread = threading.main_thread()         # (loop() sets it to the thread that runs the clock)
+        self._lat_lock = threading.Lock()
+        self._lat: list[tuple] = []                        # (kind, t_recv, t_answer, t_sent, obs_step, start_step, episode)
+        self._practice_cache: dict | None = None
         super().__init__(sim, **kw)
         self.ticks_path = os.path.join(self.data, "ticks.f64")
         self.ckpt_every = max(1, int(round(CHECKPOINT_S / sim.control_dt)))
@@ -576,7 +603,118 @@ class RealtimeService(Service):
                 "held_steps": self.held_steps, "late_steps": self.late_steps,
                 "max_queue_wait_s": round(self.max_queue_wait, 4), "requests_refused": self.requests_refused,
                 "request_mb": round(self.request_bytes / 1e6, 3), "request_busy_s": round(self.request_busy_s, 3),
-                **({"camera_worker": self._camera_record()} if self.cameras is not None else {})}
+                **({"camera_worker": self._camera_record()} if self.cameras is not None else {}),
+                **self._run_times(), **({"latency": self._latency_summary()} if self.finalized else {})}
+
+    # ------------------------------------------------------------------ latency and the run's two times
+    def _note_answer(self, meta: dict) -> None:
+        """A logged call's answer is built: complete the latency record of the request being served."""
+        rec = getattr(self._lat_tls, "rec", None)
+        if rec is None and threading.current_thread() is self._sim_thread:   # the simulator thread (loop())
+            rec = self._dispatch_lat
+        if rec is None:
+            return
+        rec.update(call=int(meta.get("chunk_id", meta.get("obs_id", self.calls))), t_answer=time.time(),
+                   step_answer=int(meta.get("control_steps", len(self.episode)) or 0),
+                   obs_step=int(meta.get("frame_step", meta.get("control_steps", len(self.episode))) or 0),
+                   episode=self.resets + 1,
+                   **{k: meta[k] for k in ("start_step", "late_steps") if k in meta})
+
+    def _lat_sent(self, rec: dict, code: int) -> None:
+        """After the body was written (or dropped): one latency.jsonl line, kept in memory for the summary."""
+        rec.update(t_sent=time.time(), code=int(code))
+        rec.setdefault("episode", self.resets + 1)
+        try:
+            with self._lat_lock:
+                with open(os.path.join(self.data, "latency.jsonl"), "a") as f:
+                    f.write(json.dumps(rec) + "\n")
+                if code == 200:
+                    self._lat.append((rec["kind"], rec["t_recv"], rec.get("t_answer", rec["t_sent"]), rec["t_sent"],
+                                      rec.get("obs_step", rec.get("step_answer", rec["step_recv"])),
+                                      rec.get("start_step"), rec["episode"]))
+        except OSError:                              # evidence only: a full disk loses the line, never an answer
+            traceback.print_exc()
+
+    def _latency_summary(self) -> dict:
+        """final.json `latency` (module docstring): decide_s / decide_steps per submit, after the episode's first."""
+        with self._lat_lock:
+            recs = sorted(self._lat, key=lambda r: r[1])
+        sent = sorted((r[3], r[4]) for r in recs)
+        decide_s, decide_steps, queue, first = [], [], [], set()
+        j, last = 0, None
+        for kind, t_recv, t_answer, t_sent, obs_step, start_step, ep in recs:
+            queue.append(t_answer - t_recv)
+            while j < len(sent) and sent[j][0] < t_recv:
+                last, j = sent[j], j + 1
+            if kind != "submit":
+                continue
+            if ep not in first:                      # the episode's first submit
+                first.add(ep)
+                continue
+            if last is not None:
+                decide_s.append(t_recv - last[0])
+                if start_step is not None:
+                    decide_steps.append(int(start_step) - int(last[1]))
+
+        def q(v: list, f: float):
+            if not v:
+                return None
+            v = sorted(v)
+            return round(float(v[min(len(v) - 1, int(f * (len(v) - 1) + 0.5))]), 4)
+        return {"n_submits": sum(1 for r in recs if r[0] == "submit"), "decide_s_p50": q(decide_s, 0.5),
+                "decide_s_p90": q(decide_s, 0.9), "decide_s_max": q(decide_s, 1.0),
+                "decide_steps_p50": q(decide_steps, 0.5), "decide_steps_p90": q(decide_steps, 0.9),
+                "queue_s_p90": q(queue, 0.9)}
+
+    def _practice(self) -> dict:
+        """The practice copy's record (with sim access only), read once the episode is over."""
+        pdata = os.environ.get("RCB_PRACTICE_DATA") or ""
+        if not pdata:
+            return {}
+        if self._practice_cache is not None:
+            return self._practice_cache
+        out: dict = {"practice_calls": 0, "practice_resets": 0, "practice_control_steps": 0,
+                     "practice_perturbed": False, "practice_seed": None}
+        try:
+            with open(os.path.join(pdata, "final.json")) as f:
+                d = json.load(f)
+            out.update(practice_calls=int(d.get("calls") or 0), practice_resets=int(d.get("resets") or 0),
+                       practice_control_steps=int(d.get("control_steps_total") or 0))
+        except (OSError, ValueError):
+            pass
+        try:
+            with open(os.path.join(pdata, "perturbation.json")) as f:
+                d = json.load(f)
+            out.update(practice_perturbed=bool(d.get("perturbed")), practice_seed=d.get("seed"))
+        except (OSError, ValueError):
+            pass
+        if self.finalized:
+            self._practice_cache = out
+        return out
+
+    def _practice_t0(self) -> float | None:
+        """The agent's first request to the practice copy (with sim access only)."""
+        pdata = os.environ.get("RCB_PRACTICE_DATA") or ""
+        try:
+            with open(os.path.join(pdata, "episode.jsonl")) as f:
+                for line in f:
+                    if '"first_request"' in line:
+                        return float(json.loads(line)["t0"])
+        except (OSError, ValueError, KeyError):
+            pass
+        return None
+
+    def _run_times(self) -> dict:
+        """prep_s and live_s (module docstring); the practice copy's record once the episode is over."""
+        start, t0 = self.clock_first_t, self.t0
+        if start is None or t0 is None:
+            prep = live = 0.0
+        else:
+            prep, live = max(0.0, start - t0), max(0.0, (self.t_end if self.done and self.t_end else time.time()) - start)
+        out = {"prep_s": round(prep, 1), "live_s": round(live, 1)}
+        if self.done or self.finalized:
+            out.update(self._practice())
+        return out
 
     def _camera_record(self) -> dict:
         """The camera worker's record (evidence only): frames rendered, state copies it skipped, its render time."""
@@ -602,6 +740,7 @@ class RealtimeService(Service):
                 "control_steps", "episode", "done", "reason", "n_clipped", "lag_s", "note")
         call = int(meta.get("chunk_id", meta.get("obs_id", self.calls)))
         line = {"call": call, "ts": time.time(), **{k: meta[k] for k in keep if k in meta}}
+        self._note_answer(meta)
         with open(os.path.join(self.data, "calls.jsonl"), "a") as f:
             f.write(json.dumps(line) + "\n")
         if actions is not None:
@@ -645,6 +784,7 @@ class RealtimeService(Service):
         self.max_lag, self.max_queue_wait, self.stalled_s, self.clock_s, self.request_busy_s = (
             float(t.get(k) or 0.0) for k in ("max_lag_s", "max_queue_wait_s", "stalled_s", "clock_s", "request_busy_s"))
         self.commanded = any(e["ev"] == "first_command" for e in ev)
+        self.clock_first_t = next((float(e["ts"]) for e in ev if e["ev"] == "clock_start"), None)
         self.error_infra = bool(cp.get("error_infra", True))   # (before 2026-10-17 every "error" was infrastructure)
         super()._resume(ev)
 
@@ -661,6 +801,17 @@ class RealtimeService(Service):
             self.running, self.anchor_t, self.anchor_n = True, time.monotonic(), len(self.episode)
             self._clock_t0 = self.anchor_t
             self.log("clock_start", control_steps=len(self.episode), episode=self.resets + 1)
+            if self.clock_first_t is None:           # the live run starts: the practice copy closes (with sim access)
+                self.clock_first_t = time.time()
+                flag = os.environ.get("RCB_PRACTICE_FLAG") or ""
+                if flag:
+                    try:
+                        os.makedirs(os.path.dirname(flag) or ".", exist_ok=True)
+                        with open(flag, "w") as f:
+                            f.write(json.dumps({"ts": self.clock_first_t}) + "\n")
+                    except OSError:
+                        traceback.print_exc()
+                        self.log("practice_flag_error", path=flag)
 
     def _stop_clock(self, why: str) -> None:
         if self.running:
@@ -728,7 +879,10 @@ class RealtimeService(Service):
     def first_request(self) -> None:
         if self.t0 is None:
             self.t0 = self._t_seen or time.time()    # when its HTTP thread saw it (front), logged by this thread
-            self.log("first_request", t0=self.t0)
+            p = self._practice_t0() if os.environ.get("RCB_PRACTICE_DATA") else None
+            if p is not None and p < self.t0:         # with sim access the trial's time began at the practice copy
+                self.t0 = p
+            self.log("first_request", t0=self.t0, **({"practice_t0": p} if p is not None else {}))
 
     def _count(self, refused: int = 0, read: int = 0) -> None:
         with self._stat_lock:
@@ -1060,6 +1214,7 @@ class RealtimeService(Service):
         """Serve one queued request. A job that front() has not seen (handed over whole: tests, tools) is taken through
         it here."""
         self.max_queue_wait = max(self.max_queue_wait, time.monotonic() - job.queued)
+        self._dispatch_lat = getattr(job, "lat", None)
         try:
             if not job.req:
                 n = len(job.body) if job.content_length is None else job.content_length
@@ -1304,6 +1459,7 @@ class RealtimeService(Service):
 
     def loop(self, until: threading.Event | None = None) -> None:
         """The simulator thread: control steps when due, requests in between, the wrap-up after SIGUSR1."""
+        self._sim_thread = threading.current_thread()
         while until is None or not until.is_set():
             self.poll()
             if self.t0 is None and self._t_seen is not None:
@@ -1373,6 +1529,29 @@ class RealtimeService(Service):
                 self._serve("POST", n)
 
             def _serve(self, method: str, n: int) -> None:
+                path = urlparse(self.path).path
+                kind = LAT_KINDS.get((method, path))
+                lat = svc._lat_tls.rec = ({"kind": kind, "t_recv": time.time(), "step_recv": len(svc.episode)}
+                                          if kind else None)
+                try:
+                    self._serve_one(method, n, lat)
+                finally:
+                    svc._lat_tls.rec = None
+
+            def _serve_one(self, method: str, n: int, lat: dict | None) -> None:
+                code = [0]
+                send = self._send
+
+                def sent(c: int, ctype: str, body: bytes) -> None:
+                    code[0] = c
+                    send(c, ctype, body)
+                try:
+                    self._serve_req(method, n, lat, sent)
+                finally:
+                    if lat is not None:
+                        svc._lat_sent(lat, code[0])
+
+            def _serve_req(self, method: str, n: int, lat: dict | None, _send) -> None:
                 try:
                     req = svc.front(method, self.path, n, self.rfile.read)   # all that needs no simulator: here
                 except OSError:                      # the client went away mid-body
@@ -1381,10 +1560,11 @@ class RealtimeService(Service):
                     traceback.print_exc()
                     req = ("reply", *svc._reply_json(500, {"error": "service error", "detail": repr(exc)[:200]}))
                 if req[0] == "reply":
-                    return self._send(*req[1:])
+                    return _send(*req[1:])
                 job = _Job(method, self.path, req=req)
+                job.lat = lat
                 try:
-                    self._send(*svc.submit_job(job))
+                    _send(*svc.submit_job(job))
                 finally:
                     svc._sent(job)                   # sent or dropped: its images are no longer in flight
 

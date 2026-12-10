@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Realtime tasks (docs/protocol/tasks.md): each task declares its slowdown S and its reset budget, and the
 declarations agree. The values are the task's own choice (docs/protocol/tasks.md gives the defaults); this check holds no
-per-benchmark list. For every task whose directory ends in `-realtime`:
+per-benchmark list. For every task on the realtime clock (its directory ends in `-realtime` or `-realtime-sim`,
+task_conventions.REALTIME_MODES):
   - slowdown: its sim service sets `RCB_SLOWDOWN` with a default (`"${RCB_SLOWDOWN:-S}"`, S > 0) in
     environment/docker-compose.yaml (a task a benchmark exports with its own service, docs/protocol/tasks.md#modes, may set its own
     variable instead: `RO_SLOWDOWN`); task.toml keeps no copy of it (`[metadata] slowdown`); the instruction states it,
@@ -76,7 +77,7 @@ def check(task: Path) -> list[str]:
 
 def main(argv: list[str]) -> int:
     dirs = [Path(a) for a in argv] or tc.iter_tasks()
-    tasks = [d for d in dirs if d.name.endswith("-realtime")]
+    tasks = [d for d in dirs if tc.is_realtime(d)]   # -realtime and -realtime-sim (tc.REALTIME_MODES)
     errs = [e for t in tasks for e in check(t)]
     if errs:
         print("FAIL realtime tasks (docs/protocol/tasks.md: the slowdown S and the reset budget declared and consistent):")

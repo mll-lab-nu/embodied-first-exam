@@ -123,9 +123,25 @@ class Ops:
         raise KeyError(oid)
 
 
+def practice_manifest(m: dict) -> dict:
+    """efe-practice (`--practice`, a -realtime-sim task): the practice copy's tools at its address, not realtime (the
+    practice copy is the pausable sidecar service; docs/protocol/eai-standard.md "Practice service")."""
+    p = m.get("practice")
+    if not isinstance(p, dict):
+        raise SystemExit("efe-practice: this task has no practice copy (its manifest has no \"practice\")")
+    os.environ["SIM_URL"] = str(p["url"])
+    return {**{k: v for k, v in m.items() if k != "practice"}, "realtime": False, "tools": list(p["tools"]),
+            "server_instructions": "The practice simulator of this task (a perturbed copy of the same scene, pausable: "
+                                   "time passes only inside submit; reset as often as you like; never graded) as tools: "
+                                   "spec, observe, submit, reset. It closes when the live episode's clock first starts "
+                                   "(every call then answers practice_closed). Images are files under /app/obs."}
+
+
 class Server:
     def __init__(self, manifest_path: str, max_block: float):
         self.manifest = json.loads(pathlib.Path(manifest_path).read_text())
+        if os.environ.get("EFE_MCP_PRACTICE") == "1":
+            self.manifest = practice_manifest(self.manifest)
         import schema
         self.schema = schema
         self.tools = schema.tools_for(self.manifest)
@@ -159,7 +175,8 @@ class Server:
             want = (req.get("params") or {}).get("protocolVersion")
             return {"protocolVersion": want if want in PROTOCOLS else PROTOCOLS[0],
                     "capabilities": {"tools": {"listChanged": True}},
-                    "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+                    "serverInfo": {"name": "efe-practice" if self.manifest.get("server_instructions", "").startswith("The practice") else SERVER_NAME,
+                                   "version": SERVER_VERSION},
                     "instructions": self.manifest.get("server_instructions") or
                     "The robot service's endpoints as tools (spec, observe, submit, finish; reset and kinematics "
                     "where the task has them): the request fields and the reply as the service's own client sends "
@@ -302,7 +319,11 @@ def main(argv=None):
     ap.add_argument("--manifest", default=os.environ.get("EFE_MCP_MANIFEST") or str(HERE / "manifest.json"))
     ap.add_argument("--max-block-s", type=float, default=float(os.environ.get("EFE_MCP_MAX_BLOCK_S", "45")))
     ap.add_argument("--print-tools", action="store_true", help="print the narrowed tool list and exit")
+    ap.add_argument("--practice", action="store_true", help="serve the practice copy (efe-practice; a -realtime-sim task)")
     a = ap.parse_args(argv)
+    if a.practice:
+        os.environ["EFE_MCP_PRACTICE"] = "1"
+        os.environ.setdefault("EFE_MCP_LOG", "/logs/agent/efe-mcp-practice.jsonl")
     s = Server(a.manifest, a.max_block_s)
     if a.print_tools:
         print(json.dumps(s.tools, indent=1))

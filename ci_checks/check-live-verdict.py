@@ -186,7 +186,7 @@ def check(tasks: list[Path]) -> list[str]:
             continue
         seen[h] = task.name
         staged = files if any(p.parent != task / "tests" for p in files.values()) else None   # not all in tests/
-        for name, record, want_reward, want_infra in CASES + (RT_CASES if mode_of(task) == "realtime" else ()):
+        for name, record, want_reward, want_infra in CASES + (RT_CASES if mode_of(task) in ("realtime", "realtime-sim") else ()):
             reward, rw, tail = run_grader(grader, record, staged)
             if reward is None:
                 errs.append(f"{task.name}: tests/grade.py on {name}: no reward.txt ({tail.strip()[-160:]})")

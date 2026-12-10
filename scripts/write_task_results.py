@@ -208,13 +208,17 @@ def main(argv):
             continue
         cfg.update({"run_id": slug, "job": job, "trial": trial.name, "result": status, "not_a_result_reason": why,
                     "counted": status != "not_a_result", "attempts": len(led), "attempts_over_cap": over_cap,
-                    "first_success": first_success(rw, mode, cfg.get("reset_budget"))})
+                    "first_success": first_success(rw, mode, cfg.get("reset_budget")),
+                    # beside the result, never deciding it (docs/protocol/running.md#results): the retry record and,
+                    # in the realtime modes, the run's two times (sim preparation, live execution) and the latency
+                    **{k: rw[k] for k in ("resets", "success_any", "prep_s", "live_s", "practice_perturbed",
+                                          "decide_s_p50", "decide_s_p90") if k in rw}})
         (out / "config.json").write_text(json.dumps(cfg, indent=1) + "\n")
         for f in ("replay.mp4", "replay.last.png", "replay.first.mp4", "replay.first.last.png"):
             if (trial / "verifier" / f).exists(): shutil.copy(trial / "verifier" / f, out / f)
         ok = status == "success"
         lines = [f"# {label} — {task}\n",
-                 f"Run: Harbor job `{job}`, trial `{trial.name}`, {(r.get('started_at') or '')[:10]}. Mode: **{ {'standard': 'standard (robot as a service)', 'realtime': 'realtime (robot as a service, time does not stop)'}.get(mode, 'privileged')}**.\n",
+                 f"Run: Harbor job `{job}`, trial `{trial.name}`, {(r.get('started_at') or '')[:10]}. Mode: **{ {'standard': 'standard (robot as a service)', 'realtime': 'realtime (robot as a service, time does not stop)', 'realtime-sim': 'realtime with sim access (a practice simulator first, then the live robot on a clock that does not stop)'}.get(mode, 'privileged')}**.\n",
                  "| | |", "|---|---|",
                  f"| result | {'**1 (success)**' if ok else NOT_A_RESULT.format(why) if why else '**0**' + (' — over the token budget' if over else ' — no trajectory handed in' if rw.get('missing_trajectory') else '')} |",
                  f"| configuration | {tc.config_label(cfg)}; seed {cfg.get('seed')} ({cfg.get('seed_source')}); "
