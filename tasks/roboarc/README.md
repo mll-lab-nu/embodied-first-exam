@@ -200,7 +200,7 @@ The verdict comes from the simulated state only. Each task's README states its c
 | `blanket_fold` | 5 | ALOHA 2 | fold the blanket as the target images show |
 | `buzz_wire_3d` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01 | guide the loop along the whole wire without a metal touch |
 | `cast_coil` | 8 | ALOHA 2; two I2RT YAM in 01-05 | fit the gold and silver pieces together |
-| `cast_keyhole` | 6 | ALOHA 2 | take the keyhole piece out and into the goal square |
+| `cast_keyhole` | 6 | ALOHA 2; 01 also on two I2RT YAM (`cast-keyhole-01-yam`) | take the keyhole piece out and into the goal square |
 | `fiber_bundling` | 10 | Franka + Robotiq 2F-85; two I2RT YAM in 01 to 04, 08 | feed every fine fiber and the sheath through the ring |
 | `hedgehog_in_cage` | 8 | Franka + Robotiq 2F-85; two I2RT YAM in 01 to 06, 08 | take the ball (star, owl) out of the cage and into the goal square |
 | `horseshoe_ring` | 5 | ALOHA 2; two I2RT YAM in 01, 02, 03, 05 | free the removable ring into the goal square |
