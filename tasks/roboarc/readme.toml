@@ -766,6 +766,20 @@ error caused by the agent's actions."""
 [tasks."roboarc-cast-keyhole-01-i01"]
 vars = { max_rows = "200,000" }   # roboarc-cast-keyhole-01-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 
+[tasks."roboarc-cast-keyhole-01-yam-i01"]
+others = """
+- Robot of this base: two I2RT YAM arms with the linear_4310 gripper (MuJoCo Menagerie `i2rt_yam`, MIT License), in
+  place of the family's original robot (ALOHA 2). The puzzle, its goal and the success rule are unchanged. The puzzle
+  lies near the middle of the table, a little toward the right arm, its long side pointing away from the arms, with the
+  gold piece farther out and the silver piece nearer the arms; the goal square lies to its right, in front of the right
+  arm. In the reference the right arm takes the gold piece and the left arm takes the silver piece, each across its
+  thickness inside its grasp region. The two arms lift the pair, turn it in front of them, and the left arm works the
+  silver keyhole piece free of the gold piece while the right arm holds the gold piece still. The right arm then lowers
+  the gold piece, lying flat, to a few centimetres above the table on the side away from the goal, lets it drop, and
+  goes back home, and the left arm carries the silver piece over the goal square and holds it there.
+"""
+vars = { max_rows = "200,000" }   # roboarc-cast-keyhole-01-yam-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
+
 [tasks."roboarc-cast-keyhole-02-i01"]
 vars = { max_rows = "200,000" }   # roboarc-cast-keyhole-02-i01-privileged/tests/Dockerfile RCB_MAX_STEPS
 

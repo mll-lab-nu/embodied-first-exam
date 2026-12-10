@@ -67,6 +67,7 @@ All on the station, each with a frozen instance in `instances/`:
 | `blanket_flatten` | 01, 04, 07 |
 | `buzz_wire_3d` | 01 |
 | `cast_coil` | 01, 02, 03, 04, 05 |
+| `cast_keyhole` | 01 (task directories `roboarc-cast-keyhole-01-yam-i01-*`; `roboarc-cast-keyhole-01-i01-*` stay on ALOHA 2) |
 | `fiber_bundling` | 01, 02, 03, 04, 08 |
 | `hedgehog_in_cage` | 01, 02, 03, 04, 05, 08; 06 (claws image, `claws/`) |
 | `horseshoe_ring` | 01, 02, 03, 05 |
