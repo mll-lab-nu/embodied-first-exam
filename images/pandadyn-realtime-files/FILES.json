@@ -1,0 +1,7 @@
+{
+ "image": "ghcr.io/mll-lab-nu/efe:pandadyn-realtime-files-0.1.0@sha256:fcc2ccae7202f7ba1b8e5cf6ca82bbccb9155e5aaa6c232c02b46b7d38d3762c",
+ "source": "embodied_first_exam/benchmarks/pandadyn/realtime",
+ "files": {
+  "sim/server.py": "3d50ccba2fff716949dc06627769df25846953733e6b00f01f27f6f9ec397162"
+ }
+}

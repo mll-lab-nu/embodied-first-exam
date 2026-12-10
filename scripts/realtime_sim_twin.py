@@ -78,7 +78,8 @@ def probe(perturbs) -> str:
 PROBE = '''"""Oracle, with sim access: checks the practice copy first, then the realtime oracle runs the live episode unchanged
 (its first submit closes the practice copy). The check, all before the live clock starts: the practice copy's start,
 a one-second hold, a reset that brings back the same practice start (depth of every camera), and the practice start
-against the live start: where the instruction says positions or headings differ, some depth pixel must differ."""
+against the live start: where the instruction says positions or headings differ, some depth pixel must differ. Before
+that, what the practice copy's perturb() changed (its spec()'s practice.perturbs) must be what the instruction says."""
 import sys
 
 import numpy as np
@@ -106,6 +107,10 @@ def off(a, b) -> int:
 
 p = Robot()
 spec = p.spec()
+told = sorted((spec.get("practice") or {}).get("perturbs") or [])
+print("practice copy: perturb() changed", told, "; the instruction says", sorted(PERTURBS), flush=True)
+if told != sorted(PERTURBS):
+    sys.exit("practice probe: the practice copy's perturbation is not what the instruction says")
 first = views(p)
 res = p.hold(1.0, cameras=[], video="none")
 print("practice:", spec["protocol"], "control_steps", res.meta["control_steps"], flush=True)
@@ -126,6 +131,31 @@ print("practice probe ok", flush=True)
 '''
 ARTIFACTS_LAT = '  { source = "/data/latency.jsonl", service = "sim" },\n'
 ARTIFACTS_PRACTICE = '  { source = "/data/practice/", service = "sim" },\n'
+
+
+# A benchmark whose realtime-sim sim service runs its adapter under a thin practice wrapper (shipped in a files image
+# of its own, so the benchmark's other task dirs keep their files): the wrapper becomes /srv/server.py and imports the
+# shared adapter as /srv/<module>.py.
+PRACTICE_ADAPTER = {"pandadyn": ("pandadyn-files", "pandadyn-realtime-files", "pandadyn_server")}
+
+
+def pinned(name: str) -> str:
+    import json
+    return json.loads((ROOT / "images" / name / "FILES.json").read_text())["image"]
+
+
+def practice_adapter(s: str, bench: str, what: str) -> str:
+    files, wrapper, module = PRACTICE_ADAPTER[bench]
+    img = pinned(files)
+    m = re.search(rf"(?m)^COPY --from={re.escape(img)} \\\n((?:     \S+ \\\n)+)     /srv/\n", s)
+    if not m or "     /sim/server.py \\\n" not in m.group(1):
+        raise SystemExit(f"{what}: no COPY of /sim/server.py from {img}")
+    rest = m.group(1).replace("     /sim/server.py \\\n", "")
+    block = (f"COPY --from={img} \\\n{rest}     /srv/\n" if rest else "")
+    block += (f"# the shared adapter as /srv/{module}.py, under its practice wrapper (/srv/server.py, {wrapper})\n"
+              f"COPY --from={img} /sim/server.py /srv/{module}.py\n"
+              f"COPY --from={pinned(wrapper)} /sim/server.py /srv/server.py\n")
+    return s[:m.start()] + block + s[m.end():]
 
 
 def sub1(s: str, old: str, new: str, what: str) -> str:
@@ -173,6 +203,8 @@ def make(rt: Path, perturbs=PERTURBS) -> Path:
     s = p.read_text()
     s = sub1(s, "     /realtime/rcb_realtime.py \\\n", "     /realtime/rcb_realtime.py \\\n     /practice/rcb_practice.py \\\n",
              str(p))
+    if rt.parent.name in PRACTICE_ADAPTER:
+        s = practice_adapter(s, rt.parent.name, str(p))
     p.write_text(s)
     # the agent: the practice client
     p = out / "environment/Dockerfile"

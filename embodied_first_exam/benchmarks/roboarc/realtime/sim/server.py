@@ -244,7 +244,7 @@ class RoboARC:
         }
         mount = {c: ("static" if self.cam_info[c]["mount"]["type"] == "static"
                      else f"on the robot link {self.cam_info[c]['mount']['parent_link']}") for c in self.cameras}
-        return {
+        out = {
             "simulator": f"topogym ({S.engine_name(True)}, Nyx RGB)", "robot": self.r_spec["name"],
             "task_text": S.spec["text"], "control_hz": self.ctrl_hz, "physics_substeps": int(S.physics_substeps),
             "gripper_space": S.gripper_space,
@@ -275,6 +275,10 @@ class RoboARC:
             "depth": {"cameras": list(self.depth_cameras), "kind": "z-depth", "unit": "m", "invalid": 0,
                       "source": f"{S.engine_name()} geometric depth at the same camera rig and pixels as the Nyx RGB"},
         }
+        rec = getattr(self, "perturbation_record", None)
+        if rec is not None:                           # the practice copy: what perturb() changed
+            out["practice"] = {"perturbs": list(rec["categories"])}
+        return out
 
     def interpolable(self, typ: str) -> bool:
         return True
@@ -471,10 +475,16 @@ class RoboARC:
             for bb in self._subtree(model, b):
                 owner[bb] = b
         _, data = self._mj()
+        site = int(mujoco.mjtObj.mjOBJ_SITE)
+
+        def body_of(e: int, oid: int) -> int:         # a connect / weld names two bodies, or two sites
+            return int(model.site_bodyid[oid]) if int(model.eq_objtype[e]) == site else oid
+
         for e in range(model.neq):
             if int(model.eq_type[e]) in (int(mujoco.mjtEq.mjEQ_CONNECT), int(mujoco.mjtEq.mjEQ_WELD)) \
                     and bool(data.eq_active[e]):
-                a, b = owner.get(int(model.eq_obj1id[e])), owner.get(int(model.eq_obj2id[e]))
+                a = owner.get(body_of(e, int(model.eq_obj1id[e])))
+                b = owner.get(body_of(e, int(model.eq_obj2id[e])))
                 if a is not None and b is not None:
                     union(a, b)
         by_entity = {}
@@ -579,6 +589,7 @@ class RoboARC:
         if groups or p["cloth"]:
             cats |= {"mass", "friction"}
         if not cats:
+            self.perturbation_record = None
             return None
         rec = {k: v for k, v in p.items() if k != "groups"}
         rec["groups"] = [{k: v for k, v in g.items() if k != "parts" and not k.startswith("_")}

@@ -1,7 +1,8 @@
 """Oracle, with sim access: checks the practice copy first, then the realtime oracle runs the live episode unchanged
 (its first submit closes the practice copy). The check, all before the live clock starts: the practice copy's start,
 a one-second hold, a reset that brings back the same practice start (depth of every camera), and the practice start
-against the live start: where the instruction says positions or headings differ, some depth pixel must differ."""
+against the live start: where the instruction says positions or headings differ, some depth pixel must differ. Before
+that, what the practice copy's perturb() changed (its spec()'s practice.perturbs) must be what the instruction says."""
 import sys
 
 import numpy as np
@@ -29,6 +30,10 @@ def off(a, b) -> int:
 
 p = Robot()
 spec = p.spec()
+told = sorted((spec.get("practice") or {}).get("perturbs") or [])
+print("practice copy: perturb() changed", told, "; the instruction says", sorted(PERTURBS), flush=True)
+if told != sorted(PERTURBS):
+    sys.exit("practice probe: the practice copy's perturbation is not what the instruction says")
 first = views(p)
 res = p.hold(1.0, cameras=[], video="none")
 print("practice:", spec["protocol"], "control_steps", res.meta["control_steps"], flush=True)
