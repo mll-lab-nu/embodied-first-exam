@@ -386,8 +386,12 @@ The match extension is exempt: a match ends by its own rules ([Match extension](
   episode's held steps), it is infrastructure: `infra_error = 1` and `infra_reason` in `final.json`, not a result
   (H.5). After the agent has commanded the robot its commands may have caused it, so it is the agent's 0, held for
   review: `final.json` `infra_suspect` (the reason) and `held_for_review = true`, `reward.json` `held_for_review = 1`.
-  A held trial is reclassified offline: its commands are replayed deterministically in a fresh simulator; if the
-  breakdown reproduces the 0 stands, if not the trial becomes infrastructure. The `infra` key is never in an answer
+  A held trial is reclassified offline (`scripts/replay_held.py <task dir> <trial dir>`): the held episode's journal
+  rows are replayed in a fresh simulator of the task's own sim image, built from the frozen instance as a crash resume
+  builds it, and the episode's logged state hashes are checked on the way. If the breakdown reproduces at the same
+  control step the 0 stands (`verdict = "agent"`); if every row replays without one, the trial becomes infrastructure
+  (`"infra"`, rerun it); if the replay leaves the logged trajectory, a person decides (`"undetermined"`). The result
+  is `held_replay.json` in the trial directory. The `infra` key is never in an answer
   to the agent, live or practice.
 
 ### Evidence and grading
