@@ -8,7 +8,8 @@
 #     the per-call image budget of the sidecar, shared and realtime layers (frames_selftest.py), the agent-ended episodes of
 #     the shared layer and of the sidecar service and realtime layer (agent_end/), and the robot's MCP tools on toy shared /
 #     realtime / operations services and a match seat
-#     (standard/mcp/tests/: the API path and the MCP path leave the same episode), and three graders' offline regression
+#     (standard/mcp/tests/: the API path and the MCP path leave the same episode), the offline replay of a trial held
+#     for review (scripts/tests/test_replay_held.py), and three graders' offline regression
 #     tests (MyoSuite table_tennis' lost rally, RoboWits' replay at the step cap, RoboPaint's stroke cap). Run when both
 #     modules can be imported, skipped with a note otherwise; `--all` makes a missing module a failure.
 # A benchmark's other tests live with its tasks (their tests/), not here. The resource monitor's tests are run by
@@ -53,7 +54,7 @@ if python3 -c "import numpy, requests" 2>/dev/null; then
            embodied_first_exam/standard/agent_end/agent_end_sidecar_selftest.py \
            embodied_first_exam/standard/mcp/tests/test_toy.py embodied_first_exam/standard/mcp/tests/test_oracle_shim.py \
            embodied_first_exam/standard/mcp/tests/test_realtime.py embodied_first_exam/standard/mcp/tests/test_eo_match.py \
-           embodied_first_exam/standard/practice/practice_selftest.py; do run 900 "$t"; done
+           embodied_first_exam/standard/practice/practice_selftest.py scripts/tests/test_replay_held.py; do run 900 "$t"; done
   for t in embodied_first_exam/benchmarks/myosuite/privileged/environment/test_rcb_myosuite_table_tennis.py \
            embodied_first_exam/benchmarks/robowits/privileged/tests/test_rcb_robowits_step_cap.py \
            embodied_first_exam/benchmarks/robopaint/test_rcb_brush_strict.py; do run 300 "$t"; done

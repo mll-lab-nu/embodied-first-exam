@@ -386,9 +386,19 @@ The match extension is exempt: a match ends by its own rules ([Match extension](
   episode's held steps), it is infrastructure: `infra_error = 1` and `infra_reason` in `final.json`, not a result
   (H.5). After the agent has commanded the robot its commands may have caused it, so it is the agent's 0, held for
   review: `final.json` `infra_suspect` (the reason) and `held_for_review = true`, `reward.json` `held_for_review = 1`.
-  A held trial is reclassified offline: its commands are replayed deterministically in a fresh simulator; if the
-  breakdown reproduces the 0 stands, if not the trial becomes infrastructure. The `infra` key is never in an answer
-  to the agent, live or practice.
+  A reset clears it, so the held episode is always the graded one (`final.json` `resets`, 0-based). A held trial is
+  reclassified offline (`scripts/replay_held.py <task dir> <trial dir> [--timeout S]`; a trial that is not held, or
+  whose graded episode's end carries no `infra_suspect`, is refused and nothing is written): that episode's journal
+  rows, through the step that broke down, are replayed in a fresh simulator of the task's own sim image, built from
+  the frozen instance as a crash resume builds it, and the episode's logged state hashes are checked on the way. If
+  the breakdown reproduces at the same control step the 0 stands (`verdict = "agent"`). The trial becomes
+  infrastructure (`"infra"`, rerun it) only if all three hold: at least one logged state hash inside the episode
+  (after its first row) matched and none differed; every row replayed and the held step itself ran without ending the
+  episode; and the trial's digest (its `lock.json`, or the runner's copy of the task) is the task directory's
+  `DIGEST`. Anything else (a hash differs, the replay ends the episode another way or at another step, no hash to
+  check, an unknown or other digest, a replay that fails or runs past the timeout) is `"undetermined"`: a person
+  decides. The result, with each condition in `infra_conditions`, is `held_replay.json` in the trial directory. The
+  `infra` key is never in an answer to the agent, live or practice.
 
 ### Evidence and grading
 

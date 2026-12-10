@@ -170,11 +170,13 @@ Hugging Face dataset, keyed by run id `<harness>-<model>-<effort>` (the model to
   `success_any`, `held_for_review`, `held_reason_code`, and in the realtime modes `prep_s`, `live_s`,
   `practice_perturbed`, `practice_seed`, `decide_s_p50`, `decide_s_p90` and `stalled_share` (evidence, never the
   result). A trial with `held_for_review = 1` counts as the agent's 0 until it is reviewed: `held_reason_code` 1 (or
-  absent) is an adapter's `infra` end after the agent's first command, reclassified by its offline replay; 2 is a
-  RoboARC success with a deep task contact, held for human review as the standard RoboARC grader holds it (eai-standard.md). In the standard and realtime modes `first_success` is
-  `reward.json`'s. Where the verifier does not write it, it is the graded success if no reset was made, else 0. A
-  trial whose digest is neither the task's `DIGEST` nor that of the runner's copy keeps only what its name says, and
-  its other fields are `"legacy"`;
+  absent) is an adapter's `infra` end after the agent's first command, reclassified by its offline replay
+  (`scripts/replay_held.py`, which writes `held_replay.json` beside the trial; only its `verdict = "infra"` makes the
+  trial infrastructure, and it requires a clean replay at the trial's own digest; eai-standard.md); 2 is a RoboARC
+  success with a deep task contact, held for human review as the standard RoboARC grader holds it. In the standard and
+  realtime modes `first_success` is `reward.json`'s. Where the verifier does not write it, it is the graded success if
+  no reset was made, else 0. A trial whose digest is neither the task's `DIGEST` nor that of the runner's copy keeps
+  only what its name says, and its other fields are `"legacy"`;
 - `attempts.json`.
 
 **Rankings.** The batch summary and the results site compare trials only within one comparable configuration
