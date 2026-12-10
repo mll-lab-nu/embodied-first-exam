@@ -195,6 +195,52 @@ class PandaDyn:
     def state_sha(self) -> str:
         return self.s.state_sha()
 
+    # ------------------------------------------------------------------ the practice copy (a -realtime-sim task)
+    # docs/protocol/eai-standard.md "Realtime with sim access": the practice copy (rcb_practice.py) perturbs its scene
+    # after every build and reset with the shared default: the start pose of every free object (Session.objects) by at
+    # most 3 mm in x and y and 2 degrees about the vertical, its mass and friction by at most +-10 %. The live scene is
+    # never perturbed. A reset rebuilds the scene from the instance, so each perturbation starts from the instance's values.
+    def perturb(self, seed: int) -> dict | None:
+        import rcb_practice                       # beside this file in a -realtime-sim task's sim sidecar
+        return rcb_practice.default_perturb(self, seed)
+
+    def _bodies(self) -> dict:
+        from panda_dynamics.props.primitives import body
+        return {n: (o, body(o)) for n, o in self.s.u.objects.items()
+                if not getattr(body(o), "kinematic", False)}
+
+    def movable_poses(self) -> dict:
+        return {n: [float(v) for v in np.asarray(rb.entity_pose.p).reshape(-1)]
+                + [float(v) for v in np.asarray(rb.entity_pose.q).reshape(-1)] for n, (_o, rb) in self._bodies().items()}
+
+    def set_poses(self, poses: dict) -> None:
+        import sapien
+        B = self._bodies()
+        for n, pq in poses.items():
+            B[n][0].set_pose(sapien.Pose(np.asarray(pq[:3], dtype=np.float32), np.asarray(pq[3:7], dtype=np.float32)))
+
+    def dynamics(self) -> dict:
+        if not hasattr(self, "_nominal_dyn"):     # the instance's values (a reset restores them; never compound)
+            self._nominal_dyn = {n: {"mass": float(rb.mass),
+                                     "friction": float(rb.collision_shapes[0].physical_material.static_friction)}
+                                 for n, (_o, rb) in self._bodies().items() if rb.collision_shapes}
+        return {n: dict(d) for n, d in self._nominal_dyn.items()}
+
+    def set_dynamics(self, dyn: dict) -> None:
+        import sapien
+        nominal, B = self.dynamics(), self._bodies()
+        for n, d in dyn.items():
+            rb = B[n][1]
+            if "mass" in d:
+                rb.mass = float(d["mass"])
+            if "friction" in d:                   # static and dynamic friction scaled alike, restitution kept
+                k = float(d["friction"]) / nominal[n]["friction"] if nominal[n]["friction"] else 1.0
+                for sh in rb.collision_shapes:
+                    m = sh.physical_material
+                    sh.set_physical_material(sapien.physx.PhysxMaterial(float(m.static_friction) * k,
+                                                                        float(m.dynamic_friction) * k,
+                                                                        float(m.restitution)))
+
     def live_verdict(self, rows: np.ndarray, success: bool) -> dict:
         """The benchmark's own record of the live episode as it ended (no "success": the task's check already is the
         episode's end, so nothing is taken away): the phases completed and why the episode ended."""
