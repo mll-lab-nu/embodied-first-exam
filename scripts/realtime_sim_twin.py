@@ -152,8 +152,9 @@ def practice_adapter(s: str, bench: str, what: str) -> str:
         raise SystemExit(f"{what}: no COPY of /sim/server.py from {img}")
     rest = m.group(1).replace("     /sim/server.py \\\n", "")
     block = (f"COPY --from={img} \\\n{rest}     /srv/\n" if rest else "")
-    block += (f"COPY --from={img} /sim/server.py /srv/{module}.py\n"
-              f"COPY --from={pinned(wrapper)} /sim/server.py /srv/server.py   # the practice wrapper of {module}.py\n")
+    block += (f"# the shared adapter as /srv/{module}.py, under its practice wrapper (/srv/server.py, {wrapper})\n"
+              f"COPY --from={img} /sim/server.py /srv/{module}.py\n"
+              f"COPY --from={pinned(wrapper)} /sim/server.py /srv/server.py\n")
     return s[:m.start()] + block + s[m.end():]
 
 
