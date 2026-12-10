@@ -34,13 +34,13 @@ tools, as if it were real hardware, on a clock that does not stop while you thin
 
 ### Practice simulator
 Before the live episode you get a practice simulator: a copy of this scene in which each object's start position (by a
-few millimetres), its start heading (by a few degrees) and its mass and friction (within 10 %) differ slightly from
-the live scene. It is pausable: time passes only inside `submit` and `hold`, which answer when their rows have run, and
-`reset` starts a new practice episode as often as you like. It never shows whether you succeeded and is never graded.
-Reach it with `from practice_client import Robot` (`/opt/tools/practice_client.py`: the standard client's calls, on
-the practice copy only) or with the MCP server `efe-practice`. It closes for good when the live episode's clock first
-starts (your first live `submit`); every practice call then fails with `practice_closed`. Practising counts against
-your time limit.
+few millimetres), its start heading (by up to a few degrees) and its mass and friction (within 10 %) differ slightly
+from the live scene. It is pausable: time passes only inside `submit` and `hold`, which answer when their rows have run,
+and `reset` starts a new practice episode as often as you like. It never shows whether you succeeded and is never
+graded. Reach it with `from practice_client import Robot` (`/opt/tools/practice_client.py`: the standard client's calls,
+on the practice copy only) or with the MCP server `efe-practice`. It closes for good when the live episode's clock first
+starts (your first live `submit`); every practice call then fails with `practice_closed`. Practising counts against your
+time limit.
 
 ### Client
 `/opt/tools/rcb_client.py` (protocol `eai-standard/3.0`, realtime mode). Its docstring (`help(rcb_client)`) is the full
@@ -166,8 +166,9 @@ r.finish()
   report these stops.
 - Forcing means an arm drive is near its torque cap while its gripper, or a part it holds, presses hard on something.
   Forcing is recorded as evidence (`meta["safety"]`) and shown to the reviewer when a success is reviewed. By itself, it
-  does not end the episode or change the grade. If the simulator breaks down, the episode ends. This counts as your
-  failure if an arm was forcing just before the breakdown, and as an infrastructure error otherwise.
+  does not end the episode or change the grade. If the simulator breaks down, the episode ends. Before your first
+  command of the episode, that is an infrastructure error. After it, the attempt scores 0 and is held for review; if an
+  arm was forcing just before the breakdown, it is your failure.
 
 ### Time and streaming
 - You are far too slow to steer it turn by turn. One turn of yours (a model response, a tool call) takes seconds of

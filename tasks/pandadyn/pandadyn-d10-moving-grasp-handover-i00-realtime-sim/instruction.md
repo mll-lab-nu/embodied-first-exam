@@ -45,13 +45,13 @@ the world runs at 1/S of real speed, one control step (10 ms of robot time) ever
 
 ### Practice simulator
 Before the live episode you get a practice simulator: a copy of this scene in which each object's start position (by a
-few millimetres), its start heading (by a few degrees) and its mass and friction (within 10 %) differ slightly from
-the live scene. It is pausable: time passes only inside `submit` and `hold`, which answer when their rows have run, and
-`reset` starts a new practice episode as often as you like. It never shows whether you succeeded and is never graded.
-Reach it with `from practice_client import Robot` (`/opt/tools/practice_client.py`: the standard client's calls, on
-the practice copy only) or with the MCP server `efe-practice`. It closes for good when the live episode's clock first
-starts (your first live `submit`); every practice call then fails with `practice_closed`. Practising counts against
-your time limit.
+few millimetres), its start heading (by up to a few degrees) and its mass and friction (within 10 %) differ slightly
+from the live scene. It is pausable: time passes only inside `submit` and `hold`, which answer when their rows have run,
+and `reset` starts a new practice episode as often as you like. It never shows whether you succeeded and is never
+graded. Reach it with `from practice_client import Robot` (`/opt/tools/practice_client.py`: the standard client's calls,
+on the practice copy only) or with the MCP server `efe-practice`. It closes for good when the live episode's clock first
+starts (your first live `submit`); every practice call then fails with `practice_closed`. Practising counts against your
+time limit.
 
 ### Client
 `/opt/tools/rcb_client.py` (protocol `eai-standard/3.0`, realtime mode). Its docstring (`help(rcb_client)`) is the full

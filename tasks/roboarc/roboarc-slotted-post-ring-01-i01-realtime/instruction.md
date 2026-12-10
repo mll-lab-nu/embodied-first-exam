@@ -152,8 +152,9 @@ r.finish()
   in clipped[].
 - Forcing means an arm drive is near its torque cap while its gripper, or a part it holds, presses hard on something.
   Forcing is recorded as evidence (`meta["safety"]`) and shown to the reviewer when a success is reviewed. By itself, it
-  does not end the episode or change the grade. If the simulator breaks down, the episode ends. This counts as your
-  failure if an arm was forcing just before the breakdown, and as an infrastructure error otherwise.
+  does not end the episode or change the grade. If the simulator breaks down, the episode ends. Before your first
+  command of the episode, that is an infrastructure error. After it, the attempt scores 0 and is held for review; if an
+  arm was forcing just before the breakdown, it is your failure.
 
 ### Time and streaming
 - You are far too slow to steer it turn by turn. One turn of yours (a model response, a tool call) takes seconds of

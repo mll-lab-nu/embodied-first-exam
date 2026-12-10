@@ -116,14 +116,17 @@ instance; a mismatch is an infrastructure failure, not a score.
 """
 
 # Realtime with sim access: as [modes.realtime], plus the practice copy (embodied_first_exam/standard/practice/
-# rcb_practice.py; the adapter's perturb(): free-joint parts +-3 mm in x and y and +-2 deg about the vertical, contacts at
-# most 0.5 mm deeper than at the frozen start, masses / inertias and sliding friction x U(0.9, 1.1); a cloth's particles
-# are not moved) beside the live service until the live clock first starts; it is never graded.
+# rcb_practice.py; the adapter's perturb(): each rigid group moved as one body (a part; a rope with all its segments; a
+# chain with what is threaded on it; a cable bundle turned about its clamp; the blanket as one sheet) by +-3 mm in x and y
+# and +-2 deg about the vertical (at most 3 mm of arc), contacts at most 0.5 mm deeper and equality constraints at most
+# 0.1 mm wider than at the frozen start, masses / inertias and friction x U(0.9, 1.1); perturbation.json `categories`
+# names what differs, and the instruction's practice section says just that) beside the live service until the live
+# clock first starts; it is never graded.
 [modes."realtime-sim"]
 success = """
 The graded episode is the last live episode in the `sim` service; nothing is replayed. Before it the agent may use a
 practice copy of the scene (pausable, with resets, the success hidden, its parts' start poses, masses and friction
-slightly perturbed); it closes when the live clock first starts and is never graded. The agent has {resets} resets of the
+slightly perturbed, each rope, chain or sheet as one piece); it closes when the live clock first starts and is never graded. The agent has {resets} resets of the
 live episode, each starting a new, paused episode from the frozen start; an episode reset away is never graded. The
 clock does not stop: an episode starts paused at the frozen start, and from the agent's first live `submit` one control
 step runs every control step's robot time x S of wall time (slowdown S = {slowdown}) whether or not the agent sends

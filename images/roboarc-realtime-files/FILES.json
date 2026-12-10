@@ -1,0 +1,8 @@
+{
+ "image": "ghcr.io/mll-lab-nu/efe:roboarc-realtime-files-0.1.0@sha256:80428c2d74422eda904dd113c3d67e2122c167345ac45219ea3820712db62b52",
+ "source": "embodied_first_exam/benchmarks/roboarc/realtime",
+ "files": {
+  "sim/server.py": "64a2e0eb6af4ea6e02efa74c4dc2f682b9f169cdc4b1df6a5ebbb4aa7697b776",
+  "tests/grade.py": "100ea573adb7ce7341a7ff2e576f97b6d27851d5867a04059f4d3a53e20d9345"
+ }
+}

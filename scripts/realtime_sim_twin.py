@@ -2,7 +2,9 @@
 """A `-realtime-sim` task from its `-realtime` twin (docs/protocol/tasks.md#modes, docs/protocol/eai-standard.md
 "Realtime with sim access"): the same live episode, and before it the practice copy of the scene.
 
-    python3 scripts/realtime_sim_twin.py tasks/<benchmark>/<base>-realtime [...]   # writes <base>-realtime-sim beside it
+    python3 scripts/realtime_sim_twin.py [--perturbs position,heading,mass,friction] tasks/<benchmark>/<base>-realtime [...]
+                                                         # writes <base>-realtime-sim beside it; --perturbs: what the
+                                                         # adapter's perturb() changes in that scene (default: all four)
 
 What it changes in the copy (everything else is the realtime task's, and `normalize` then writes the generated parts:
 the MCP manifest and its efe-practice server, Limits, README, caps, DIGEST):
@@ -14,8 +16,9 @@ the MCP manifest and its efe-practice server, Limits, README, caps, DIGEST):
   /opt/tools/practice/rcb_client.py);
 - instruction.md: the title's mode, the mode line (task_conventions.V2_MODE_LINE "realtime-sim") and a `### Practice
   simulator` section before `### Client`;
-- solution/: the oracle first checks the practice copy (solution/practice_probe.py: spec, a short submit, a reset), then
-  runs the realtime oracle unchanged.
+- solution/: the oracle first checks the practice copy (solution/practice_probe.py: a short hold, a reset back to the
+  same practice start, and the practice start against the live start where positions or headings differ), then runs
+  the realtime oracle unchanged.
 The benchmark's adapter must declare `perturb` (docs/protocol/eai-standard.md) and its readme.toml a
 `[modes."realtime-sim"]` text. Also adds the latency record (/data/latency.jsonl) to the realtime task's artifacts.
 """
@@ -31,30 +34,95 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import task_conventions as tc  # noqa: E402
 
 # The instruction's practice section: what it must say is in docs/protocol/tasks.md (Modes, the realtime-sim bullet);
-# check-realtime.py checks only its heading. A benchmark whose practice copy perturbs other quantities words the first
-# sentence for them.
-PRACTICE_SECTION = """### Practice simulator
-Before the live episode you get a practice simulator: a copy of this scene in which each object's start position (by a
-few millimetres), its start heading (by a few degrees) and its mass and friction (within 10 %) differ slightly from
-the live scene. It is pausable: time passes only inside `submit` and `hold`, which answer when their rows have run, and
-`reset` starts a new practice episode as often as you like. It never shows whether you succeeded and is never graded.
-Reach it with `from practice_client import Robot` (`/opt/tools/practice_client.py`: the standard client's calls, on
-the practice copy only) or with the MCP server `efe-practice`. It closes for good when the live episode's clock first
-starts (your first live `submit`); every practice call then fails with `practice_closed`. Practising counts against
-your time limit.
+# check-realtime.py checks only its heading. Its first sentence names what the adapter's perturb() changes (--perturbs:
+# the categories perturbation.json records), and nothing else.
+PERTURBS = ("position", "heading", "mass", "friction")
 
-"""
-PROBE = '''"""Oracle, with sim access: checks the practice copy first (spec, a one-second hold, a reset), then the realtime
-oracle runs the live episode unchanged (its first submit closes the practice copy)."""
+
+def practice_section(perturbs) -> str:
+    pose = [w for w, k in (("start position (by a few millimetres)", "position"),
+                           ("start heading (by up to a few degrees)", "heading")) if k in perturbs]
+    dyn = "mass" in perturbs and "friction" in perturbs
+    if pose:
+        what = ("each object's " + " and its ".join(pose) if not dyn else
+                "each object's " + ", its ".join(pose) + " and its mass and friction (within 10 %)")
+        what += " differ slightly from the live scene"
+        if "position" not in perturbs:
+            what += " (its start position is the live scene's)"
+    elif dyn:
+        what = ("the mass and friction of its moving parts (within 10 %) differ slightly from the live scene; every "
+                "start position is the live scene's")
+    else:
+        raise SystemExit(f"--perturbs {','.join(perturbs)}: nothing the practice section can name")
+    first = f"Before the live episode you get a practice simulator: a copy of this scene in which {what}."
+    rest = ("It is pausable: time passes only inside `submit` and `hold`, which answer when their rows have run, and "
+            "`reset` starts a new practice episode as often as you like. It never shows whether you succeeded and is "
+            "never graded. Reach it with `from practice_client import Robot` (`/opt/tools/practice_client.py`: the "
+            "standard client's calls, on the practice copy only) or with the MCP server `efe-practice`. It closes for "
+            "good when the live episode's clock first starts (your first live `submit`); every practice call then fails "
+            "with `practice_closed`. Practising counts against your time limit.")
+    words, lines, cur = (first + " " + rest).split(), [], ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > 120:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}" if cur else w
+    return "### Practice simulator\n" + "\n".join(lines + [cur]) + "\n\n"
+
+
+def probe(perturbs) -> str:
+    return PROBE.replace("PERTURBS = None", f"PERTURBS = {sorted(perturbs)!r}")
+
+
+PROBE = '''"""Oracle, with sim access: checks the practice copy first, then the realtime oracle runs the live episode unchanged
+(its first submit closes the practice copy). The check, all before the live clock starts: the practice copy's start,
+a one-second hold, a reset that brings back the same practice start (depth of every camera), and the practice start
+against the live start: where the instruction says positions or headings differ, some depth pixel must differ."""
+import sys
+
 import numpy as np
 from practice_client import Robot
+from rcb_client import Robot as Live
+
+PERTURBS = None   # what the instruction says differs in the practice copy (scripts/realtime_sim_twin.py --perturbs)
+
+
+def views(r) -> dict:
+    o = r.get_obs(include_depth=True)
+    if o.depth:
+        return {f"depth/{k}": np.nan_to_num(np.asarray(v, dtype=np.float64)) for k, v in o.depth.items()}
+    return {f"frame/{k}": bytes(v) for k, v in (o.last or o.frames).items()}
+
+
+def off(a, b) -> int:
+    """Pixels more than 1 mm apart (depth), or 1 if two encoded frames differ at all."""
+    if isinstance(a, bytes) or isinstance(b, bytes):
+        return int(a != b)
+    if a.shape != b.shape:
+        return int(a.size)
+    return int(np.count_nonzero(np.abs(a - b) > 1e-3))
+
 
 p = Robot()
 spec = p.spec()
+first = views(p)
 res = p.hold(1.0, cameras=[], video="none")
 print("practice:", spec["protocol"], "control_steps", res.meta["control_steps"], flush=True)
 p.reset()
-print("practice reset ok", flush=True)
+again = views(p)
+same = {k: off(first[k], again.get(k, b"")) for k in first}
+print("practice reset: the same practice start (pixels off):", same, flush=True)
+if not first or any(same.values()):
+    sys.exit("practice probe: a reset does not bring back the same practice start")
+live = views(Live())
+diff = {k: off(again[k], live[k]) for k in again if k in live}
+print("practice start against the live start (pixels off):", diff, "perturbs", PERTURBS, flush=True)
+if not diff:
+    sys.exit("practice probe: no camera of the live start to compare")
+if {"position", "heading"} & set(PERTURBS) and not any(diff.values()):
+    sys.exit("practice probe: the practice start does not differ from the live start")
+print("practice probe ok", flush=True)
 '''
 ARTIFACTS_LAT = '  { source = "/data/latency.jsonl", service = "sim" },\n'
 ARTIFACTS_PRACTICE = '  { source = "/data/practice/", service = "sim" },\n'
@@ -76,7 +144,7 @@ def add_latency(task: Path) -> None:
         p.write_text(s)
 
 
-def make(rt: Path) -> Path:
+def make(rt: Path, perturbs=PERTURBS) -> Path:
     if not rt.name.endswith("-realtime"):
         raise SystemExit(f"{rt}: not a -realtime task")
     add_latency(rt)
@@ -126,10 +194,10 @@ def make(rt: Path) -> Path:
             old, new = pick[k], pick[k.replace("realtime", "realtime-sim")]
             s = tc._sub_prose(s, re.compile(r"\s+".join(re.escape(w) for w in old.split()) + r"(?!\S)"), new)
     if "### Practice simulator" not in s:
-        s = sub1(s, "\n### Client\n", "\n" + PRACTICE_SECTION + "### Client\n", str(p))
+        s = sub1(s, "\n### Client\n", "\n" + practice_section(perturbs) + "### Client\n", str(p))
     p.write_text(s)
     # the oracle: the practice copy first
-    (out / "solution/practice_probe.py").write_text(PROBE)
+    (out / "solution/practice_probe.py").write_text(probe(perturbs))
     p = out / "solution/solve.sh"
     s = p.read_text()
     s = re.sub(r"(?m)^(python /solution/oracle_\w+\.py)$", r"python /solution/practice_probe.py\n\1", s, count=1)
@@ -140,5 +208,11 @@ def make(rt: Path) -> Path:
 
 
 if __name__ == "__main__":
-    for a in sys.argv[1:]:
-        print(make(Path(a).resolve()))
+    args, perturbs = sys.argv[1:], PERTURBS
+    if args[:1] == ["--perturbs"]:
+        perturbs = tuple(args[1].split(","))
+        if set(perturbs) - set(PERTURBS):
+            raise SystemExit(f"--perturbs: one of {', '.join(PERTURBS)}")
+        args = args[2:]
+    for a in args:
+        print(make(Path(a).resolve(), perturbs))

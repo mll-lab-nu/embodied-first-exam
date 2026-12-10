@@ -45,7 +45,7 @@ How the grader measures it:
 
 The graded episode is the last live episode in the `sim` service; nothing is replayed. Before it the agent may use a
 practice copy of the scene (pausable, with resets, the success hidden, its parts' start poses, masses and friction
-slightly perturbed); it closes when the live clock first starts and is never graded. The agent has 3 resets of the
+slightly perturbed, each rope, chain or sheet as one piece); it closes when the live clock first starts and is never graded. The agent has 3 resets of the
 live episode, each starting a new, paused episode from the frozen start; an episode reset away is never graded. The
 clock does not stop: an episode starts paused at the frozen start, and from the agent's first live `submit` one control
 step runs every control step's robot time x S of wall time (slowdown S = 41) whether or not the agent sends

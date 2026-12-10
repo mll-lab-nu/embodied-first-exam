@@ -64,10 +64,11 @@ M.SESSION_LOG = ""               # the sidecar's Session is not the agent's inte
 EE_POSE = os.environ.get("RCB_EE_POSE", "1") != "0"
 WINDOW_MARGIN_STEPS = 1          # one control step beyond the window's own length (float rounding of the hold counter)
 # perturb(): the practice copy's magnitudes (coordinator decision 2026-12-10, REALTIME_DESIGN.md A)
-PERTURB_XY_M = 0.003             # start position of each movable part: uniform in +-3 mm along x and y (table plane)
-PERTURB_YAW_RAD = math.radians(2.0)   # and +-2 deg about the vertical through its own origin
-PERTURB_SCALE = 0.10             # masses (and inertias) and sliding friction of the movable parts: x U(0.9, 1.1)
+PERTURB_XY_M = 0.003             # start position of each rigid group: uniform in +-3 mm along x and y (table plane)
+PERTURB_YAW_RAD = math.radians(2.0)   # and +-2 deg about the vertical through its centre, at most PERTURB_XY_M of arc
+PERTURB_SCALE = 0.10             # masses (and inertias) and sliding friction of each group: x U(0.9, 1.1)
 PERTURB_MAX_NEW_DEPTH_M = 0.0005  # a jittered start may not push any contact more than 0.5 mm deeper than the frozen one
+PERTURB_MAX_EQ_M = 0.0001        # ... nor open any equality constraint (a rope's links) more than 0.1 mm wider
 
 
 def _qmul(a, b) -> np.ndarray:
@@ -413,8 +414,8 @@ class RoboARC:
                "ae_window_s": self.window_s, "ae_end_held_s": round(self.hold_s, 4),
                "task_review": ({"reason": "deep_task_contact", "review": review}
                                if success and isinstance(review, dict) else None)}
-        if self.perturbation is not None:
-            out["perturbation"] = self.perturbation
+        if getattr(self, "perturbation_record", None) is not None:
+            out["perturbation"] = self.perturbation_record
         out["success"] = out["task_review"] is None
         return json.loads(json.dumps(out, default=lambda v: v.tolist() if hasattr(v, "tolist") else str(v)))
 
@@ -432,15 +433,75 @@ class RoboARC:
                 return getattr(w, m), getattr(w, d)
         raise RuntimeError("no MuJoCo model on this world")
 
-    def _movable(self, model) -> list[tuple[int, int, str]]:
-        """(body, free joint, name) of every task part on a free joint (the robot and the station have none)."""
+    @staticmethod
+    def _name(model, b: int) -> str:
         import mujoco
-        out = []
+        return mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, b) or f"body{b}"
+
+    @staticmethod
+    def _top(model, b: int) -> int:
+        while int(model.body_parentid[b]) != 0:
+            b = int(model.body_parentid[b])
+        return b
+
+    def _groups(self, model) -> list[dict]:
+        """The rigid groups the practice copy moves, each as one body (one transform for all its bodies):
+        - "free": task parts on free joints, joined into one group when an active connect / weld equality links them (a
+          rope of separate segments) or when they are parts of one entity ("<entity>::..."; a chain with the beads and
+          ring threaded on it); each part's own subtree (a chain under its root link) moves with it;
+        - "clamped": a chain hanging from a fixed clamp (ball-jointed bodies whose parent is welded to the world, a cable
+          bundle in its terminal), turned about its clamp point; the clamp itself (drawn where it was built) stays.
+        The robot and the station are never in a group."""
+        import mujoco
+        free = [(int(model.jnt_bodyid[j]), j) for j in range(model.njnt)
+                if model.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE]
+        root = {b: b for b, _ in free}
+
+        def find(b):
+            while root[b] != b:
+                root[b] = root[root[b]]
+                b = root[b]
+            return b
+
+        def union(a, b):
+            root[find(a)] = find(b)
+
+        owner = {}                                    # body -> its free part (the free-jointed ancestor)
+        for b, _ in free:
+            for bb in self._subtree(model, b):
+                owner[bb] = b
+        _, data = self._mj()
+        for e in range(model.neq):
+            if int(model.eq_type[e]) in (int(mujoco.mjtEq.mjEQ_CONNECT), int(mujoco.mjtEq.mjEQ_WELD)) \
+                    and bool(data.eq_active[e]):
+                a, b = owner.get(int(model.eq_obj1id[e])), owner.get(int(model.eq_obj2id[e]))
+                if a is not None and b is not None:
+                    union(a, b)
+        by_entity = {}
+        for b, _ in free:
+            by_entity.setdefault(self._name(model, b).split("::")[0], []).append(b)
+        for bs in by_entity.values():
+            for b in bs[1:]:
+                union(b, bs[0])
+        groups = {}
+        for b, j in free:
+            groups.setdefault(find(b), {"kind": "free", "parts": []})["parts"].append((b, int(j)))
+        out = [dict(g, name=self._name(model, g["parts"][0][0]) + (f" (+{len(g['parts']) - 1} parts)"
+                                                                   if len(g["parts"]) > 1 else ""))
+               for _, g in sorted(groups.items())]
+        clamped = {}
         for j in range(model.njnt):
-            if model.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE:
-                b = int(model.jnt_bodyid[j])
-                out.append((b, j, mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, b) or f"body{b}"))
+            b = int(model.jnt_bodyid[j])
+            pb = int(model.body_parentid[b])
+            if (model.jnt_type[j] == mujoco.mjtJoint.mjJNT_BALL and pb != 0 and int(model.body_weldid[pb]) == 0
+                    and b not in owner and not self._name(model, b).startswith(("left/", "right/", "robot"))):
+                clamped.setdefault(self._top(model, b), []).append((b, int(j)))
+        for t, links in sorted(clamped.items()):
+            out.append({"kind": "clamped", "parts": links, "name": self._name(model, t)})
         return out
+
+    def _bodies_of(self, model, g: dict) -> list[int]:
+        return sorted({bb for b, _ in g["parts"] for bb in self._subtree(model, b)})
 
     def _subtree(self, model, root: int) -> list[int]:
         return [b for b in range(model.nbody) if self._ancestor(model, b, root)]
@@ -463,35 +524,70 @@ class RoboARC:
             out[k] = max(out.get(k, 0.0), -float(c.dist))
         return out
 
-    def perturb(self, seed: int) -> dict:
+    @staticmethod
+    def _eq_gap(model, data) -> float:
+        """The widest open equality constraint now (m; after _depths' forward pass): a rope's links, a chain's joints."""
+        import mujoco
+        rows = np.flatnonzero(np.asarray(data.efc_type[:data.nefc]) == int(mujoco.mjtConstraint.mjCNSTR_EQUALITY))
+        return float(np.abs(data.efc_pos[rows]).max()) if len(rows) else 0.0
+
+    def perturb(self, seed: int) -> dict | None:
         """The practice copy's perturbation (REALTIME_DESIGN.md A, coordinator 2026-12-10; called after build and after
         every reset of the practice copy only, never on the live scene). From the frozen start, with numpy's
-        default_rng(seed): each task part on a free joint (a rigid piece, a rope's root link with its chain) is moved by
-        U(+-PERTURB_XY_M) along x and y and turned by U(+-PERTURB_YAW_RAD) about the vertical through its origin,
-        height kept; a move that would push any contact more than PERTURB_MAX_NEW_DEPTH_M deeper than at the frozen
-        start is halved, up to 4 times, else that part stays; then each such part's bodies (its subtree) get masses and
-        inertias x U(0.9, 1.1) and their geoms' sliding friction x U(0.9, 1.1). The model's masses and friction stay
-        changed in this process (the practice copy only). The practice copy (rcb_practice.PracticeSim) calls it on the
-        frozen start: after the build and after every reset, always with its one seed, so every practice episode starts
-        from the same perturbed scene. Returns the values applied."""
+        default_rng(seed), each rigid group (_groups: a rigid part, a rope with all its segments, a chain with what is
+        threaded on it; a chain hanging from its clamp) moves as one body: a free group by U(+-PERTURB_XY_M) along x
+        and y and a turn about the vertical through its centre, a clamped chain by a turn about its clamp point; the
+        turn is U(+-PERTURB_YAW_RAD), at most PERTURB_XY_M of arc at the group's farthest body. A move that pushes any
+        contact more than PERTURB_MAX_NEW_DEPTH_M deeper than at the frozen start, or opens an equality constraint more
+        than PERTURB_MAX_EQ_M, is halved, up to 4 times, else that group stays. Each group's bodies get masses and
+        inertias x U(0.9, 1.1) and their geoms' sliding friction x U(0.9, 1.1). A cloth (the blanket, on its own solver)
+        is moved and turned the same way as one sheet, with its mass and its friction against everything else x
+        U(0.9, 1.1). The model's values stay changed in this process (the practice copy only); the practice copy
+        (rcb_practice.PracticeSim) calls this on the frozen start after the build and after every reset, always with
+        its one seed, so every practice episode starts from the same perturbed scene. Returns what was applied, with
+        `categories` (what differs from the live scene: "position", "heading", "mass", "friction") and `max_move_mm`;
+        None when nothing could be changed (the practice copy is then the exact twin)."""
         rng = np.random.default_rng(int(seed))
         model, data = self._mj()
         if self.perturbation is not None:              # a second perturb: the model's own values first
             self._restore_model(model)
         self._orig = {"mass": model.body_mass.copy(), "inertia": model.body_inertia.copy(),
                       "friction": model.geom_friction.copy()}
-        parts = []
-        for b, j, name in self._movable(model):
+        groups = []
+        for g in self._groups(model):
+            dx, dy = rng.uniform(-PERTURB_XY_M, PERTURB_XY_M, 2) if g["kind"] == "free" else (0.0, 0.0)
+            yaw = rng.uniform(-PERTURB_YAW_RAD, PERTURB_YAW_RAD)
+            fm, ff = rng.uniform(1 - PERTURB_SCALE, 1 + PERTURB_SCALE, 2)
+            groups.append(dict(g, dx_m=float(dx), dy_m=float(dy), yaw_rad=float(yaw), mass_scale=float(fm),
+                               friction_scale=float(ff)))
+        p = {"seed": int(seed), "xy_m": PERTURB_XY_M, "yaw_rad": PERTURB_YAW_RAD, "scale": PERTURB_SCALE,
+             "groups": groups, "cloth": None}
+        for name, cloth in sorted((getattr(self.S.env._world, "_cloths", None) or {}).items()):
             dx, dy = rng.uniform(-PERTURB_XY_M, PERTURB_XY_M, 2)
             yaw = rng.uniform(-PERTURB_YAW_RAD, PERTURB_YAW_RAD)
             fm, ff = rng.uniform(1 - PERTURB_SCALE, 1 + PERTURB_SCALE, 2)
-            parts.append({"body": name, "joint": int(j), "dx_m": float(dx), "dy_m": float(dy), "yaw_rad": float(yaw),
-                          "mass_scale": float(fm), "friction_scale": float(ff), "_b": int(b)})
-        p = {"seed": int(seed), "xy_m": PERTURB_XY_M, "yaw_rad": PERTURB_YAW_RAD, "scale": PERTURB_SCALE, "parts": parts}
-        self._apply_perturbation(p, fit=True)
+            p["cloth"] = {"name": name, "dx_m": float(dx), "dy_m": float(dy), "yaw_rad": float(yaw),
+                          "mass_scale": float(fm), "friction_scale": float(ff)}
+        self._apply_perturbation(p)
         self.perturbation = p
-        return {"seed": p["seed"], "parts": [{k: v for k, v in q.items() if not k.startswith("_")} for q in parts],
-                "cloth": p.get("cloth")}
+        moved = [g for g in groups if g["applied"] > 0] + ([p["cloth"]] if p["cloth"] else [])
+        cats = set()
+        if any(g["dx_m"] or g["dy_m"] for g in moved):
+            cats.add("position")
+        if any(g["yaw_rad"] for g in moved):
+            cats.add("heading")
+        if groups or p["cloth"]:
+            cats |= {"mass", "friction"}
+        if not cats:
+            return None
+        rec = {k: v for k, v in p.items() if k != "groups"}
+        rec["groups"] = [{k: v for k, v in g.items() if k != "parts" and not k.startswith("_")}
+                         | {"bodies": len(self._bodies_of(model, g))} for g in groups]
+        rec["categories"] = sorted(cats)
+        rec["max_move_mm"] = round(max([g.get("max_move_mm", 0.0) for g in groups]
+                                       + [(p["cloth"] or {}).get("max_move_mm", 0.0)]), 3)
+        self.perturbation_record = rec
+        return rec
 
     def _restore_model(self, model) -> None:
         o = getattr(self, "_orig", None)
@@ -499,36 +595,107 @@ class RoboARC:
             model.body_mass[:] = o["mass"]
             model.body_inertia[:] = o["inertia"]
             model.geom_friction[:] = o["friction"]
+        c = getattr(self, "_cloth_orig", None)
+        if c:
+            cloth = c["cloth"]
+            cloth.mass0[:], cloth.inv_mass0[:] = c["mass0"], c["inv_mass0"]
+            cloth._apply_masses()
+            cloth.model.shape_material_mu.assign(c["shape_mu"])
 
-    def _apply_perturbation(self, p: dict, fit: bool = False) -> None:
+    @staticmethod
+    def _turn(yaw: float) -> tuple[np.ndarray, np.ndarray]:
+        c, s = math.cos(yaw), math.sin(yaw)
+        return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]), np.array([math.cos(yaw / 2), 0.0, 0.0,
+                                                                                  math.sin(yaw / 2)])
+
+    def _place(self, model, data, g: dict, q0: np.ndarray, scale: float) -> None:
+        """Group g at `scale` of its move, from the frozen qpos q0."""
+        data.qpos[:] = q0
+        R, qz = self._turn(g["yaw_rad"] * scale)
+        if g["kind"] == "free":
+            for b, j in g["parts"]:
+                adr = int(model.jnt_qposadr[j])
+                data.qpos[adr:adr + 3] = (g["_pivot"] + R @ (q0[adr:adr + 3] - g["_pivot"])
+                                          + np.array([g["dx_m"], g["dy_m"], 0.0]) * scale)
+                data.qpos[adr + 3:adr + 7] = _qmul(qz, q0[adr + 3:adr + 7])
+        else:                                         # the turn in each link's parent frame, about its clamp point
+            for b, j in g["parts"]:
+                adr, qp = int(model.jnt_qposadr[j]), g["_parent_quat"][b]
+                local = _qmul(_qmul(qp * np.array([1.0, -1.0, -1.0, -1.0]), qz), qp)
+                data.qpos[adr:adr + 4] = _qmul(local, q0[adr:adr + 4])
+
+    def _apply_perturbation(self, p: dict) -> None:
+        import mujoco
         model, data = self._mj()
+        q0 = data.qpos.copy()
         base = self._depths(model, data)
-        for q in p["parts"]:
-            b, adr = q["_b"], int(model.jnt_qposadr[q["joint"]])
-            q0 = data.qpos[adr:adr + 7].copy()
-            scale = q.get("applied", 1.0) if not fit else 1.0
-            for _ in range(5 if fit else 1):
-                c, s = math.cos(q["yaw_rad"] * scale / 2), math.sin(q["yaw_rad"] * scale / 2)
-                data.qpos[adr:adr + 3] = q0[:3] + np.array([q["dx_m"] * scale, q["dy_m"] * scale, 0.0])
-                data.qpos[adr + 3:adr + 7] = _qmul(np.array([c, 0.0, 0.0, s]), q0[3:7])
-                if not fit:
-                    break
+        eq0 = self._eq_gap(model, data)
+        xpos0 = data.xpos.copy()
+        for g in p["groups"]:
+            bodies = self._bodies_of(model, g)
+            if g["kind"] == "free":
+                g["_pivot"] = np.array([*xpos0[bodies, :2].mean(axis=0), 0.0])
+            else:
+                g["_pivot"] = np.array([*data.xanchor[g["parts"][0][1], :2], 0.0])
+                g["_parent_quat"] = {b: data.xquat[int(model.body_parentid[b])].copy() for b, _ in g["parts"]}
+            reach = float(np.linalg.norm(xpos0[bodies, :2] - g["_pivot"][:2], axis=1).max()) if bodies else 0.0
+            if reach * abs(g["yaw_rad"]) > PERTURB_XY_M:  # the turn: at most PERTURB_XY_M of arc at the farthest body
+                g["yaw_rad"] = math.copysign(PERTURB_XY_M / reach, g["yaw_rad"])
+            scale = 1.0
+            for _ in range(5):
+                self._place(model, data, g, q0, scale)
                 now = self._depths(model, data)
-                if all(d <= base.get(k, 0.0) + PERTURB_MAX_NEW_DEPTH_M for k, d in now.items()):
+                if (all(d <= base.get(k, 0.0) + PERTURB_MAX_NEW_DEPTH_M for k, d in now.items())
+                        and self._eq_gap(model, data) <= eq0 + PERTURB_MAX_EQ_M):
                     break
                 scale *= 0.5
             else:
                 scale = 0.0
-                data.qpos[adr:adr + 7] = q0
-            q["applied"] = scale
-            for bb in self._subtree(model, b):
-                model.body_mass[bb] = self._orig["mass"][bb] * q["mass_scale"]
-                model.body_inertia[bb] = self._orig["inertia"][bb] * q["mass_scale"]
-                for g in range(model.ngeom):
-                    if int(model.geom_bodyid[g]) == bb:
-                        model.geom_friction[g, 0] = self._orig["friction"][g, 0] * q["friction_scale"]
+            self._place(model, data, g, q0, scale)
+            mujoco.mj_kinematics(model, data)
+            g["applied"] = scale
+            g["max_move_mm"] = round(1000.0 * float(np.linalg.norm(data.xpos[bodies] - xpos0[bodies], axis=1).max()), 3) \
+                if bodies else 0.0
+            q0 = data.qpos.copy()                     # the next group from this one's placed pose
+            base = self._depths(model, data)
+            eq0 = max(eq0, self._eq_gap(model, data))
+            for bb in bodies:
+                model.body_mass[bb] = self._orig["mass"][bb] * g["mass_scale"]
+                model.body_inertia[bb] = self._orig["inertia"][bb] * g["mass_scale"]
+            for gi in range(model.ngeom):
+                if int(model.geom_bodyid[gi]) in set(bodies):
+                    model.geom_friction[gi, 0] = self._orig["friction"][gi, 0] * g["friction_scale"]
         data.qvel[:] = 0.0
+        if p["cloth"]:
+            self._perturb_cloth(p["cloth"])
         self._state_changed()
+
+    def _perturb_cloth(self, c: dict) -> None:
+        """The sheet as one body: every vertex moved and turned about the sheet's centre (heights kept), at rest; its
+        particle masses x mass_scale; its friction against everything else x friction_scale (Newton's VBD mixes the
+        sheet's and a shape's coefficients by their geometric mean: each collider's coefficient x friction_scale^2)."""
+        cloth = self.S.env._world._cloths[c["name"]]
+        if getattr(self, "_cloth_orig", None) is None:
+            self._cloth_orig = {"cloth": cloth, "mass0": cloth.mass0.copy(), "inv_mass0": cloth.inv_mass0.copy(),
+                                "shape_mu": cloth.model.shape_material_mu.numpy().copy()}
+        X0 = cloth.vertices()
+        pivot = np.array([*X0[:, :2].mean(axis=0), 0.0])
+        reach = float(np.linalg.norm(X0[:, :2] - pivot[:2], axis=1).max())
+        if reach * abs(c["yaw_rad"]) > PERTURB_XY_M:
+            c["yaw_rad"] = math.copysign(PERTURB_XY_M / reach, c["yaw_rad"])
+        R, _ = self._turn(c["yaw_rad"])
+        X = pivot + (X0 - pivot) @ R.T + np.array([c["dx_m"], c["dy_m"], 0.0])
+        cloth.set_vertices(X)
+        if cloth.tick_start is not None:
+            cloth.tick_start = X.copy()
+        cloth.rebuild_bvh()
+        o = self._cloth_orig
+        cloth.mass0[:] = o["mass0"] * c["mass_scale"]
+        cloth.inv_mass0[:] = np.where(o["inv_mass0"] > 0, o["inv_mass0"] / c["mass_scale"], 0.0)
+        cloth._apply_masses()
+        cloth.model.shape_material_mu.assign((o["shape_mu"] * c["friction_scale"] ** 2).astype(o["shape_mu"].dtype))
+        c["max_move_mm"] = round(1000.0 * float(np.linalg.norm(cloth.vertices() - X0, axis=1).max()), 3)
+        c["applied"] = 1.0
 
     def _state_changed(self) -> None:
         """After writing the MuJoCo state outside a step: the world's forward pass and version (the renderer shows it),
