@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!-- Collision filtering for yam.urdf. Parent-child pairs are filtered by SAPIEN itself. The two fingers slide on the
+     same rail: their convex carriage parts overlap inside the gripper housing, so the pair is filtered. Every other
+     pair (e.g. link1-link3, base-link2, gripper-link2) can really collide and stays enabled. -->
+<robot name="yam">
+  <disable_collisions link1="yam_leftfinger" link2="yam_rightfinger" reason="Default"/>
+</robot>

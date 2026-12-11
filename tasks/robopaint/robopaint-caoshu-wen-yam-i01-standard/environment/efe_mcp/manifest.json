@@ -1,0 +1,14 @@
+{
+ "manifest": "efe-mcp-manifest/1",
+ "kind": "rcb",
+ "suite": "robopaint",
+ "task": "robopaint-caoshu-wen-yam-i01-standard",
+ "protocol": "eai-standard/3.0",
+ "realtime": false,
+ "tools": [
+  "spec",
+  "observe",
+  "submit",
+  "finish"
+ ]
+}

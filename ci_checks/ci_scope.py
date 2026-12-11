@@ -53,7 +53,7 @@ UNITS: dict[str, list[str]] = {
     "HumanoidBench": _own("humanoidbench"),
     "MetaWorld+": ["images/metaworld/"],
     "RoboWits": _own("robowits"),
-    "RoboPaint": _own("robopaint", "images/robopaint-pictures-files/"),
+    "RoboPaint": _own("robopaint", "images/robopaint-pictures-files/", "images/robopaint-yam-files/"),
     "RoboLab": _own("robolab", "images/robolab-files/"),
     "BEHAVIOR-1K": _own("behavior", "images/behavior-files/"),
     "ManiGuard": _own("maniguard"),

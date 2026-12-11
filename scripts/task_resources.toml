@@ -421,6 +421,24 @@ recommended_gpu = "any 8 GB+ NVIDIA GPU (RTX 4090 / L4)"
 measured = "GPU memory 0.25-0.5 GB (per-trial peaks of past trials); memory: sim p90 1.7 GB (a per-container memory sampler); CPU: an estimate"
 caps_measured = "per-container peaks in 61 past trials: the agent's container memory 2.4 GiB, 531 threads, CPU at its cap (8), disk 1.1 GiB; the sim service memory 1.8 GiB, 144 threads, CPU 2.9 cores, GPU memory 0.3 GiB (0.5 GiB in an earlier measurement); the sim service's memory covers its largest legal call (observe 30 s, canvas_cam 1024x1024, 602 frames): 1.8 GiB to build the response on top of the simulator's 1.8 GiB"
 
+# 8 task(s)
+[[cap]]
+match = "^robopaint-.*-realtime$"
+main = { cpus = 8, memory_gb = 5, pids = 2048, disk_gb = 10 }
+sim = { cpus = 4, memory_gb = 8, pids = 1024, gpu_memory_gb = 3 }
+recommended_gpu = "any 8 GB+ NVIDIA GPU (RTX 4090 / L4)"
+measured = "the standard twins' sim service (the same adapter, sidecar/server.py) plus the realtime layer's camera worker, a second process with a scene of its own that renders the four cameras (canvas_cam 1024x1024) into a 3 s ring at 30 fps; CPU: one core for the stepping scene, one for the camera worker, one for the agent's calls"
+caps_measured = "derived from the standard caps above (no realtime trial on record yet): two scenes of 1.3-1.8 GiB each plus the camera ring (90 frames of the four cameras, about 0.6 GiB) and the largest legal answer"
+
+# 8 task(s)
+[[cap]]
+match = "^robopaint-.*-realtime-sim$"
+main = { cpus = 8, memory_gb = 5, pids = 2048, disk_gb = 10 }
+sim = { cpus = 4, memory_gb = 12, pids = 1024, gpu_memory_gb = 3 }
+recommended_gpu = "any 8 GB+ NVIDIA GPU (RTX 4090 / L4)"
+measured = "the realtime caps plus the practice copy (docs/protocol/eai-standard.md \"Realtime with sim access\"), a third process in the sim service with one scene of its own, on the standard mode's service until the live clock starts"
+caps_measured = "derived from the realtime and standard caps above (no realtime-sim trial on record yet): the realtime cap of 8 GiB plus the practice copy's standard-mode peak (1.8 GiB scene, 1.8 GiB to build its largest answer)"
+
 # 54 task(s)
 [[cap]]
 match = "^roboarc-(interlocked-claws|buzz-wire-3d|cast-keyhole|cast-coil|hedgehog-in-cage|horseshoe-ring|lock-picking)-.*-privileged$"
