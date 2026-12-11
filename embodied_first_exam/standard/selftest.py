@@ -579,6 +579,12 @@ def every_adapter_reports_the_agents_clock():
         if h in seen:
             continue
         seen[h] = f
+        if not re.search(r'"time_s":', src):     # a thin wrapper (e.g. RoboDojo's YAM twins): the served adapter it imports
+            for mod in re.findall(r"(?m)^import (\w+)", src):
+                g = served(sim, mod + ".py")
+                if os.path.isfile(g) and re.search(r'"time_s":', open(g, encoding="utf-8").read()):
+                    src = open(g, encoding="utf-8").read()
+                    break
         for key in ("time_s", "time_left_s"):
             lines = [x for x in src.splitlines() if re.search(rf'"{key}":', x)]
             if not lines or not all(re.search(r"agent_time\(", x) for x in lines) or any('E["t0"]' in x or "T_FIRST" in x or "T_BOOT" in x for x in lines):

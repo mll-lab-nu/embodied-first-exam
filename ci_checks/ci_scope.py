@@ -74,7 +74,7 @@ UNITS: dict[str, list[str]] = {
     "YAMLab": _own("yamlab"),
     "LabUtopia": _own("labutopia"),
     "AutoBio": _own("autobio"),
-    "RoboDojo": _own("robodojo"),
+    "RoboDojo": _own("robodojo", "images/robodojo-yam-files/"),
     "Panda Dynamic Scenes": _own("pandadyn", "images/pandadyn-realtime-files/"),
     "AM-Bench": _own("ambench"),
     "iSpatialGym": _own("ispatialgym", "images/ispatialgym-goals-files/"),

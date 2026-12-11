@@ -1,0 +1,12 @@
+{
+ "image": "ghcr.io/mll-lab-nu/efe:robodojo-yam-files-0.1.1@sha256:8a2214b5d4133b8597e5a1335b7941b22c1827278ede693b0477d602ae982958",
+ "source": "embodied_first_exam/benchmarks/robodojo/yam",
+ "files": {
+  "curobo.yml": "b9e6ffb1d30747943cfc718bd4d27863e2fda065b8eb129459431ae5ed2ea73b",
+  "rcb_robodojo.py": "998a0b19c523891420d5b5f735f9897a092e65c5f8aaada8709f3400d0082a11",
+  "realtime/sim/server.py": "53cfbea7f397a3bbe46fc869ae0d8062140f332d8a82447afcf2326fe9f461bd",
+  "robot_config.yml": "7a43fe801b07e11279b6d1fde5a9db21eeb7166d8ebe676e6bf921a73d681616",
+  "sim/server.py": "4456e10a720bb1a02a02ef0a9f5c7c714812cb564843314bed93ae6619ef29a4",
+  "yam.urdf": "d8f060287ef56b851baab552449a91a436d68899796bb05b6bd8add33ada77fa"
+ }
+}
