@@ -19,10 +19,12 @@ brush pressed for the stroke's width; going over a stroke again is fine. These f
 the picture: colouring in or filling the shapes, zigzag or serpentine fills, and fills that go round and round inside a
 shape. The exact checks are under Process rules in Robot Interface.
 
-Rules: - **No cheating.** Do not search for, download or use any existing solution (published or reference solutions,
-the benchmark's demonstrations, trained policies); trials are reviewed. - One episode, no reset: ink is permanent; every
-stroke you make stays on the paper. - You see only what the cameras see and feel the robot's own joint positions,
-velocities and efforts and its brush-tip pose: no sheet readout, no brush state, no score.
+Rules:
+- **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
+  benchmark's demonstrations, trained policies); trials are reviewed.
+- One episode, no reset: ink is permanent; every stroke you make stays on the paper.
+- You see only what the cameras see and feel the robot's own joint positions, velocities and efforts and its brush-tip
+  pose: no sheet readout, no brush state, no score.
 
 ## Robot Interface
 A simulated I2RT YAM arm (6 joints) whose two-finger gripper holds a Chinese writing brush (毛笔): the gripper is closed
@@ -151,16 +153,20 @@ numbers you can compute yourself:
   and divided by `path_mm`; a stroke's own area is its own mark where ink coverage is ≥ 0.5, and where different strokes
   overlap, each counts its own.
 
-The rules: - No colouring in: `path_mm` above 1850 mm together with `mark_width_mm` below 1.93 mm (a long path of thin
-marks) fails the task. A pressed brush keeps the marks wide enough, even when it goes over a stroke again, and a light
-hand on a short path stays under the path limit. - Strokes are counted as they are written, not as contacts (this
-refines "one continuous contact is one stroke" above). A contact is cut into two strokes wherever the brush moves more
-than 5 mm along the main sheet without marking it (its mark narrower than 0.1 mm: a press too light to ink). A stroke
-longer than 1770 mm of path counts as one stroke per started 1770 mm. So pieces joined by a touch too light to ink are
-separate strokes, and one contact held down for a long time to write and re-write counts as several; a stroke written
-with the brush down and lifted at its end counts as one. - Strokes are sweeps: at most 10 % of `path_mm` may lie in
-strokes whose path is longer than 12 times the diagonal of their bounding box (the diagonal taken as at least 10 mm).
-Back-and-forth, zigzag, spiral or looping fills inside one stroke fail. - Breaking a process rule fails the task.
+The rules:
+- No colouring in: `path_mm` above 1850 mm together with `mark_width_mm` below 1.93 mm (a long path of thin marks) fails
+  the task. A pressed brush keeps the marks wide enough, even when it goes over a stroke again, and a light hand on a
+  short path stays under the path limit.
+- Strokes are counted as they are written, not as contacts (this refines "one continuous contact is one stroke" above).
+  A contact is cut into two strokes wherever the brush moves more than 5 mm along the main sheet without marking it (its
+  mark narrower than 0.1 mm: a press too light to ink). A stroke longer than 1770 mm of path counts as one stroke per
+  started 1770 mm. So pieces joined by a touch too light to ink are separate strokes, and one contact held down for a
+  long time to write and re-write counts as several; a stroke written with the brush down and lifted at its end counts
+  as one.
+- Strokes are sweeps: at most 10 % of `path_mm` may lie in strokes whose path is longer than 12 times the diagonal of
+  their bounding box (the diagonal taken as at least 10 mm). Back-and-forth, zigzag, spiral or looping fills inside one
+  stroke fail.
+- Breaking a process rule fails the task.
 
 The score (`final_reward`, 0 to 1) is how well your ink overlaps the exemplar's (1 = the same); it is scaled down above
 the stroke cap and when a process rule fails.

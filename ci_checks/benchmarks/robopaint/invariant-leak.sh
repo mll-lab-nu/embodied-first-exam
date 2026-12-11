@@ -105,6 +105,7 @@ def check(t: str) -> bool:
     TOP_OK = {"task", "family", "medium", "target", "palette", "canvas", "sheets", "wells", "brush", "robot_qpos", "robot_base", "control_hz",
               "sim_hz", "max_steps", "instance_sha", "frida_learned", "frida_adapted", "versions", "scorer_urls",
               "robot"}                                                          # the I2RT YAM's block (base, board, brush, grip, drives)
+    ROBOT_OK = {"kind", "base", "riser", "board", "brush", "adapter", "grip", "drive"}   # the I2RT YAM block's parts
     TARGET_OK = {"kind", "image", "tol_mm", "success", "success_precision", "success_recall", "success_color_recall"}
     SUCCESS_OK = {"iou", "boundary_f", "min_stroke_coverage", "max_stray_frac", "register_mm", "max_strokes", "de_mean", "de_p90", "ssim_L",
                   "paint_iou", "blur_mm", "tol_mm", "de_mean_coarse", "ssim_L_fine", "edge_corr", "region_cov_min", "region_cov_mean",
@@ -118,6 +119,9 @@ def check(t: str) -> bool:
         for k in inst:
             if k not in TOP_OK:
                 bad.append(f"environment/instance.json: key {k!r} is not scene / rule data")
+        for k in (inst.get("robot") or {}):
+            if k not in ROBOT_OK:
+                bad.append(f"environment/instance.json: robot.{k} is not part of the robot's description")
         tg = inst.get("target", {})
         for k in tg:
             if k not in TARGET_OK:

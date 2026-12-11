@@ -85,5 +85,6 @@ if bad:
         print("  -", b)
     sys.exit(1)
 print(f"ok robopaint tooling: {n_tasks} tasks, {n_lines} COPY lines, all from {spec['robopaint-files']['image'].split('@')[0]} "
+      f"(the YAM twins: {spec['robopaint-yam-files']['image'].split('@')[0]}) "
       f"and {spec['robopaint-pictures-files']['image'].split('@')[0]} as pinned in FILES.json")
 PY

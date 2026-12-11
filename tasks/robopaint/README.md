@@ -143,7 +143,9 @@ The same sheets, cameras, brush model and rules as the Franka tasks; the robot a
 - **Robot.** One I2RT YAM (6 joints `joint1`..`joint6`; I2RT's URDF and meshes, MIT, the model of the PandaDyn YAM port)
   on a 160 × 160 × 100 mm aluminium riser, its base at (-0.40, 0, 0.10), beside a 0.40 × 0.60 m drawing board. The
   linear_4310 gripper holds a real brush (Palette Exchange RS-5000 Mini, size 1: 190 mm handle, 30 mm hair, 15 g)
-  through a printed adapter clamped at 12 N, inside the gripper's 9-14 N; the brush's tip is 165 mm beyond `yam_tcp`.
+  through a printed adapter clamped at 12 N (`limit_gripper_force=12` on the real arm: the I2RT SDK's default is 50 N per
+  finger and I2RT publishes no rated gripping force; the 12 N is modelled, not measured); the brush's tip is 165 mm
+  beyond `yam_tcp`. Load: brush and adapter about 21 g, against the YAM's nominal payload of 2 kg.
   Joint drives: PD at kp 400 / kd 40 (joints 1-3) and kp 100 / kd 8 (joints 4-6), torque limits 28 / 10 N m, speed
   limits 5.5 / 12.5 rad/s. The robot block is frozen into the instance (and its `instance_sha`).
 - **Start.** Every episode (and every reset) starts with the brush inked: dipped in the ink stone and blotted, as the
