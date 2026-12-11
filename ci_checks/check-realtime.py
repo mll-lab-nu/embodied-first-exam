@@ -17,7 +17,7 @@ task_conventions.REALTIME_MODES):
     its sim service runs `rcb_practice.py --then` before the live service; its sim image copies
     `/practice/rcb_practice.py`; its agent image copies `/practice/practice_client.py` and the standard client to
     `/opt/tools/practice/rcb_client.py`; it collects /data/practice/; task.toml declares the efe-practice MCP server;
-    its instruction has the "### Practice simulator" section.
+    its instruction has the "### Practice simulator" section; its solve.sh runs solution/practice_probe.py.
 
     python3 ci_checks/check-realtime.py [task dirs]      # default: every task
 Standard library only.
@@ -84,6 +84,11 @@ def check(task: Path) -> list[str]:
             errs.append(f"{task.name}: task.toml must declare the efe-practice MCP server (scripts/task_conventions.py)")
         if not re.search(r"(?m)^### Practice simulator$", text):
             errs.append(f"{task.name}: instruction.md must have the \"### Practice simulator\" section")
+        solve = tc.read_text(task / "solution/solve.sh") or ""
+        if not ((task / "solution/practice_probe.py").is_file()
+                and re.search(r"(?m)^python /solution/practice_probe\.py$", solve)):
+            errs.append(f"{task.name}: its oracle must run the practice probe first: solution/practice_probe.py and a "
+                        f"`python /solution/practice_probe.py` line in solution/solve.sh (realtime_sim_twin.py)")
     # reset budget N
     r = RESET_DECL.search(compose)
     if r is None and (RESET_ANY.search(compose) or not own):

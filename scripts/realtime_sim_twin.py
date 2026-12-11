@@ -239,7 +239,9 @@ def make(rt: Path, perturbs=PERTURBS) -> Path:
     (out / "solution/practice_probe.py").write_text(probe(perturbs))
     p = out / "solution/solve.sh"
     s = p.read_text()
-    s = re.sub(r"(?m)^(python /solution/oracle_\w+\.py)$", r"python /solution/practice_probe.py\n\1", s, count=1)
+    s, n = re.subn(r"(?m)^(python /solution/oracle_\w+\.py)$", r"python /solution/practice_probe.py\n\1", s, count=1)
+    if not n:   # the probe goes before the oracle's first line; without one it would never run
+        raise SystemExit(f"{p}: no `python /solution/oracle_<name>.py` line to run the practice probe before")
     s = re.sub(r"\A(#![^\n]*\n)", r"\1# With sim access: solution/practice_probe.py checks the practice copy first; then the realtime oracle.\n",
                s, count=1)
     p.write_text(s)
