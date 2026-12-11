@@ -28,6 +28,11 @@ exemplar has to be written or painted with strokes, the way a person does, not c
   sheet readout, no brush model and no score. Ink and paint are permanent, and the brush's mark has to be learned from
   test strokes on the practice sheet.
 
+**I2RT YAM twins** (not in the core set). Eight Chinese-brush targets also run on an I2RT YAM, as the simulated twins
+of the RoboPaint tasks of the real-robot repository: 行书 山 風 和 年, 草书 文 真 (the Franka targets above), 永 alone
+in kaishu (5 strokes) and Taidō Sōtō's *Ensō* (one stroke). Each is `robopaint-<group>-<target>-yam-i01` in four
+modes: `-privileged`, `-standard`, `-realtime` and `-realtime-sim`, 32 task directories (Interface, "I2RT YAM twins").
+
 The task directories are the deliverable; the tooling that built them is kept outside this repository. Quick start:
 
 ```bash
@@ -130,6 +135,38 @@ The robot is a service in the `sim` sidecar (wire protocol `eai-standard/3.0`).
   calibrated `canvas_cam` above the main sheet tells roughly where the sheet is.
 - `/finish` ends the episode; painting has no terminal state, so nothing else but the session's end, a simulator error
   or the runaway guard ends it. There is no step budget.
+
+### I2RT YAM twins
+
+The same sheets, cameras, brush model and rules as the Franka tasks; the robot and its mount differ.
+
+- **Robot.** One I2RT YAM (6 joints `joint1`..`joint6`; I2RT's URDF and meshes, MIT, the model of the PandaDyn YAM port)
+  on a 160 × 160 × 100 mm aluminium riser, its base at (-0.40, 0, 0.10), beside a 0.40 × 0.60 m drawing board. The
+  linear_4310 gripper holds a real brush (Palette Exchange RS-5000 Mini, size 1: 190 mm handle, 30 mm hair, 15 g)
+  through a printed adapter clamped at 12 N (`limit_gripper_force=12` on the real arm: the I2RT SDK's default is 50 N per
+  finger and I2RT publishes no rated gripping force; the 12 N is modelled, not measured); the brush's tip is 165 mm
+  beyond `yam_tcp`. Load: brush and adapter about 21 g, against the YAM's nominal payload of 2 kg.
+  Joint drives: PD at kp 400 / kd 40 (joints 1-3) and kp 100 / kd 8 (joints 4-6), torque limits 28 / 10 N m, speed
+  limits 5.5 / 12.5 rad/s. The robot block is frozen into the instance (and its `instance_sha`).
+- **Start.** Every episode (and every reset) starts with the brush inked: dipped in the ink stone and blotted, as the
+  operator leaves it on the real robot.
+- **Actions.** An action is the YAM's 6 absolute joint targets; privileged trajectories are (T, 6) (`action_dim_of`).
+  Standard and realtime: `joint_position` (6) and `ee_pose` (7, the brush tip), proprioception for 6 joints.
+- **Realtime.** The standard twin on a clock that does not stop (`embodied_first_exam/standard/realtime/`), slowdown
+  S = 1: S = ceil(1.5 / RTF) with the bare physics at RTF 10-19 (render off and on, 山 and 圓相); the reference
+  solutions streamed through the realtime service at S = 1 on a loaded host stalled 0-4.8 % of the time (under 5 %,
+  so no extra notch). 3 resets
+  (`RCB_RESET_BUDGET`); a reset is fresh sheets and a re-inked brush at the start pose; the last episode is graded.
+- **Realtime with sim access** (`-realtime-sim`, `scripts/realtime_sim_twin.py --perturbs position,brush`). Before the
+  live clock starts, a pausable practice copy perturbed by the adapter's `perturb(seed)`: each sheet and the ink stone
+  moved by at most 3 mm in x and y (the sheets' surface by at most 0.3 mm), and the brush model's width, drag and
+  offset curves scaled by a factor in [0.9, 1.1] each. Its `spec()` reports `practice.perturbs` =
+  `["brush", "position"]`, which the practice probe checks against the instruction.
+- **Collisions.** Board, riser, ink stone and table have colliders; the sheets lie 0.2 mm above the board and the ink
+  0-2 mm above the stone. The table's front rim, where ManiSkill's table mesh overhangs its box collider by 15.7 mm
+  within the YAM's reach, has its own collider (YAM scene only). Audit (visual against collider surfaces, 1 mm step,
+  5 mm tolerance, the YAM's reach box): nothing reachable is visual-only and no collider is a phantom.
+- **Reference solutions.** The frozen oracle trajectories (6 joints) pass the strict rule in all four modes.
 
 ## Grading
 
@@ -270,6 +307,21 @@ counted-stroke rule):
 | caoshu | `robopaint-caoshu-siwushaonian-i00` | 四五少年 | 20 | 8 | 1930 | 0.79 | 970 |
 | caoshu | `robopaint-caoshu-wen-i00` | 文 | 9 | 2 | 810 | 1.37 | 720 |
 | caoshu | `robopaint-caoshu-zhen-i00` | 真 | 12 | 3 | 1610 | 1.75 | 1590 |
+
+I2RT YAM twins (`-yam-i01`; the six Franka targets keep their numbers above):
+
+| group | task (without mode) | exemplar | regions | cap | `max_path_mm` | `min_mark_width_mm` | `max_stroke_path_mm` |
+|---|---|---|---|---|---|---|---|
+| kaishu | `robopaint-kaishu-yong-yam-i01` | 永 | 5 | 5 | 990 | 1.15 | 570 |
+| xingshu | `robopaint-xingshu-shan-yam-i01` | 山 | 5 | 4 | 1200 | 3.06 | 1360 |
+| xingshu | `robopaint-xingshu-feng-yam-i01` | 風 | 9 | 6 | 2150 | 2.42 | 2240 |
+| xingshu | `robopaint-xingshu-he-yam-i01` | 和 | 7 | 6 | 1850 | 1.93 | 1770 |
+| xingshu | `robopaint-xingshu-nian-yam-i01` | 年 | 10 | 7 | 1780 | 2.2 | 1080 |
+| caoshu | `robopaint-caoshu-wen-yam-i01` | 文 | 9 | 2 | 810 | 1.37 | 720 |
+| caoshu | `robopaint-caoshu-zhen-yam-i01` | 真 | 12 | 3 | 1610 | 1.75 | 1590 |
+| ensō | `robopaint-enso-taido-yam-i01` | 圓相 (Taidō Sōtō) | 14 | 1 | 1450 | 2.90 | 2410 |
+
+The 永 and 圓相 twins have IoU ≥ 0.80 and ≥ 0.92 and region coverage ≥ 0.80 and ≥ 0.85.
 | caoshu | `robopaint-caoshu-zhongtiangechuifen-i00` | 中天哥吹分 | 17 | 8 | 1580 | 0.57 | 880 |
 | lettering | `robopaint-lettering-aim-i00` | Aim at improvement in every line. | 54 | 11 | 3000 | 0.12 | — |
 | lettering | `robopaint-lettering-business-i00` | Business makes a Man respected. | 54 | 9 | 3730 | 0.1 | — |
@@ -351,6 +403,10 @@ Paintings (mean / p90 ΔE at most, SSIM of L* and edge correlation at least; pai
     (`rcb_brush.py`, `rcb_brush_score.py`, `rcb_brush_strict.py`, the two `grade.py`, the sim adapter), pinned by digest
     in `FILES.json`; the tasks' Dockerfiles `COPY --from` it. A change to one of these files needs a new version (bump
     `VERSION`, `python3 scripts/files_image.py build robopaint-files`, push, `pin`), then new digests in the tasks.
+  - `images/robopaint-yam-files/`: the files-only image of `embodied_first_exam/benchmarks/robopaint/yam/` for the
+    I2RT YAM twins only: the tooling with the YAM (`rcb_brush.py`, `rcb_brush_score.py`, `rcb_brush_strict.py`,
+    `privileged/grade.py`, `sim/rcb_scorer.py`, `sim/run.sh`), the standard / realtime / practice adapter
+    `sidecar/server.py` and the YAM model (`robot/`). The Franka tasks never take from it.
   - `images/robopaint-pictures-files/`: the 43 exemplar pictures (`/<task without mode>/target.png`). They are not in
     git; they are in the public Hugging Face dataset `MLL-Lab/embodied-first-exam-public` (folder `robopaint/`), pinned
     by commit and sha256 (`python3 scripts/files_image.py fetch robopaint-pictures-files`).
@@ -366,5 +422,5 @@ Paintings (mean / p90 ΔE at most, SSIM of L* and edge correlation at least; pai
   `environment/sim/` (the standard sidecar: `server.py`, `finalize.sh` and the brush tooling, with the shared standard
   layer from `embodied_first_exam/standard/`).
 - **CI.** `ci_checks/benchmarks/robopaint/advisory-tooling.sh` checks that every task takes the one pinned version of
-  the shared files; `invariant-leak.sh` admits only the rule keys in the agent's copy of the instance and only
+  the shared files (a `-yam-` task of `robopaint-yam-files`, every other task of `robopaint-files`); `invariant-leak.sh` admits only the rule keys in the agent's copy of the instance and only
   `rcb_brush.py` from the files-only image in the agent's Dockerfile; `check-world-frame-texts.sh` (Interface).

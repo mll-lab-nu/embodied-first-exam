@@ -1,0 +1,216 @@
+{
+ "task": "robopaint_xingshu_nian",
+ "family": "robopaint_xingshu_nian",
+ "medium": "calligraphy",
+ "sheets": [
+  {
+   "name": "main",
+   "center_xy": [
+    -0.1,
+    0.0
+   ],
+   "rows": 1024,
+   "cols": 1024,
+   "px_m": 0.00022185986964255727,
+   "z": 0.02,
+   "scored": true
+  },
+  {
+   "name": "practice",
+   "center_xy": [
+    -0.1,
+    -0.1856
+   ],
+   "rows": 1024,
+   "cols": 448,
+   "px_m": 0.00022185986964255727,
+   "z": 0.02,
+   "scored": false
+  }
+ ],
+ "robot_qpos": [
+  0.001332791659369394,
+  2.0991263774117637,
+  2.082471523373085,
+  -1.5541443652893818,
+  -2.095876646167123e-06,
+  -1.0458558897276855
+ ],
+ "robot_base": [
+  -0.4,
+  0.0,
+  0.1
+ ],
+ "control_hz": 20,
+ "sim_hz": 100,
+ "max_steps": 72000,
+ "brush": {
+  "model": "wang2020",
+  "width_cm": [
+   1.187,
+   -0.03
+  ],
+  "drag_cm": [
+   1.075,
+   0.138
+  ],
+  "offset_cm": [
+   -0.967,
+   2.109994,
+   -0.03600172699999993
+  ],
+  "z_max_cm": 1.5,
+  "k_w": 0.02,
+  "k_d": 0.02,
+  "theta_eps_m": 0.0001,
+  "theta_eps_contact_m": 0.001,
+  "bristle_m": 0.03,
+  "bristle_r": 0.0045,
+  "substep_m": 0.00025,
+  "substep_deg": 3.0,
+  "start_loaded": true
+ },
+ "wells": {
+  "plate_center_xy": [
+   -0.1,
+   0.15
+  ],
+  "plate_half_size": [
+   0.1,
+   0.022,
+   0.003
+  ],
+  "plate_top_z": 0.026,
+  "surface_z": 0.028,
+  "wells": [
+   {
+    "name": "ink",
+    "hex": "#131214",
+    "rgb": [
+     0.07451,
+     0.070588,
+     0.078431
+    ],
+    "center_xy": [
+     -0.1,
+     0.15
+    ],
+    "radius_m": 0.02
+   }
+  ],
+  "rule": "a tip inside the ink stone's circle and below the ink surface loads ink and restores the brush (its hairs are gathered back to a point); the brush starts inked (dipped in the ink stone and blotted before the episode)"
+ },
+ "target": {
+  "kind": "glyph",
+  "image": "target.png",
+  "success": {
+   "iou": 0.8,
+   "boundary_f": 0.75,
+   "min_stroke_coverage": 0.8,
+   "max_stray_frac": 0.04,
+   "register_mm": 5.0,
+   "max_strokes": 7,
+   "max_path_mm": 1780.0,
+   "min_mark_width_mm": 2.2,
+   "stroke_gap_mm": 5.0,
+   "mark_min_width_mm": 0.1,
+   "max_stroke_path_mm": 1080.0,
+   "max_scribble": 12.0,
+   "max_scribble_share": 0.1,
+   "scribble_min_mm": 10.0
+  }
+ },
+ "robot": {
+  "kind": "i2rt-yam",
+  "base": [
+   -0.4,
+   0.0,
+   0.1
+  ],
+  "riser": {
+   "center_xy": [
+    -0.4,
+    0.0
+   ],
+   "size_m": [
+    0.16,
+    0.16,
+    0.1
+   ]
+  },
+  "board": {
+   "center_xy": [
+    -0.1,
+    0.0
+   ],
+   "size_m": [
+    0.4,
+    0.6
+   ]
+  },
+  "brush": {
+   "product": "Palette Exchange RS-5000 Mini (short handle), size 1",
+   "handle_len_m": 0.19,
+   "handle_d_m": 0.008,
+   "hair_len_m": 0.03,
+   "mass_kg": 0.015,
+   "handle_top_m": 0.075
+  },
+  "adapter": {
+   "size_m": [
+    0.02,
+    0.024,
+    0.03
+   ],
+   "center_m": 0.13,
+   "mass_kg": 0.006
+  },
+  "grip": {
+   "finger_m": 0.01,
+   "force_n": 12.0,
+   "pad_friction": 0.8
+  },
+  "drive": {
+   "stiffness": [
+    400.0,
+    400.0,
+    400.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "damping": [
+    40.0,
+    40.0,
+    40.0,
+    8.0,
+    8.0,
+    8.0
+   ],
+   "force_limit": [
+    28.0,
+    28.0,
+    28.0,
+    10.0,
+    10.0,
+    10.0
+   ],
+   "velocity_limit": [
+    5.5,
+    5.5,
+    5.5,
+    12.5,
+    12.5,
+    12.5
+   ]
+  }
+ },
+ "instance_sha": "c82e059d1cae3fe7",
+ "versions": {
+  "mani_skill": "3.0.1",
+  "sapien": "3.0.3",
+  "torch": "2.3.1+cpu",
+  "numpy": "1.24.4",
+  "scipy": "1.15.3"
+ }
+}

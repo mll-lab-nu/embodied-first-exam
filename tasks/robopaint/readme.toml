@@ -40,22 +40,23 @@ The exemplar: {vars[exemplar_license]} No non-commercial terms apply.
 
 [robots]
 franka-panda = "Franka Emika Panda arm (ManiSkill PandaStick) holding a brush or pen"
+i2rt-yam = "I2RT YAM, one 6-joint arm whose two-finger gripper holds a Chinese writing brush"
 
 # privileged/grade.py main() L67-142: missing file -> missing_trajectory; load_deliverable L43-60 (zip with actions.npy,
-# no pickle, size bound) and L104-107 (task entry == --family, shape (T, 7), finite, T <= MAX_STEPS) -> bad_trajectory /
+# no pickle, size bound) and L104-107 (task entry == --family, shape (T, D), finite, T <= MAX_STEPS; D = action_dim_of(instance): vars dim) -> bad_trajectory /
 # wrong_family; ONE replay (repeat 1) in a fresh process: rcb_brush_strict.py replay -> Session.replay; success = the
 # replay's success AND instance_matches (L126-129); no result / past --replay-timeout-s 1650 / instance not rebuilt ->
 # grader_error + infra_error (L37, L118-125, L136).
 [modes.privileged]
 success = """
 What is graded is the main sheet after one open-loop replay of the delivered trajectory. The verifier, in a separate
-sandbox without network, replays `/app/output/trajectory.npz` (array `actions`, shape (T, 7): absolute joint targets,
+sandbox without network, replays `/app/output/trajectory.npz` (array `actions`, shape (T, {vars[dim]}): absolute joint targets,
 one row per 20 Hz control step, T at most 72,000) once, in a fresh process, from its own copy of the frozen instance; a
 contact still on the paper after the last row is ended there, and the sheet is then scored as above. Meeting the
 conditions earlier in the replay does not count.
 
 A missing file scores 0, and so does an invalid one: not a readable `.npz` (pickled or object arrays included), no
-`actions` array, a shape other than (T, 7), a NaN or infinite value, more than 72,000 rows, or a `task` entry that names
+`actions` array, a shape other than (T, {vars[dim]}), a NaN or infinite value, more than 72,000 rows, or a `task` entry that names
 another task. A replay that gives no result within 1650 s, or a verifier that cannot rebuild the frozen instance, is an
 infrastructure failure, not a score.
 """
@@ -82,13 +83,60 @@ a missing or unreadable verdict, other repeated service crashes and a sheet the 
 end are infrastructure failures, not scores.
 """
 
+# The YAM tasks' realtime twins: sidecar/server.py (the same adapter as their standard twins) under the shared realtime
+# layer rcb_realtime.py (paused until the first /submit, one control step every control_dt x slowdown s of wall time,
+# the last target held when the plan runs out; after the first command a simulator error or a crash inside a control
+# step is the agent's, before it a killed service, a failed resume, a reset that does not rebuild: infrastructure).
+# The verdict is rcb_service's end_judgement "state": the adapter's live_verdict() commits a stroke still pressed and
+# scores the main sheet (rcb_brush_strict Session.score()). RCB_RESET_BUDGET and RCB_SLOWDOWN: each task's compose.
+[modes.realtime]
+success = """
+What is graded is the live main sheet at the end of the last episode; nothing is replayed. The clock does not stop: an
+episode starts paused at the frozen start, and from the agent's first `submit` one 50 ms control step runs every 50 ms
+× S of wall time (slowdown S = {slowdown}) whether or not the agent sends anything; when the planned targets run out
+the last ones are held. An episode ends when the agent sends `/finish`, when the agent's session ends (at the latest
+after {timeout}), at the runaway guard of 72,000 control steps, or on a simulator error. The agent has {resets} resets,
+each starting a new, paused episode from the frozen start: fresh sheets, the brush inked again, the robot at its start
+pose; only the last episode (the one after the last reset) is graded. Once the episode has ended, the service ends a
+contact still on the paper and scores the sheet as it stands, with the same rules the privileged verifier uses.
+Meeting the conditions earlier in the episode does not count, and the service never reports a score or a success while
+the episode runs.
+
+After the agent's first command, a simulator error or a simulator crash inside a control step is the agent's 0;
+anything before the first command, a killed service, a failed resume or a reset that does not rebuild the scene is an
+infrastructure failure, not a score.
+"""
+
+# With sim access (docs/protocol/eai-standard.md "Realtime with sim access"): the realtime twin's live episode, and
+# before it the practice copy (rcb_practice.py: this adapter on the sidecar layer, perturbed by its perturb(seed),
+# closed when the live clock first starts; never graded).
+[modes."realtime-sim"]
+success = """
+What is graded is the live main sheet at the end of the last live episode; nothing is replayed, and the practice
+simulator the agent gets first (a perturbed, pausable copy of the scene; the instruction says what differs) is never
+graded and closes when the live clock first starts. The
+live clock does not stop: an episode starts paused at the frozen start, and from the agent's first live `submit` one
+50 ms control step runs every 50 ms × S of wall time (slowdown S = {slowdown}) whether or not the agent sends anything;
+when the planned targets run out the last ones are held. An episode ends when the agent sends `/finish`, when the
+agent's session ends (at the latest after {timeout}), at the runaway guard of 72,000 control steps, or on a simulator
+error. The agent has {resets} live resets, each starting a new, paused episode from the frozen start: fresh sheets, the
+brush inked again, the robot at its start pose; only the last episode is graded. Once the episode has ended, the
+service ends a contact still on the paper and scores the sheet as it stands, with the same rules the privileged
+verifier uses. Meeting the conditions earlier in the episode does not count, and the service never reports a score or
+a success while the episode runs.
+
+After the agent's first live command, a simulator error or a simulator crash inside a control step is the agent's 0;
+anything before it, a killed service, a failed resume or a reset that does not rebuild the scene is an infrastructure
+failure, not a score.
+"""
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Families: the pass condition and its numbers (which sheet is graded: [modes]). "≥" / "≤" as in the code.
 
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_applesoranges"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "390", max_path_mm = "33900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Paul Cezanne's Still Life with Apples and Oranges (Wikimedia Commons `File:Nature morte aux pommes et aux oranges, par Paul Cézanne.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "390", max_path_mm = "33900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Paul Cezanne's Still Life with Apples and Oranges (Wikimedia Commons `File:Nature morte aux pommes et aux oranges, par Paul Cézanne.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -115,7 +163,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_bedroom"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "388", max_path_mm = "40300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Vincent van Gogh's The Bedroom (Wikimedia Commons `File:Vincent van Gogh - De slaapkamer - Google Art Project.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "388", max_path_mm = "40300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Vincent van Gogh's The Bedroom (Wikimedia Commons `File:Vincent van Gogh - De slaapkamer - Google Art Project.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -142,7 +190,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_bluehorses"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "390", max_path_mm = "35900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Franz Marc's The Large Blue Horses (Wikimedia Commons `File:Franz Marc - Die großen blauen Pferde 1911.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "390", max_path_mm = "35900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Franz Marc's The Large Blue Horses (Wikimedia Commons `File:Franz Marc - Die großen blauen Pferde 1911.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -169,7 +217,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_greatwave"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "376", max_path_mm = "37900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Katsushika Hokusai's The Great Wave off Kanagawa (Wikimedia Commons `File:Great Wave off Kanagawa2.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "376", max_path_mm = "37900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Katsushika Hokusai's The Great Wave off Kanagawa (Wikimedia Commons `File:Great Wave off Kanagawa2.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -196,7 +244,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_kajikazawa"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "377", max_path_mm = "44300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Katsushika Hokusai's Kajikazawa in Kai Province (Wikimedia Commons `File:Kajikazawa in Kai province.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "377", max_path_mm = "44300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Katsushika Hokusai's Kajikazawa in Kai Province (Wikimedia Commons `File:Kajikazawa in Kai province.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -223,7 +271,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_plumpark"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "384", max_path_mm = "42300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Utagawa Hiroshige's Plum Park in Kameido (Wikimedia Commons `File:De pruimenboomgaard te Kameido-Rijksmuseum RP-P-1956-743.jpeg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "384", max_path_mm = "42300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Utagawa Hiroshige's Plum Park in Kameido (Wikimedia Commons `File:De pruimenboomgaard te Kameido-Rijksmuseum RP-P-1956-743.jpeg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -250,7 +298,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_redfuji"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "407", max_path_mm = "51700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Katsushika Hokusai's Fine Wind, Clear Morning (Red Fuji) (Wikimedia Commons `File:Fine Wind, Clear Morning by Hokusai (Shimane Art Museum).jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "407", max_path_mm = "51700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Katsushika Hokusai's Fine Wind, Clear Morning (Red Fuji) (Wikimedia Commons `File:Fine Wind, Clear Morning by Hokusai (Shimane Art Museum).jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -277,7 +325,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_suddenshower"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "380", max_path_mm = "40500", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Utagawa Hiroshige's Sudden Shower over Shin-Ohashi Bridge and Atake (Wikimedia Commons `File:Hiroshige, Sudden shower over Shin-Ōhashi bridge and Atake, 1857.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "380", max_path_mm = "40500", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Utagawa Hiroshige's Sudden Shower over Shin-Ohashi Bridge and Atake (Wikimedia Commons `File:Hiroshige, Sudden shower over Shin-Ōhashi bridge and Atake, 1857.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -304,7 +352,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_sunflowers"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "380", max_path_mm = "41700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Vincent van Gogh's Sunflowers (Wikimedia Commons `File:Vincent Willem van Gogh 127.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "380", max_path_mm = "41700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Vincent van Gogh's Sunflowers (Wikimedia Commons `File:Vincent Willem van Gogh 127.jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -331,7 +379,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule; no score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_acrylic_vision"]
-vars = { blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "390", max_path_mm = "32300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Paul Gauguin's Vision after the Sermon (Wikimedia Commons `File:La vision après le sermon (Paul Gauguin).jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
+vars = { dim = "7", blur_mm = "1", de_mean = "2.0", de_p90 = "6.0", ssim_L = "0.92", edge_corr = "0.80", paint_iou = "0.95", register_mm = "5", max_strokes = "390", max_path_mm = "32300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a painting made by this task's robot and brush, after Paul Gauguin's Vision after the Sermon (Wikimedia Commons `File:La vision après le sermon (Paul Gauguin).jpg`, public domain); the exemplar picture is dedicated to the public domain (CC0-1.0)." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -358,7 +406,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_caoshu_beiquelindanshui"]
-vars = { regions = "27", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "12", max_path_mm = "2680", min_mark_width_mm = "0.59", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "860", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "27", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "12", max_path_mm = "2680", min_mark_width_mm = "0.59", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "860", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -387,7 +435,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_caoshu_nangong"]
-vars = { regions = "24", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "5", max_path_mm = "2680", min_mark_width_mm = "0.93", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1960", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "24", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "5", max_path_mm = "2680", min_mark_width_mm = "0.93", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1960", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -416,7 +464,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_caoshu_siwushaonian"]
-vars = { regions = "20", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "8", max_path_mm = "1930", min_mark_width_mm = "0.79", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "970", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "20", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "8", max_path_mm = "1930", min_mark_width_mm = "0.79", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "970", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -445,7 +493,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_caoshu_wen"]
-vars = { regions = "9", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "2", max_path_mm = "810", min_mark_width_mm = "1.37", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "720", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "9", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "2", max_path_mm = "810", min_mark_width_mm = "1.37", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "720", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -474,7 +522,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_caoshu_zhen"]
-vars = { regions = "12", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "3", max_path_mm = "1610", min_mark_width_mm = "1.75", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1590", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "12", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "3", max_path_mm = "1610", min_mark_width_mm = "1.75", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1590", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -503,7 +551,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_caoshu_zhongtiangechuifen"]
-vars = { regions = "17", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "8", max_path_mm = "1580", min_mark_width_mm = "0.57", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "880", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "17", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "8", max_path_mm = "1580", min_mark_width_mm = "0.57", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "880", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of 張旭《古詩四帖》 (Wikimedia Commons `File:張旭 古詩四帖.jpg`, PD-old-70); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -532,7 +580,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_kaishu_linfengguilong"]
-vars = { regions = "71", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "71", max_path_mm = "7880", min_mark_width_mm = "0.99", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "920", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "rendered from Make Me a Hanzi (`skishore/makemeahanzi` @ `bddc96d`, `graphics.txt`, derived from the fonts AR PL KaitiM GB and AR PL UKai) under the Arphic Public License; the task carries `ARPHICPL.TXT` and `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "71", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "71", max_path_mm = "7880", min_mark_width_mm = "0.99", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "920", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "rendered from Make Me a Hanzi (`skishore/makemeahanzi` @ `bddc96d`, `graphics.txt`, derived from the fonts AR PL KaitiM GB and AR PL UKai) under the Arphic Public License; the task carries `ARPHICPL.TXT` and `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -561,7 +609,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_kaishu_yongzibafa"]
-vars = { regions = "21", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "21", max_path_mm = "3230", min_mark_width_mm = "1.34", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "600", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "rendered from Make Me a Hanzi (`skishore/makemeahanzi` @ `bddc96d`, `graphics.txt`, derived from the fonts AR PL KaitiM GB and AR PL UKai) under the Arphic Public License; the task carries `ARPHICPL.TXT` and `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "21", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "21", max_path_mm = "3230", min_mark_width_mm = "1.34", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "600", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "rendered from Make Me a Hanzi (`skishore/makemeahanzi` @ `bddc96d`, `graphics.txt`, derived from the fonts AR PL KaitiM GB and AR PL UKai) under the Arphic Public License; the task carries `ARPHICPL.TXT` and `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -590,7 +638,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in only: no
 # counted-stroke or sweep keys in the rule); numbers: tests/instance.json target.success.
 [families."robopaint_lettering_aim"]
-vars = { regions = "54", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "11", max_path_mm = "3000", min_mark_width_mm = "0.12", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "54", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "11", max_path_mm = "3000", min_mark_width_mm = "0.12", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -615,7 +663,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in only: no
 # counted-stroke or sweep keys in the rule); numbers: tests/instance.json target.success.
 [families."robopaint_lettering_business"]
-vars = { regions = "54", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "9", max_path_mm = "3730", min_mark_width_mm = "0.1", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "54", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "9", max_path_mm = "3730", min_mark_width_mm = "0.1", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -640,7 +688,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in only: no
 # counted-stroke or sweep keys in the rule); numbers: tests/instance.json target.success.
 [families."robopaint_lettering_commendation"]
-vars = { regions = "52", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "9", max_path_mm = "3240", min_mark_width_mm = "0.12", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "52", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "9", max_path_mm = "3240", min_mark_width_mm = "0.12", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -665,7 +713,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in only: no
 # counted-stroke or sweep keys in the rule); numbers: tests/instance.json target.success.
 [families."robopaint_lettering_diligence"]
-vars = { regions = "59", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "11", max_path_mm = "4040", min_mark_width_mm = "0.1", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "59", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "11", max_path_mm = "4040", min_mark_width_mm = "0.1", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -690,7 +738,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in only: no
 # counted-stroke or sweep keys in the rule); numbers: tests/instance.json target.success.
 [families."robopaint_lettering_liberty"]
-vars = { regions = "82", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "5", max_path_mm = "7940", min_mark_width_mm = "0.13", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "82", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "5", max_path_mm = "7940", min_mark_width_mm = "0.13", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -715,7 +763,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in only: no
 # counted-stroke or sweep keys in the rule); numbers: tests/instance.json target.success.
 [families."robopaint_lettering_virtue"]
-vars = { regions = "64", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "4", max_path_mm = "6870", min_mark_width_mm = "0.12", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "64", iou = "0.85", boundary_f = "0.80", min_stroke_coverage = "0.75", max_stray_frac = "0.04", register_mm = "5", max_strokes = "4", max_path_mm = "6870", min_mark_width_mm = "0.12", tool_license = "The pointed-pen model is this repository's own.", exemplar_license = "re-drawn with this task's pen from George Bickham, *The Universal Penman* (London, 1741), public domain (scan: Internet Archive `gri_33125008538056`, NOT_IN_COPYRIGHT); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -740,7 +788,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_bathers"]
-vars = { blur_mm = "1", de_mean = "5.5", de_p90 = "9.0", ssim_L = "0.80", edge_corr = "0.74", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2496", max_path_mm = "63600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Georges Seurat's Bathers at Asnières (Wikimedia Commons `File:Baigneurs a Asnieres.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "5.5", de_p90 = "9.0", ssim_L = "0.80", edge_corr = "0.74", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2496", max_path_mm = "63600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Georges Seurat's Bathers at Asnières (Wikimedia Commons `File:Baigneurs a Asnieres.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -767,7 +815,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_cafeterrace"]
-vars = { blur_mm = "1", de_mean = "8.0", de_p90 = "13.5", ssim_L = "0.66", edge_corr = "0.57", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2507", max_path_mm = "68600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's Cafe Terrace at Night (Wikimedia Commons `File:Vincent Willem van Gogh - Cafe Terrace at Night (Yorck).jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "8.0", de_p90 = "13.5", ssim_L = "0.66", edge_corr = "0.57", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2507", max_path_mm = "68600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's Cafe Terrace at Night (Wikimedia Commons `File:Vincent Willem van Gogh - Cafe Terrace at Night (Yorck).jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -794,7 +842,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_cypresses"]
-vars = { blur_mm = "1", de_mean = "7.5", de_p90 = "12.5", ssim_L = "0.68", edge_corr = "0.65", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2504", max_path_mm = "51600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's Wheat Field with Cypresses (Wikimedia Commons `File:Vincent van Gogh - Wheat Field with Cypresses - Google Art Project.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "7.5", de_p90 = "12.5", ssim_L = "0.68", edge_corr = "0.65", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2504", max_path_mm = "51600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's Wheat Field with Cypresses (Wikimedia Commons `File:Vincent van Gogh - Wheat Field with Cypresses - Google Art Project.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -821,7 +869,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_irises"]
-vars = { blur_mm = "1", de_mean = "10.6", de_p90 = "17.5", ssim_L = "0.52", edge_corr = "0.35", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2486", max_path_mm = "55600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's Irises (Wikimedia Commons `File:Irises-Vincent van Gogh.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "10.6", de_p90 = "17.5", ssim_L = "0.52", edge_corr = "0.35", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2486", max_path_mm = "55600", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's Irises (Wikimedia Commons `File:Irises-Vincent van Gogh.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -848,7 +896,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_milkmaid"]
-vars = { blur_mm = "1", de_mean = "5.0", de_p90 = "9.5", ssim_L = "0.81", edge_corr = "0.74", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2499", max_path_mm = "71900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Johannes Vermeer's The Milkmaid (Wikimedia Commons `File:Johannes Vermeer - Het melkmeisje - Google Art Project.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "5.0", de_p90 = "9.5", ssim_L = "0.81", edge_corr = "0.74", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2499", max_path_mm = "71900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Johannes Vermeer's The Milkmaid (Wikimedia Commons `File:Johannes Vermeer - Het melkmeisje - Google Art Project.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -875,7 +923,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_monalisa"]
-vars = { blur_mm = "1", de_mean = "5.2", de_p90 = "8.5", ssim_L = "0.82", edge_corr = "0.70", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2507", max_path_mm = "69900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Leonardo da Vinci's Mona Lisa (Wikimedia Commons `File:Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "5.2", de_p90 = "8.5", ssim_L = "0.82", edge_corr = "0.70", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2507", max_path_mm = "69900", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Leonardo da Vinci's Mona Lisa (Wikimedia Commons `File:Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -902,7 +950,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_pearlearring"]
-vars = { blur_mm = "1", de_mean = "4.4", de_p90 = "8.5", ssim_L = "0.84", edge_corr = "0.76", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2453", max_path_mm = "86500", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Johannes Vermeer's Girl with a Pearl Earring (Wikimedia Commons `File:1665 Girl with a Pearl Earring.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "4.4", de_p90 = "8.5", ssim_L = "0.84", edge_corr = "0.76", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2453", max_path_mm = "86500", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Johannes Vermeer's Girl with a Pearl Earring (Wikimedia Commons `File:1665 Girl with a Pearl Earring.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -929,7 +977,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_saintevictoire"]
-vars = { blur_mm = "1", de_mean = "6.9", de_p90 = "11.5", ssim_L = "0.70", edge_corr = "0.47", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2546", max_path_mm = "57700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Paul Cézanne's Mont Sainte-Victoire (Wikimedia Commons `File:Paul Cézanne - Mont Sainte-Victoire - Google Art Project.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "6.9", de_p90 = "11.5", ssim_L = "0.70", edge_corr = "0.47", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2546", max_path_mm = "57700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Paul Cézanne's Mont Sainte-Victoire (Wikimedia Commons `File:Paul Cézanne - Mont Sainte-Victoire - Google Art Project.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -956,7 +1004,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_starrynight"]
-vars = { blur_mm = "1", de_mean = "6.5", de_p90 = "11.5", ssim_L = "0.68", edge_corr = "0.52", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2517", max_path_mm = "62300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's The Starry Night (Wikimedia Commons `File:Van Gogh - Starry Night - Google Art Project.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "6.5", de_p90 = "11.5", ssim_L = "0.68", edge_corr = "0.52", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2517", max_path_mm = "62300", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Vincent van Gogh's The Starry Night (Wikimedia Commons `File:Van Gogh - Starry Night - Google Art Project.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -983,7 +1031,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_temeraire"]
-vars = { blur_mm = "1", de_mean = "3.9", de_p90 = "6.5", ssim_L = "0.85", edge_corr = "0.59", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2360", max_path_mm = "51400", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of J. M. W. Turner's The Fighting Temeraire (Wikimedia Commons `File:The Fighting Temeraire, JMW Turner, National Gallery.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "3.9", de_p90 = "6.5", ssim_L = "0.85", edge_corr = "0.59", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "2360", max_path_mm = "51400", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of J. M. W. Turner's The Fighting Temeraire (Wikimedia Commons `File:The Fighting Temeraire, JMW Turner, National Gallery.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1010,7 +1058,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success_paint (painting rule, score_inset_mm) + rcb_brush_strict.py process_metrics
 # (path budget, sweeps on the contacts); numbers: tests/instance.json target.success.
 [families."robopaint_oil_wanderer"]
-vars = { blur_mm = "1", de_mean = "3.1", de_p90 = "5.5", ssim_L = "0.87", edge_corr = "0.78", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "1974", max_path_mm = "64700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Caspar David Friedrich's Wanderer above the Sea of Fog (Wikimedia Commons `File:Caspar David Friedrich - Wanderer above the sea of fog.jpg`, public domain), downscaled to the sheet." }
+vars = { dim = "7", blur_mm = "1", de_mean = "3.1", de_p90 = "5.5", ssim_L = "0.87", edge_corr = "0.78", paint_iou = "0.96", score_inset_mm = "8", register_mm = "5", max_strokes = "1974", max_path_mm = "64700", max_scribble = "2.5", scribble_min_mm = "10", share_pct = "10", tool_license = "The paint engine is libmypaint 1.6.1 (ISC License, with a one-line determinism patch) with a preset of mypaint-brushes 2.0.2 (CC0-1.0).", exemplar_license = "a square crop of Caspar David Friedrich's Wanderer above the Sea of Fog (Wikimedia Commons `File:Caspar David Friedrich - Wanderer above the sea of fog.jpg`, public domain), downscaled to the sheet." }
 success = """
 Graded on the main sheet's colours and paint coverage against the picture. Both are converted to CIELAB and blurred
 with a Gaussian of σ = {vars[blur_mm]} mm. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1037,7 +1085,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_feng"]
-vars = { regions = "9", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "6", max_path_mm = "2150", min_mark_width_mm = "2.42", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "2240", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "9", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "6", max_path_mm = "2150", min_mark_width_mm = "2.42", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "2240", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1066,7 +1114,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_he"]
-vars = { regions = "7", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "6", max_path_mm = "1850", min_mark_width_mm = "1.93", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1770", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "7", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "6", max_path_mm = "1850", min_mark_width_mm = "1.93", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1770", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1095,7 +1143,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_huifenghechang"]
-vars = { regions = "43", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "28", max_path_mm = "6060", min_mark_width_mm = "1.15", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1250", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "43", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "28", max_path_mm = "6060", min_mark_width_mm = "1.15", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1250", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1124,7 +1172,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_maolinxiuzhu"]
-vars = { regions = "35", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "21", max_path_mm = "3160", min_mark_width_mm = "1.12", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1220", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "35", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "21", max_path_mm = "3160", min_mark_width_mm = "1.12", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1220", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1153,7 +1201,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_nian"]
-vars = { regions = "10", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "7", max_path_mm = "1780", min_mark_width_mm = "2.2", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1080", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "10", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "7", max_path_mm = "1780", min_mark_width_mm = "2.2", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1080", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1182,7 +1230,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_shan"]
-vars = { regions = "5", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "4", max_path_mm = "1200", min_mark_width_mm = "3.06", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1360", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "5", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "4", max_path_mm = "1200", min_mark_width_mm = "3.06", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1360", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1211,7 +1259,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_xian"]
-vars = { regions = "15", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "7", max_path_mm = "2630", min_mark_width_mm = "1.88", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1930", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "15", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "7", max_path_mm = "2630", min_mark_width_mm = "1.88", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1930", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1240,7 +1288,7 @@ The practice sheet is never scored.
 # rcb_brush_score.py is_success (ink picture rule) + rcb_brush_strict.py process_metrics (colouring in, counted
 # strokes on marked_pieces, sweeps on the pieces); numbers: tests/instance.json target.success.
 [families."robopaint_xingshu_yong"]
-vars = { regions = "9", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "6", max_path_mm = "1450", min_mark_width_mm = "2.25", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1330", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
+vars = { dim = "7", regions = "9", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "6", max_path_mm = "1450", min_mark_width_mm = "2.25", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "1330", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "cropped from a public-domain scan of the Shenlong hand copy of Wang Xizhi's 蘭亭序 (Wikimedia Commons `File:神龍蘭亭序全.JPG`, PD-Art / PD-old-100-1923); notice in `NOTICE-exemplar.md`." }
 success = """
 Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
 pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
@@ -1265,3 +1313,76 @@ no shift); every measure is taken at that shift. Success needs all of these:
 
 The practice sheet is never scored.
 """
+
+[families."robopaint_kaishu_yong"]
+vars = { dim = "6", regions = "5", iou = "0.80", boundary_f = "0.75", min_stroke_coverage = "0.80", max_stray_frac = "0.04", register_mm = "5", max_strokes = "5", max_path_mm = "990", min_mark_width_mm = "1.15", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "570", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "rendered from Make Me a Hanzi (`skishore/makemeahanzi` @ `bddc96d`, `graphics.txt`, derived from the fonts AR PL KaitiM GB and AR PL UKai) under the Arphic Public License; the task carries `ARPHICPL.TXT` and `NOTICE-exemplar.md`." }
+success = """
+Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
+pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
+axis, that gives the largest overlap of its ink with the exemplar's (a best shift on the edge of that window counts as
+no shift); every measure is taken at that shift. Success needs all of these:
+
+- IoU of the inked areas ≥ {vars[iou]};
+- boundary F-score ≥ {vars[boundary_f]}: the harmonic mean of the share of the sheet's ink-edge pixels within 1 mm of the
+  exemplar's edge and the share of the exemplar's edge pixels within 1 mm of the sheet's;
+- each of the exemplar's {vars[regions]} regions is at least {vars[min_stroke_coverage]} covered by ink;
+- stray ink (ink more than 1 mm from the exemplar's ink) at most {vars[max_stray_frac]} of the exemplar's ink area;
+- no colouring in: the task fails when `path_mm` > {vars[max_path_mm]} mm and also `mark_width_mm` < {vars[min_mark_width_mm]} mm.
+  `path_mm` is the total length of the tip's path in all inked contacts with the main sheet (100 Hz physics samples);
+  `mark_width_mm` is the area each contact inks on its own (coverage ≥ 0.5; where contacts overlap, each counts its
+  own), summed over the contacts and divided by `path_mm`;
+- at most {vars[max_strokes]} counted strokes: each inked contact is cut into marked pieces wherever the tip moves more
+  than {vars[stroke_gap_mm]} mm along the sheet while its mark is narrower than {vars[mark_min_width_mm]} mm (the touch-down before the first and
+  the lift after the last marking sample belong to no piece); a piece counts as one stroke, or as ⌈length /
+  {vars[max_stroke_path_mm]} mm⌉ strokes when it is longer than {vars[max_stroke_path_mm]} mm;
+- sweeps: pieces longer than {vars[max_scribble]} × the diagonal of their bounding box (the diagonal taken as at least
+  {vars[scribble_min_mm]} mm) hold at most {vars[share_pct]} % of the pieces' total length.
+
+The practice sheet is never scored.
+"""
+
+[families."robopaint_enso_taido"]
+vars = { dim = "6", regions = "14", iou = "0.92", boundary_f = "0.75", min_stroke_coverage = "0.85", max_stray_frac = "0.04", register_mm = "5", max_strokes = "1", max_path_mm = "1450", min_mark_width_mm = "2.90", stroke_gap_mm = "5", mark_min_width_mm = "0.1", max_stroke_path_mm = "2410", max_scribble = "12", scribble_min_mm = "10", share_pct = "10", tool_license = "The brush model is this repository's re-implementation of the dynamic virtual brush of Wang et al. (IROS 2020).", exemplar_license = "Taidō Sōtō's *Ensō* (19th century, Minneapolis Institute of Art 2001.267.2, public domain), thresholded and divided into regions by the RoboPaint benchmark; notice in `NOTICE-exemplar.md`." }
+success = """
+Graded on the main sheet's ink (pixels with ink coverage ≥ 0.5 on the sheet's 1024 × 1024 raster, 0.222 mm per
+pixel) against the exemplar's ink. The sheet is first moved by the whole-pixel shift, at most {vars[register_mm]} mm along each
+axis, that gives the largest overlap of its ink with the exemplar's (a best shift on the edge of that window counts as
+no shift); every measure is taken at that shift. Success needs all of these:
+
+- IoU of the inked areas ≥ {vars[iou]};
+- boundary F-score ≥ {vars[boundary_f]}: the harmonic mean of the share of the sheet's ink-edge pixels within 1 mm of the
+  exemplar's edge and the share of the exemplar's edge pixels within 1 mm of the sheet's;
+- each of the exemplar's {vars[regions]} regions is at least {vars[min_stroke_coverage]} covered by ink;
+- stray ink (ink more than 1 mm from the exemplar's ink) at most {vars[max_stray_frac]} of the exemplar's ink area;
+- no colouring in: the task fails when `path_mm` > {vars[max_path_mm]} mm and also `mark_width_mm` < {vars[min_mark_width_mm]} mm.
+  `path_mm` is the total length of the tip's path in all inked contacts with the main sheet (100 Hz physics samples);
+  `mark_width_mm` is the area each contact inks on its own (coverage ≥ 0.5; where contacts overlap, each counts its
+  own), summed over the contacts and divided by `path_mm`;
+- at most {vars[max_strokes]} counted strokes: each inked contact is cut into marked pieces wherever the tip moves more
+  than {vars[stroke_gap_mm]} mm along the sheet while its mark is narrower than {vars[mark_min_width_mm]} mm (the touch-down before the first and
+  the lift after the last marking sample belong to no piece); a piece counts as one stroke, or as ⌈length /
+  {vars[max_stroke_path_mm]} mm⌉ strokes when it is longer than {vars[max_stroke_path_mm]} mm;
+- sweeps: pieces longer than {vars[max_scribble]} × the diagonal of their bounding box (the diagonal taken as at least
+  {vars[scribble_min_mm]} mm) hold at most {vars[share_pct]} % of the pieces' total length.
+
+The practice sheet is never scored.
+"""
+
+# The YAM twins of the Franka families above (the same instance rule, the I2RT YAM's 6 joint targets per row)
+[tasks."robopaint-xingshu-shan-yam-i01"]
+vars = { dim = "6" }
+
+[tasks."robopaint-xingshu-feng-yam-i01"]
+vars = { dim = "6" }
+
+[tasks."robopaint-xingshu-he-yam-i01"]
+vars = { dim = "6" }
+
+[tasks."robopaint-xingshu-nian-yam-i01"]
+vars = { dim = "6" }
+
+[tasks."robopaint-caoshu-wen-yam-i01"]
+vars = { dim = "6" }
+
+[tasks."robopaint-caoshu-zhen-yam-i01"]
+vars = { dim = "6" }

@@ -28,11 +28,17 @@ def check(t: str) -> bool:
     name = os.path.basename(t); env = os.path.join(t, "environment"); bad = []
     FILES = json.load(open(os.path.join(root, "images", "robopaint-files", "FILES.json")))   # the files-only image (scripts/files_image.py)
     STD = json.load(open(os.path.join(root, "images", "standard-files", "FILES.json")))       # the standard client (rcb_client.py, rcb1.py)
-    IMAGES = {"--from=" + d["image"]: d for d in (FILES, STD)}
+    YAM = json.load(open(os.path.join(root, "images", "robopaint-yam-files", "FILES.json")))   # the I2RT YAM tasks' tooling (-yam- dirs)
+    IMAGES = {"--from=" + d["image"]: d for d in (FILES, STD, YAM)}
+    YAM_CLIENT = {"standard": {"rcb1.py", "sidecar/rcb_client.py"},   # a YAM twin's agent-side client files of standard-files
+                  "realtime": {"rcb1.py", "realtime/rcb_client.py"},
+                  "realtime-sim": {"rcb1.py", "realtime/rcb_client.py", "practice/practice_client.py", "sidecar/rcb_client.py"}}
     PICS = json.load(open(os.path.join(root, "images", "robopaint-pictures-files", "FILES.json")))   # the exemplar pictures
-    stem = re.sub(r"-(privileged|standard)$", "", name.removeprefix("robopaint-"))
+    mode = re.search(r"-(privileged|standard|realtime|realtime-sim)$", name).group(1)
+    stem = re.sub(r"-(privileged|standard|realtime|realtime-sim)$", "", name.removeprefix("robopaint-"))
+    stem = re.sub(r"-yam-i01$", "-i00", stem)   # a YAM twin shows the picture of the Franka task it ports (the same exemplar)
     ALLOWED = {"Dockerfile", "docker-compose.yaml", "instance.json", "target.png", "rcb_brush.py", "rcb_client.py", "rcb1.py",
-               "client-requirements.txt", "NOTICE-exemplar.md", "ARPHICPL.TXT"}
+               "client-requirements.txt", "NOTICE-exemplar.md", "ARPHICPL.TXT", "practice_client.py"}
     SIDECARS = {"sim", "scorer"}
     MONITOR = "rcb_monitor"   # the resource monitor sidecar's limits, mounted only into it (check-monitor.py)
     MCP = "efe_mcp"   # standard: the robot's MCP tools (docs/protocol/eai-standard.md "MCP tools"): the task's manifest.json;
@@ -70,6 +76,10 @@ def check(t: str) -> bool:
             if (img is STD and not name.endswith("-privileged") and parts[-1] in MCP_DEST and srcs
                     and all(x.startswith("mcp/") and x in STD["files"] for x in srcs)):
                 continue   # the MCP server's files (the generic tool server, no task data)
+            if img is YAM and srcs == ["robot/"] and "-yam-" in name:
+                continue   # the I2RT YAM's model (URDF, SRDF, meshes): no task data
+            if img is STD and "-yam-" in name and srcs and set(srcs) <= YAM_CLIENT.get(mode, set()):
+                continue   # a YAM twin's client for its mode (the current standard / realtime / practice clients)
             if (m.group(1) != "COPY" or img is None or not srcs
                     or any(f not in img["files"] or "/" in f or f not in ALLOWED for f in srcs)):
                 bad.append(f"Dockerfile: COPY --from of {' '.join(parts)}: only an allowed agent-side file of the pinned {FILES['image']}"
@@ -93,19 +103,25 @@ def check(t: str) -> bool:
             bad.append(f"environment/{d}/ exists but docker-compose.yaml neither mounts it into a sidecar nor builds a sidecar from it")
     # 3. the agent's copy of the instance
     TOP_OK = {"task", "family", "medium", "target", "palette", "canvas", "sheets", "wells", "brush", "robot_qpos", "robot_base", "control_hz",
-              "sim_hz", "max_steps", "instance_sha", "frida_learned", "frida_adapted", "versions", "scorer_urls"}
+              "sim_hz", "max_steps", "instance_sha", "frida_learned", "frida_adapted", "versions", "scorer_urls",
+              "robot"}                                                          # the I2RT YAM's block (base, board, brush, grip, drives)
+    ROBOT_OK = {"kind", "base", "riser", "board", "brush", "adapter", "grip", "drive"}   # the I2RT YAM block's parts
     TARGET_OK = {"kind", "image", "tol_mm", "success", "success_precision", "success_recall", "success_color_recall"}
     SUCCESS_OK = {"iou", "boundary_f", "min_stroke_coverage", "max_stray_frac", "register_mm", "max_strokes", "de_mean", "de_p90", "ssim_L",
                   "paint_iou", "blur_mm", "tol_mm", "de_mean_coarse", "ssim_L_fine", "edge_corr", "region_cov_min", "region_cov_mean",
                   "coarse_mm", "fine_mm", "region_de",                          # the painting rule's optional terms (P/1)
                   "score_inset_mm",                                             # the scored window's inset from the sheet edges (O/4)
-                  "max_path_mm", "min_mark_width_mm", "max_scribble", "max_scribble_share", "scribble_min_mm"}   # the process rules
+                  "max_path_mm", "min_mark_width_mm", "max_scribble", "max_scribble_share", "scribble_min_mm",   # the process rules
+                  "stroke_gap_mm", "mark_min_width_mm", "max_stroke_path_mm"}  # the counted strokes' (the instruction states them)
     ip = os.path.join(env, "instance.json")
     if os.path.exists(ip):
         inst = json.load(open(ip))
         for k in inst:
             if k not in TOP_OK:
                 bad.append(f"environment/instance.json: key {k!r} is not scene / rule data")
+        for k in (inst.get("robot") or {}):
+            if k not in ROBOT_OK:
+                bad.append(f"environment/instance.json: robot.{k} is not part of the robot's description")
         tg = inst.get("target", {})
         for k in tg:
             if k not in TARGET_OK:
@@ -117,7 +133,7 @@ def check(t: str) -> bool:
         for w in ("svg", "<path", "medians", "outline", "strokes\": [", "points_mm", "center_k", "truth"):
             if w in txt:
                 bad.append(f"environment/instance.json contains {w!r}")
-    elif not name.endswith("-standard"):
+    elif name.endswith("-privileged"):
         bad.append("environment/instance.json missing (privileged twin)")
     # 4. agent-visible tooling: simulation only
     for f, p in [(f, p) for f in ("rcb_brush.py",) for p in (os.path.join(env, f), tooling.get(f)) if p]:
