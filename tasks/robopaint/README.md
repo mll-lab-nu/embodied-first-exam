@@ -151,8 +151,9 @@ The same sheets, cameras, brush model and rules as the Franka tasks; the robot a
 - **Actions.** An action is the YAM's 6 absolute joint targets; privileged trajectories are (T, 6) (`action_dim_of`).
   Standard and realtime: `joint_position` (6) and `ee_pose` (7, the brush tip), proprioception for 6 joints.
 - **Realtime.** The standard twin on a clock that does not stop (`embodied_first_exam/standard/realtime/`), slowdown
-  S = 1: S = ceil(1.5 / RTF) with the bare physics at RTF 10-19 (render off and on, 山 and 圓相), and the reference
-  solution streamed through the realtime service at S = 1 on a loaded host with no stall. 3 resets
+  S = 1: S = ceil(1.5 / RTF) with the bare physics at RTF 10-19 (render off and on, 山 and 圓相); the reference
+  solutions streamed through the realtime service at S = 1 on a loaded host stalled 0-4.8 % of the time (under 5 %,
+  so no extra notch). 3 resets
   (`RCB_RESET_BUDGET`); a reset is fresh sheets and a re-inked brush at the start pose; the last episode is graded.
 - **Realtime with sim access** (`-realtime-sim`, `scripts/realtime_sim_twin.py --perturbs position,brush`). Before the
   live clock starts, a pausable practice copy perturbed by the adapter's `perturb(seed)`: each sheet and the ink stone

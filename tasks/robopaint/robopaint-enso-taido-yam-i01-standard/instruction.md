@@ -97,8 +97,8 @@ Two action types:
 - Control runs at 20 Hz (50 ms per row), physics at 100 Hz.
 
 ### Observations
-- World frame: metres, z up, the table top is the plane z = 0; quaternions are wxyz. The robot's base is at (-0.40, 0,
-  0.10) on its riser (`spec()["robot_spec"]["base"]`), x away from the base, y to the robot's left.
+- World frame: `spec()["world"]` (frame, units, wxyz quaternions); the robot's base pose is
+  `spec()["robot_spec"]["base"]`, x away from the base, y to the robot's left.
 - Cameras (all static, calibration in `spec()["cameras"]`): `canvas_cam` (1024×1024, straight above the main sheet;
   image top = the sheet's far edge, image left = the robot's left; the arm hides the sheet when it is above it),
   `practice_cam` (512×1024 portrait, above the practice sheet, same orientation), `scene_cam` (640×480, across the board
