@@ -5,8 +5,8 @@
 RoboARC is long-horizon physical manipulation on MuJoCo 3.14.0: topological puzzles (wire, ring and cast puzzles,
 claws, knots, ropes, fibers, cloth, a lock) and an IKEA furniture-assembly suite. Each task is one frozen scene, a robot
 and a grader that decides from the simulated state whether the task was done. Every base ships in two modes,
-privileged and standard: 106 bases, 212 task directories. The 11 YAM puzzle bases of the realtime set also ship in
-realtime and realtime-sim mode (22 more task directories, Interface).
+privileged and standard: 107 bases, 214 task directories. The 12 YAM puzzle bases of the realtime set and the IKEA
+item ikea365 also ship in realtime and realtime-sim mode (13 bases, 26 more task directories, Interface).
 
 ```bash
 harbor run -d embodied-first-exam@all -p tasks/roboarc -a codex -m <model>
@@ -16,8 +16,9 @@ Every image is public: Harbor pulls it.
 | | |
 |---|---|
 | upstream | [RoboARC](https://github.com/mll-lab-nu/RoboARC) @ `153eb8c` (RoboARC 1.0.0), MIT |
-| puzzle tasks | `tasks/roboarc/roboarc-<family>-<NN>-i01-{privileged,standard}`: 14 families, 98 bases |
-| realtime tasks | `tasks/roboarc/roboarc-<family>-01-i01-{realtime,realtime-sim}`: blanket-flatten, buzz-wire-3d, cast-coil, fiber-bundling, hedgehog-in-cage, horseshoe-ring, interlocked-claws, knot-untying, lock-picking, orbits, slotted-post-ring (two I2RT YAM arms) |
+| puzzle tasks | `tasks/roboarc/roboarc-<family>-<NN>-i01-{privileged,standard}`: 14 families, 99 bases (with `cast-keyhole-01-yam`) |
+| realtime tasks | `tasks/roboarc/roboarc-<family>-01-i01-{realtime,realtime-sim}`: blanket-flatten, buzz-wire-3d, cast-coil, fiber-bundling, hedgehog-in-cage, horseshoe-ring, interlocked-claws, knot-untying, lock-picking, orbits, slotted-post-ring; and `roboarc-cast-keyhole-01-yam-i01-{realtime,realtime-sim}` (two I2RT YAM arms) |
+| IKEA realtime tasks | `tasks/roboarc/roboarc-ikea-ikea365-i00-{realtime,realtime-sim}` (two I2RT YAM arms) |
 | IKEA tasks | `tasks/roboarc/roboarc-ikea-<item>-i00-{privileged,standard}`: 8 items |
 | robots | ALOHA 2 (two ViperX 300 s arms), a Franka Panda with a Robotiq 2F-85, two Franka Pandas with the Panda hand, two I2RT YAM arms (the bases ported to the YAM, `images/roboarc/yam/`) |
 | time limit | 3 h in every task (`[agent] timeout_sec` = 10800) |
@@ -112,6 +113,21 @@ in what the tasks add around the simulator:
   about the vertical (a move that would press two parts more than 0.5 mm deeper than at the frozen start is halved, up
   to four times, then dropped) and scales its mass, inertia and sliding friction by U(0.9, 1.1); a cloth's particles are
   not moved.
+- **IKEA realtime** (ikea365, `-realtime` and `-realtime-sim`). The standard twin's scene, cameras, actions
+  (`joint_position` only) and rule, served by `embodied_first_exam/benchmarks/roboarc/ikea/realtime/sim/server.py`
+  (`images/ikea-realtime-files/`) under the same realtime layer: 400 Hz control (2.5 ms per control step), slowdown
+  S = 4 (ceil(1.5 / 0.507) + 1: the oracle's clock stalled 8.6 % of its live time at S = 3 on a loaded host). A reset
+  restores the frozen start in place (`rcb_ikea.Session.set_state` of the start state and the mechanism's `eq_data`;
+  the state hash is checked). At an end the grader's rule runs on the live simulator after the agent is gone: the end
+  state, then the last targets held 1.0 s more (`rcb_ikea.SETTLE_S`), both judged by `rcb_ikea.Session.status()`. A
+  breakdown within 0.25 s after an arm was forcing (an arm joint drive at 95 % of its force limit while the robot
+  presses on a part with 20 N or more) is the agent's failure; any other breakdown is reported as a simulator
+  instability (infrastructure before the agent's first command of the episode, the agent's 0 held for review after
+  it). The practice copy's perturbation is the puzzle bases' rule by rigid group (each part on a free joint, joined by
+  an active connect or weld equality; in ikea365 every part is a group of its own): up to 3 mm in x and y, a turn of
+  up to 2 degrees capped at 3 mm of arc, halved up to four times when it presses a contact more than 0.5 mm deeper or
+  opens an equality more than 0.1 mm, mass and friction x U(0.9, 1.1); the scene's mechanism is then reset on the
+  practice start.
 - **World-frame information.** The standard tasks' texts give no world coordinates: no object poses or positions, no
   table height, no world position of the robot base. Every pose the standard agent gets or gives is in the robot frame
   (puzzles: origin at the robot's root link on its mounting; IKEA: at the left arm's base link; +z up), which every

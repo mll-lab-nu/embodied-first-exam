@@ -1842,13 +1842,14 @@ CORE_SET_FILE = Path(os.environ.get("RCB_CORE_SET_FILE") or Path(__file__).resol
 CORE_FIELDS = ("task",)
 # Mode dirs of a listed task that are not core: the core set's dirs are fixed per mode on main (the paper's), and a mode
 # dir added later for a listed task does not join it. Realtime with sim access is never core; the realtime twins added
-# with the YAM realtime set (pandadyn D05, S06, roboarc buzz-wire-3d) are not core. check_core_set() checks that each
-# listed dir exists.
+# with the YAM realtime set (pandadyn D05, S06, roboarc buzz-wire-3d, roboarc ikea365) are not core. check_core_set()
+# checks that each listed dir exists.
 CORE_MODES = ("standard", "privileged", "realtime")
 CORE_EXCLUDED_DIRS = frozenset({
     "pandadyn-d05-moving-ramp-relay-i00-realtime",
     "pandadyn-s06-cube-flip-route-recover-i00-realtime",
     "roboarc-buzz-wire-3d-01-i01-realtime",
+    "roboarc-ikea-ikea365-i00-realtime",
 })
 
 

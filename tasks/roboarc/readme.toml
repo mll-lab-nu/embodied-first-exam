@@ -3437,7 +3437,7 @@ others = """
   arm pulls, parks and returns the screw, the left arm lays the second member across and lifts the assembled stand, and
   the right arm turns the stand over, sets it down and puts the bowl on it.
 """
-vars = { max_rows = "495,000" }   # roboarc-ikea-ikea365-i00-privileged/tests/test.sh --max-rows
+vars = { max_rows = "495,000", realtime_speed = "Slowdown: S = 4 = ceil(1.5 / 0.507) + 1, from the real-time factor the realtime service reached on this task with the\nreference solution and its clock flat out (an RTX 4090 host, 32 cores, at a host load of 40-60, 2026-12-10), so the\nsimulator keeps up with its clock. One notch above that rule: the oracle's clock stalled 9% of the live time at S = 3 on\na loaded host (2026-12-10), and the pool's hosts are often loaded. In realtime mode the 1.0 s hold of the last targets\nruns on the live simulator after the agent is gone, not on a copy." }   # roboarc-ikea-ikea365-i00-privileged/tests/test.sh --max-rows
 
 [tasks."roboarc-ikea-lack-i00"]
 vars = { max_rows = "240,000" }   # roboarc-ikea-lack-i00-privileged/tests/test.sh --max-rows
