@@ -1,0 +1,7 @@
+{
+ "image": "ghcr.io/mll-lab-nu/efe:ikea-realtime-files-0.1.1@sha256:f07b585cf237474e87dd5f4c74123cbb73725d878ad016e0436f0c413ad68670",
+ "source": "embodied_first_exam/benchmarks/roboarc/ikea/realtime",
+ "files": {
+  "sim/server.py": "0395f40a6342fb55ac434c24f6d68736978b6b3778c4f750253aa837bd12bc3c"
+ }
+}

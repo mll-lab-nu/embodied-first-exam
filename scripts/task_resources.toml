@@ -757,6 +757,24 @@ main = { cpus = 4, memory_gb = 4, pids = 1024, disk_gb = 10 }
 measured = "peak RSS of one Session 0.27-0.45 GB per scene (3000 reference rows and final_check, on a laptop); the verifier runs two replays and the video replay at once"
 caps_measured = "per-container peaks in 64 past trials: the agent's container memory 1.9 GiB, 265 threads, CPU at its cap (4), disk 5.7 GiB"
 
+# realtime IKEA
+[[cap]]
+match = "^roboarc-ikea-.*-realtime$"
+main = { cpus = 4, memory_gb = 10, pids = 1024, disk_gb = 10 }
+sim = { cpus = 3, memory_gb = 10, pids = 1024, gpu_memory_gb = 4 }
+recommended_gpu = "RTX 4090 24GB / L4 24GB (an NVIDIA GPU with Vulkan and EGL)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, the Nyx render process on the GPU: a per-container peak of 3.6 GiB and 1.4 GiB of GPU memory), on the realtime layer: one scene, which also films the graded episode after the verdict, plus the recorder's ring of camera frames (3 cameras 480x640 at 10 fps of robot time); oracle and nop runs of ikea365 on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for the Nyx render process, one for the requests"
+caps_measured = "derived from the standard caps (no realtime trial on record yet): the sim service's memory = the simulator's 3.6 GiB plus the frame ring (about 0.9 GiB) plus 2.8 GiB to build the largest legal answer (3000 images 480x640); GPU memory: one Nyx render process (1.4 GiB)"
+
+# realtime IKEA
+[[cap]]
+match = "^roboarc-ikea-.*-realtime-sim$"
+main = { cpus = 4, memory_gb = 10, pids = 1024, disk_gb = 10 }
+sim = { cpus = 4, memory_gb = 14, pids = 1024, gpu_memory_gb = 6 }
+recommended_gpu = "RTX 4090 24GB / L4 24GB (an NVIDIA GPU with Vulkan and EGL)"
+measured = "as the standard twin's sim service (MuJoCo on the CPU, the Nyx render process on the GPU: a per-container peak of 3.6 GiB and 1.4 GiB of GPU memory), on the realtime layer: one scene, which also films the graded episode after the verdict, plus the recorder's ring of camera frames (3 cameras 480x640 at 10 fps of robot time); oracle and nop runs of ikea365 on an RTX 4090 workstation (2026-12-10); CPU: one core for the clock and the physics, one for the Nyx render process, one for the requests, plus the practice copy (docs/protocol/eai-standard.md, Realtime with sim access), a second process in the sim service with a scene and a Nyx render process of its own until the live clock starts"
+caps_measured = "derived from the realtime cap: plus the practice copy's scene, its Nyx render process and its answers (3.6 GiB and 1.1 GiB; GPU memory 1.4 GiB)"
+
 # 8 task(s)
 [[cap]]
 match = "^roboarc-ikea-.*-standard$"

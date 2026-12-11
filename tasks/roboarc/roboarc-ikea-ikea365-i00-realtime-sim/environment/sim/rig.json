@@ -1,0 +1,107 @@
+{
+ "note": "the YAMLab station's cameras, from the scene's model cameras (images/ikea-mujoco/yam/port_task_dir.py)",
+ "width": 640,
+ "height": 480,
+ "cameras": {
+  "top": {
+   "type": "static",
+   "pos": [
+    0.109,
+    -0.366495,
+    1.072621
+   ],
+   "lookat": [
+    0.109,
+    0.1335,
+    0.206592
+   ],
+   "up": [
+    0.0,
+    0.866028,
+    0.499995
+   ],
+   "fovy": 62.9898
+  },
+  "left_wrist": {
+   "type": "link",
+   "camera": "left_wrist",
+   "fovy": 63.1938
+  },
+  "right_wrist": {
+   "type": "link",
+   "camera": "right_wrist",
+   "fovy": 63.1938
+  }
+ },
+ "nyx": {
+  "renderer": "nyx",
+  "spp": 32,
+  "denoise": true,
+  "env_intensity": 1.0,
+  "near": 0.01,
+  "far": 5.0,
+  "far_link": 3.0,
+  "lights": [
+   {
+    "type": "point",
+    "pos": [
+     0.55,
+     -0.4643,
+     1.6004
+    ],
+    "intensity": 3.0,
+    "color": [
+     1.0,
+     0.98,
+     0.94
+    ],
+    "shadow": true
+   },
+   {
+    "type": "point",
+    "pos": [
+     -0.35,
+     -0.4643,
+     1.6004
+    ],
+    "intensity": 1.0,
+    "color": [
+     1.0,
+     0.98,
+     0.94
+    ],
+    "shadow": false
+   },
+   {
+    "type": "point",
+    "pos": [
+     0.55,
+     0.7357,
+     1.6004
+    ],
+    "intensity": 1.0,
+    "color": [
+     0.96,
+     0.98,
+     1.0
+    ],
+    "shadow": false
+   },
+   {
+    "type": "point",
+    "pos": [
+     -0.35,
+     0.7357,
+     1.6004
+    ],
+    "intensity": 1.0,
+    "color": [
+     0.96,
+     0.98,
+     1.0
+    ],
+    "shadow": false
+   }
+  ]
+ }
+}
