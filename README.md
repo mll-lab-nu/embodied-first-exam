@@ -105,13 +105,13 @@ harbor run -d embodied-first-exam@all -a oracle \
 # core set: 481 tasks; one mode: --standard (481), --privileged (416), --realtime (54)
 harbor run -d embodied-first-exam -a codex -m openai/gpt-6-astra
 
-# one benchmark (RoboARC, 238 task dirs); drop -p for every task (1220 tasks, 36 benchmarks)
+# one benchmark (RoboARC, 240 task dirs); drop -p for every task (1220 tasks, 36 benchmarks)
 harbor run -d embodied-first-exam@all -p tasks/roboarc -a codex -m openai/gpt-6-astra
 ```
 
 With a subscription: `codex login`, then `CODEX_FORCE_AUTH_JSON=1 harbor run ...`; or put the `claude setup-token` token in `.env` as `CLAUDE_CODE_OAUTH_TOKEN`, then `CLAUDE_FORCE_OAUTH=1 harbor run ... -a claude-code -m anthropic/claude-opus-5-5`.
 
-Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The 35 suites other than HumanCLAW have 1165 tasks in 2383 task dirs.
+Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The 35 suites other than HumanCLAW have 1165 tasks in 2385 task dirs.
 <!-- /quick-start -->
 
 ## Contribute
