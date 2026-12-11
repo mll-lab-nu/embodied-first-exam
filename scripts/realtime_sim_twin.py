@@ -36,7 +36,10 @@ import task_conventions as tc  # noqa: E402
 # The instruction's practice section: what it must say is in docs/protocol/tasks.md (Modes, the realtime-sim bullet);
 # check-realtime.py checks only its heading. Its first sentence names what the adapter's perturb() changes (--perturbs:
 # the categories perturbation.json records), and nothing else.
-PERTURBS = ("position", "heading", "mass", "friction")
+PERTURBS = ("position", "heading", "mass", "friction")   # the default (--perturbs absent)
+CATEGORIES = PERTURBS + ("brush",)                        # every category --perturbs may name
+# category -> its words where it stands alone in the section (position/heading/mass/friction are worded together below)
+WORDS = {"brush": "the brush marks a little differently (the width, drag and trail of its marks within 10 %)"}
 
 
 def practice_section(perturbs) -> str:
@@ -53,6 +56,10 @@ def practice_section(perturbs) -> str:
         what = ("the mass and friction of its moving parts (within 10 %) differ slightly from the live scene; every "
                 "start position is the live scene's")
     else:
+        what = ""
+    alone = [WORDS[k] for k in CATEGORIES if k in WORDS and k in perturbs]
+    what = ", and ".join([w for w in [what] if w] + alone)
+    if not what:
         raise SystemExit(f"--perturbs {','.join(perturbs)}: nothing the practice section can name")
     first = f"Before the live episode you get a practice simulator: a copy of this scene in which {what}."
     rest = ("It is pausable: time passes only inside `submit` and `hold`, which answer when their rows have run, and "
@@ -243,8 +250,8 @@ if __name__ == "__main__":
     args, perturbs = sys.argv[1:], PERTURBS
     if args[:1] == ["--perturbs"]:
         perturbs = tuple(args[1].split(","))
-        if set(perturbs) - set(PERTURBS):
-            raise SystemExit(f"--perturbs: one of {', '.join(PERTURBS)}")
+        if set(perturbs) - set(CATEGORIES):
+            raise SystemExit(f"--perturbs: one of {', '.join(CATEGORIES)}")
         args = args[2:]
     for a in args:
         print(make(Path(a).resolve(), perturbs))

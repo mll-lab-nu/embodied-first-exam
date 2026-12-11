@@ -661,11 +661,12 @@ calls the adapter's `perturb(seed)`, which every adapter of a `-realtime-sim` ta
 scene off the frozen instance by a small, physically valid amount and returns what it applied, or None (or
 `perturb = None`) where the adapter cannot. The shared default moves the start position of every movable object by at
 most 3 mm and its orientation by at most 2° about the vertical, and scales masses and friction by at most ±10 % where
-the adapter exposes them. The live scene is never perturbed. `/data/practice/perturbation.json` records the seed, the
-values and whether the copy is perturbed. A copy that is not is the exact twin, and the result says so
-(`practice_perturbed = 0`). The applied values name what differs from the live scene in `categories` (of
-`position`, `heading`, `mass`, `friction`), and the practice copy's `GET /spec` repeats them as `practice.perturbs`:
-the instruction's practice section names exactly these, and the oracle's practice probe fails when they differ.
+the adapter exposes them. An adapter with a paint brush may also scale the width, drag and trail of its marks by at
+most ±10 %. The live scene is never perturbed. `/data/practice/perturbation.json` records the seed, the values and
+whether the copy is perturbed. A copy that is not is the exact twin, and the result says so (`practice_perturbed = 0`).
+The applied values name what differs from the live scene in `categories` (of `position`, `heading`, `mass`, `friction`,
+`brush`), and the practice copy's `GET /spec` repeats them as `practice.perturbs`: the instruction's practice section
+names exactly these, and the oracle's practice probe fails when they differ.
 
 **Time.** The run's two times are recorded apart: `prep_s`, from the agent's first request to either service until
 the live clock's first start, and `live_s`, from then until the end. Both count against the one cutoff, which is the

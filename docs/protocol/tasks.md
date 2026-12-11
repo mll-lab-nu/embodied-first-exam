@@ -93,7 +93,8 @@ them. Each task is independent: it has its own instruction, README and grading.
   before `### Client`). In plain words, the section says:
   - that a practice copy of the scene is there before the live episode, and what differs in it: the perturbed
     quantities and their size (for example "each object's start position by a few millimetres, its heading by a few
-    degrees, its mass and friction within 10 %"), with no values;
+    degrees, its mass and friction within 10 %", or "the brush marks a little differently (the width, drag and trail
+    of its marks within 10 %)"), with no values;
   - that it is pausable (time passes only inside `submit` and `hold`), and `reset` starts a new practice episode as
     often as the agent likes;
   - that it never shows success and is never graded;
