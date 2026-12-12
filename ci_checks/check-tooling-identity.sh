@@ -190,6 +190,10 @@ for t in sorted(TDIR):
         # from their own simulator's exporter (tools.tt_fullsim, #282 / #325) and the low-level matches with the agent's
         # skill in the loop have their own realtime grader (#300); each is shared within its group
         bench += f" (exported: {meta['exporter']}" + (f", {meta['skill_in_loop']}" if meta.get("skill_in_loop") else "") + ")"
+    if bench == "robodojo" and meta.get("robot") == "i2rt-yam-bimanual":
+        # RoboDojo's I2RT YAM twins: their own rcb_robodojo.py and standard service (robodojo-yam-files), each a thin
+        # layer over the shared one, which they carry unchanged under another name; shared within the group
+        bench += " (I2RT YAM twins)"
     dirs[bench] += 1
     for dp, dns, fns in os.walk(TDIR[t]):
         dns[:] = [d for d in dns if d not in ("results", "__pycache__")]

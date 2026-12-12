@@ -1,0 +1,291 @@
+# cuRobo configuration of one I2RT YAM arm (YAMLab's yam.usd, github.com/ARISE-Initiative/yamlab @ ec0455d, MIT) for RoboDojo's
+# planner and IK (the same layout as RoboDojo's Assets/Robots/x5/curobo.yml). Kinematics: yam.urdf (link frames = the USD body
+# frames); collision spheres fitted to the USD's collision hulls. Not used for grading.
+robot_cfg:
+  kinematics:
+    add_object_link: false
+    asset_root_path: /opt/RoboDojo/Assets/Robots/yam
+    base_link: arm
+    collision_link_names: &id001 [arm, link_1, link_2, link_3, link_4, link_5, link_6, left_finger, right_finger, camera_mount, camera_d405]
+    collision_sphere_buffer: 0.0
+    collision_spheres:
+      arm:
+      - center: [-0.02756, -0.01104, 0.00115]
+        radius: 0.02792
+      - center: [0.02098, -0.08161, -0.00489]
+        radius: 0.02853
+      - center: [0.02648, 0.01627, 0.00111]
+        radius: 0.0283
+      - center: [-0.02076, 0.08043, -0.00491]
+        radius: 0.02659
+      - center: [-0.0117, 0.0208, 0.05243]
+        radius: 0.02728
+      - center: [-0.00855, -0.02214, 0.05102]
+        radius: 0.02728
+      - center: [0.02441, 0.00445, 0.04942]
+        radius: 0.02573
+      - center: [0.00108, 0.00053, 0.00049]
+        radius: 0.0179
+      - center: [0.02191, 0.07848, -0.00424]
+        radius: 0.02744
+      - center: [0.02375, -0.0205, 0.0015]
+        radius: 0.02624
+      - center: [-0.01906, -0.08044, -0.0046]
+        radius: 0.02832
+      - center: [-0.02469, 0.02063, 0.00154]
+        radius: 0.02816
+      - center: [0.0015, 0.03138, 0.00107]
+        radius: 0.02583
+      - center: [-0.00901, -0.03084, 0.00104]
+        radius: 0.02852
+      link_1:
+      - center: [-0.03548, -0.02047, 0.04163]
+        radius: 0.02199
+      - center: [-0.02942, -0.00837, 0.00153]
+        radius: 0.02439
+      - center: [0.0374, -0.02497, 0.0462]
+        radius: 0.01909
+      - center: [0.00021, 0.01182, 0.00495]
+        radius: 0.02333
+      - center: [0.02778, 0.01369, 0.00679]
+        radius: 0.0174
+      - center: [0.02836, -0.01321, 0.00547]
+        radius: 0.02497
+      - center: [0.042, -0.01253, 0.02608]
+        radius: 0.01943
+      - center: [-0.02821, 0.01361, 0.00919]
+        radius: 0.02049
+      link_2:
+      - center: [0.02906, -0.01997, -0.01821]
+        radius: 0.03329
+      - center: [0.24798, -0.01684, -0.02302]
+        radius: 0.03533
+      - center: [-0.01635, -0.01438, -0.02835]
+        radius: 0.02973
+      - center: [0.08418, 0.0012, 0.00056]
+        radius: 0.03438
+      - center: [0.18662, -0.00032, -0.00019]
+        radius: 0.03813
+      - center: [0.03336, 0.01912, -0.01963]
+        radius: 0.03177
+      - center: [0.248, -0.0007, 0.02554]
+        radius: 0.03855
+      - center: [0.28434, 0.00456, -0.00064]
+        radius: 0.03633
+      - center: [-0.00661, 0.00047, 0.02541]
+        radius: 0.03182
+      - center: [-0.01257, 0.01956, -0.02745]
+        radius: 0.03126
+      - center: [0.13755, 0.01909, 0.00198]
+        radius: 0.03212
+      - center: [0.24015, 0.0153, -0.02195]
+        radius: 0.03532
+      - center: [0.13765, -0.01866, -0.00148]
+        radius: 0.03316
+      - center: [0.03417, 0.00013, 0.02392]
+        radius: 0.03461
+      link_3:
+      - center: [-0.21415, -0.05941, -0.02293]
+        radius: 0.03402
+      - center: [-0.25828, -0.0592, -0.01368]
+        radius: 0.04043
+      - center: [0.00772, -0.03221, 0.03441]
+        radius: 0.0292
+      - center: [-0.23442, -0.0782, 0.02662]
+        radius: 0.04176
+      - center: [-0.00013, -0.01132, -0.03703]
+        radius: 0.03743
+      - center: [-0.07757, -0.05788, -0.00431]
+        radius: 0.04067
+      - center: [-0.13245, -0.07565, -0.00069]
+        radius: 0.0391
+      - center: [-0.02392, -0.07746, 0.02869]
+        radius: 0.03564
+      - center: [-0.00148, 0.00788, 0.03685]
+        radius: 0.03095
+      - center: [-0.22046, -0.04919, 0.02439]
+        radius: 0.04027
+      - center: [-0.03153, -0.03729, 0.02619]
+        radius: 0.03339
+      - center: [-0.15526, -0.04013, 5.0e-05]
+        radius: 0.03954
+      - center: [-0.17527, -0.07766, 0.00082]
+        radius: 0.03262
+      - center: [-0.02492, -0.06552, -0.0267]
+        radius: 0.03545
+      link_4:
+      - center: [-0.03171, 0.00128, 0.02889]
+        radius: 0.02697
+      - center: [-0.03454, -0.03415, 0.01232]
+        radius: 0.02239
+      - center: [-0.00054, 0.00077, -0.03915]
+        radius: 0.02244
+      - center: [0.0038, -0.00117, 0.03434]
+        radius: 0.02224
+      - center: [-0.03283, -0.00146, -0.02519]
+        radius: 0.02636
+      - center: [-0.0653, -0.08332, 0.01966]
+        radius: 0.02028
+      - center: [-0.0445, -0.04442, -0.01617]
+        radius: 0.02142
+      - center: [-0.08957, -0.05062, 0.01196]
+        radius: 0.02033
+      - center: [-0.05173, -0.08187, -0.01555]
+        radius: 0.02128
+      - center: [-0.08469, -0.08578, -0.01881]
+        radius: 0.01976
+      - center: [-0.08585, -0.04879, -0.01752]
+        radius: 0.02113
+      - center: [-0.09204, -0.08301, 0.00957]
+        radius: 0.02106
+      - center: [-0.0367, -0.08056, 0.01129]
+        radius: 0.02006
+      - center: [-0.06046, -0.04921, 0.01769]
+        radius: 0.01991
+      link_5:
+      - center: [-0.01705, -0.01789, 0.05095]
+        radius: 0.02745
+      - center: [0.00077, 0.02248, 0.016]
+        radius: 0.02605
+      - center: [0.00157, -0.01646, 0.00353]
+        radius: 0.02586
+      - center: [0.0118, -0.02322, 0.05009]
+        radius: 0.02667
+      - center: [-0.01376, 0.02857, 0.03684]
+        radius: 0.02645
+      - center: [0.01658, 0.02711, 0.03973]
+        radius: 0.02566
+      - center: [-0.00093, 0.02583, 0.05661]
+        radius: 0.02442
+      - center: [-0.00312, -0.02555, 0.02407]
+        radius: 0.02557
+      link_6:
+      - center: [0.0361, 0.01635, 0.04899]
+        radius: 0.0218
+      - center: [-0.0239, 0.0025, 0.03711]
+        radius: 0.02212
+      - center: [0.00072, -0.00137, 0.05621]
+        radius: 0.01934
+      - center: [-0.0116, -0.01734, -0.00208]
+        radius: 0.0248
+      - center: [0.00067, -0.02355, 0.03801]
+        radius: 0.02313
+      - center: [-0.03671, -0.0209, 0.05286]
+        radius: 0.02148
+      - center: [0.02306, -0.00119, -0.00309]
+        radius: 0.02474
+      - center: [0.00318, 0.02164, 0.04151]
+        radius: 0.02141
+      - center: [-0.03863, 0.02169, 0.05266]
+        radius: 0.02061
+      - center: [0.00617, 0.0168, 0.00789]
+        radius: 0.02203
+      - center: [0.0351, -0.01858, 0.04895]
+        radius: 0.0237
+      - center: [-0.01828, 0.01126, -0.00383]
+        radius: 0.01974
+      left_finger:
+      - center: [-0.00942, 0.00931, -0.00218]
+        radius: 0.01317
+      - center: [-0.00279, -3.0e-05, -0.04133]
+        radius: 0.01683
+      - center: [-0.00977, -0.00307, -0.02205]
+        radius: 0.01407
+      - center: [-0.00839, -0.00716, -0.00141]
+        radius: 0.01381
+      - center: [0.00254, 0.01056, -0.01007]
+        radius: 0.0161
+      - center: [-0.03028, 0.04951, -0.05619]
+        radius: 0.02136
+      - center: [-0.01841, -0.00583, -0.05898]
+        radius: 0.01443
+      - center: [-0.01554, 0.01504, -0.04923]
+        radius: 0.01452
+      - center: [-0.07327, 0.02697, -0.04797]
+        radius: 0.02188
+      - center: [-0.02069, 0.03383, -0.05785]
+        radius: 0.01472
+      - center: [-0.04142, 0.00694, -0.05277]
+        radius: 0.01773
+      - center: [-0.01988, 0.01451, -0.06357]
+        radius: 0.01238
+      right_finger:
+      - center: [-0.01869, -0.07207, -0.04782]
+        radius: 0.01249
+      - center: [-0.00671, -0.05054, -0.05197]
+        radius: 0.01425
+      - center: [-0.01025, -0.00635, -0.00322]
+        radius: 0.01436
+      - center: [-0.0008, -0.00739, -0.04493]
+        radius: 0.01604
+      - center: [-0.04988, -0.02764, -0.05682]
+        radius: 0.01505
+      - center: [-0.00091, -0.00697, -0.02679]
+        radius: 0.01653
+      - center: [-0.01506, -0.01943, -0.05753]
+        radius: 0.0149
+      - center: [-0.03115, -0.01914, -0.05702]
+        radius: 0.01431
+      - center: [-0.02594, -0.08529, -0.04644]
+        radius: 0.01481
+      - center: [0.00333, -0.02534, -0.05872]
+        radius: 0.01525
+      - center: [0.00699, -0.0084, -0.00307]
+        radius: 0.01357
+      - center: [-0.03887, -0.05602, -0.05058]
+        radius: 0.01472
+      camera_mount:
+      - center: [-0.01962, -0.01595, -0.04419]
+        radius: 0.02231
+      - center: [0.00071, -0.00417, -0.00904]
+        radius: 0.02448
+      - center: [0.01704, -0.01604, -0.04475]
+        radius: 0.02343
+      camera_d405:
+      - center: [-0.01387, 0.00134, -0.01202]
+        radius: 0.02224
+      - center: [0.01309, -0.0018, -0.01258]
+        radius: 0.0229
+    cspace:
+      joint_names: [joint1, joint2, joint3, joint4, joint5, joint6, left_finger, right_finger]
+      default_joint_position: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0475, -0.0475]
+      acceleration_scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      jerk_scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      velocity_scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      cspace_distance_weight: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      max_acceleration: [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0]
+      max_jerk: [500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0]
+      null_space_maximum_distance: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      null_space_weight: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      position_limit_clip: 0.0
+    debug: null
+    external_asset_path: null
+    external_robot_configs_path: null
+    extra_collision_spheres: null
+    extra_links: {}
+    format_version: 2.0
+    grasp_contact_link_names: null
+    load_meshes: false
+    load_tool_frames_with_mesh: false
+    lock_joints: null
+    mesh_link_names: *id001
+    self_collision_buffer: {arm: -0.005, link_1: -0.005, link_2: -0.005, link_3: -0.005, link_4: -0.005, link_5: -0.005, link_6: -0.005, left_finger: -0.005, right_finger: -0.005, camera_mount: -0.005,
+      camera_d405: -0.005}
+    self_collision_ignore:
+      arm: [link_1, link_2]
+      link_1: [arm, link_2, link_3]
+      link_2: [arm, link_1, link_3, link_4]
+      link_3: [link_2, link_4, link_5]
+      link_4: [link_3, link_5, link_6]
+      link_5: [link_4, link_6, left_finger, right_finger, camera_mount, camera_d405]
+      link_6: [link_5, left_finger, right_finger, camera_mount, camera_d405]
+      left_finger: [link_6, link_5, right_finger, camera_mount, camera_d405]
+      right_finger: [link_6, link_5, left_finger, camera_mount, camera_d405]
+      camera_mount: [link_6, link_5, camera_d405, left_finger, right_finger]
+      camera_d405: [link_6, link_5, camera_mount, left_finger, right_finger]
+    tool_frames: [link_6]
+    urdf_path: /opt/RoboDojo/Assets/Robots/yam/yam.urdf
+    use_external_assets: false
+    use_global_cumul: true
+planner:
+  frame_bias: [0.0, 0.0, 0.0]

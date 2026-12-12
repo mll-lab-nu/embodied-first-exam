@@ -2,9 +2,12 @@
 """A `-realtime-sim` task from its `-realtime` twin (docs/protocol/tasks.md#modes, docs/protocol/eai-standard.md
 "Realtime with sim access"): the same live episode, and before it the practice copy of the scene.
 
-    python3 scripts/realtime_sim_twin.py [--perturbs position,heading,mass,friction] tasks/<benchmark>/<base>-realtime [...]
+    python3 scripts/realtime_sim_twin.py [--perturbs position,heading,mass,friction] [--reset-tolerance F]
+                                         tasks/<benchmark>/<base>-realtime [...]
                                                          # writes <base>-realtime-sim beside it; --perturbs: what the
-                                                         # adapter's perturb() changes in that scene (default: all four)
+                                                         # adapter's perturb() changes in that scene (default: all four);
+                                                         # --reset-tolerance: the share of a camera's depth pixels the
+                                                         # probe lets differ (> 1 mm) after a practice reset (default 0)
 
 What it changes in the copy (everything else is the realtime task's, and `normalize` then writes the generated parts:
 the MCP manifest and its efe-practice server, Limits, README, caps, DIGEST):
@@ -78,8 +81,27 @@ def practice_section(perturbs) -> str:
     return "### Practice simulator\n" + "\n".join(lines + [cur]) + "\n\n"
 
 
-def probe(perturbs) -> str:
-    return PROBE.replace("PERTURBS = None", f"PERTURBS = {sorted(perturbs)!r}")
+def probe(perturbs, reset_tol: float = 0.0) -> str:
+    """The probe; reset_tol > 0 (--reset-tolerance): a reset may leave that share of a camera's depth pixels more than
+    1 mm off (edge pixels of objects a reset puts back within a fraction of a millimetre, not bit for bit: a simulator
+    whose resets are not bit-identical); 0, the default, leaves the probe as it is (no pixel may differ)."""
+    s = PROBE.replace("PERTURBS = None", f"PERTURBS = {sorted(perturbs)!r}")
+    if reset_tol:
+        if not 0 < reset_tol < 0.01:
+            raise SystemExit(f"--reset-tolerance {reset_tol}: a share of a camera's pixels, above 0 and under 0.01")
+        s = sub1(s, "(depth of every camera), and the practice start\n",
+                 "(depth of every camera,\nbut for at most RESET_TOL of each camera's pixels: resets here are not bit-identical), "
+                 "and the practice start\n", "probe")
+        s = sub1(s, "\n\n\ndef views(r)", f"\nRESET_TOL = {reset_tol!r}   # the share of a camera's depth pixels a reset may leave "
+                 f"> 1 mm off (scripts/realtime_sim_twin.py --reset-tolerance)\n\n\ndef views(r)", "probe")
+        s = sub1(s, 'if {"position", "heading"} & set(PERTURBS) and not any(diff.values()):',
+                 'if {"position", "heading"} & set(PERTURBS) and not any(\n'
+                 '        n > (int(RESET_TOL * live[k].size) if isinstance(live[k], np.ndarray) else 0) for k, n in diff.items()):',
+                 "probe")   # a perturbed start must differ by more than a reset may
+        s = sub1(s, "if not first or any(same.values()):",
+                 "if not first or any(n > (int(RESET_TOL * first[k].size) if isinstance(first[k], np.ndarray) else 0)\n"
+                 "                    for k, n in same.items()):", "probe")
+    return s
 
 
 PROBE = '''"""Oracle, with sim access: checks the practice copy first, then the realtime oracle runs the live episode unchanged
@@ -181,7 +203,7 @@ def add_latency(task: Path) -> None:
         p.write_text(s)
 
 
-def make(rt: Path, perturbs=PERTURBS) -> Path:
+def make(rt: Path, perturbs=PERTURBS, reset_tol: float = 0.0) -> Path:
     if not rt.name.endswith("-realtime"):
         raise SystemExit(f"{rt}: not a -realtime task")
     add_latency(rt)
@@ -236,7 +258,7 @@ def make(rt: Path, perturbs=PERTURBS) -> Path:
         s = sub1(s, "\n### Client\n", "\n" + practice_section(perturbs) + "### Client\n", str(p))
     p.write_text(s)
     # the oracle: the practice copy first
-    (out / "solution/practice_probe.py").write_text(probe(perturbs))
+    (out / "solution/practice_probe.py").write_text(probe(perturbs, reset_tol))
     p = out / "solution/solve.sh"
     s = p.read_text()
     s, n = re.subn(r"(?m)^(python /solution/oracle_\w+\.py)$", r"python /solution/practice_probe.py\n\1", s, count=1)
@@ -249,11 +271,14 @@ def make(rt: Path, perturbs=PERTURBS) -> Path:
 
 
 if __name__ == "__main__":
-    args, perturbs = sys.argv[1:], PERTURBS
-    if args[:1] == ["--perturbs"]:
-        perturbs = tuple(args[1].split(","))
-        if set(perturbs) - set(CATEGORIES):
-            raise SystemExit(f"--perturbs: one of {', '.join(CATEGORIES)}")
+    args, perturbs, reset_tol = sys.argv[1:], PERTURBS, 0.0
+    while args[:1] in (["--perturbs"], ["--reset-tolerance"]):
+        if args[0] == "--perturbs":
+            perturbs = tuple(args[1].split(","))
+            if set(perturbs) - set(CATEGORIES):
+                raise SystemExit(f"--perturbs: one of {', '.join(CATEGORIES)}")
+        else:
+            reset_tol = float(args[1])
         args = args[2:]
     for a in args:
-        print(make(Path(a).resolve(), perturbs))
+        print(make(Path(a).resolve(), perturbs, reset_tol))
