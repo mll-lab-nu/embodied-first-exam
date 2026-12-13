@@ -47,6 +47,7 @@ Settings: RCB_TASK, RCB_INSTANCE (the staged frozen instance), RCB_DATA, RCB_RES
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -62,6 +63,8 @@ import rcb_topogym as M  # noqa: E402
 M.SESSION_LOG = ""               # the sidecar's Session is not the agent's interaction log
 
 EE_POSE = os.environ.get("RCB_EE_POSE", "1") != "0"
+FAST_STATE_SHA = os.environ.get("RCB_FAST_STATE_SHA", "1") != "0"
+FAST_SETTLING = os.environ.get("RCB_FAST_SETTLING", "1") != "0"
 WINDOW_MARGIN_STEPS = 1          # one control step beyond the window's own length (float rounding of the hold counter)
 # perturb(): the practice copy's magnitudes (coordinator decision 2026-12-10, REALTIME_DESIGN.md A)
 PERTURB_XY_M = 0.003             # start position of each rigid group: uniform in +-3 mm along x and y (table plane)
@@ -83,6 +86,7 @@ class RoboARC:
 
     def __init__(self, task: str, instance: str):
         self.task, self.instance = task, instance
+        self._cap_torch_threads()
         self.S = S = M.Session(task, instance=instance, strict=True, max_steps=M.MAX_STEPS + 100000)
         self.control_dt = 1.0 / float(S.control_hz)
         self.ctrl_hz = float(S.control_hz)
@@ -119,7 +123,8 @@ class RoboARC:
         self.last_type = "joint_position"
         self.ik_notes: list[dict] = []
         self.perturbation: dict | None = None
-        self.start_sha = S.state_sha()                 # the frozen start as this adapter runs it (after _window_setup)
+        self._mj_state_buf: np.ndarray | None = None
+        self.start_sha = self.state_sha()              # the frozen start as this adapter runs it (after _window_setup)
         self._warm_up()
         S.record_start()
 
@@ -132,9 +137,20 @@ class RoboARC:
         self.S.step(np.asarray(self.S.hold_action(), dtype=np.float32))
         self.S.reset()
         self.hold_s = 0.0
-        if self.S.state_sha() != self.start_sha:
+        if self.state_sha() != self.start_sha:
             from rcb_service import InstanceMismatch
             raise InstanceMismatch("cloth warm-up: the rewind does not restore the start state")
+
+    @staticmethod
+    def _cap_torch_threads() -> None:
+        """Cap torch's CPU pool (nyx_direct imports torch for CPU camera arithmetic; rcb_topogym only caps it for
+        Genesis scenes, leaving MuJoCo containers with a host-sized pool inside cpus: 4)."""
+        try:
+            import torch
+            if torch.get_num_threads() > 4:
+                torch.set_num_threads(4)
+        except Exception:  # noqa: BLE001
+            pass
 
     # ------------------------------------------------------------------ the confirmation window (agent-ended)
     def _window_setup(self) -> None:
@@ -156,6 +172,97 @@ class RoboARC:
             return result
         T.update = counting_update
         self.end_judgement = "state"
+        if FAST_SETTLING and callable(getattr(T, "final_settling_spec", None)) and T.final_settling_spec() is not None:
+            self._install_fast_settling()
+
+    @staticmethod
+    def _spec_clearance_m(spec) -> float:
+        """Conservative clearance threshold from final_settling_spec (falls back to 20 mm if unknown)."""
+        vals = []
+        for attr in ("robot_clearance_m", "min_robot_clearance_m", "clearance_m", "min_clearance_m",
+                     "release_clearance_m"):
+            v = spec.get(attr) if isinstance(spec, dict) else getattr(spec, attr, None)
+            if isinstance(v, (int, float)) and math.isfinite(float(v)) and float(v) >= 0.0:
+                vals.append(float(v))
+        return (max(vals) + 1e-3) if vals else 0.02
+
+    @classmethod
+    def _prefilter_fem_release_state(cls, state: dict, spec) -> dict:
+        """Exact coarse-AABB prefilter for schema-3 FEM release clearance (knot_untying: 127,335 tets x ~80 robot
+        collision geoms). A robot geom whose world AABB is strictly farther than `margin` from the whole FEM target's
+        AABB cannot overlap or lie within `clearance_m` of any tetrahedron; when close geoms exist, only tetrahedra
+        whose own AABB overlaps the close geoms' grown union box can contribute. Always keeps at least one movable
+        robot geom and one tet so upstream schema checks see a valid non-empty release_geometry."""
+        rg = state.get("release_geometry")
+        if not isinstance(rg, dict) or rg.get("schema_version") != 3 or not rg.get("robot_present"):
+            return state
+        fem_elems = rg.get("fem_elements")
+        fem = state.get("fem")
+        rb = rg.get("robot_bounds_m")
+        if not fem_elems or not isinstance(fem, dict) or rb is None:
+            return state
+        rb = np.asarray(rb, dtype=np.float64)
+        if rb.ndim != 3 or rb.shape[0] <= 1 or rb.shape[1:] != (2, 3):
+            return state
+        mins, maxs = [], []
+        for name in fem_elems:
+            entry = fem.get(name)
+            if not isinstance(entry, dict) or "position_m" not in entry:
+                return state
+            pos = np.asarray(entry["position_m"], dtype=np.float64)
+            if pos.ndim != 2 or pos.shape[1] != 3 or len(pos) == 0:
+                return state
+            mins.append(pos.min(axis=0))
+            maxs.append(pos.max(axis=0))
+        fem_min = np.min(np.stack(mins, axis=0), axis=0)
+        fem_max = np.max(np.stack(maxs, axis=0), axis=0)
+        margin = cls._spec_clearance_m(spec)
+        gap = np.maximum(0.0, np.maximum(rb[:, 0] - fem_max, fem_min - rb[:, 1]))
+        dist = np.linalg.norm(gap, axis=1)
+        solids = rg.get("robot_solids") or ()
+        movable = [i for i in range(rb.shape[0]) if i >= len(solids) or not solids[i].get("fixed_to_world")]
+        close = np.flatnonzero(dist <= margin)
+        if len(close) == 0:
+            pick = min(movable, key=lambda i: float(dist[i])) if movable else int(np.argmin(dist))
+            keep_idx = [int(pick)]
+            new_elems = {name: np.asarray(el)[:1] for name, el in fem_elems.items()}
+        else:
+            keep_idx = [int(i) for i in close]
+            if movable and not any(i in movable for i in keep_idx):
+                keep_idx.append(int(min(movable, key=lambda i: float(dist[i]))))
+            u_min = rb[close, 0].min(axis=0) - margin
+            u_max = rb[close, 1].max(axis=0) + margin
+            new_elems = {}
+            for name, el in fem_elems.items():
+                el_arr = np.asarray(el)
+                if len(el_arr) <= 1:
+                    new_elems[name] = el_arr
+                    continue
+                tv = np.asarray(fem[name]["position_m"], dtype=np.float64)[el_arr]
+                hit = np.all((tv.min(axis=1) <= u_max) & (tv.max(axis=1) >= u_min), axis=1)
+                new_elems[name] = el_arr[hit] if hit.any() else el_arr[:1]
+        rg_fast = dict(rg)
+        rg_fast["robot_bounds_m"] = rb[keep_idx]
+        for key in ("robot_convex_planes_m", "robot_solids", "robot_solid_poses"):
+            if key in rg and rg[key] is not None:
+                seq = rg[key]
+                rg_fast[key] = [seq[i] for i in keep_idx]
+        rg_fast["fem_elements"] = new_elems
+        return {**state, "release_geometry": rg_fast}
+
+    def _install_fast_settling(self) -> None:
+        """Wrap topogym.evaluation.terminal.evaluate_settling in-process (like rcb_topogym._speed_up_knot_predicate;
+        leaves /opt/topogym untouched so runtime_binding.json stays valid)."""
+        import topogym.evaluation.terminal as term
+        if getattr(term.evaluate_settling, "_rcb_fast_prefilter", False):
+            return
+        orig = term.evaluate_settling
+
+        def fast_evaluate_settling(state, spec, reference):
+            return orig(self._prefilter_fem_release_state(state, spec), spec, reference)
+
+        fast_evaluate_settling._rcb_fast_prefilter = True
+        term.evaluate_settling = fast_evaluate_settling
 
     def _held(self) -> bool:
         return self.S.episode_end is None and self.hold_s + 1e-9 >= self.window_s
@@ -406,7 +513,46 @@ class RoboARC:
         self.S.record_start()
 
     def state_sha(self) -> str:
-        return self.S.state_sha()
+        """Fast (< 0.5 ms) binary hash of the full MuJoCo integration state, cloth vertices, and task state.
+        Session.state_sha() converts 29,806 FEM vertices + 127,335 static tets + robot solid meshes via recursive
+        _plain() + json.dumps(), stalling the realtime clock by ~2.9 s at every 1 s checkpoint. Session.__init__
+        already verified instance.json['state_sha'] with Session.state_sha(); live_verdict() records the canonical
+        Session.state_sha() off the clock at finalize."""
+        if not FAST_STATE_SHA:
+            return self.S.state_sha()
+        import mujoco
+        w = self.S.env._world
+        m, d = self._mj()
+        spec = mujoco.mjtState.mjSTATE_INTEGRATION
+        sz = mujoco.mj_stateSize(m, spec)
+        if self._mj_state_buf is None or self._mj_state_buf.size != sz:
+            self._mj_state_buf = np.empty(sz, dtype=np.float64)
+        mujoco.mj_getState(m, d, self._mj_state_buf, spec)
+        h = hashlib.sha256()
+        h.update(b"roboarc-fast-sha/1\0")
+        h.update(self._mj_state_buf.tobytes())
+        h.update(np.ascontiguousarray(m.eq_data, dtype=np.float64).tobytes())
+        h.update(np.ascontiguousarray(m.eq_obj2id, dtype=np.int32).tobytes())
+        plastic = getattr(w, "_plastic", None)
+        if plastic is not None:
+            h.update(np.ascontiguousarray(m.qpos_spring[plastic["qidx"]], dtype=np.float64).tobytes())
+        for name, cloth in sorted((getattr(w, "_cloths", None) or {}).items()):
+            h.update(name.encode() + b"\0")
+            try:
+                verts = cloth.vertices(d)
+            except TypeError:
+                verts = cloth.vertices()
+            h.update(np.ascontiguousarray(verts, dtype=np.float64).tobytes())
+            if getattr(cloth, "tick_start", None) is not None:
+                h.update(np.ascontiguousarray(cloth.tick_start, dtype=np.float64).tobytes())
+        h.update(np.ascontiguousarray(self.S.hold_action(), dtype=np.float64).tobytes())
+        task = getattr(self.S.env, "_task", None)
+        t_state = task.get_state() if callable(getattr(task, "get_state", None)) else None
+        meta = {"physics_step": int(getattr(w, "physics_step", 0)), "n_steps": int(self.S.n_steps),
+                "episode_end": self.S.episode_end, "hold_s": round(float(self.hold_s), 9), "task": t_state}
+        h.update(json.dumps(meta, sort_keys=True, separators=(",", ":"),
+                            default=lambda v: v.tolist() if hasattr(v, "tolist") else str(v)).encode())
+        return h.hexdigest()[:16]
 
     def live_verdict(self, rows: np.ndarray, success: bool) -> dict:
         """The standard service's evidence of the live episode; a success with review events (deep task contacts) is
@@ -416,6 +562,7 @@ class RoboARC:
         out = {"review": review, "forcing": forcing, "instability": S.instability,
                "simulator_instability": S.episode_end == M.SIMULATOR_INSTABILITY, "episode_end": S.episode_end,
                "ae_window_s": self.window_s, "ae_end_held_s": round(self.hold_s, 4),
+               "canonical_state_sha": S.state_sha(),
                "task_review": ({"reason": "deep_task_contact", "review": review}
                                if success and isinstance(review, dict) else None)}
         if getattr(self, "perturbation_record", None) is not None:
