@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Transparent usage gateway: forwards an agent's model-API requests unchanged and records, per trial, the tokens each
 request used, as it happens. Runner-side tooling (not task code, not an agent adapter): the agent is Harbor's own
-`codex` / `claude-code`, pointed here by its base URL; it keeps its own credentials, which the gateway passes through
+`codex` / `claude-code` / `antigravity-cli`, pointed here by its base URL; it keeps its own credentials, which the gateway passes through
 and never logs or stores.
 
     scripts/usage_gateway/gateway.py --jobs <harbor -o dir> [--own-jobs F] [--bind 172.17.0.1] [--port 0] [--raw] [--ready-file F]
@@ -117,6 +117,7 @@ API_PATHS = pathlib.Path(__file__).resolve().parent / "api_paths.json"
 PROVIDERS: list[dict] = []     # api_paths.json, loaded at start-up (load_paths); empty = every request refused
 CLIENT_TOOLS: set[str] = set()         # api_paths.json client_tool_types: tool types the agent runs itself
 PROVIDER_FIELDS: set[str] = set()      # api_paths.json provider_side_fields: top-level request fields that make the provider search or connect
+PROVIDER_TOOL_KEYS: set[str] = set()   # api_paths.json provider_tool_keys: keys of an untyped tool object (Gemini's shape) that the provider runs
 HARNESS_PROBES: set[tuple] = set()     # api_paths.json harness_probes: (METHOD, path) a harness sends by itself; refused, not counted
 MAX_BODY = 256 << 20                   # a request body larger than this, as sent or decoded, is not read (and so not
                                        # forwarded): the largest recorded one is 31 MB
@@ -137,16 +138,20 @@ def load_paths(path: pathlib.Path = API_PATHS) -> list[dict]:
     probes = {(str(m), str(q)) for m, q in doc.get("harness_probes", [])}
     if not all(m in ("HEAD", "OPTIONS") and re.fullmatch(r"(/[A-Za-z0-9._-]+)+", q) for m, q in probes):
         raise ValueError(f"{path}: harness_probes must be [HEAD | OPTIONS, /plain/path] pairs (a method that carries nothing)")
+    tool_keys = doc.get("provider_tool_keys", [])
+    if not all(isinstance(x, str) and x for x in tool_keys):
+        raise ValueError(f"{path}: provider_tool_keys must be a list of names")
     for p in doc["providers"]:
         allow = []
         for method, pth in p["allow"]:
-            if method not in ("GET", "POST") or not re.fullmatch(r"(/[A-Za-z0-9._*-]+)+", pth):
+            if method not in ("GET", "POST") or not re.fullmatch(r"(/[A-Za-z0-9._*:-]+)+", pth):
                 raise ValueError(f"{path}: provider {p['name']}: bad rule {method} {pth}")
             allow.append((method, pth.split("/")[1:]))
         out.append({"name": str(p["name"]), "hosts": [str(h).lower() for h in p["hosts"]], "allow": allow})
     CLIENT_TOOLS.clear(); CLIENT_TOOLS.update(tools)             # only once the whole file is good
     HARNESS_PROBES.clear(); HARNESS_PROBES.update(probes)
     PROVIDER_FIELDS.clear(); PROVIDER_FIELDS.update(fields)
+    PROVIDER_TOOL_KEYS.clear(); PROVIDER_TOOL_KEYS.update(tool_keys)
     return out
 
 
@@ -162,17 +167,25 @@ def provider_of(host: str, plain: bool) -> dict | None:
 def path_allowed(provider: dict | None, method: str, path: str) -> bool:
     """Default deny. `path` as the client sent it; the query string is not part of the match. A path that is not plain
     (a percent escape, an empty or dot segment, a backslash: nothing a model call needs) is refused, so that no
-    upstream normalization can turn a listed path into another one."""
+    upstream normalization can turn a listed path into another one. A rule segment `*` matches one whole segment; a
+    segment with `*` and other characters (Gemini's `*:generateContent`) matches one segment by that pattern, where `*`
+    never spans a `/`. A `:` inside a segment is allowed (Gemini's method suffix)."""
     if provider is None:
         return False
     p = path.split("?", 1)[0]
-    if not re.fullmatch(r"(/[A-Za-z0-9._-]+)+", p):
+    if not re.fullmatch(r"(/[A-Za-z0-9._:-]+)+", p):
         return False
     seg = p.split("/")[1:]
     if any(s in (".", "..") for s in seg):
         return False
-    return any(m == method and len(a) == len(seg) and all(x == "*" or x == y for x, y in zip(a, seg))
+    return any(m == method and len(a) == len(seg) and all(_seg_match(x, y) for x, y in zip(a, seg))
                for m, a in provider["allow"])
+
+
+def _seg_match(rule: str, seg: str) -> bool:
+    if rule == "*" or rule == seg:
+        return True
+    return "*" in rule and re.fullmatch("[^/]*".join(re.escape(x) for x in rule.split("*")), seg) is not None
 
 
 class Unreadable(ValueError):
@@ -198,6 +211,8 @@ def _declared(tools, found: set) -> None:
         typ = t.get("type")
         if typ is not None and not (isinstance(typ, str) and typ in CLIENT_TOOLS):
             found.add(str(typ)[:64])
+        if typ is None:              # Gemini: {"functionDeclarations": [...]} is the agent's; {"googleSearch": {}} the provider's
+            found.update(str(k)[:64] for k in t if k in PROVIDER_TOOL_KEYS)
         if isinstance(t.get("tools"), list):
             stack.extend(t["tools"])
 
@@ -218,6 +233,9 @@ def _fetched(blocks, found: set, depth: int = 0) -> None:
             continue
         src = b.get("source")
         if isinstance(src, dict) and (src.get("type") == "url" or _remote(src.get("url"))):
+            found.add("url_source")
+        fd = b.get("fileData") or b.get("file_data")            # Gemini: a part the provider fetches by address
+        if isinstance(fd, dict) and (_remote(fd.get("fileUri")) or _remote(fd.get("file_uri"))):
             found.add("url_source")
         img = b.get("image_url")
         if _remote(img) or (isinstance(img, dict) and _remote(img.get("url"))) or _remote(b.get("file_url")):
@@ -253,17 +271,25 @@ def server_tools(text: str) -> list[str]:
         found.add("model:online")
     if body.get("tools") is not None:
         _declared(body["tools"], found)
-    for key in ("input", "messages"):
+    for key in ("input", "messages", "contents"):
         items = body.get(key)
         for item in items if isinstance(items, list) else []:
             if not isinstance(item, dict):
                 continue
             if key == "input" and isinstance(item.get("tools"), list):
                 _declared(item["tools"], found)
-            _fetched(item.get("content"), found)
+            _fetched(item.get("content") if key != "contents" else item.get("parts"), found)
             if key == "input":                       # a tool output's own content blocks (function_call_output and its kin)
                 _fetched(item.get("output"), found)
     return sorted(found)
+
+
+def redact_query(path: str) -> str:
+    """A recorded path with credential query parameters blanked (Gemini accepts its API key as ?key=...)."""
+    if "?" not in path:
+        return path
+    base, q = path.split("?", 1)
+    return base + "?" + re.sub(r"(?i)(^|&)(key|api_key|access_token|token)=[^&]*", r"\1\2=[removed]", q)
 
 
 HOP = {"connection", "keep-alive", "proxy-connection", "te", "trailers", "transfer-encoding", "upgrade", "host",
@@ -293,6 +319,9 @@ def usage_from(obj, acc: dict) -> None:
     elif isinstance(obj.get("usage"), dict):                            # non-streamed bodies; Chat Completions chunks
         acc.setdefault("model", obj.get("model"))
         acc["raw"] = obj["usage"]
+    elif isinstance(obj.get("usageMetadata"), dict):                    # Gemini generateContent (each stream chunk: running totals)
+        acc.setdefault("model", obj.get("modelVersion"))
+        acc["raw"] = obj["usageMetadata"]
 
 
 def normalize(raw: dict) -> dict:
@@ -307,6 +336,10 @@ def normalize(raw: dict) -> dict:
         return {"input": int(raw.get("input_tokens") or 0),
                 "cached": int((raw.get("input_tokens_details") or {}).get("cached_tokens") or 0),
                 "output": int(raw.get("output_tokens") or 0)}
+    if "promptTokenCount" in raw:                                                     # Gemini: thoughts are billed as output
+        return {"input": int(raw.get("promptTokenCount") or 0),
+                "cached": int(raw.get("cachedContentTokenCount") or 0),
+                "output": int(raw.get("candidatesTokenCount") or 0) + int(raw.get("thoughtsTokenCount") or 0)}
     if "prompt_tokens" in raw:                                                        # Chat Completions
         return {"input": int(raw.get("prompt_tokens") or 0),
                 "cached": int((raw.get("prompt_tokens_details") or {}).get("cached_tokens") or 0),
@@ -325,9 +358,11 @@ def parse_body(body: bytes, acc: dict) -> None:
                 pass
     if not found:
         try:
-            usage_from(json.loads(body), acc)
+            doc = json.loads(body)
         except ValueError:
-            pass
+            return
+        for obj in doc if isinstance(doc, list) else [doc]:     # Gemini's non-SSE stream: one JSON array of chunks
+            usage_from(obj, acc)
 
 
 NO_ZSTD = "undecoded zstd: ModuleNotFoundError"      # neither the zstandard module nor the zstd program on this host
@@ -637,6 +672,8 @@ def api_error(host: str, path: str, msg: str, code: str) -> dict:
     """An error body in the provider's own format, so that the harness shows the message."""
     if "anthropic" in host or "/messages" in path.split("?")[0]:   # Anthropic Messages API, any host
         return {"type": "error", "error": {"type": "invalid_request_error", "message": msg}}
+    if "googleapis.com" in host:                                     # Gemini API (google.rpc.Status)
+        return {"error": {"code": 400, "message": msg, "status": "INVALID_ARGUMENT"}}
     return {"error": {"message": msg, "type": "invalid_request_error", "code": code, "param": None}}
 
 
@@ -899,7 +936,7 @@ class Handler(BaseHTTPRequestHandler):
         """The raw log's record of one request and its answer (--raw), credentials removed."""
         if not ARGS.raw:
             return None
-        return {"request": {"method": self.command, "host": host, "path": path,
+        return {"request": {"method": self.command, "host": host, "path": redact_query(path),
                             "headers": {k: v for k, v in (req_headers or dict(self.headers.items())).items()
                                         if k.lower() not in SECRET},
                             "body": text if text is not None else base64.b64encode(body).decode(), "body_as": how},

@@ -3,10 +3,15 @@
 # started in the background (inside `sg docker -c` if docker needs the group):
 #   scripts/run_agent_batch.sh <batch-name> <base> [<base> ...]      # <base> = a task name without its -privileged / -standard
 # Official runs use Harbor's native agents only (running.md "No tool outside the container"): no adapter; the transparent usage gateway below only
-# records and is off by default. Env (defaults):
-#   AGENT        codex | claude-code (codex)        MODEL   the -m model (openai/gpt-6-astra)
+# records and is on by default (its raw capture is every trial's backstop record of the model's input and output). Env (defaults):
+#   AGENT        codex | claude-code | antigravity-cli (codex)        MODEL   the -m model (openai/gpt-6-astra)
+#                antigravity-cli: Harbor's native agy with GEMINI_API_KEY, its model calls through the gateway
+#                (GOOGLE_GEMINI_BASE_URL); needs GATEWAY=1, and EFFORT one of minimal | low | medium | high
 #   EFFORT       reasoning effort, --ak reasoning_effort=<EFFORT> (xhigh); `default` passes none
-#   AK           more agent options, e.g. "--ak reasoning_summary=detailed"
+#   AK           more agent options, e.g. "--ak model_reasoning_effort=..."
+#   REASONING_SUMMARY  codex only: detailed (default) = --ak reasoning_summary=detailed, so the rollout keeps the model's
+#                reasoning summaries in plain text (the reasoning itself arrives encrypted; running.md "Agent logs");
+#                none = pass nothing
 #   WEB_SEARCH   disabled (default) = the harness offers the model no web search: Codex --ak web_search=disabled,
 #                Claude Code --ak disallowed_tools=WebSearch,WebFetch (running.md; the search runs at the model
 #                provider, past any egress allowlist), and Codex none of the other tools that run there (a ChatGPT
@@ -43,13 +48,14 @@
 #   from its content (scripts/stamp_mtimes.py): Docker's BuildKit can otherwise build one task's image with another
 #   task's equal-size, equal-mtime file (issue #258, docs/protocol/running.md "Building task images")
 #   LOG_MIRROR / MEM_GUARD   1 (default) = start the agent-record mirror / the memory guard below if none runs; 0 = not
-#   GATEWAY      0 (default) = the agent calls its API directly, as Harbor runs it; 1 = route the agent's model API
+#   GATEWAY      1 (default) = route the agent's model API
 #                calls through scripts/usage_gateway/gateway.py, which forwards
 #                them unchanged (the agent keeps its own credentials) and records each trial's tokens per request in
 #                <trial>/gateway/ (usage.jsonl, totals.json). Before each job the runner checks that the gateway answers
 #                (/_gateway/health) and restarts it on its port, or stops the lane; a job during which it died gets
 #                <job>/gateway_down.json, and a trial whose last model calls failed at the gateway (upstream unreachable,
-#                stream broken off, provider 5xx) is published as "not a result", never the agent's 0
+#                stream broken off, provider 5xx) is published as "not a result", never the agent's 0; 0 = the agent calls
+#                its API directly, as Harbor runs it (not an official run, and no backstop record of the model's I/O)
 #   GATEWAY_RAW  1 (default, takes effect with GATEWAY=1) = the gateway also keeps every request and response body
 #                (<trial>/gateway/raw.jsonl.xz, deduplicated, see scripts/usage_gateway/rawlog.py; private: it holds the
 #                whole conversation); 0 = token usage only
@@ -85,7 +91,7 @@ AGENT_CONFIG="${AGENT_CONFIG:-}"; ENV_FILE="${ENV_FILE:-}"
 MODES="${MODES:-privileged standard}"; SEQ="${SEQ:-1}"; N_P="${N_P:-2}"; N_S="${N_S:-2}"; K="${K:-1}"; WAIT_FOR="${WAIT_FOR:-}"
 JOBS="${JOBS:-$R/jobs/agents}"; RESULTS="${RESULTS-$(dirname "$R")/rcb_results}"; LABEL="${LABEL:-$AGENT + $MODEL ($EFFORT)}"
 LOG_MIRROR="${LOG_MIRROR:-1}"; MEM_GUARD="${MEM_GUARD:-1}"
-GATEWAY="${GATEWAY:-0}"; GATEWAY_RAW="${GATEWAY_RAW:-1}"; GATEWAY_BIND="${GATEWAY_BIND:-172.17.0.1}"; GATEWAY_START_WAIT="${GATEWAY_START_WAIT:-10}"
+GATEWAY="${GATEWAY:-1}"; GATEWAY_RAW="${GATEWAY_RAW:-1}"; GATEWAY_BIND="${GATEWAY_BIND:-172.17.0.1}"; GATEWAY_START_WAIT="${GATEWAY_START_WAIT:-10}"
 GATEWAY_EGRESS="${GATEWAY_EGRESS:-gateway}"
 HOST_CPUS="${HOST_CPUS:-$(nproc)}"
 [[ "$HOST_CPUS" =~ ^[1-9][0-9]*$ ]] || { echo "HOST_CPUS must be a positive integer (the host's CPU count)" >&2; exit 2; }
@@ -96,7 +102,12 @@ JOBS="$(abspath "$JOBS")"; ENV_FILE="$(abspath "$ENV_FILE")"; AGENT_CONFIG="$(ab
 [ -n "${RESULTS:-}" ] && RESULTS="$(abspath "$RESULTS")"
 [ -n "${CODEX_AUTH_JSON_PATH:-}" ] && { CODEX_AUTH_JSON_PATH="$(abspath "$CODEX_AUTH_JSON_PATH")"; export CODEX_AUTH_JSON_PATH; }
 TOKEN_BUDGET_IN="${TOKEN_BUDGET_IN:-10000000000}"; TOKEN_BUDGET_OUT="${TOKEN_BUDGET_OUT:-10000000000}"
-case "$AGENT" in codex|claude-code) ;; *) echo "AGENT must be a Harbor native agent: codex or claude-code (docs/protocol/running.md "No tool outside the container")" >&2; exit 2 ;; esac
+case "$AGENT" in codex|claude-code|antigravity-cli) ;; *) echo "AGENT must be a Harbor native agent: codex, claude-code or antigravity-cli (docs/protocol/running.md "No tool outside the container")" >&2; exit 2 ;; esac
+# agy has no switch that takes its web search or URL fetch off the model's list: only the gateway's refusal of
+# provider-run tools and of every non-model path keeps them off, so antigravity-cli runs only through the gateway
+[ "$AGENT" = antigravity-cli ] && [ "$GATEWAY" != 1 ] && { echo "AGENT=antigravity-cli needs GATEWAY=1 (its search and fetch are refused there only)" >&2; exit 2; }
+REASONING_SUMMARY="${REASONING_SUMMARY:-detailed}"
+case "$REASONING_SUMMARY" in detailed|concise|auto|none) ;; *) echo "REASONING_SUMMARY must be detailed, concise, auto or none" >&2; exit 2 ;; esac
 # Run id (docs/TAXONOMY.md "Run ids"): harness = the agent name with - -> _; model = MODEL's last path segment, lower case, gpt-<n> joined
 # (gpt-6-astra -> gpt6_astra), a leading claude- dropped (claude-fable-5-1 -> fable_5_1), every other
 # character outside [a-z0-9] -> _; effort as given ("default" when the harness sets none).
@@ -109,6 +120,9 @@ fi
 [[ "$RUN_ID" =~ ^[a-z0-9_]+-[a-z0-9_]+-(none|minimal|low|medium|high|xhigh|max|default)$ ]] || { echo "run id $RUN_ID is not <harness>-<model>-<effort>" >&2; exit 2; }
 AGENT_ARGS=(-a "$AGENT" -m "$MODEL")
 [ "$EFFORT" != default ] && AGENT_ARGS+=(--ak "reasoning_effort=$EFFORT")
+# Codex stores the model's reasoning encrypted; a summary in plain text is the only reasoning a trial's record can keep
+# (ShareRUA reasoning_content). AK may still set its own reasoning_summary (Harbor keeps the last --ak of a key).
+[ "$AGENT" = codex ] && [ "$REASONING_SUMMARY" != none ] && AGENT_ARGS+=(--ak "reasoning_summary=$REASONING_SUMMARY")
 # Codex's other provider-side tools go off with the web search (running.md). Under a ChatGPT login Codex hands the
 # model the account's connectors and apps (mcp__codex_apps__*: GitHub fetch, a web search of their own, mail, drives),
 # plugin installs and an image generator; they run at OpenAI, reached through chatgpt.com, so neither
@@ -128,7 +142,7 @@ AGENT_ARGS+=($AK)
 # no harness web search unless asked for (running.md): it runs at the model provider, so no egress allowlist stops it
 case "$WEB_SEARCH" in
   disabled) if [ "$AGENT" = codex ]; then AGENT_ARGS+=(--ak web_search=disabled)
-            else AGENT_ARGS+=(--ak disallowed_tools=WebSearch,WebFetch); fi ;;
+            elif [ "$AGENT" = claude-code ]; then AGENT_ARGS+=(--ak disallowed_tools=WebSearch,WebFetch); fi ;;   # antigravity-cli: the gateway
   allowed) ;;
   *) echo "WEB_SEARCH must be disabled or allowed" >&2; exit 2 ;;
 esac
@@ -188,7 +202,13 @@ if [ "$GATEWAY" = 1 ]; then
   gw_args=(--jobs "$JOBS" --own-jobs "$gw_jobs" --bind "$GATEWAY_BIND" --ready-file "$ready" --budget-input "$TOKEN_BUDGET_IN" --budget-output "$TOKEN_BUDGET_OUT"); for h in ${GATEWAY_EXTRA_HOSTS:-}; do gw_args+=(--extra-host "$h"); done; [ "$GATEWAY_RAW" = 1 ] && gw_args+=(--raw)
   [ "$WEB_SEARCH" = allowed ] && gw_args+=(--server-tools record)   # not an official run: the provider-run tools are only recorded
   # a plain-HTTP base URL (a self-hosted model server, e.g. sglang): the gateway may forward to exactly that host:port
-  [ "$AGENT" = claude-code ] && agent_up=$(upstream ANTHROPIC_BASE_URL https://api.anthropic.com) || agent_up=$(upstream OPENAI_BASE_URL https://api.openai.com/v1)
+  case "$AGENT" in
+    claude-code) agent_up=$(upstream ANTHROPIC_BASE_URL https://api.anthropic.com) ;;
+    antigravity-cli) agent_up=$(upstream GOOGLE_GEMINI_BASE_URL https://generativelanguage.googleapis.com)
+                     # the Gemini API host is a model API of the gateway's own list (api_paths.json "gemini"), not of the tasks' allowlist
+                     [[ "$agent_up" =~ ^https:// ]] && gw_args+=(--extra-host "$(sed -E 's#^https://([^/]+).*#\1#' <<< "$agent_up")") ;;
+    *) agent_up=$(upstream OPENAI_BASE_URL https://api.openai.com/v1) ;;
+  esac
   [[ "$agent_up" =~ ^http://([A-Za-z0-9.-]+:[0-9]+)(/|$) ]] && gw_args+=(--http-host "${BASH_REMATCH[1]}")
   gw_start() {  # [port]: start the gateway (a restart: on the port the agent's base URLs already name); 0 = it listens
     rm -f "$ready"
@@ -210,6 +230,9 @@ u.build_opener(u.ProxyHandler({})).open(sys.argv[1], timeout=15).read()' "$GW/_g
   via_gw() { sed -E -e "s#^https://([^/]+)#$GW/u/\1#; t" -e "s#^http://([A-Za-z0-9.-]+:[0-9]+)#$GW/h/\1#" <<< "$1"; }
   if [ "$AGENT" = claude-code ]; then
     AGENT_ARGS+=(--ae "ANTHROPIC_BASE_URL=$(via_gw "$(upstream ANTHROPIC_BASE_URL https://api.anthropic.com)")")
+  elif [ "$AGENT" = antigravity-cli ]; then
+    # Harbor's agy sends GEMINI_API_KEY to this URL; plain HTTP to the gateway on the docker bridge needs its explicit opt-in
+    AGENT_ARGS+=(--ae "GOOGLE_GEMINI_BASE_URL=$(via_gw "$agent_up")" --ae HARBOR_ALLOW_INSECURE_MODEL_BASE_URL=true)
   else
     case "${CODEX_FORCE_AUTH_JSON:-}" in
       1|true|TRUE|yes) AGENT_ARGS+=(--ae "OPENAI_BASE_URL=$(via_gw https://chatgpt.com/backend-api/codex)") ;;
@@ -288,6 +311,9 @@ finish_job() {  # <job>: the raw logs compacted; no key in any saved file (+reda
   [ -d "$JOBS/$1" ] || return 0
   [ "$GATEWAY" = 1 ] && [ "$GATEWAY_RAW" = 1 ] && python3 "$R/scripts/usage_gateway/rawlog.py" compact "$JOBS/$1" 2>&1 | sed "s/^/[$1] /" | tee -a "$LOG"
   python3 "$R/scripts/scan_secrets.py" "$JOBS/$1" "${SCAN[@]}" --redact 2>&1 | tail -3 | sed "s/^/[$1] /" | tee -a "$LOG"
+  # every trial's record must rebuild into ShareRUA rows (owner rule 2026-12-13): <trial>/sharerua_check.json; a trial that
+  # fails is listed in the log for a look, never voided (the check reads the record, not the episode)
+  python3 "$R/scripts/check_sharerua_recoverable.py" "$JOBS/$1" --write --quiet 2>&1 | tail -5 | sed "s/^/[$1] sharerua: /" | tee -a "$LOG"
   [ -n "$RESULTS" ] && python3 "$R/scripts/write_task_results.py" "$JOBS" "$1" "$RUN_ID" "$LABEL" --out "$RESULTS/$batch" 2>&1 | tail -3 | sed "s/^/[$1] /" | tee -a "$LOG"
 }
 

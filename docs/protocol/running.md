@@ -5,7 +5,7 @@ run. The sections "Official runs" to "Results" are the runner's rules. A runner'
 launch and retry, and refuses a launch that breaks one.
 
 `scripts/run_agent_batch.sh` applies most of the rules by default. A batch of it is an official run only with
-`GATEWAY=1` (the default is 0) and a seed drawn for each trial. By default it runs the task's default seed
+`GATEWAY=1` (the default) and a seed drawn for each trial. By default it runs the task's default seed
 ([Seeds](#seeds)).
 
 How to set up a host (podman, base images, building task images, the usage gateway) is in
@@ -250,9 +250,37 @@ and what a trial records: [resources.md](resources.md). How a run sets the switc
 
 ## Agent logs and timelines
 
-Harbor keeps, per trial, `agent/codex.txt` (every message, command and output), `agent/trajectory.json` and the raw
-Codex session (`agent/sessions/`). Run Codex with `--ak reasoning_summary=detailed` to also keep reasoning summaries.
-Otherwise reasoning is stored encrypted.
+Every trial keeps a record that rebuilds into ShareRUA's upload format (owner rule, 2026-12-13; "Unified Superset
+Chat-JSON v2", <https://github.com/rua-index/ShareRUA>, `datakit/docs/data-format.md`): one row per policy context
+window, sub-agent sidechains as rows of their own, the system prompt, the `tools` declarations, every user and tool
+message with the bytes of each image the model was shown, assistant text, reasoning and tool calls, and the API retries
+marked so that they can be stripped. The record is verbatim; every dataset row (ShareRUA, ATIF, TRL, RL) is derived from
+it when a dataset is exported, by `scripts/derive_trial_records.py` (`calls.jsonl` one line per model call,
+`contexts.jsonl` one line per agent context with its parent, spawn call, depth and compaction windows, `trial.json`).
+
+- **The harness's native logs**, under `agent/`. Claude Code: `sessions/projects/<slug>/<session>.jsonl`, each
+  sub-agent in `<session>/subagents/agent-<id>.jsonl` with its `agent-<id>.meta.json` (the spawning `toolUseId`), and
+  `tool-results/`. Codex: `sessions/**/rollout-*.jsonl`, child threads included. Harbor's `trajectory.json` (ATIF) for
+  every harness.
+- **The usage gateway's raw capture**, `gateway/raw.jsonl.xz` (on by default with `GATEWAY=1`,
+  [../operations.md](../operations.md#the-usage-gateway)): the exact request and response body of every model call.
+  It is the only copy of what the native logs leave out: Claude Code's system prompt and tool schemas (about 20k
+  tokens per request), the context after a compaction, thinking signatures and encrypted reasoning. `x-claude-code-agent-id`
+  in its headers names the sub-agent a request belongs to.
+- **Reasoning.** Claude Code keeps the thinking text Anthropic returns. Codex stores reasoning encrypted; the runner
+  passes `--ak reasoning_summary=detailed` (`REASONING_SUMMARY`), so the rollout also keeps the summaries in plain text.
+  Neither is the model's full chain of thought, and a dataset says which it holds.
+- **Harnesses whose logs keep only references** to the images they showed the model. Their adapter runs
+  `scripts/collect_agent_media.sh` in the container after the harness ends, and the bytes go into the record,
+  deduplicated by sha256 within the trial (`<out>/<sha256>.<ext>` and `index.tsv`):
+  - antigravity-cli (agy 1.3): `view_file` images are paths under `~/.gemini/antigravity-cli/brain/<conversation>/.tempmediaStorage/`
+    in its transcript; `collect_agent_media.sh agy /logs/agent/agy-media --newer <run marker>`. Harbor's native agy
+    run through the gateway (`AGENT=antigravity-cli`, API key) also has every image in the raw capture.
+  - DeepSeek Harness (dsh): its session log keeps attachment ids (`sha256:<hex>`), the bytes are in `$DSH_HOME`;
+    `collect_agent_media.sh dsh /logs/agent/dsh-attachments --home $DSH_HOME --sessions /logs/agent/dsh-sessions`.
+- **The check.** After each job the runner runs `scripts/check_sharerua_recoverable.py` on its trials and writes
+  `<trial>/sharerua_check.json`: per requirement, kept / reference-only / lost and where it comes from. A trial that
+  fails it is listed in the batch log for a look; the check judges the record, never the episode.
 
 ## Recordings
 
