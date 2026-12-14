@@ -34,12 +34,16 @@ case "$rc" in
     2) echo "[finalize] final.json already holds the verdict (the service gave up); kept" ;;
     *) echo "[finalize] the service did not end and exit in time (rc $rc): its episode.json decides if it dumped one, else infra" ;;
 esac
-END_RC="$rc" python - <<'PY' || exit $?
-import importlib.util, json, os, sys
-sys.path.insert(0, os.environ.get("RCB_SRV", "/srv"))
-import rcb_limited as L
+python "$SRV/rcb_limited.py" want-video; wv=$?
+case "$wv" in
+    0) want_video=1 ;;
+    1) want_video=0 ;;
+    *) exit "$wv" ;;
+esac
+END_RC="$rc" RCB_WANT_VIDEO="$want_video" python - <<'PY' || exit $?
+import importlib.util, json, os
 d = os.environ.get("RCB_DATA", "/data"); p = os.path.join(d, "final.json"); rc = os.environ.get("END_RC")
-want_video = L.want_video()
+want_video = os.environ.get("RCB_WANT_VIDEO") == "1"
 def read(name):
     try:
         v = json.load(open(os.path.join(d, name)))
@@ -106,9 +110,7 @@ os.replace(tmp, p)
 print(json.dumps(out))
 PY
 # the video: one film pass, after the verdict, only when the service left a trajectory
-python "$SRV/rcb_limited.py" want-video; wv=$?
 if [ "$wv" = 1 ]; then echo "[finalize] RCB_VIDEO=0; skipping film pass"; exit 0; fi
-[ "$wv" = 0 ] || exit "$wv"
 left=$(( T0 + HOOK_BUDGET_S - 60 - $(date +%s) )); limit=$FILM_LIMIT_S
 if [ "$left" -lt "$limit" ]; then limit=$left; fi
 frc=none
