@@ -137,6 +137,85 @@ class Check(unittest.TestCase):
         self.assertTrue(r["ok"], r["fail"])
         self.assertEqual(r["requirements"]["image_bytes"]["via_gateway"], 1)
 
+    def test_subagent_image_read_without_bytes_names_the_context(self):
+        t = trial(self.root)
+        claude(t, sub=False)
+        d = t / "agent" / "sessions" / "projects" / "-app"
+        jsonl(d / "s1" / "subagents" / "agent-ab.jsonl", [
+            {"type": "user", "uuid": "su", "isSidechain": True, "message": {"content": "look at the camera"}},
+            {"type": "assistant", "uuid": "sa", "isSidechain": True, "message": {"id": "m9", "content": [
+                {"type": "tool_use", "id": "s1", "name": "Read", "input": {"file_path": "/app/work/cam.png"}},
+                {"type": "tool_use", "id": "s2", "name": "Read", "input": {"file_path": "/app/missing.png"}}]}},
+            {"type": "user", "uuid": "sr", "isSidechain": True, "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "s1", "content": "[image]"},
+                {"type": "tool_result", "tool_use_id": "s2", "content": "<tool_use_error>File does not exist.</tool_use_error>"}]}},
+            {"type": "assistant", "uuid": "sb", "isSidechain": True, "message": {"id": "m10", "content": [{"type": "text", "text": "red cube"}]}}])
+        (d / "s1" / "subagents" / "agent-ab.meta.json").write_text(json.dumps({"toolUseId": "c2", "agentType": "x"}))
+        hdr = {"x-claude-code-agent-id": "ab"}
+        body = {"system": [{"type": "text", "text": "You are"}], "tools": [{"name": "Read", "input_schema": {}}], "messages": []}
+        raw(t, [(body, {})])
+        r = C.check_trial(t)
+        self.assertFalse(r["ok"])
+        miss = r["requirements"]["image_bytes"]["contexts_missing"]
+        self.assertEqual([(m["kind"], m["image_reads_without_bytes"]) for m in miss], [("sub", 1)])   # the error result is not counted
+        self.assertTrue(any("agent-ab.jsonl" in f and "image read" in f for f in r["fail"]), r["fail"])
+        # the gateway capture of the sub-agent's request carries the bytes under the same tool_use_id: recoverable
+        (t / "gateway" / rawlog.NAME).unlink()
+        sub_req = dict(body, messages=[{"role": "user", "content": [{"type": "tool_result", "tool_use_id": "s1", "content": [
+            {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": B64}}]}]}])
+        raw(t, [(body, {}), (sub_req, hdr)])
+        r = C.check_trial(t)
+        self.assertTrue(r["ok"], r["fail"])
+        self.assertEqual(r["requirements"]["image_bytes"]["via_gateway"], 1)
+        self.assertTrue(any("only in the gateway raw capture" in x for x in r["warn"]), r["warn"])
+
+    def test_codex_view_image_without_bytes_fails(self):
+        t = trial(self.root)
+        jsonl(t / "agent" / "sessions" / "2026" / "rollout-1.jsonl", [
+            {"type": "session_meta", "payload": {"base_instructions": {"text": "sys"}, "cli_version": "0.1"}},
+            {"type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "go"}]}},
+            {"type": "response_item", "payload": {"type": "function_call", "call_id": "v1", "name": "view_image",
+                                                  "arguments": json.dumps({"path": "/app/out/frame.jpg"})}},
+            {"type": "response_item", "payload": {"type": "function_call_output", "call_id": "v1", "output": "attached"}},
+            {"type": "compacted", "payload": {"replacement_history": []}},
+            {"type": "response_item", "payload": {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "hi"}]}}])
+        raw(t, [({"instructions": "sys", "tools": [{"type": "function", "name": "view_image"}], "input": []}, {})])
+        r = C.check_trial(t)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["requirements"]["image_bytes"]["contexts_missing"][0]["image_reads_without_bytes"], 1)
+        (t / "gateway" / rawlog.NAME).unlink()
+        raw(t, [({"instructions": "sys", "tools": [{"type": "function", "name": "view_image"}], "input": [
+            {"type": "function_call_output", "call_id": "v1", "output": [
+                {"type": "input_image", "image_url": f"data:image/png;base64,{B64}"}]}]}, {})])
+        r = C.check_trial(t)
+        self.assertTrue(r["ok"], r["fail"])
+        self.assertEqual(r["requirements"]["image_bytes"]["via_gateway"], 1)
+
+    def test_agy_images_from_the_conversation_db(self):
+        import sqlite3
+        t = trial(self.root)
+        ref = "/root/.gemini/antigravity-cli/brain/c0ffee/.tempmediaStorage/media_1.jpg"
+        ref2 = "/root/.gemini/antigravity-cli/brain/c0ffee/.tempmediaStorage/media_2.jpg"
+        (t / "agent" / "trajectory.json").write_text(json.dumps({"agent": {"tool_definitions": [{"name": "view_file"}]}, "steps": [
+            {"source": "system", "message": "sys"}, {"source": "user", "message": "task"},
+            {"source": "agent", "message": "", "tool_calls": [{"tool_call_id": "k1", "function_name": "view_file"}],
+             "observation": {"results": [{"source_call_id": "k1", "content": "file content"}]}}]}))
+        (t / "agent" / "antigravity-cli.trajectory.jsonl").write_text(
+            json.dumps({"step_index": 1, "media": [{"mime_type": "image/jpeg", "uri": ref}]}) + "\n" +
+            json.dumps({"step_index": 2, "media": [{"mime_type": "image/jpeg", "uri": ref2}]}) + "\n")
+        path = ref.encode()
+        part = b"\n\nimage/jpeg*" + bytes([len(path)]) + path + b"\x12" + bytes([len(PNG) & 0x7F | 0x80, len(PNG) >> 7]) + PNG
+        con = sqlite3.connect(str(t / "agent" / "antigravity-conversation.db"))
+        con.execute("create table gen_metadata (idx integer, data blob, size integer)")
+        con.execute("insert into gen_metadata values (0, ?, ?)", (b"\x12\x04prompt" + part, len(part)))
+        con.commit()
+        con.close()
+        r = C.check_trial(t)
+        ib = r["requirements"]["image_bytes"]
+        self.assertEqual((ib["via_conversation_db"], ib["lost"]), (1, 1))      # media_2 was not in the stored prompt
+        self.assertFalse(r["ok"])
+        self.assertTrue(any("antigravity-conversation.db" in x for x in r["warn"]))
+
     def test_derive_records(self):
         t = trial(self.root)
         claude(t)

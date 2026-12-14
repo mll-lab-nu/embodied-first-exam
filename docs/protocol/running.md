@@ -279,7 +279,10 @@ it when a dataset is exported, by `scripts/derive_trial_records.py` (`calls.json
   - DeepSeek Harness (dsh): its session log keeps attachment ids (`sha256:<hex>`), the bytes are in `$DSH_HOME`;
     `collect_agent_media.sh dsh /logs/agent/dsh-attachments --home $DSH_HOME --sessions /logs/agent/dsh-sessions`.
 - **The check.** After each job the runner runs `scripts/check_sharerua_recoverable.py` on its trials and writes
-  `<trial>/sharerua_check.json`: per requirement, kept / reference-only / lost and where it comes from. A trial that
+  `<trial>/sharerua_check.json`: per requirement, kept / reference-only / lost and where it comes from. Images are checked per
+  context window (main, compaction windows, sub-agent sidechains): a tool call that read an image file and got a result
+  without image bytes, in the harness log or in the gateway raw capture under the same tool call id, fails the trial
+  and names the context. A trial that
   fails it is listed in the batch log for a look; the check judges the record, never the episode.
 
 ## Recordings

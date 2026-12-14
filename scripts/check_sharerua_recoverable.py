@@ -13,7 +13,10 @@ kept, reference-only or lost (docs/protocol/running.md "Agent logs"). Runner-sid
 
 A trial passes when the rebuilt main row has a user turn and an assistant turn, every tool result answers an earlier
 call, the system prompt is recoverable, the tool declarations are recoverable whenever the agent called tools, and every
-image the model was shown has its bytes in the record. Warnings do not fail: reasoning kept only encrypted, no token
+image the model was shown has its bytes in the record, in every context window (main, compaction windows, sub-agent
+sidechains): a tool call that reads an image file (Read / view_file / view_image / read_image on a .png/.jpg/...) whose
+result carries no image bytes in the harness log, nor in the gateway raw capture under the same tool call id, fails the
+trial and names the context. Warnings do not fail: reasoning kept only encrypted, no token
 usage, a sub-agent row without its link. --write puts the report at <trial>/sharerua_check.json. Exit 1 if any trial
 fails, 0 otherwise. --converter <path to the ShareRUA conversion's conv.py> also runs that converter on each trial
 and fails a trial it cannot convert (needs the converter's own environment).
@@ -22,7 +25,8 @@ Sources, by harness (detected from the files, else result.json agent_info.name):
   claude-code      agent/sessions/projects/<slug>/<session>.jsonl, sidechains in <session>/subagents/agent-*.jsonl
   codex            agent/sessions/**/rollout-*.jsonl (reasoning: summaries in plain text, the rest encrypted)
   antigravity-cli  agent/trajectory.json (ATIF), agent/antigravity-cli.trajectory.jsonl; images: agent/images/,
-                   agent/agy-media/index.tsv (scripts/collect_agent_media.sh), or the gateway's raw capture
+                   agent/agy-media/index.tsv (scripts/collect_agent_media.sh), the gateway's raw capture, or (the
+                   images still in the last stored prompt only) agent/antigravity-conversation.db[-wal] gen_metadata
   dsh / deepseek-harness  agent/trajectory.json (ATIF) + agent/dsh-sessions/**/session.v*.jsonl attachment ids; images:
                    agent/dsh-attachments/index.tsv or the gateway's raw capture (matched by sha256)
   pi-embodied      agent/pi-embodied/sessions/*.jsonl
@@ -39,6 +43,8 @@ import json
 import os
 import pathlib
 import re
+import shutil
+import sqlite3
 import sys
 import tempfile
 
@@ -50,6 +56,28 @@ B64URL = re.compile(r"data:(image/[a-zA-Z+.-]+);base64,([A-Za-z0-9+/=]+)")
 AGY_REF = re.compile(r"(?:file://)?(/[^\s\"'<>()\\]*?/brain/[^\s\"'/\\]+/\.tempmediaStorage/[^\s\"'<>()\\]+)")
 DSH_ID = re.compile(r"sha256:([0-9a-f]{64})")
 RETRY_STATUS = {429, 529, 500, 502, 503, 504}
+IMG_EXT = re.compile(r"\.(?:png|jpe?g|webp|gif|bmp)\b", re.I)
+IMG_READ_TOOLS = {"read", "read_file", "readfile", "view_file", "view", "view_image", "read_image", "readimage", "image"}
+IMG_ONLY_TOOLS = {"view_image", "read_image", "readimage"}
+TOOL_ERROR = re.compile(r"(?i)(no such file|does not exist|not found|enoent|permission denied|exit code [1-9]|"
+                        r"<tool_use_error>|error:|failed to|cannot read|could not read|is a directory)")
+
+
+def image_read(name, args) -> bool:
+    """Does this tool call read an image file (so its result should carry image bytes)?"""
+    n = str(name or "").lower().split("__")[-1]
+    if n not in IMG_READ_TOOLS:
+        return False
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except ValueError:
+            args = {"input": args}
+    if not isinstance(args, dict):
+        return n in IMG_ONLY_TOOLS
+    paths = [v for k, v in args.items() if isinstance(v, str) and k.lower() in
+             ("file_path", "path", "absolutepath", "image_path", "filepath", "file", "target_file", "input")]
+    return any(IMG_EXT.search(p) for p in paths) or (n in IMG_ONLY_TOOLS and bool(paths))
 
 
 def jl(path: pathlib.Path):
@@ -79,12 +107,14 @@ def sha_b64(b64: str) -> str | None:
 
 
 class Msg(dict):
-    """role, text, images [("sha", hex) | ("file", path) | ("agy", ref) | ("dsh", hex) | ("lost", why)], tool_calls
-    [(id, name)], tool_call_id, reasoning (text), reasoning_encrypted (bool)."""
+    """role, text, images [("sha", hex) | ("file", path) | ("agy", ref) | ("dsh", hex) | ("wire", hex) | ("lost", why)],
+    tool_calls [(id, name)], image_reads [ids of tool_calls that read an image file], tool_call_id, reasoning (text),
+    reasoning_encrypted (bool)."""
 
 
 def M(role, **kw) -> Msg:
-    m = Msg(role=role, text="", images=[], tool_calls=[], tool_call_id=None, reasoning="", reasoning_encrypted=False)
+    m = Msg(role=role, text="", images=[], tool_calls=[], image_reads=[], tool_call_id=None, reasoning="",
+            reasoning_encrypted=False)
     m.update(kw)
     return m
 
@@ -157,6 +187,8 @@ def claude_feed(rows: list, r: dict, cur):
                 tgt["reasoning_encrypted"] = True
             elif b.get("type") == "tool_use":
                 tgt["tool_calls"].append((b.get("id"), b.get("name")))
+                if image_read(b.get("name"), b.get("input")):
+                    tgt["image_reads"].append(b.get("id"))
         return cur
     plain = []
     for b in c if isinstance(c, list) else [c]:
@@ -215,6 +247,8 @@ def codex_item(rows: list, p: dict) -> None:
         if not rows or rows[-1]["role"] != "assistant":
             rows.append(M("assistant"))
         rows[-1]["tool_calls"].append((p.get("call_id"), p.get("name", ty)))
+        if image_read(p.get("name", ty), p.get("arguments") if ty == "function_call" else p.get("input", p.get("action"))):
+            rows[-1]["image_reads"].append(p.get("call_id"))
     elif ty in ("function_call_output", "custom_tool_call_output", "local_shell_call_output"):
         o = p.get("output")
         if isinstance(o, dict):
@@ -281,6 +315,8 @@ def parse_pi(agent: pathlib.Path, info: dict) -> list:
                         a["reasoning_encrypted"] |= bool(b.get("thinkingSignature") or b.get("redacted")) and not b.get("thinking")
                     elif b.get("type") == "toolCall":
                         a["tool_calls"].append((b.get("id"), b.get("name")))
+                        if image_read(b.get("name"), b.get("arguments")):
+                            a["image_reads"].append(b.get("id"))
                 rows.append(a)
             elif role == "toolResult":
                 t = M("tool", tool_call_id=m.get("toolCallId"))
@@ -312,6 +348,8 @@ def parse_atif(agent: pathlib.Path, info: dict) -> list:
         parts(s.get("message"), a)
         a["images"] = []                                  # an assistant message carries no observation
         a["tool_calls"] = [(tc.get("tool_call_id"), tc.get("function_name")) for tc in s.get("tool_calls") or []]
+        a["image_reads"] = [tc.get("tool_call_id") for tc in s.get("tool_calls") or []
+                            if image_read(tc.get("function_name"), tc.get("arguments"))]
         rows.append(a)
         for res in (s.get("observation") or {}).get("results") or []:
             t = M("tool", tool_call_id=res.get("source_call_id"))
@@ -355,7 +393,7 @@ def wire(trial: pathlib.Path) -> dict:
     """What the gateway's raw capture holds: the image bytes (sha256 set), the system prompt and the tool declarations
     of the main loop's requests, statuses; and usage.jsonl's retries and token totals."""
     w = {"present": False, "requests": 0, "image_shas": set(), "system": None, "tools": None, "tool_shape": None,
-         "retries": 0, "statuses": {}, "agent_ids": set()}
+         "retries": 0, "statuses": {}, "agent_ids": set(), "call_images": {}}
     g = trial / "gateway"
     log = rawlog.log_of(g) if g.is_dir() else None
     if log is not None:
@@ -380,6 +418,7 @@ def wire(trial: pathlib.Path) -> dict:
                 continue
             if not isinstance(d, dict):
                 continue
+            wire_call_images(d, w["call_images"])
             tools = list(d.get("tools") or [])
             for it in d.get("input") or []:
                 if isinstance(it, dict) and isinstance(it.get("tools"), list):
@@ -406,6 +445,88 @@ def wire(trial: pathlib.Path) -> dict:
             if (r.get("attempt") or 1) > 1 or r.get("upstream_status") in RETRY_STATUS:
                 w["retries"] += 1
     return w
+
+
+def _img_shas(content) -> list:
+    m = M("x")
+    parts(content, m)
+    return [v for k, v in m["images"] if k == "sha" and v]
+
+
+def wire_call_images(body: dict, out: dict) -> None:
+    """tool call id -> sha256s of the images its result carried in this request (Anthropic tool_result, Responses
+    *_call_output input_image, Chat Completions tool message or the user message of images right after it)."""
+    prev_tool = None
+    for m in (body.get("messages") or body.get("input") or []):
+        if not isinstance(m, dict):
+            continue
+        ty, role = m.get("type"), m.get("role")
+        if ty in ("function_call_output", "custom_tool_call_output", "local_shell_call_output"):
+            o = m.get("output")
+            shas = _img_shas(o) if isinstance(o, list) else []
+            if shas:
+                out.setdefault(m.get("call_id"), shas)
+        elif role == "tool":
+            shas = _img_shas(m.get("content")) if isinstance(m.get("content"), list) else []
+            if shas:
+                out.setdefault(m.get("tool_call_id"), shas)
+            prev_tool = m.get("tool_call_id")
+            continue
+        elif role == "user" and isinstance(m.get("content"), list):
+            loose = []
+            for b in m["content"]:
+                if isinstance(b, dict) and b.get("type") == "tool_result":
+                    shas = _img_shas(b.get("content"))
+                    if shas:
+                        out.setdefault(b.get("tool_use_id"), shas)
+                elif isinstance(b, dict) and b.get("type") in ("image", "image_url", "input_image"):
+                    loose += _img_shas([b])
+            if loose and prev_tool:
+                out.setdefault(prev_tool, loose)
+        prev_tool = None
+
+
+AGY_NAME = re.compile(rb"\.tempmediaStorage/([A-Za-z0-9_.-]+?\.(?:jpe?g|png|webp|gif))")
+MAGIC = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n", b"GIF8")
+
+
+def agy_db_media(agent: pathlib.Path) -> dict:
+    """antigravity-cli keeps each generation's prompt in antigravity-conversation.db (table gen_metadata, protobuf);
+    an inline image there is {mime, uri ".../.tempmediaStorage/<file>", data}. -> {<file>: sha256} of the images still in
+    a stored prompt (in practice the last one). The -wal file holds the latest pages when sqlite did not checkpoint."""
+    db = agent / "antigravity-conversation.db"
+    out: dict = {}
+    if not db.is_file():
+        return out
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            for ext in ("", "-wal", "-shm"):
+                if (agent / (db.name + ext)).is_file():
+                    shutil.copy2(agent / (db.name + ext), pathlib.Path(td) / ("c.db" + ext))
+            con = sqlite3.connect(str(pathlib.Path(td) / "c.db"))
+            blobs = [r[0] for r in con.execute("select data from gen_metadata")]
+            con.close()
+        except (sqlite3.Error, OSError):
+            return out
+    for b in blobs:
+        if not isinstance(b, (bytes, bytearray)) or b"tempmediaStorage" not in b:
+            continue
+        for m in AGY_NAME.finditer(b):
+            name = m.group(1).decode()
+            for j in range(m.end(), min(m.end() + 64, len(b))):
+                if b[j] & 7 != 2:
+                    continue
+                n, k, sh = 0, j + 1, 0
+                while k < len(b):                         # protobuf varint length
+                    n |= (b[k] & 0x7F) << sh
+                    sh += 7
+                    k += 1
+                    if not b[k - 1] & 0x80 or sh > 35:
+                        break
+                if k + n <= len(b) and b[k:k + n].startswith(MAGIC):
+                    out.setdefault(name, hashlib.sha256(b[k:k + n]).hexdigest())
+                    break
+    return out
 
 
 def media_index(agent: pathlib.Path, name: str) -> dict:
@@ -437,6 +558,7 @@ def check_trial(trial: pathlib.Path, converter=None) -> dict:
     agy = media_index(agent, "agy-media")
     dsh = media_index(agent, "dsh-attachments")
     agy_by_tail = {r.split("/brain/", 1)[-1]: s for r, s in agy.items()}
+    agy_db = agy_db_media(agent) if harness == "antigravity-cli" else {}
     dsh_ids = {r.split(":", 1)[-1] for r in dsh} | set(dsh.values())
 
     # agy writes view_file images into its transcript as paths only: every such path is an image the model saw
@@ -459,21 +581,49 @@ def check_trial(trial: pathlib.Path, converter=None) -> dict:
                 if m["role"] == "tool" and m["tool_call_id"] in dsh_att and not m["images"]:
                     m["images"] += [("dsh", h) for h in dsh_att[m["tool_call_id"]]]
 
-    img = {"total": 0, "kept": 0, "via_gateway": 0, "lost": 0, "lost_examples": []}
+    # per context: an image read whose result has no bytes in the log takes them from the gateway capture (same tool
+    # call id), else it is lost; a tool result whose images only the gateway capture holds counts as via gateway too
+    ctx_missing = []
+    for s in segs:
+        res = {m["tool_call_id"]: m for m in s["msgs"] if m["role"] == "tool" and m["tool_call_id"]}
+        reads = {c for m in s["msgs"] if m["role"] == "assistant" for c in m.get("image_reads") or []}
+        lost_here = 0
+        for cid, t in res.items():
+            if t["images"]:
+                continue
+            if cid in w["call_images"]:
+                t["images"] += [("wire", h) for h in w["call_images"][cid]]
+            elif cid in reads and harness != "antigravity-cli" and not TOOL_ERROR.search(t["text"][:400]):
+                t["images"].append(("lost", f"{s['file']}: image read {cid} returned no image bytes"))
+                lost_here += 1
+        if lost_here:
+            ctx_missing.append({"context": s["file"], "kind": s["kind"], "image_reads_without_bytes": lost_here})
+
+    img = {"total": 0, "kept": 0, "via_gateway": 0, "via_conversation_db": 0, "lost": 0, "lost_examples": [],
+           "contexts_missing": ctx_missing}
+
+    def agy_resolve(v) -> str:
+        if v.split("/brain/", 1)[-1] in agy_by_tail:
+            return "kept"
+        if v.rsplit("/", 1)[-1] in agy_db:
+            return "db"
+        return "gateway" if w["image_shas"] else "lost"
 
     def resolve(ref) -> str:
         kind, v = ref
         if kind == "sha":
             return "kept" if v else "lost"
+        if kind == "wire":
+            return "gateway"
         if kind == "file":
             p = pathlib.Path(v)
             if not p.is_absolute() and (agent / p).is_file():
                 return "kept"
             if "/.tempmediaStorage/" in v:
-                return "kept" if v.split("/brain/", 1)[-1] in agy_by_tail else ("gateway" if w["image_shas"] else "lost")
+                return agy_resolve(v)
             return "lost"
         if kind == "agy":
-            return "kept" if v.split("/brain/", 1)[-1] in agy_by_tail else ("gateway" if w["image_shas"] else "lost")
+            return agy_resolve(v)
         if kind == "dsh":
             return "kept" if v in dsh_ids else ("gateway" if v in w["image_shas"] else "lost")
         return "lost"
@@ -481,7 +631,7 @@ def check_trial(trial: pathlib.Path, converter=None) -> dict:
     def count(ref):
         img["total"] += 1
         r = resolve(ref)
-        img["kept" if r == "kept" else "via_gateway" if r == "gateway" else "lost"] += 1
+        img["kept" if r == "kept" else "via_gateway" if r == "gateway" else "via_conversation_db" if r == "db" else "lost"] += 1
         if r == "lost" and len(img["lost_examples"]) < 3:
             img["lost_examples"].append(f"{ref[0]}:{str(ref[1])[-80:]}")
 
@@ -521,8 +671,10 @@ def check_trial(trial: pathlib.Path, converter=None) -> dict:
         "tool_declarations": st(bool(tools_src), tools_src, ref=n_calls > 0) if n_calls or tools_src else
         {"status": "n/a", "source": None},
         "user_text": st(any(m["role"] == "user" and m["text"].strip() for m in msgs), src),
-        "image_bytes": {"status": "kept" if not img["lost"] else ("reference-only" if img["kept"] + img["via_gateway"] else "lost"),
-                        "source": ", ".join(x for x, n in (("record", img["kept"]), ("gateway raw", img["via_gateway"])) if n)
+        "image_bytes": {"status": "kept" if not img["lost"] else
+                        ("reference-only" if img["kept"] + img["via_gateway"] + img["via_conversation_db"] else "lost"),
+                        "source": ", ".join(x for x, n in (("record", img["kept"]), ("gateway raw", img["via_gateway"]),
+                                                           ("conversation db", img["via_conversation_db"])) if n)
                         or None, **img},
         "assistant_text": st(any(m["role"] == "assistant" and (m["text"].strip() or m["tool_calls"]) for m in msgs), src),
         "reasoning": {"status": "kept" if reasoning_text else ("encrypted-only" if reasoning_enc else "none"),
@@ -554,6 +706,16 @@ def check_trial(trial: pathlib.Path, converter=None) -> dict:
         fails.append(f"{orphans} tool result(s) answer no earlier call")
     if img["lost"]:
         fails.append(f"{img['lost']} of {img['total']} image(s) have no bytes in the record ({'; '.join(img['lost_examples'])})")
+    for c in ctx_missing:
+        fails.append(f"{c['kind']} context {c['context']}: {c['image_reads_without_bytes']} image read(s) whose result has "
+                     "no image bytes (harness log nor gateway raw capture)")
+    if img["via_conversation_db"]:
+        warns.append(f"{img['via_conversation_db']} antigravity image(s) only in antigravity-conversation.db (the last stored "
+                     "prompt), not in agy-media/: run collect_agent_media.sh agy")
+    wire_only = sum(1 for s in segs for m in s["msgs"] for k, _ in m["images"] if k == "wire")
+    if wire_only:
+        warns.append(f"{wire_only} tool-result image(s) only in the gateway raw capture, not in the harness log "
+                     "(a converter must take them from there by tool call id)")
         if harness in ("dsh", "deepseek-harness") and img["via_gateway"]:
             warns.append("dsh re-encodes a large image before sending it: the version the model saw may be in the gateway raw "
                          "capture under another sha256; the original is only in dsh's attachment store (collect_agent_media.sh dsh)")
