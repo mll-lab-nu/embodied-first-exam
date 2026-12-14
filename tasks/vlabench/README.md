@@ -52,6 +52,17 @@ Apache-2.0. No non-commercial terms apply.
   that carry it: the `select_mahjong*`, `select_unique_type_mahjong`, `select_billiards*`, `insert_flower` and
   `insert_bloom_flower` tasks (5 steps, 0.05 m/s, 0.5 rad/s). Every other instance runs VLABench's condition alone, on
   exactly the code path it ran before.
+- **Re-frozen instances (answer slots and shapes).** select_painting, friction_qa and magnetism_qa no longer all answer
+  on the middle button (`button1`): select_painting takes upstream track 1's episode 2 (the ukiyo-e painting at
+  `button0`), friction_qa puts the metal box on `button2` (a metal and a glass sphere on the others: they roll, the box
+  slides), magnetism_qa the metal box on `button0` (a wooden sphere and a stone box on the others). VLABench's
+  `RandomGeom` builds only boxes and spheres and silently swaps any other shape (`random_geom.py`), so the cylinders and
+  capsules these two instances named were never built: they now name only shapes it builds. Their oracles are a recorded
+  scripted press (the hand straight down over the target button, lowered until the press counts); VLABench's own press
+  expert misses `button0` on the select_painting layout.
+- **Re-frozen instance (duplicate scene).** select_chemistry_tube_common_sense was the same native seed-0 scene as
+  select_chemistry_tube_semantic (KMnO4 / FeCl3 / I2, target KMnO4); it is frozen at native seed 5 instead (FeCl3 /
+  CuCl2 / CuSO4, target FeCl3), with VLABench's own expert recorded on it as the oracle.
 - **Instructions say what is graded.** Where VLABench's own instruction does not say what its check requires, the task's
   instruction restates it (24 tasks): for example the `*_qa` and `select_painting` answers are button presses,
   `select_billiards*` count only VLABench's target pocket, and `texas_holdem` names the five cards VLABench's ranking
