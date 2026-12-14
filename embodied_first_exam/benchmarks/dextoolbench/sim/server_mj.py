@@ -52,7 +52,19 @@ MAX_CHUNK_S = float(os.environ.get("RCB_MAX_CHUNK_S", "10"))
 # time limit (the standard twins: RCB_DTB_GOAL_TIMEOUT_S=0, RCB_MAX_CONTROL_STEPS=360000 = 100 min of robot time).
 MAX_CONTROL_STEPS = int(os.environ.get("RCB_MAX_CONTROL_STEPS", "0"))
 MAX_VIDEO_FPS = 30; MAX_FRAMES_PER_CALL = 3000   # frames x cameras per response: bounds the service's memory
+def _want_video() -> bool:
+    """Whether post-episode video rendering runs (`RCB_VIDEO`: unset/empty or '1' -> True; '0' -> False)."""
+    raw = os.environ.get("RCB_VIDEO")
+    s = (raw or "").strip()
+    if s in ("", "1"):
+        return True
+    if s == "0":
+        return False
+    raise ValueError(f"RCB_VIDEO={raw!r}: expected '1' or '0'")
+
+
 WALL_CLOCK_S = float(os.environ.get("RCB_WALL_CLOCK_S", "3600"))
+_want_video()
 RESET_BUDGET = max(0, int(os.environ.get("RCB_RESET_BUDGET", "0") or 0))   # docs/protocol/eai-standard.md#post-reset-reset-capability: 0 = one episode, no /reset
 MAX_BODY = 64 * 1024 * 1024; MAX_RESP = 256 * 1024 * 1024
 LOCK = threading.Lock()
@@ -831,6 +843,7 @@ def finalize() -> None:
     DexToolBench, every goal reached (the goal tracker ran on every executed control step, as the privileged replay runs
     it); Playground, the tooling's check() of the final state. Nothing is replayed to grade it. final.json is finalized
     before the video, which is one render pass over the trajectory from the frozen start and never changes the verdict."""
+    want = _want_video()
     with LOCK:
         A = None
         try:
@@ -840,7 +853,7 @@ def finalize() -> None:
             np.savez(os.path.join(DATA, "trajectory.npz"), actions=A, tool=TOOL.__name__, meta=json.dumps({"source": "standard-mode episode", "reason": E["reason"],
                                                                                                           "episode": E["resets"] + 1, "reset_budget": RESET_BUDGET}))
             v = {"graded_by": "live", "replays": 0, "n_actions": int(len(A)), "live_state_sha": live_sha, "state_sha": live_sha,
-                 "video": False, "video_pending": True, "video_source": "render"}
+                 "video": False, "video_pending": want, "video_source": "render"}
             if err:
                 v.update(success=False, live_success=False)
             elif KIND == "dtb":
@@ -852,12 +865,12 @@ def finalize() -> None:
                          **{k: val for k, val in live.items() if k not in ("success", "state_sha", "steps") and isinstance(val, (int, float, bool))})
             # The verdict is final and on disk (finalized) before any video is rendered: the video never changes, hides or
             # delays it (a slow or failing render, or a collect hook that stops waiting, leaves the verdict as it is).
-            E["verdict"] = v; E["finalized"] = True; write_final()
+            E["verdict"] = v; E["finalized"] = True; E["video_done"] = not want; write_final()
         except Exception as exc:  # noqa
             traceback.print_exc()
             if not E["finalized"]:        # no verdict was reached: the service itself failed (not the agent's 0)
                 log({"ev": "finalize_error", "error": repr(exc)}); E["verdict"] = {"finalize_error": repr(exc)[:300]}
-        if E["finalized"] and A is not None:
+        if E["finalized"] and A is not None and want:
             try:   # the video: one pass over the trajectory from the frozen start (the live simulator, reset), rendered aside
                 if hasattr(TOOL, "MAX_STEPS"): TOOL.MAX_STEPS = max(int(TOOL.MAX_STEPS), len(A))   # the privileged hand-in cap
                 tmp = os.path.join(DATA, "replay.tmp.mp4")                 # a half-written replay.mp4 is never collected

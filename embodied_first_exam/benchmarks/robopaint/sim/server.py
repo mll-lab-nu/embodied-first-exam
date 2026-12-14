@@ -33,6 +33,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rcb_limited as L  # noqa: E402
 import rcb_agent_end as AE  # noqa: E402
 
+L.want_video()
+
 PROTOCOL = L.PROTOCOL
 DATA = os.environ.get("RCB_DATA", "/data"); os.makedirs(DATA, exist_ok=True); os.makedirs(os.path.join(DATA, "calls"), exist_ok=True)
 TASK = os.environ.get("RCB_TASK", "calli_yong"); INSTANCE = os.environ.get("RCB_INSTANCE", os.path.join(os.path.dirname(__file__), "instance.json"))
@@ -115,17 +117,18 @@ def dump() -> list | None:
            "n_actions": E.get("n_actions"), "live_sha": E.get("live_sha"), **EP.final_fields(), **AE.final_fields(E, n),
            "live": numbers(live)}
     json.dump(rec, open(os.path.join(DATA, "episode.json"), "w"))
+    want = acts is not None and len(acts) > 0 and L.want_video()
     verdict = {**rec, "success": ok, "live_success": ok, "graded_by": "live", "replays": 0, "finalized": True,
                "success_rule": {k: float(v) for k, v in S.inst["target"]["success"].items()},
-               "metrics": metrics, "instance_exact": bool(S.instance_exact), "video": False, "video_pending": acts is not None and len(acts) > 0,
-               "video_done": False, "video_source": "render", **{k: E[k] for k in ("trajectory_error", "canvas_error") if E.get(k)},
+               "metrics": metrics, "instance_exact": bool(S.instance_exact), "video": False, "video_pending": want,
+               "video_done": not want, "video_source": "render", **{k: E[k] for k in ("trajectory_error", "canvas_error") if E.get(k)},
                # the service could not score the live sheet: not the agent's failure (unless its own call broke the simulator)
                **({"grade_error": True, "error": f"the live sheet could not be scored: {err}"} if err else {})}
     E["verdict"] = verdict
     log({"ev": "verdict", "graded_by": "live", "success": ok, "reason": E["reason"], "n_actions": E.get("n_actions"),
          "final_reward": metrics.get("final_reward"), "live_sha": E.get("live_sha")})
     L._write_json(os.path.join(DATA, "final.json"), verdict)
-    return acts if verdict["video_pending"] else None
+    return acts if want else None
 
 
 def render(acts) -> None:

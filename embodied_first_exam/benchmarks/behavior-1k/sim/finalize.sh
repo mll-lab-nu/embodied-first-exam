@@ -54,8 +54,10 @@ PY
     exit 0
 fi
 echo "[finalize] episode ended and dumped; final.json from the live episode (no replay)"
-RCB_END_RC="$rc" python - <<'PY'
-import json, os, subprocess
+RCB_END_RC="$rc" python - <<'PY' || exit $?
+import json, os, subprocess, sys
+sys.path.insert(0, os.environ.get("RCB_SRV", "/srv"))
+import rcb_limited as L
 d = os.environ.get("RCB_DATA", "/out")
 def playable(p):   # a video counts when it decodes, not when the file exists
     try:
@@ -76,7 +78,7 @@ out.update({"finalized": True, "graded_by": "live", "replays": 0, "state_sha": o
 live = os.path.join(d, "live.mp4")
 out["video"] = os.path.exists(live) and playable(live)
 out["video_source"] = "live" if out["video"] else None
-out["video_pending"] = not out["video"] and os.path.exists(os.path.join(d, "trajectory.npz"))
+out["video_pending"] = L.want_video() and not out["video"] and os.path.exists(os.path.join(d, "trajectory.npz"))
 if out.get("sim_breakdown"):            # a failure, recorded (whether it is infrastructure is the owner's decision, 2026-10-16)
     out.setdefault("error", "simulator breakdown in the episode (" + str(out.get("reason")) + ")")
 tmp = os.path.join(d, "final.json.tmp")

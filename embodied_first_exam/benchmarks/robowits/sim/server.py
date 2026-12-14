@@ -40,6 +40,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rcb_limited as L  # noqa: E402
 import rcb_agent_end as AE  # noqa: E402
 
+L.want_video()
+
 PROTOCOL = L.PROTOCOL
 DATA = os.environ.get("RCB_DATA", "/data"); os.makedirs(DATA, exist_ok=True); os.makedirs(os.path.join(DATA, "calls"), exist_ok=True)
 TASK = os.environ.get("RCB_TASK", "stack_cubes"); INSTANCE = os.environ.get("RCB_INSTANCE", os.path.join(os.path.dirname(__file__), "instance.json"))
@@ -109,19 +111,21 @@ def finalize() -> None:
             # as finalize_error, and there is no video.
             traceback.print_exc(); log({"ev": "finalize_error", "error": repr(exc)})
             E["finalize_error"] = repr(exc)[:300]; acts = None
-        E["graded_by"] = "live"; E["finalized"] = True; E["video_pending"] = acts is not None and len(acts) > 0
+        want = acts is not None and len(acts) > 0 and L.want_video()
+        E["graded_by"] = "live"; E["finalized"] = True; E["video_pending"] = want; E["video_done"] = not want
         log({"ev": "verdict", "graded_by": "live", "success": bool(E["success"]), "reason": E["reason"], "n_actions": E.get("n_actions"),
              "live_sha": E.get("live_sha"), "final_window": E.get("final_window")})
         write_final()                     # the verdict is on disk before the video, whose rendering grows with the episode (~N/60 s for N steps)
+        if not want:
+            return
         verdict = {k: E.get(k) for k in VERDICT_KEYS}
-        if E["video_pending"]:
-            try:
-                # the recorded rows, as they ran live (a settle window that ended the episode is among them); nothing is judged
-                S.start_video(os.path.join(DATA, "replay.mp4"), fps=15)
-                S.replay(acts, settle=False); S.stop_video()   # + replay.last.png
-                E["video"] = video_ok(os.path.join(DATA, "replay.mp4"))
-            except Exception as exc:  # noqa — a failed render loses the video only
-                traceback.print_exc(); E["video_error"] = repr(exc)[:300]
+        try:
+            # the recorded rows, as they ran live (a settle window that ended the episode is among them); nothing is judged
+            S.start_video(os.path.join(DATA, "replay.mp4"), fps=15)
+            S.replay(acts, settle=False); S.stop_video()   # + replay.last.png
+            E["video"] = video_ok(os.path.join(DATA, "replay.mp4"))
+        except Exception as exc:  # noqa — a failed render loses the video only
+            traceback.print_exc(); E["video_error"] = repr(exc)[:300]
         E.update(verdict)                # whatever the video did, the verdict written above is the one that stays
         E["video_pending"] = False; E["video_done"] = True; write_final()
 

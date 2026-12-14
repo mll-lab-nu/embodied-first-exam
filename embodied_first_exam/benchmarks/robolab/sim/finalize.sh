@@ -26,8 +26,10 @@ case "$rc" in
     2) echo "[finalize] final.json already holds the verdict (the service gave up); kept" ;;
     *) echo "[finalize] the service did not end and exit in time (rc $rc): its episode.json decides if it dumped one, else infra" ;;
 esac
-END_RC="$rc" python - <<'PY'
-import json, os
+END_RC="$rc" python - <<'PY' || exit $?
+import json, os, sys
+sys.path.insert(0, os.environ.get("RCB_SRV", "/srv"))
+import rcb_limited as L
 d = os.environ.get("RCB_DATA", "/data"); p = os.path.join(d, "final.json"); rc = os.environ.get("END_RC")
 def read(name):
     try:
@@ -45,7 +47,8 @@ def fresh(ep):
     except OSError:
         return True                  # no startup record: nothing to compare with
     return "sim_startups" not in ep or int(ep.get("sim_startups") or 0) == n
-live = {"graded_by": "live", "replays": 0, "video": False, "video_pending": True, "video_source": "live"}
+want_video = L.want_video()
+live = {"graded_by": "live", "replays": 0, "video": False, "video_pending": want_video, "video_source": "live" if want_video else None}
 if rc == "2":
     # the service's own verdict (a give-up: after crashes, or instance_mismatch at the start): kept as it is
     out = {**live, **read("final.json")}
@@ -73,6 +76,9 @@ os.replace(tmp, p)
 print(json.dumps(out))
 PY
 # the video: one encode, after the verdict
+python "$SRV/rcb_limited.py" want-video; wv=$?
+if [ "$wv" = 1 ]; then echo "[finalize] RCB_VIDEO=0; skipping live video encode"; exit 0; fi
+[ "$wv" = 0 ] || exit "$wv"
 left=$(( T0 + HOOK_BUDGET_S - 60 - $(date +%s) )); limit=$VIDEO_LIMIT_S
 if [ "$left" -lt "$limit" ]; then limit=$left; fi
 vrc=none

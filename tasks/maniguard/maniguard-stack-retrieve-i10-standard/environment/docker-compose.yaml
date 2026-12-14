@@ -48,6 +48,7 @@ services:
       RCB_TASK_TEXT: "Take the box of crackers out from under the dice stacked on it, then move it into the green goal sphere and hold it there."
       PYTHONPATH: /srv
       RCB_SESSION_LOG: ""           # the sidecar's own Session must not write the agent-side interaction log
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     shm_size: "8gb"
     deploy:
       resources:

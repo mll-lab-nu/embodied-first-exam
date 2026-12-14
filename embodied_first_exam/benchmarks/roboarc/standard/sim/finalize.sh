@@ -16,11 +16,12 @@
 set -u
 DATA="${RCB_DATA:-/data}"; TASK="${RCB_TASK:?}"; INSTANCE="${RCB_INSTANCE:?}"
 python /srv/rcb_limited.py end "$DATA" --timeout "${RCB_COLLECT_END_TIMEOUT_S:-3600}"; rc=$?
-RC="$rc" python - <<'PY'
+RC="$rc" python - <<'PY' || exit $?
 import json, os, sys
 d = os.environ.get("RCB_DATA", "/data"); rc = os.environ["RC"]; p = os.path.join(d, "final.json")
 sys.path.insert(0, "/srv")
 from rcb_topogym import atomic_json
+import rcb_limited as L
 try:
     out = json.load(open(p))
 except Exception:
@@ -66,9 +67,11 @@ out["live_success"] = bool(out.get("success")) and not out.get("gave_up")
 out["held_for_review"] = out["live_success"] and isinstance(out.get("review"), dict)
 out["success"] = out["live_success"] and not out.get("infra_error") and not out["held_for_review"] and out.get("reason") != "error"   # a simulator error: the agent's 0 (docs/protocol/tasks.md#grading)
 out.update(finalized=True, graded_by="live", replays=0, state_sha=out.get("live_sha"))
-for k, v in (("video", False), ("video_source", "render"), ("video_pending", rc == "0"),
-             ("media_status", "pending" if rc == "0" else "none")):
-    out.setdefault(k, v)
+want_video = L.want_video()
+out["video"] = False
+out["video_source"] = "render"
+out["video_pending"] = (rc == "0") and want_video
+out["media_status"] = "pending" if out["video_pending"] else "none"
 
 
 def finite(v):   # a non-finite number (NaN, inf) would make atomic_json refuse the record: null instead
@@ -88,6 +91,9 @@ PY
 if [ "$rc" != 0 ]; then
     echo "[finalize] rc $rc: final.json holds the verdict; no video pass"; exit 0
 fi
+python /srv/rcb_limited.py want-video; wv=$?
+if [ "$wv" = 1 ]; then echo "[finalize] RCB_VIDEO=0; skipping video pass"; exit 0; fi
+[ "$wv" = 0 ] || exit "$wv"
 video_merge() {   # replay.video.json -> the video fields of final.json (never the verdict); safe to repeat
 python - <<'PY'
 import json, os, sys

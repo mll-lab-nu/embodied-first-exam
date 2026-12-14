@@ -570,6 +570,17 @@ def final_verdict(data: str) -> dict | None:
     return None
 
 
+def want_video() -> bool:
+    """Whether post-episode video rendering runs (`RCB_VIDEO`: unset/empty or '1' -> True; '0' -> False)."""
+    raw = os.environ.get("RCB_VIDEO")
+    s = (raw or "").strip()
+    if s in ("", "1"):
+        return True
+    if s == "0":
+        return False
+    raise ValueError(f"RCB_VIDEO={raw!r}: expected '1' or '0'")
+
+
 class Episode:
     """Crash-safe episode bookkeeping, the same rules as the RoboTwin and MuJoCo services (embodied_first_exam/standard/README.md#crash-recovery):
 
@@ -626,6 +637,7 @@ class Episode:
 
     # ---- startup
     def startup(self) -> None:
+        want_video()
         signal.signal(signal.SIGUSR1, self._usr1)
         try:
             os.remove(self.f_pid)            # a PID file from before a crash would send the collect hook to a dead process
@@ -1665,5 +1677,11 @@ if __name__ == "__main__":
         fin = final_verdict(a[1])
         print(json.dumps(fin) if fin else "no final verdict")
         sys.exit(0 if fin else 1)
-    print("usage: rcb_limited.py end <data dir> [--wait-key KEY] [--timeout S] | final-verdict <data dir>")
+    if a == ["want-video"]:
+        try:
+            sys.exit(0 if want_video() else 1)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            sys.exit(2)
+    print("usage: rcb_limited.py end <data dir> [--wait-key KEY] [--timeout S] | final-verdict <data dir> | want-video")
     sys.exit(2)

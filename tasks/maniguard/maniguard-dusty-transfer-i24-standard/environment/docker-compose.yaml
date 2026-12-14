@@ -48,6 +48,7 @@ services:
       RCB_TASK_TEXT: "Wipe the dust out of the bowl with the sponge, then move the half blackberry from the platter into the bowl without the robot ever touching the half blackberry."
       PYTHONPATH: /srv
       RCB_SESSION_LOG: ""           # the sidecar's own Session must not write the agent-side interaction log
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     shm_size: "8gb"
     deploy:
       resources:

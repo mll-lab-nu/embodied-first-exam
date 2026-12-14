@@ -141,6 +141,17 @@ SUCCESS_SIGNAL_NOTE = ("hidden: the service never tells you whether you have suc
 # the standard recorder's rate and length (module docstring)
 CAMERA_FPS = float(os.environ.get("RCB_CAMERA_FPS") or 10.0)    # the recorder: frames per robot second (all cameras)
 LOOKBACK_S = float(os.environ.get("RCB_LOOKBACK_S") or 3.0)     # robot seconds the recorder's ring keeps
+
+
+def want_video() -> bool:
+    """Whether post-episode video rendering runs (`RCB_VIDEO`: unset/empty or '1' -> True; '0' -> False)."""
+    raw = os.environ.get("RCB_VIDEO")
+    s = (raw or "").strip()
+    if s in ("", "1"):
+        return True
+    if s == "0":
+        return False
+    raise ValueError(f"RCB_VIDEO={raw!r}: expected '1' or '0'")
 DEPTH_PAST = ("depth with last_s > 0: the recorder keeps no depth for these cameras (spec timing.recorder.depth lists "
               "the cameras it keeps depth for): ask for depth with last_s = 0")
 SECONDS_GONE = ('observe never lets time pass (eai-standard/3.0): to let n seconds pass, submit a hold chunk '
@@ -495,6 +506,7 @@ class Service:
                  max_resumes: int = 2, step_limit: int | None = None):
         # the step limit (STEP_LIMIT above; the argument overrides the environment, for tests)
         self.step_limit = STEP_LIMIT if step_limit is None else (int(step_limit) or None)
+        want_video()
         self.end_judgement = str(getattr(sim, "end_judgement", "state") or "state")
         if self.end_judgement not in ("state", "events"):
             raise ValueError(f"end_judgement must be 'state' or 'events', not {self.end_judgement!r}")
@@ -1329,10 +1341,11 @@ class Service:
             self.log("finalize_error", error=repr(exc)[:500])
             self.verdict = {"finalize_error": repr(exc)[:300]}
         graded = "finalize_error" not in self.verdict
-        self.verdict["video_pending"] = graded
+        render = graded and want_video()
+        self.verdict["video_pending"] = render
         self.finalized = True
         self._write_final()                          # the verdict, finalized, on disk before any video is rendered
-        if not graded:
+        if not render:
             return
         try:
             self.sim.render_video(rows, os.path.join(self.data, "replay.mp4"))

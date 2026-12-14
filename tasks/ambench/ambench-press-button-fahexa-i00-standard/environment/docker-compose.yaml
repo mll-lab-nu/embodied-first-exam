@@ -43,6 +43,7 @@ services:
       RCB_COLLECT_TIMEOUT_S: "4800"   # = task.toml's [[verifier.collect]] timeout_sec (finalize.sh's HOOK_BUDGET_S)
       PYTHONPATH: /srv
       RCB_SESSION_LOG: ""           # the sidecar's own Session must not write the agent-side interaction log
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     shm_size: "8gb"
     deploy:
       resources:

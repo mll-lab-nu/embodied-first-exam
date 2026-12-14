@@ -51,7 +51,19 @@ def _step_limit():
     if n is not None and n < 1:
         raise RuntimeError(f"RCB_STEP_LIMIT={raw!r}: RCB_STEP_LIMIT needs a positive number of steps")
     return n
+def _want_video() -> bool:
+    """Whether post-episode video rendering runs (`RCB_VIDEO`: unset/empty or '1' -> True; '0' -> False)."""
+    raw = os.environ.get("RCB_VIDEO")
+    s = (raw or "").strip()
+    if s in ("", "1"):
+        return True
+    if s == "0":
+        return False
+    raise ValueError(f"RCB_VIDEO={raw!r}: expected '1' or '0'")
+
+
 STEP_LIMIT = _step_limit()
+_want_video()
 END_STATE_REASONS = ("finished", "timeout", "step_limit")     # ends judged on the state they leave
 END_JUDGEMENT = "state"
 ENDED_BY = {"finished": "finish", "step_limit": "step_limit", "timeout": "session_end", "error": "error",
@@ -195,6 +207,7 @@ def finalize() -> None:
     """The verdict is the live episode's (E["success"], judged by finish() on this simulator after the agent's last call):
     written at once, nothing replayed. Then the deliverable (trajectory.npz; trajectory_live.f64 holds the same rows) and
     ONE render pass from it for the videos, which can no longer change the verdict."""
+    want = _want_video()
     with LOCK:
         acts = None
         try:
@@ -206,12 +219,14 @@ def finalize() -> None:
                 S.save_trajectory(acts, os.path.join(DATA, "trajectory.npz"), meta={"source": "standard-mode episode (v2)", "steps": E["step"], "reason": E["reason"]})
             except Exception as exc:  # noqa — the journal trajectory_live.f64 holds the same rows; the verdict does not depend on it
                 traceback.print_exc(); E["trajectory_error"] = repr(exc)[:300]
-            E["graded_by"] = "live"; E["video_pending"] = True; E["finalized"] = True
+            E["graded_by"] = "live"; E["video_pending"] = want; E["finalized"] = True
             log({"ev": "verdict", "graded_by": "live", "success": bool(E["success"]), "reason": E["reason"], "n_actions": E["n_actions"], "live_sha": E["live_sha"]})
             write_final()   # the verdict is on disk before any video is rendered (videos never gate grading)
         except Exception as exc:  # noqa
             traceback.print_exc(); log({"ev": "finalize_error", "error": repr(exc)})
             E["finalize_error"] = repr(exc); E["finalized"] = True; write_final()   # no verdict: the grader reports infra_error
+            return
+        if not want:
             return
         try:   # one pass over the trajectory renders both videos (replay.mp4: six views; live.mp4: labelled by call)
             E.update(LIVE.render_videos(acts, os.path.join(DATA, "replay.mp4"), every=max(10, len(acts) // 600), fps=25))

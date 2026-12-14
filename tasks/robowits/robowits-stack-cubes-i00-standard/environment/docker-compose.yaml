@@ -35,6 +35,7 @@ services:
       PYTHONPATH: /srv
       QD_OFFLINE_CACHE: "0"
       RCB_SESSION_LOG: ""           # the sidecar's own Session must not write the agent-side interaction log
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     shm_size: "2gb"
     deploy:
       resources:

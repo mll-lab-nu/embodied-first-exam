@@ -22,11 +22,13 @@ python "$SRV/rcb_limited.py" end "$DATA" --timeout "${RCB_COLLECT_END_TIMEOUT_S:
 if [ "$rc" = 2 ]; then
     echo "[finalize] final.json already holds the verdict"; exit 0
 fi
-RCB_END_RC="$rc" python - <<'PY'
+RCB_END_RC="$rc" python - <<'PY' || exit $?
 import json, os, subprocess, sys, time
 
 d = os.environ.get("RCB_DATA", "/data")
 srv = os.environ.get("SRV", "/srv")
+sys.path.insert(0, srv)
+import rcb_limited as L
 instance = os.environ.get("RCB_INSTANCE", os.path.join(srv, "instance.npz"))
 t0 = float(os.environ.get("RCB_HOOK_T0") or time.time())
 hard = t0 + float(os.environ.get("RCB_COLLECT_BUDGET_S") or 1800) - 60.0   # everything is done a minute early
@@ -59,15 +61,16 @@ if os.environ.get("RCB_END_RC") != "0":
     write_final(out)
     sys.exit(0)
 
+want_video = L.want_video()
 ep = read("episode.json")
 out = dict(ep)
 out.update({"graded_by": "live", "replays": 0, "live_success": bool(ep.get("success")), "success": bool(ep.get("success")),
-            "state_sha": ep.get("live_sha"), "video": False, "video_pending": True, "video_source": "render"})
+            "state_sha": ep.get("live_sha"), "video": False, "video_pending": want_video, "video_source": "render"})
 if not ep:  # the service's own record of the live episode is unreadable: no verdict on the agent
     out.update({"success": False, "infra_error": 1, "video_pending": False, "error": "no episode.json"})
 out["finalized"] = True
 write_final(out)   # the verdict: nothing below changes it
-if not ep:
+if not ep or not want_video:
     sys.exit(0)
 
 left = hard - time.time()

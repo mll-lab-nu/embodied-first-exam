@@ -53,8 +53,10 @@ PY
     exit 0
 fi
 echo "[finalize] episode dumped; final.json from the live episode (no replay)"
-RCB_END_RC="$rc" python - <<'PY'
-import json, os, subprocess
+RCB_END_RC="$rc" python - <<'PY' || exit $?
+import json, os, subprocess, sys
+sys.path.insert(0, os.environ.get("RCB_SRV", "/srv"))
+import rcb_limited as L
 d = os.environ.get("RCB_DATA", "/out")
 out = {"finalized": True, "graded_by": "live", "replays": 0, "video": False, "video_pending": False,
        "end_timed_out": os.environ.get("RCB_END_RC", "0") != "0"}   # the service dumped but did not exit in time
@@ -78,7 +80,7 @@ def playable(p):
 v = os.path.join(d, "live.mp4")
 out["video"] = os.path.exists(v) and playable(v)
 out["video_source"] = "live" if out["video"] else None
-out["video_pending"] = not out["video"] and out["trajectory"]
+out["video_pending"] = L.want_video() and not out["video"] and out["trajectory"]
 out["finalized"] = True
 tmp = os.path.join(d, "final.json.tmp")
 json.dump(out, open(tmp, "w")); os.replace(tmp, os.path.join(d, "final.json"))

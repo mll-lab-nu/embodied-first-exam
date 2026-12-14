@@ -142,7 +142,19 @@ signal.signal(signal.SIGUSR1, lambda *_: _USR1.__setitem__("pending", True))
 
 # Startup watchdog (as in server_mj.py): a scene build that hangs must end the process so compose's restart retries.
 # faulthandler's C watchdog thread dumps every thread's traceback and _exit(1)s; cancelled once the scene exists.
+def _want_video() -> bool:
+    """Whether post-episode video rendering runs (`RCB_VIDEO`: unset/empty or '1' -> True; '0' -> False)."""
+    raw = os.environ.get("RCB_VIDEO")
+    s = (raw or "").strip()
+    if s in ("", "1"):
+        return True
+    if s == "0":
+        return False
+    raise ValueError(f"RCB_VIDEO={raw!r}: expected '1' or '0'")
+
+
 STARTUP_TIMEOUT_S = float(os.environ.get("RCB_STARTUP_TIMEOUT_S", "300"))
+_want_video()
 faulthandler.dump_traceback_later(STARTUP_TIMEOUT_S, exit=True)
 
 MAX_RESUMES = int(os.environ.get("RCB_MAX_RESUMES", "2"))
@@ -1035,6 +1047,7 @@ def finalize() -> None:
     simulator error (whose state is the partial step's, not the last executed one). Nothing is replayed to grade it.
     The trajectory and the verdict with "finalized": true are written (one atomic write of final.json); then, and only
     then, the optional video is rendered from the trajectory."""
+    want = _want_video()
     with LOCK:
         A = None
         try:
@@ -1061,7 +1074,7 @@ def finalize() -> None:
                 "final_reward": float(live.get("reward") or 0.0),
                 "n_actions": int(len(A)),
                 "video": False,
-                "video_pending": True,
+                "video_pending": want,
                 "video_source": "render",
             }
         except Exception as exc:  # noqa: BLE001
@@ -1069,7 +1082,7 @@ def finalize() -> None:
             log({"ev": "finalize_error", "error": repr(exc)})
             E["verdict"] = {"finalize_error": repr(exc)[:300], "graded_by": "live", "replays": 0}
             A = None
-        if A is not None:
+        if A is not None and want:
             # Announced before the verdict is written: whoever sees the verdict also sees that a video is on its way.
             open(VIDEO_PENDING, "w").close()
         E["finalized"] = True
@@ -1077,7 +1090,8 @@ def finalize() -> None:
         if A is not None:
             log({"ev": "verdict", "control_steps": int(len(A)), "success": E["verdict"]["success"],
                  "live_success": E["verdict"]["live_success"]})
-            _render_video(A)
+            if want:
+                _render_video(A)
 
 
 def _casa_success() -> bool:

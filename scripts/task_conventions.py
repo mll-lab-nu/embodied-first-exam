@@ -839,6 +839,54 @@ def normalize_agent_end(task: Path) -> None:
         write_if_changed(c, set_agent_end(c.read_text(), task.name))
 
 
+VIDEO_ENV = "RCB_VIDEO"
+VIDEO_ENV_RE = re.compile(r'^\s*RCB_VIDEO:[ \t]*["\']?\$\{RCB_VIDEO:-1\}["\']?[ \t]*(?:#.*)?$', re.M)
+VIDEO_ENV_LINE = '      RCB_VIDEO: ${RCB_VIDEO:-1}\n'
+
+
+def _append_sim_env(compose: str, key: str, line: str, name: str = "") -> str:
+    """Append `line` at the end of `sim`'s `environment:` mapping when `services:` and `sim` exist."""
+    lines = compose.splitlines(keepends=True)
+    try:
+        i, j = rcb_monitor_inject.services_span(lines)
+    except ValueError:
+        return compose
+    for svc, k0, k1 in rcb_monitor_inject.service_blocks(lines, i, j):
+        if svc != "sim":
+            continue
+        e = rcb_monitor_inject.has_key(lines, k0, k1, "environment")
+        if e is None or not re.match(r"^    environment:[ \t]*(#.*)?$", lines[e]):
+            raise RuntimeError(f"{name}: the sim service has no `environment:` mapping normalize can add {key} to")
+        last = e
+        for k in range(e + 1, k1):
+            if re.match(r"^      [A-Za-z_][A-Za-z0-9_]*:", lines[k]):
+                last = k
+            elif lines[k].strip() and not lines[k].startswith("      "):
+                break
+        if last == e:
+            raise RuntimeError(f"{name}: the sim service's `environment:` is not a mapping of KEY: value lines")
+        lines.insert(last + 1, line)
+        return "".join(lines)
+    return compose
+
+
+def set_video_env(compose: str, name: str = "") -> str:
+    """Ensure `sim`'s `environment:` mapping forwards `${RCB_VIDEO:-1}` from the outer compose env."""
+    blk = service_block(compose, "sim")
+    if not blk or VIDEO_ENV_RE.search(blk):
+        return compose
+    if re.search(rf'(?m)^\s*{VIDEO_ENV}:', blk):
+        return re.sub(rf'(?m)^([ \t]*{VIDEO_ENV}:)[^\n]*$', lambda m: m.group(1) + ' ${RCB_VIDEO:-1}', compose)
+    return _append_sim_env(compose, VIDEO_ENV, VIDEO_ENV_LINE, name)
+
+
+def normalize_video_env(task: Path) -> None:
+    """Forward host/compose `RCB_VIDEO` (default 1) into `sim`'s container environment."""
+    c = task / "environment/docker-compose.yaml"
+    if agent_end_required(task) and c.is_file():
+        write_if_changed(c, set_video_env(c.read_text(), task.name))
+
+
 def _set_number(old: str, sec: int) -> str:
     """`sec` written the way the old literal was (a float literal stays one: `3600.0`)."""
     return f"{sec}.0" if "." in old else str(sec)
@@ -863,28 +911,7 @@ def set_wall_clock(compose: str, sec: int, name: str = "") -> str:
     pat = rf"""({WALL_CLOCK_ENV}:[ \t]*["']?)([0-9][0-9.]*)"""
     if re.search(pat, compose):
         return re.sub(pat, lambda m: m.group(1) + _set_number(m.group(2), sec), compose)
-    lines = compose.splitlines(keepends=True)
-    try:
-        i, j = rcb_monitor_inject.services_span(lines)
-    except ValueError:
-        return compose
-    for svc, k0, k1 in rcb_monitor_inject.service_blocks(lines, i, j):
-        if svc != "sim":
-            continue
-        e = rcb_monitor_inject.has_key(lines, k0, k1, "environment")
-        if e is None or not re.match(r"^    environment:[ \t]*(#.*)?$", lines[e]):
-            raise RuntimeError(f"{name}: the sim service has no `environment:` mapping normalize can add {WALL_CLOCK_ENV} to")
-        last = e
-        for k in range(e + 1, k1):
-            if re.match(r"^      [A-Za-z_][A-Za-z0-9_]*:", lines[k]):
-                last = k
-            elif lines[k].strip() and not lines[k].startswith("      "):
-                break
-        if last == e:
-            raise RuntimeError(f"{name}: the sim service's `environment:` is not a mapping of KEY: value lines")
-        lines.insert(last + 1, f'      {WALL_CLOCK_ENV}: "{sec}"\n')
-        return "".join(lines)
-    return compose
+    return _append_sim_env(compose, WALL_CLOCK_ENV, f'      {WALL_CLOCK_ENV}: "{sec}"\n', name)
 
 
 # instructions v2 (owner decisions D158-D165, 11-22): every instruction.md is the title line and the H2 sections of
@@ -2164,6 +2191,7 @@ def normalize(task: Path) -> None:
     normalize_dynamics(task)
     normalize_cutoff(task)
     normalize_agent_end(task)
+    normalize_video_env(task)
     normalize_resources(task)
     normalize_seeds(task)
     normalize_verifier_network(task)

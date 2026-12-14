@@ -49,7 +49,8 @@ run 120 embodied_first_exam/benchmarks/embodiedswe/rollout_limit_selftest.py
 if python3 -c "import numpy, requests" 2>/dev/null; then
   export PATH="$(dirname "$(command -v python3)"):$PATH"   # run.sh starts `python`: the same interpreter
   for t in embodied_first_exam/standard/selftest.py embodied_first_exam/standard/operations/selftest.py \
-           embodied_first_exam/standard/sidecar/selftest.py embodied_first_exam/standard/frames_selftest.py \
+           embodied_first_exam/standard/sidecar/selftest.py embodied_first_exam/standard/sidecar/test_rcb_video.py \
+           embodied_first_exam/standard/frames_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_sidecar_selftest.py \
            embodied_first_exam/standard/mcp/tests/test_toy.py embodied_first_exam/standard/mcp/tests/test_oracle_shim.py \

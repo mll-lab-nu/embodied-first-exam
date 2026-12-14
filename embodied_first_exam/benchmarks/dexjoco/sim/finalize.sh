@@ -22,8 +22,10 @@ python "$RCB_SRV/rcb_limited.py" end "$DATA" --timeout "${RCB_COLLECT_END_TIMEOU
 if [ "$rc" = 2 ]; then
     echo "[finalize] final.json already holds the verdict (the service gave up); nothing to add"; exit 0
 fi
-RCB_END_RC="$rc" python - <<'PY'
+RCB_END_RC="$rc" python - <<'PY' || exit $?
 import json, os, subprocess, sys, time
+sys.path.insert(0, os.environ.get("RCB_SRV") or "/srv")
+import rcb_limited as L
 
 d = os.environ.get("RCB_DATA", "/data")
 instance, task = os.environ["RCB_INSTANCE"], os.environ["RCB_TASK"]
@@ -74,9 +76,10 @@ if out.get("threads_ok", 1) == 0:
     out.update({"too_few_cpus": 1, "infra_error": 1,
                 "error": "fewer than 4 OpenBLAS threads (fewer than 4 CPUs visible to the sim sidecar)"})
 out["finalized"] = True
+want_video = L.want_video()
 left = min(video_max, hard - time.time() - 15.0)
 have_traj = os.path.exists(os.path.join(d, "trajectory.npz"))
-out["video_pending"] = bool(have_traj and left >= 60.0)
+out["video_pending"] = bool(want_video and have_traj and left >= 60.0)
 write_final(out)   # the verdict: nothing below changes it
 if not out["video_pending"]:
     print("[finalize] no trajectory or no time left for replay.mp4", flush=True)

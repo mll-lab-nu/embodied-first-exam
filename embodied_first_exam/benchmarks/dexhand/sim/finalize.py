@@ -23,6 +23,8 @@ import subprocess
 import sys
 import time
 
+import rcb_limited as L
+
 DATA = Path(os.environ.get("RCB_DATA", "/data"))
 
 
@@ -117,8 +119,9 @@ def main() -> None:
         if result.get("finalized") and not result.get("infra_error"):
             write({**result, **LIVE, "live_success": bool(result.get("success")), "video_pending": False})
         return
+    want = L.want_video()
     result = read("episode.json")
-    result.update(LIVE, finalized=True, live_success=bool(result.get("success")), video_pending=True)
+    result.update(LIVE, finalized=True, live_success=bool(result.get("success")), video_pending=want)
     if code != 0 or not result.get("live_sha"):
         # the service did not end and dump its episode in time: no record of the live episode, no verdict on the agent
         result.update(success=False, infra_error=1, video_pending=False,
@@ -126,7 +129,11 @@ def main() -> None:
         write(result)
         return
     result["success"] = bool(result.get("success"))
+    if not want:
+        result["video"] = False
     write(result)   # the verdict: nothing below changes it
+    if not want:
+        return
     budget = video_budget()
     why = ""
     script = os.environ.get("RCB_REPLAY_SCRIPT", str(Path(__file__).with_name("replay.py")))

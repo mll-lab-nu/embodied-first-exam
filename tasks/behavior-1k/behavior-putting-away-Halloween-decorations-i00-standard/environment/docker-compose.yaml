@@ -48,6 +48,7 @@ services:
       RCB_STARTUP_TIMEOUT_S: "1800" # startup watchdog: scene builds measured 130-404 s warm, +~250 s on this trial's cold Kit cache
       PYTHONPATH: /srv
       RCB_SESSION_LOG: ""           # the sidecar's own Session must not write the agent-side interaction log
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     shm_size: "8gb"
     deploy:
       resources:

@@ -69,7 +69,19 @@ MAX_CHUNK_S = float(os.environ.get("RCB_MAX_CHUNK_S", "10"))
 MAX_CONTROL_STEPS = int(os.environ.get("RCB_MAX_CONTROL_STEPS", "0"))  # technical episode cap (0 = none)
 MAX_VIDEO_FPS = 30
 MAX_FRAMES_PER_CALL = 3000  # frames x cameras per response: bounds the service's memory
+def _want_video() -> bool:
+    """Whether post-episode video rendering runs (`RCB_VIDEO`: unset/empty or '1' -> True; '0' -> False)."""
+    raw = os.environ.get("RCB_VIDEO")
+    s = (raw or "").strip()
+    if s in ("", "1"):
+        return True
+    if s == "0":
+        return False
+    raise ValueError(f"RCB_VIDEO={raw!r}: expected '1' or '0'")
+
+
 WALL_CLOCK_S = float(os.environ.get("RCB_WALL_CLOCK_S", "3600"))
+_want_video()
 MAX_BODY = 64 * 1024 * 1024
 MAX_RESP = 256 * 1024 * 1024
 LOCK = threading.Lock()
@@ -914,6 +926,7 @@ def finalize() -> None:
     episode's: Meta-World's success check on the live state after the last executed control step, written with
     "finalized": true in one atomic step, nothing replayed. Then, and only then, the video (render_video())."""
     A = None
+    want = _want_video()
     with LOCK:
         try:
             A = np.asarray(RECORD, float).reshape(-1, N)
@@ -940,18 +953,18 @@ def finalize() -> None:
                 "video": False,
                 "video_source": "render",
             }
-            E["video_pending"] = True  # announced with the verdict: whoever sees it knows a video is on its way
+            E["video_pending"] = want  # announced with the verdict: whoever sees it knows a video is on its way
         except Exception as exc:  # noqa: BLE001 -- the service failed to record the verdict (not the agent's doing)
             traceback.print_exc()
             log({"ev": "finalize_error", "error": repr(exc)})
             E["verdict"] = {"finalize_error": repr(exc)[:300]}
             A = None
         E["finalized"] = True
-        if A is None:
+        if A is None or not want:
             E["video_done"] = True
         write_final()  # the verdict and "finalized": true, in one atomic write; nothing below changes them
         log({"ev": "verdict", **{k: v for k, v in E["verdict"].items() if isinstance(v, (bool, int, float, str))}})
-        if A is not None:
+        if A is not None and want:
             render_video(A)  # under the lock, as before: no request renders on the live scene meanwhile
 
 
