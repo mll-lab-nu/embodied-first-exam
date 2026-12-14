@@ -22,16 +22,23 @@ case "$rc" in
     2) echo "[finalize] final.json already holds the verdict (the service gave up); kept" ;;
     *) echo "[finalize] the service did not end and exit in time (rc $rc): its episode.json decides if it dumped one, else infra" ;;
 esac
-END_RC="$rc" python - <<'PY'
+python /srv/rcb_limited.py want-video > /dev/null; wv=$?   # 0 render, 1 RCB_VIDEO=0, 3 invalid; 2: a copy without the switch (usage), render as before
+case "$wv" in
+    0|2) want_video=1 ;;
+    1) want_video=0 ;;
+    *) exit "$wv" ;;
+esac
+END_RC="$rc" RCB_WANT_VIDEO="$want_video" python - <<'PY'
 import json, os
 d = os.environ.get("RCB_DATA", "/data"); p = os.path.join(d, "final.json"); rc = os.environ.get("END_RC")
+want_video = os.environ.get("RCB_WANT_VIDEO") == "1"
 def read(name):
     try:
         v = json.load(open(os.path.join(d, name)))
         return v if isinstance(v, dict) else {}
     except Exception:
         return {}
-live = {"graded_by": "live", "replays": 0, "video": False, "video_pending": True, "video_source": "replay"}
+live = {"graded_by": "live", "replays": 0, "video": False, "video_pending": want_video, "video_source": "replay" if want_video else None}
 if rc == "2":
     # the service's own verdict (a give-up after crashes): kept as it is
     out = {**live, **read("final.json")}
@@ -60,6 +67,7 @@ with open(tmp, "w") as f:
 os.replace(tmp, p)
 print(json.dumps(out))
 PY
+if [ "$want_video" = 0 ]; then echo "[finalize] RCB_VIDEO=0; skipping the video replay"; exit 0; fi
 # The video, with what is left of the hook's time (the verdict is on disk; nothing below can change it).
 left=$(( HOOK_BUDGET_S - MARGIN_S - ($(date +%s) - T0) )); [ "$left" -gt "$VIDEO_TIMEOUT_S" ] && left=$VIDEO_TIMEOUT_S
 rm -f "$DATA/replay3.json"

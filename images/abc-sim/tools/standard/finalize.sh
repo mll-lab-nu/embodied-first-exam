@@ -23,7 +23,7 @@ python "$SRV/rcb_limited.py" end "$DATA" --timeout "${RCB_COLLECT_END_TIMEOUT_S:
 if [ "$rc" = 2 ]; then
     echo "[finalize] final.json already holds the verdict"; exit 0
 fi
-RCB_END_RC="$rc" python - <<'PY'
+RCB_END_RC="$rc" python - <<'PY' || exit $?
 import json, os, subprocess, sys, time
 
 d = os.environ.get("RCB_DATA", "/data")
@@ -70,6 +70,19 @@ if not ep:  # the service's own record of the live episode is unreadable: no ver
 out["finalized"] = True
 write_final(out)   # the verdict: nothing below changes it
 if not ep:
+    sys.exit(0)
+sys.path.insert(0, srv)
+import rcb_limited as L   # noqa: E402
+try:
+    want_video = getattr(L, "want_video", lambda: True)()   # RCB_VIDEO; a standard-files copy without it: render
+except ValueError as exc:   # an invalid RCB_VIDEO: no video, and the hook fails loudly (the verdict above stays)
+    out.update({"video_pending": False, "video_error": str(exc)})
+    write_final(out)
+    sys.exit(3)
+if not want_video:   # RCB_VIDEO=0: no render; trajectory.npz stays, so the video can be rendered later
+    print("[finalize] RCB_VIDEO=0; skipping the video render", flush=True)
+    out.update({"video": False, "video_pending": False})
+    write_final(out)
     sys.exit(0)
 
 left = hard - time.time()

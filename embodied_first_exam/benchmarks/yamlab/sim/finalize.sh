@@ -47,7 +47,7 @@ def fresh(ep):
     except OSError:
         return True                  # no startup record: nothing to compare with
     return "sim_startups" not in ep or int(ep.get("sim_startups") or 0) == n
-want_video = L.want_video()
+want_video = getattr(L, "want_video", lambda: True)()
 live = {"graded_by": "live", "replays": 0, "video": False, "video_pending": want_video, "video_source": "live" if want_video else None}
 if rc == "2":
     # the service's own verdict (a give-up: after crashes, or instance_mismatch at the start): kept as it is
@@ -76,9 +76,9 @@ os.replace(tmp, p)
 print(json.dumps(out))
 PY
 # the video: one encode, after the verdict
-python "$SRV/rcb_limited.py" want-video; wv=$?
+python "$SRV/rcb_limited.py" want-video > /dev/null; wv=$?   # 0 render, 1 RCB_VIDEO=0, 3 invalid; 2: a copy without the switch (usage), render as before
 if [ "$wv" = 1 ]; then echo "[finalize] RCB_VIDEO=0; skipping live video encode"; exit 0; fi
-[ "$wv" = 0 ] || exit "$wv"
+[ "$wv" = 0 ] || [ "$wv" = 2 ] || exit "$wv"
 left=$(( T0 + HOOK_BUDGET_S - 60 - $(date +%s) )); limit=$VIDEO_LIMIT_S
 if [ "$left" -lt "$limit" ]; then limit=$left; fi
 vrc=none

@@ -76,7 +76,7 @@ if out.get("threads_ok", 1) == 0:
     out.update({"too_few_cpus": 1, "infra_error": 1,
                 "error": "fewer than 4 OpenBLAS threads (fewer than 4 CPUs visible to the sim sidecar)"})
 out["finalized"] = True
-want_video = L.want_video()
+want_video = getattr(L, "want_video", lambda: True)()
 left = min(video_max, hard - time.time() - 15.0)
 have_traj = os.path.exists(os.path.join(d, "trajectory.npz"))
 out["video_pending"] = bool(want_video and have_traj and left >= 60.0)

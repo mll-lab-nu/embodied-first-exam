@@ -74,7 +74,7 @@ elif ep.get("instance_ok") is False:   # the scene did not start in the frozen i
     out.update({"instance_mismatch": 1, "infra_error": 1,   # its start; this is the backstop): not the agent's 0
                 "error": "the live episode did not start in the instance's t = 0 state"})
 out["finalized"] = True
-want_video = L.want_video()
+want_video = getattr(L, "want_video", lambda: True)()
 left = min(video_max, hard - time.time() - 15.0)
 have_traj = os.path.exists(os.path.join(d, "trajectory.npz"))
 out["video_pending"] = bool(want_video and have_traj and left >= 30.0)

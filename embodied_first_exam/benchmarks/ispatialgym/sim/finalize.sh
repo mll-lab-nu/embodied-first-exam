@@ -80,7 +80,7 @@ def playable(p):
 v = os.path.join(d, "live.mp4")
 out["video"] = os.path.exists(v) and playable(v)
 out["video_source"] = "live" if out["video"] else None
-out["video_pending"] = L.want_video() and not out["video"] and out["trajectory"]
+out["video_pending"] = getattr(L, "want_video", lambda: True)() and not out["video"] and out["trajectory"]
 out["finalized"] = True
 tmp = os.path.join(d, "final.json.tmp")
 json.dump(out, open(tmp, "w")); os.replace(tmp, os.path.join(d, "final.json"))

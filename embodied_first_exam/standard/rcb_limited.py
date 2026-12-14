@@ -1570,11 +1570,11 @@ if __name__ == "__main__":
         fin = final_verdict(a[1])
         print(json.dumps(fin) if fin else "no final verdict")
         sys.exit(0 if fin else 1)
-    if a == ["want-video"]:
+    if a == ["want-video"]:   # exit 0: render, 1: RCB_VIDEO=0, 3: an invalid value (2 is the usage exit of a copy without it)
         try:
             sys.exit(0 if want_video() else 1)
         except ValueError as exc:
             print(f"error: {exc}", file=sys.stderr)
-            sys.exit(2)
+            sys.exit(3)
     print("usage: rcb_limited.py end <data dir> [--wait-key KEY] [--timeout S] | final-verdict <data dir> | want-video")
     sys.exit(2)

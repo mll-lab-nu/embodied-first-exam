@@ -61,7 +61,7 @@ if os.environ.get("RCB_END_RC") != "0":
     write_final(out)
     sys.exit(0)
 
-want_video = L.want_video()
+want_video = getattr(L, "want_video", lambda: True)()
 ep = read("episode.json")
 out = dict(ep)
 out.update({"graded_by": "live", "replays": 0, "live_success": bool(ep.get("success")), "success": bool(ep.get("success")),

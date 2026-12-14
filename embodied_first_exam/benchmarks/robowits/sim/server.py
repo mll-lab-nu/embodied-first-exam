@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rcb_limited as L  # noqa: E402
 import rcb_agent_end as AE  # noqa: E402
 
-L.want_video()
+getattr(L, "want_video", lambda: True)()
 
 PROTOCOL = L.PROTOCOL
 DATA = os.environ.get("RCB_DATA", "/data"); os.makedirs(DATA, exist_ok=True); os.makedirs(os.path.join(DATA, "calls"), exist_ok=True)
@@ -111,7 +111,7 @@ def finalize() -> None:
             # as finalize_error, and there is no video.
             traceback.print_exc(); log({"ev": "finalize_error", "error": repr(exc)})
             E["finalize_error"] = repr(exc)[:300]; acts = None
-        want = acts is not None and len(acts) > 0 and L.want_video()
+        want = acts is not None and len(acts) > 0 and getattr(L, "want_video", lambda: True)()
         E["graded_by"] = "live"; E["finalized"] = True; E["video_pending"] = want; E["video_done"] = not want
         log({"ev": "verdict", "graded_by": "live", "success": bool(E["success"]), "reason": E["reason"], "n_actions": E.get("n_actions"),
              "live_sha": E.get("live_sha"), "final_window": E.get("final_window")})

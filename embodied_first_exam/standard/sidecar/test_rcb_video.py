@@ -194,7 +194,7 @@ def test_want_video_helpers():
                     capture_output=True,
                     text=True,
                 )
-                assert r.returncode == 2 and "RCB_VIDEO=" in r.stderr, (
+                assert r.returncode == 3 and "RCB_VIDEO=" in r.stderr, (
                     mod_path,
                     bad,
                     r.returncode,
@@ -375,7 +375,7 @@ def _write_python_srv_shim(bindir: Path, srv: Path) -> None:
     py.chmod(0o755)
 
 
-def _write_stub_env(d: Path, srv: Path, *, with_live_video: bool = False) -> Path:
+def _write_stub_env(d: Path, srv: Path, *, with_live_video: bool = False, old_limited: bool = False) -> Path:
     real_limited = str(ROOT / "embodied_first_exam/standard/rcb_limited.py")
     np.savez(d / "trajectory.npz", actions=np.zeros((2, 2)))
     ep = {
@@ -408,9 +408,17 @@ def _write_stub_env(d: Path, srv: Path, *, with_live_video: bool = False) -> Pat
         "            sys.exit(0 if want_video() else 1)\n"
         "        except ValueError as exc:\n"
         "            sys.stderr.write(f'error: {exc}\\n')\n"
-        "            sys.exit(2)\n"
+        "            sys.exit(3)\n"
         "    sys.exit(0)\n"
     )
+    if old_limited:
+        # an rcb_limited.py from before RCB_VIDEO (standard-files 0.9.0): no want_video(), and `want-video` is an
+        # unknown command (its usage, exit 2)
+        src = (srv / "rcb_limited.py").read_text()
+        src = src.replace("want_video = _mod.want_video\n", "").replace(
+            "    if sys.argv[1:] == ['want-video']:\n", "    if sys.argv[1:] == ['want-video'] and False:\n"
+        ).replace("    sys.exit(0)\n", "    sys.exit(2 if sys.argv[1:] == ['want-video'] else 0)\n")
+        (srv / "rcb_limited.py").write_text(src)
     (srv / "rcb_topogym.py").write_text(
         "import json, os\n"
         "def atomic_json(p, o):\n"
@@ -450,6 +458,9 @@ def test_finalize_scripts_skip_video():
         "embodied_first_exam/benchmarks/robodojo/sim/finalize.sh",
         "embodied_first_exam/benchmarks/robolab/sim/finalize.sh",
         "embodied_first_exam/benchmarks/yamlab/sim/finalize.sh",
+        "images/abc-sim/tools/standard/finalize.sh",
+        "tasks/autobio/autobio-insert-centrifuge-5430-i00-standard/environment/sim/finalize.sh",
+        "tasks/labutopia/labutopia-heat-liquid-i00-standard/environment/sim/finalize.sh",
     ]
     for rel in scripts:
         with tempfile.TemporaryDirectory(prefix="rcb-video-sh-") as td:
@@ -604,6 +615,50 @@ def test_finalize_scripts_skip_video():
             assert r.returncode == 0, f"{rel} rc={r.returncode}: {r.stderr}"
 
 
+def test_finalize_scripts_with_older_standard_files():
+    """A hook from a rebuilt benchmark -files image next to an older standard-files (rcb_limited.py without the
+    switch) still writes the verdict, and takes the render path as before."""
+    scripts = [
+        "embodied_first_exam/benchmarks/ambench/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/behavior-1k/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/dexjoco/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/embodiedswe/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/ispatialgym/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/maniguard/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/molmospaces/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/mujoco-playground/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/myosuite/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/roboarc/standard/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/robodojo/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/robolab/sim/finalize.sh",
+        "embodied_first_exam/benchmarks/yamlab/sim/finalize.sh",
+        "images/abc-sim/tools/standard/finalize.sh",
+        "tasks/autobio/autobio-insert-centrifuge-5430-i00-standard/environment/sim/finalize.sh",
+        "tasks/labutopia/labutopia-heat-liquid-i00-standard/environment/sim/finalize.sh",
+    ]
+    for rel in scripts:
+        with tempfile.TemporaryDirectory(prefix="rcb-video-old-") as td:
+            root = Path(td)
+            d, srv, bindir = root / "data", root / "srv", root / "bin"
+            d.mkdir(), srv.mkdir()
+            tool = _write_stub_env(d, srv, old_limited=True)
+            _write_python_srv_shim(bindir, srv)
+            env = {
+                **os.environ,
+                "PATH": f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}",
+                "RCB_DATA": str(d),
+                "RCB_SRV": str(srv),
+                "SRV": str(srv),
+                "RCB_TOOL": str(tool),
+                "RCB_TASK": "t",
+                "RCB_INSTANCE": "inst.json",
+            }
+            env.pop("RCB_VIDEO", None)
+            subprocess.run(["sh", str(ROOT / rel)], env=env, capture_output=True, text=True, timeout=60)
+            fin = json.loads((d / "final.json").read_text())
+            assert fin["finalized"] is True and fin.get("graded_by") == "live", (rel, fin)
+
+
 def test_standalone_servers_use_shared_or_strict_want_video():
     import ast
 
@@ -620,10 +675,14 @@ def test_standalone_servers_use_shared_or_strict_want_video():
             n
             for n in ast.walk(tree)
             if isinstance(n, ast.Call)
-            and isinstance(n.func, ast.Attribute)
-            and n.func.attr == "want_video"
-            and isinstance(n.func.value, ast.Name)
-            and n.func.value.id == "L"
+            and (
+                # L.want_video(), or getattr(L, "want_video", <render>)() (an older standard-files copy)
+                (isinstance(n.func, ast.Attribute) and n.func.attr == "want_video"
+                 and isinstance(n.func.value, ast.Name) and n.func.value.id == "L")
+                or (isinstance(n.func, ast.Call) and isinstance(n.func.func, ast.Name) and n.func.func.id == "getattr"
+                    and len(n.func.args) >= 2 and isinstance(n.func.args[0], ast.Name) and n.func.args[0].id == "L"
+                    and isinstance(n.func.args[1], ast.Constant) and n.func.args[1].value == "want_video")
+            )
         ]
         assert len(calls) >= 2, (rel, len(calls))
 
@@ -705,6 +764,7 @@ if __name__ == "__main__":
     test_rcb_service()
     test_dexhand_finalize_py()
     test_finalize_scripts_skip_video()
+    test_finalize_scripts_with_older_standard_files()
     test_standalone_servers_use_shared_or_strict_want_video()
     test_task_conventions_and_compose_forward_rcb_video()
     print(

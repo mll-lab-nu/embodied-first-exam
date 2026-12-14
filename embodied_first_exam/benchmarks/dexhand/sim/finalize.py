@@ -119,7 +119,7 @@ def main() -> None:
         if result.get("finalized") and not result.get("infra_error"):
             write({**result, **LIVE, "live_success": bool(result.get("success")), "video_pending": False})
         return
-    want = L.want_video()
+    want = getattr(L, "want_video", lambda: True)()
     result = read("episode.json")
     result.update(LIVE, finalized=True, live_success=bool(result.get("success")), video_pending=want)
     if code != 0 or not result.get("live_sha"):

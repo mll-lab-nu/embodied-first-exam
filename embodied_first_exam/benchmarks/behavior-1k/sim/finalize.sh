@@ -78,7 +78,7 @@ out.update({"finalized": True, "graded_by": "live", "replays": 0, "state_sha": o
 live = os.path.join(d, "live.mp4")
 out["video"] = os.path.exists(live) and playable(live)
 out["video_source"] = "live" if out["video"] else None
-out["video_pending"] = L.want_video() and not out["video"] and os.path.exists(os.path.join(d, "trajectory.npz"))
+out["video_pending"] = getattr(L, "want_video", lambda: True)() and not out["video"] and os.path.exists(os.path.join(d, "trajectory.npz"))
 if out.get("sim_breakdown"):            # a failure, recorded (whether it is infrastructure is the owner's decision, 2026-10-16)
     out.setdefault("error", "simulator breakdown in the episode (" + str(out.get("reason")) + ")")
 tmp = os.path.join(d, "final.json.tmp")

@@ -67,7 +67,7 @@ out["live_success"] = bool(out.get("success")) and not out.get("gave_up")
 out["held_for_review"] = out["live_success"] and isinstance(out.get("review"), dict)
 out["success"] = out["live_success"] and not out.get("infra_error") and not out["held_for_review"] and out.get("reason") != "error"   # a simulator error: the agent's 0 (docs/protocol/tasks.md#grading)
 out.update(finalized=True, graded_by="live", replays=0, state_sha=out.get("live_sha"))
-want_video = L.want_video()
+want_video = getattr(L, "want_video", lambda: True)()
 out["video"] = False
 out["video_source"] = "render"
 out["video_pending"] = (rc == "0") and want_video
@@ -91,9 +91,9 @@ PY
 if [ "$rc" != 0 ]; then
     echo "[finalize] rc $rc: final.json holds the verdict; no video pass"; exit 0
 fi
-python /srv/rcb_limited.py want-video; wv=$?
+python /srv/rcb_limited.py want-video > /dev/null; wv=$?   # 0 render, 1 RCB_VIDEO=0, 3 invalid; 2: a copy without the switch (usage), render as before
 if [ "$wv" = 1 ]; then echo "[finalize] RCB_VIDEO=0; skipping video pass"; exit 0; fi
-[ "$wv" = 0 ] || exit "$wv"
+[ "$wv" = 0 ] || [ "$wv" = 2 ] || exit "$wv"
 video_merge() {   # replay.video.json -> the video fields of final.json (never the verdict); safe to repeat
 python - <<'PY'
 import json, os, sys

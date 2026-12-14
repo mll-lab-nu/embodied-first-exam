@@ -268,6 +268,12 @@ Otherwise reasoning is stored encrypted.
   a live recording where the benchmark's simulator is not verified bit-wise replayable. Either way the verdict is on
   disk first (`final.json` `finalized`; `video_pending` while the video is made), and `final.json` says
   `video_source` (`live` or `render`). Published videos follow the same rule and keep the label.
+- **`RCB_VIDEO=0` (standard and realtime modes).** A run-time switch, forwarded to the `sim` service of every
+  agent-ended task (`RCB_VIDEO: ${RCB_VIDEO:-1}` in its compose file), that skips the post-episode video: no render or
+  encode, `final.json` gets `video` and `video_pending` false, and `trajectory.npz` and the verdict are kept, so the
+  video can be rendered afterwards as above. Unset or `1` renders as before; any other value fails the service at
+  start. It changes no task file or DIGEST, and the verdict never depends on it. A trial run with it is the one
+  exception to "every trial has a video": the runner's `no_video` flag is expected there. Privileged mode always renders.
 - **The first episode (with resets).** Only benchmarks on the sidecar service (`rcb_service.py`) graded by the shared
   grader (`embodied_first_exam/standard/sidecar/grade.py`) keep the first episode (`trajectory.first.npz`,
   `replay.first.mp4`) and how it ended. `first_success` is the graded success when `resets` = 0. After a reset it is

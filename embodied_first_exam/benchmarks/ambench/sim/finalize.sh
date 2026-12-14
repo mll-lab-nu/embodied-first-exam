@@ -34,9 +34,9 @@ case "$rc" in
     2) echo "[finalize] final.json already holds the verdict (the service gave up); kept" ;;
     *) echo "[finalize] the service did not end and exit in time (rc $rc): its episode.json decides if it dumped one, else infra" ;;
 esac
-python "$SRV/rcb_limited.py" want-video; wv=$?
+python "$SRV/rcb_limited.py" want-video > /dev/null; wv=$?   # 0 render, 1 RCB_VIDEO=0, 3 invalid; 2: a copy without the switch (usage), render as before
 case "$wv" in
-    0) want_video=1 ;;
+    0|2) want_video=1 ;;
     1) want_video=0 ;;
     *) exit "$wv" ;;
 esac

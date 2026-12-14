@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rcb_limited as L  # noqa: E402
 import rcb_agent_end as AE  # noqa: E402
 
-L.want_video()
+getattr(L, "want_video", lambda: True)()
 
 PROTOCOL = L.PROTOCOL
 DATA = os.environ.get("RCB_DATA", "/data"); os.makedirs(DATA, exist_ok=True); os.makedirs(os.path.join(DATA, "calls"), exist_ok=True)
@@ -117,7 +117,7 @@ def dump() -> list | None:
            "n_actions": E.get("n_actions"), "live_sha": E.get("live_sha"), **EP.final_fields(), **AE.final_fields(E, n),
            "live": numbers(live)}
     json.dump(rec, open(os.path.join(DATA, "episode.json"), "w"))
-    want = acts is not None and len(acts) > 0 and L.want_video()
+    want = acts is not None and len(acts) > 0 and getattr(L, "want_video", lambda: True)()
     verdict = {**rec, "success": ok, "live_success": ok, "graded_by": "live", "replays": 0, "finalized": True,
                "success_rule": {k: float(v) for k, v in S.inst["target"]["success"].items()},
                "metrics": metrics, "instance_exact": bool(S.instance_exact), "video": False, "video_pending": want,

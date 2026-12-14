@@ -62,7 +62,7 @@ import json, os, sys
 sys.path.insert(0, "/srv")
 import rcb_limited as L
 d = os.environ.get("RCB_DATA", "/data")
-out = {"video": False, "video_pending": L.want_video(), "video_source": None,
+out = {"video": False, "video_pending": getattr(L, "want_video", lambda: True)(), "video_source": None,
        "end_timed_out": os.environ.get("RCB_END_RC", "0") != "0"}   # the service dumped but did not exit in time
 try:
     ep = json.load(open(os.path.join(d, "episode.json")))
@@ -80,9 +80,9 @@ with open(p + ".tmp", "w") as f:
 os.replace(p + ".tmp", p)
 print(json.dumps(out))
 PY
-python /srv/rcb_limited.py want-video; wv=$?
+python /srv/rcb_limited.py want-video > /dev/null; wv=$?   # 0 render, 1 RCB_VIDEO=0, 3 invalid; 2: a copy without the switch (usage), render as before
 if [ "$wv" = 1 ]; then echo "[finalize] video pass: skipped (RCB_VIDEO=0)"; exit 0; fi
-[ "$wv" = 0 ] || exit "$wv"
+[ "$wv" = 0 ] || [ "$wv" = 2 ] || exit "$wv"
 left=$(( T0 + HOOK_BUDGET_S - $(date +%s) ))
 if [ "$rc" = 0 ] && [ -s "$DATA/trajectory.npz" ] && [ "$left" -ge 20 ]; then   # not while a late service may still run
     limit=""; command -v timeout > /dev/null 2>&1 && limit="timeout -k 10 $left"
