@@ -1,10 +1,10 @@
 # VLABench · select_chemistry_tube_common_sense (standard)
 
 ## Task
-Take the tube of KMnO4 solution out of the tube stand.
+Take the tube of FeCl3 solution out of the tube stand.
 
 ## Goal
-Success: the tube of KMnO4 solution is out of the tube stand.
+Success: the tube of FeCl3 solution is out of the tube stand.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 
