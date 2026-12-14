@@ -18,6 +18,12 @@ Condition (VLABench's `contain`): the origin of the tile `2_sou` (the seventh fr
 within the rectangle spanned by the placemat's (`placemat`) keypoint sites and between 0 and 0.1 m above the lowest of
 those sites (both bounds excluded).
 
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, no robot geom was in contact with any geom of `2_sou`, it was in contact with something else (it rests on a
+support, not in the air), and the linear speed of its origin was below 0.05 m/s: it was let go and has come to rest.
+Success is the condition and this term together; a tile still in the gripper, or one that pauses for an instant while
+falling, does not pass.
+
 Positions are object origins in the world frame of the instruction (metres, z up). A control step is 0.1 s (100 physics
 steps of 1 ms), and the service checks the condition after every control step. It never reports it, and a success does
 not end the episode.
