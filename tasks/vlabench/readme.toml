@@ -313,7 +313,7 @@ Condition (VLABench's `not_contain`): the origin of the book `the_story_of_ameri
 outside the axis-aligned box spanned by the bookshelf's (`shelf_seen`) keypoint sites, over both of its shelves.
 """
 
-# select_chemistry_tube*: not_contain(container chemistry_tube_stand, entities [KMnO4] / [CuCl2]); TubeStand =
+# select_chemistry_tube*: not_contain(container chemistry_tube_stand, entities [KMnO4] / [CuCl2] / [FeCl3]); TubeStand =
 # CommonContainer with two keypoint sites (tube/tube_container/tube_stand.xml).
 [families."vlabench/select_chemistry_tube"]
 success = """
@@ -323,7 +323,7 @@ spanned by the tube stand's (`chemistry_tube_stand`) two keypoint sites.
 
 [families."vlabench/select_chemistry_tube_common_sense"]
 success = """
-Condition (VLABench's `not_contain`): the origin of the tube of KMnO4 solution (`KMnO4`) is outside the axis-aligned box
+Condition (VLABench's `not_contain`): the origin of the tube of FeCl3 solution (`FeCl3`) is outside the axis-aligned box
 spanned by the tube stand's (`chemistry_tube_stand`) two keypoint sites.
 """
 

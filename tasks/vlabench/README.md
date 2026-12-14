@@ -52,6 +52,9 @@ Apache-2.0. No non-commercial terms apply.
   capsules these two instances named were never built: they now name only shapes it builds. Their oracles are a recorded
   scripted press (the hand straight down over the target button, lowered until the press counts); VLABench's own press
   expert misses `button0` on the select_painting layout.
+- **Re-frozen instance (duplicate scene).** select_chemistry_tube_common_sense was the same native seed-0 scene as
+  select_chemistry_tube_semantic (KMnO4 / FeCl3 / I2, target KMnO4); it is frozen at native seed 5 instead (FeCl3 /
+  CuCl2 / CuSO4, target FeCl3), with VLABench's own expert recorded on it as the oracle.
 - **Instructions say what is graded.** Where VLABench's own instruction does not say what its check requires, the task's
   instruction restates it (24 tasks): for example the `*_qa` and `select_painting` answers are button presses,
   `select_billiards*` count only VLABench's target pocket, and `texas_holdem` names the five cards VLABench's ranking
