@@ -44,6 +44,9 @@ Apache-2.0. No non-commercial terms apply.
   box or a disc of the container's annotated sites, and `order` (book_rearrange, play_math_game) sorts no axis, since
   VLABench's loader passes its `axis` list through the entity lookup: it only requires each entity's x, y and z to be
   less than 0.1 m larger than the next one's. Each task README states its predicate exactly.
+- **Re-frozen instance (duplicate scene).** select_chemistry_tube_common_sense was the same native seed-0 scene as
+  select_chemistry_tube_semantic (KMnO4 / FeCl3 / I2, target KMnO4); it is frozen at native seed 5 instead (FeCl3 /
+  CuCl2 / CuSO4, target FeCl3), with VLABench's own expert recorded on it as the oracle.
 - **Instructions say what is graded.** Where VLABench's own instruction does not say what its check requires, the task's
   instruction restates it (24 tasks): for example the `*_qa` and `select_painting` answers are button presses,
   `select_billiards*` count only VLABench's target pocket, and `texas_holdem` names the five cards VLABench's ranking
