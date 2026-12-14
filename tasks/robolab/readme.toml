@@ -398,9 +398,9 @@ Released means that neither inner finger of the Robotiq gripper touches the obje
 0.1 N with either finger).
 """
 others = """
-The tuna can (`tuna_can`) lies flat and is 85.6 mm across, slightly more than the Robotiq 2F-85's 85 mm stroke, so a
-grasp across its full diameter does not close on it. It can still be picked: for example, across a chord off its centre
-(about 2 cm off centre, a chord of about 75 mm; a privileged run passes this way), or after tipping it onto its rim.
+The tuna can (`tuna_can`) lies flat and is 85.6 mm across, slightly more than the Robotiq 2F-85's 85 mm stroke: the
+gripper cannot open wide enough to straddle its full diameter. It can still be picked, across a chord off its centre or
+after tipping it onto its rim (privileged runs pass both ways).
 """
 
 # robolab/tasks/benchmark/fruits_green_limes_on_plate.py L18-22: object_on_top {"object": ["lime01", "lime01_01"],

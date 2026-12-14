@@ -48,9 +48,9 @@ Caps per container.
 - Recommended GPU: L40S 48GB / L4 24GB / RTX 4090 24GB.
 
 ## Others
-The tuna can (`tuna_can`) lies flat and is 85.6 mm across, slightly more than the Robotiq 2F-85's 85 mm stroke, so a
-grasp across its full diameter does not close on it. It can still be picked: for example, across a chord off its centre
-(about 2 cm off centre, a chord of about 75 mm; a privileged run passes this way), or after tipping it onto its rim.
+The tuna can (`tuna_can`) lies flat and is 85.6 mm across, slightly more than the Robotiq 2F-85's 85 mm stroke: the
+gripper cannot open wide enough to straddle its full diameter. It can still be picked, across a chord off its centre or
+after tipping it onto its rim (privileged runs pass both ways).
 
 ## License
 RoboLab ([NVlabs/RoboLab](https://github.com/NVlabs/RoboLab) @ `9db0aaf`, v0.3.1) is released under the
