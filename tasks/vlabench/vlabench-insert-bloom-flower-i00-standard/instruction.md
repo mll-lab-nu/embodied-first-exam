@@ -4,7 +4,9 @@
 Put the tulip in the vase.
 
 ## Goal
-Success: the tulip is in the vase, its middle inside the vase's opening.
+Success: the tulip is in the vase, its middle inside the vase's opening, let go and at rest: for the last half second (5
+control steps) no part of the robot has touched it, it has rested on something, and it has moved slower than 5 cm/s. A
+tulip still held, falling or still moving does not count.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 

@@ -44,6 +44,13 @@ Apache-2.0. No non-commercial terms apply.
   box or a disc of the container's annotated sites, and `order` (book_rearrange, play_math_game) sorts no axis, since
   VLABench's loader passes its `axis` list through the entity lookup: it only requires each entity's x, y and z to be
   less than 0.1 m larger than the next one's. Each task README states its predicate exactly.
+- **One added term, opt-in per instance.** VLABench's `contain` has no release or rest test, so a put-in task passes
+  with the object still in the gripper. An instance may add the term `released_at_rest` (instance key `efe_success`,
+  `vlb_tool.py`): for the last `steps` control steps, no robot geom touched the listed entities, each rested on
+  something else, and each moved slower than `max_speed`. Success is then VLABench's condition and the term together,
+  in both modes. The instances that carry it: the `select_mahjong*`, `select_unique_type_mahjong`, `select_billiards*`,
+  `insert_flower` and `insert_bloom_flower` tasks (5 steps, 0.05 m/s). Every other instance runs VLABench's condition
+  alone, on exactly the code path it ran before.
 - **Instructions say what is graded.** Where VLABench's own instruction does not say what its check requires, the task's
   instruction restates it (24 tasks): for example the `*_qa` and `select_painting` answers are button presses,
   `select_billiards*` count only VLABench's target pocket, and `texas_holdem` names the five cards VLABench's ranking

@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:vlabench-files-0.8.0@sha256:288cb0c9385448688ed1da775f0fabc47f7ef045603e3709166e814221e9c4a8",
+ "image": "ghcr.io/mll-lab-nu/efe:vlabench-files-0.9.0@sha256:3a2c035c596b85c20804aa2de53e1f521a0f01e5d34b717bc35c0ab77797cb08",
  "source": "embodied_first_exam/benchmarks/vlabench",
  "files": {
-  "privileged/environment/vlb_tool.py": "564d2be38f55e27ff21b2f55d0e93c610c2c3041e8077d7905e1d75f13bc7a59",
+  "privileged/environment/vlb_tool.py": "cf8c3d401310f5cc25cdc10fd140f3622fb9435388c141d95c5797da30651e7d",
   "privileged/tests/grade.py": "99f451c7cbe053cc384450a236890b4578097683b41582001bc395db8d1724ce",
   "sim/server.py": "beb1479e3c92087a459d521a5a28ab8c3c013353839362d8abd1b87e8b888375"
  }

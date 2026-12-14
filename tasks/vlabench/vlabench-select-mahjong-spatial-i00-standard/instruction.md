@@ -4,8 +4,9 @@
 Put the seventh mahjong tile from the robot's left on the placemat.
 
 ## Goal
-Success: the seventh tile from the robot's left is over the placemat, at most a hand's width above it (lying on it, or
-still held just above it).
+Success: the seventh tile from the robot's left is over the placemat, at most a hand's width above it, let go and at
+rest: for the last half second (5 control steps) no part of the robot has touched it, it has rested on something, and it
+has moved slower than 5 cm/s. A tile still held, falling or still moving does not count.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 

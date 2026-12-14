@@ -4,7 +4,9 @@
 Put the striped 14 ball into the corner pocket on the robot's right, behind the robot.
 
 ## Goal
-Success: the striped 14 ball is in the corner pocket on the robot's right, behind the robot.
+Success: the striped 14 ball is in the corner pocket on the robot's right, behind the robot, let go and at rest: for the
+last half second (5 control steps) no part of the robot has touched it, it has rested on something, and it has moved
+slower than 5 cm/s. A ball still held, falling or still moving does not count.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 
