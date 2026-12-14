@@ -14,9 +14,9 @@
 Press the button in front of the object that would slide down a steel ramp the slowest.
 
 ## Success criteria
-Condition (VLABench's `press_button`): button `button1`, the one in front of the metal box (the other two buttons have a
-metal cylinder each), is pressed: after the control step, the touch force on the button has been between 0.01 and
-100 N on each of at least the last 11 consecutive physics steps.
+Condition (VLABench's `press_button`): button `button2`, the one in front of the metal box (the other two buttons have a
+metal sphere each), is pressed: after the control step, the touch force on the button has been between 0.01 and 100 N on
+each of at least the last 11 consecutive physics steps.
 
 Positions are object origins in the world frame of the instruction (metres, z up). A control step is 0.1 s (100 physics
 steps of 1 ms), and VLABench checks the condition after every control step.

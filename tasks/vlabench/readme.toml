@@ -131,20 +131,21 @@ Condition (VLABench's `not_contain`): the apple's origin is outside the axis-ali
 that moment.
 """
 
-# The four button families: conditions press_button(target_button button1); PressButtonTask; Button.is_pressed =
+# The four button families: conditions press_button(target_button: button0 select_painting and magnetism_qa, button2
+# friction_qa, button1 reflection_qa); PressButtonTask; Button.is_pressed =
 # _is_activated (touch sensor of the button's site within target_force_range (0.01, 100) N at the last physics step)
 # and _num_activated_steps > 10 (consecutive physics steps, counted in after_substep). They are EVENT_TASKS in the
 # standard service (sim/server.py L58): `standard` replaces the text there.
 [families."vlabench/friction_qa"]
 success = """
-Condition (VLABench's `press_button`): button `button1`, the one in front of the metal box (the other two buttons have a
-metal cylinder each), is pressed: after the control step, the touch force on the button has been between 0.01 and
-100 N on each of at least the last 11 consecutive physics steps.
+Condition (VLABench's `press_button`): button `button2`, the one in front of the metal box (the other two buttons have a
+metal sphere each), is pressed: after the control step, the touch force on the button has been between 0.01 and 100 N on
+each of at least the last 11 consecutive physics steps.
 """
 standard = """
-Condition (VLABench's `press_button`): button `button1`, the one in front of the metal box (the other two buttons have a
-metal cylinder each), is pressed: after the control step, the touch force on the button has been between 0.01 and
-100 N on each of at least the last 11 consecutive physics steps.
+Condition (VLABench's `press_button`): button `button2`, the one in front of the metal box (the other two buttons have a
+metal sphere each), is pressed: after the control step, the touch force on the button has been between 0.01 and 100 N on
+each of at least the last 11 consecutive physics steps.
 
 The press counts as it happens: the episode passes when the condition held after any one control step of it, even if
 the button is released before the episode ends.
@@ -152,14 +153,14 @@ the button is released before the episode ends.
 
 [families."vlabench/magnetism_qa"]
 success = """
-Condition (VLABench's `press_button`): button `button1`, the one in front of the metal cylinder (the other two buttons
-have a stone capsule and a wooden cylinder), is pressed: after the control step, the touch force on the button has been
-between 0.01 and 100 N on each of at least the last 11 consecutive physics steps.
+Condition (VLABench's `press_button`): button `button0`, the one in front of the metal box (the other two buttons have a
+wooden sphere and a stone box), is pressed: after the control step, the touch force on the button has been between 0.01
+and 100 N on each of at least the last 11 consecutive physics steps.
 """
 standard = """
-Condition (VLABench's `press_button`): button `button1`, the one in front of the metal cylinder (the other two buttons
-have a stone capsule and a wooden cylinder), is pressed: after the control step, the touch force on the button has been
-between 0.01 and 100 N on each of at least the last 11 consecutive physics steps.
+Condition (VLABench's `press_button`): button `button0`, the one in front of the metal box (the other two buttons have a
+wooden sphere and a stone box), is pressed: after the control step, the touch force on the button has been between 0.01
+and 100 N on each of at least the last 11 consecutive physics steps.
 
 The press counts as it happens: the episode passes when the condition held after any one control step of it, even if
 the button is released before the episode ends.
@@ -184,12 +185,12 @@ the button is released before the episode ends.
 
 [families."vlabench/select_painting"]
 success = """
-Condition (VLABench's `press_button`): button `button1`, the one in front of the ukiyo-e painting (`ukiyo-e_painting`),
+Condition (VLABench's `press_button`): button `button0`, the one in front of the ukiyo-e painting (`ukiyo-e_painting`),
 is pressed: after the control step, the touch force on the button has been between 0.01 and 100 N on each of at least
 the last 11 consecutive physics steps.
 """
 standard = """
-Condition (VLABench's `press_button`): button `button1`, the one in front of the ukiyo-e painting (`ukiyo-e_painting`),
+Condition (VLABench's `press_button`): button `button0`, the one in front of the ukiyo-e painting (`ukiyo-e_painting`),
 is pressed: after the control step, the touch force on the button has been between 0.01 and 100 N on each of at least
 the last 11 consecutive physics steps.
 
