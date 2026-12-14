@@ -48,6 +48,11 @@ Caps per container.
 - GPU: an RTX-class NVIDIA GPU (ray-tracing cores), one of the models in `gpu_types`: L40S, L40, L4, RTX 4090, RTX 6000 Ada, RTX PRO 6000 Blackwell, held by `sim`.
 - Recommended GPU: L40S 48GB / L4 24GB / RTX 4090 24GB.
 
+## Others
+The tuna can (`tuna_can`) lies flat and is 85.6 mm across, slightly more than the Robotiq 2F-85's 85 mm stroke, so a
+grasp across its full diameter does not close on it. It can still be picked: for example, across a chord off its centre
+(about 2 cm off centre, a chord of about 75 mm; a privileged run passes this way), or after tipping it onto its rim.
+
 ## License
 RoboLab ([NVlabs/RoboLab](https://github.com/NVlabs/RoboLab) @ `9db0aaf`, v0.3.1) is released under the
 [Apache License 2.0](https://github.com/NVlabs/RoboLab/blob/9db0aaf09d9fe5d4f37b168320788258c7012463/LICENSE). Its bundled
