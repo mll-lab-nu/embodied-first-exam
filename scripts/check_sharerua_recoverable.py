@@ -60,7 +60,7 @@ IMG_EXT = re.compile(r"\.(?:png|jpe?g|webp|gif|bmp)\b", re.I)
 IMG_READ_TOOLS = {"read", "read_file", "readfile", "view_file", "view", "view_image", "read_image", "readimage", "image"}
 IMG_ONLY_TOOLS = {"view_image", "read_image", "readimage"}
 TOOL_ERROR = re.compile(r"(?i)(no such file|does not exist|not found|enoent|permission denied|exit code [1-9]|"
-                        r"<tool_use_error>|error:|failed to|cannot read|could not read|is a directory)")
+                        r"<tool_use_error>|error:|failed to|cannot read|could not read|is a directory|not a valid)")
 
 
 def image_read(name, args) -> bool:
