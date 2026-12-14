@@ -19,10 +19,11 @@ by the placemat's (`placemat`) keypoint sites and between 0 and 0.1 m above the 
 excluded).
 
 Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
-steps, no robot geom was in contact with any geom of `9_man`, it was in contact with something else (it rests on a
-support, not in the air), and the linear speed of its origin was below 0.05 m/s: it was let go and has come to rest.
-Success is the condition and this term together; a tile still in the gripper, or one that pauses for an instant while
-falling, does not pass.
+steps, the condition held, no robot geom was in contact with any geom of `9_man`, it was in active contact with a geom
+that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the air and
+not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and turned
+slower than 0.5 rad/s: it was let go and has come to rest. A tile still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 
 Positions are object origins in the world frame of the instruction (metres, z up). A control step is 0.1 s (100 physics
 steps of 1 ms), and VLABench checks the condition after every control step.

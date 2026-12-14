@@ -5,10 +5,11 @@ Put the seventh mahjong tile from the robot's left on the placemat.
 
 ## Goal
 Success: the seventh tile from the robot's left is over the placemat, at most a hand's width above it, let go and at
-rest: for the last half second (5 control steps) no part of the robot has touched it, it has rested on something, and it
-has moved slower than 5 cm/s. A tile still held, falling or still moving does not count. Your trajectory is replayed
-from the fixed start. The episode ends as soon as the task is done, and the trajectory must end on that step: any action
-after it makes the trajectory invalid.
+rest: at the end of each of the last 5 control steps (half a second) that held, no part of the robot touched it, it
+rested on something the robot does not touch, and it moved slower than 5 cm/s and turned slower than 0.5 rad/s. A tile
+still held, propped up, falling or still moving does not count. Your trajectory is replayed from the fixed start. The
+episode ends as soon as the task is done, and the trajectory must end on that step: any action after it makes the
+trajectory invalid.
 
 Deliverable: `/app/output/trajectory.npz`, written with `s.save_trajectory()`: key `actions`, shape `(T, 9)`, 1 ≤ T ≤
 4000; only this file is graded. Also leave two files for the people who read your work. `/app/output/gen.py`: the script

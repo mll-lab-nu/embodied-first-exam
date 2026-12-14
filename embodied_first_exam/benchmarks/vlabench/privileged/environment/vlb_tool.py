@@ -21,12 +21,15 @@ there and its final state is the graded one.
 An instance may add terms to that predicate with the key `efe_success` (opt-in, per instance; see EXTRA_TERMS). Success
 is then VLABench's predicate AND every term, wherever success is read (the privileged episode's end, the verifier's
 replay, the standard sim service's live verdict). An instance without the key runs exactly VLABench's predicate.
-    "efe_success": {"released_at_rest": {"entities": ["6_sou"], "max_speed": 0.05, "steps": 5}}
-      released_at_rest: at the end of each of the last `steps` control steps (this one included), no robot geom touched
-      any geom of the listed entities, each entity touched something else (neither the robot nor another listed
-      entity: it rests on a support, it is not in the air), and each entity's root body moved slower than max_speed
-      (m/s, linear speed of its origin). The object was let go and has come to rest, not paused for an instant.
-      Session counts the control steps (Session._term_runs): every control step updates the count, whatever the mode.
+    "efe_success": {"released_at_rest": {"entities": ["6_sou"], "max_speed": 0.05, "max_angular_speed": 0.5,
+                                         "steps": 5}}
+      released_at_rest: at the end of each of the last `steps` control steps (this one included), VLABench's predicate
+      held and, for every listed entity: no robot geom touched it; it touched something else (an active contact with a
+      geom that is neither the robot's nor a listed entity's, on a body the robot does not touch: it rests on a
+      support, not in the air and not propped up by something the robot holds); and every body of the entity moved
+      slower than max_speed (m/s, its origin) and turned slower than max_angular_speed (rad/s). The object was let go
+      and has come to rest, not paused for an instant. Session counts the control steps (Session._term_runs, once per
+      control step, keyed on the physics time) in every mode and on every replay alike.
 """
 
 from __future__ import annotations
@@ -184,10 +187,10 @@ def model_hash(env) -> str:
     return h.hexdigest()
 
 
-def released_at_rest(env, entities, max_speed, steps):
+def released_at_rest(env, entities, max_speed, max_angular_speed, steps):
     """The term `released_at_rest` (module docstring): (the instantaneous predicate on the physics, the number of
-    consecutive control steps it must hold). The predicate only reads the physics (contacts, body velocities), so it
-    never changes the state or its hash."""
+    consecutive control steps it must hold together with VLABench's predicate). The predicate only reads the physics
+    (contacts, body velocities), so it never changes the state or its hash."""
     import mujoco
 
     if (
@@ -197,8 +200,9 @@ def released_at_rest(env, entities, max_speed, steps):
         or len(set(entities)) != len(entities)
     ):
         raise ValueError("efe_success.released_at_rest.entities: a non-empty list of distinct entity names")
-    if isinstance(max_speed, bool) or not isinstance(max_speed, (int, float)) or not 0 < max_speed < 1:
-        raise ValueError("efe_success.released_at_rest.max_speed: a speed in m/s, 0 < max_speed < 1")
+    for key, value, top in (("max_speed", max_speed, 1), ("max_angular_speed", max_angular_speed, 10)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < top:
+            raise ValueError(f"efe_success.released_at_rest.{key}: 0 < {key} < {top}")
     if isinstance(steps, bool) or not isinstance(steps, int) or not 1 <= steps <= 100:
         raise ValueError("efe_success.released_at_rest.steps: a number of control steps, 1 <= steps <= 100")
     unknown = [e for e in entities if e not in env.task.entities]
@@ -206,24 +210,39 @@ def released_at_rest(env, entities, max_speed, steps):
         raise ValueError(f"efe_success.released_at_rest: no entity {unknown} in the instance")
     ph = env.physics
     robot = {int(i) for i in ph.bind(env.robot.mjcf_model.find_all("geom")).element_id}
-    owner = {int(i): e for e in entities for i in ph.bind(env.task.entities[e].geoms).element_id}
-    bodies = [int(ph.bind(env.task.entities[e].mjcf_model.worldbody).element_id) for e in entities]
-    res = np.zeros(6)
+    owner = {}
+    for e in entities:
+        ids = [int(i) for i in ph.bind(env.task.entities[e].geoms).element_id]
+        if not ids:
+            raise ValueError(f"efe_success.released_at_rest: entity {e!r} has no geoms")
+        owner.update(dict.fromkeys(ids, e))
+    geom_body = np.asarray(ph.model.geom_bodyid)
+    bodies = sorted({int(geom_body[g]) for g in owner})   # every body that carries a geom of a listed entity
+    xbody = mujoco.mjtObj.mjOBJ_XBODY
 
     def holds(physics) -> bool:
-        contact = physics.data.contact
-        supported = set()   # the entities that touch something other than the robot and the listed entities
-        for g1, g2 in zip(np.asarray(contact.geom1).tolist(), np.asarray(contact.geom2).tolist()):
-            if (g1 in robot and g2 in owner) or (g2 in robot and g1 in owner):
+        c = physics.data.contact
+        g1, g2 = np.asarray(c.geom1).tolist(), np.asarray(c.geom2).tolist()
+        active = (np.asarray(c.exclude) == 0).tolist()
+        touched = set()   # bodies (not the robot's) the robot touches
+        for a, b in zip(g1, g2):
+            if (a in robot and b in owner) or (b in robot and a in owner):
                 return False
-            for x, y in ((g1, g2), (g2, g1)):
-                if x in owner and y not in owner and y not in robot:
+            if a in robot and b not in robot:
+                touched.add(int(geom_body[b]))
+            elif b in robot and a not in robot:
+                touched.add(int(geom_body[a]))
+        supported = set()
+        for a, b, on in zip(g1, g2, active):
+            for x, y in ((a, b), (b, a)):
+                if on and x in owner and y not in owner and y not in robot and int(geom_body[y]) not in touched:
                     supported.add(owner[x])
-        if len(supported) < len(entities):   # in the air (thrown, falling, bouncing): not at rest
+        if len(supported) < len(entities):   # in the air, or propped up by something the robot touches
             return False
-        for b in bodies:
-            mujoco.mj_objectVelocity(physics.model.ptr, physics.data.ptr, mujoco.mjtObj.mjOBJ_BODY, b, res, 0)
-            if float(np.linalg.norm(res[3:])) >= max_speed:
+        res = np.zeros(6)
+        for body in bodies:
+            mujoco.mj_objectVelocity(physics.model.ptr, physics.data.ptr, xbody, body, res, 0)
+            if float(np.linalg.norm(res[3:])) >= max_speed or float(np.linalg.norm(res[:3])) >= max_angular_speed:
                 return False
         return True
 
@@ -236,9 +255,9 @@ EXTRA_TERMS = {"released_at_rest": released_at_rest}   # efe_success's terms: na
 
 def extra_terms(env, spec: dict) -> list:
     """[(name, predicate, steps)] of the instance's `efe_success` terms (empty without the key)."""
-    terms = spec.get("efe_success")
-    if terms is None:
+    if "efe_success" not in spec:
         return []
+    terms = spec["efe_success"]
     if not isinstance(terms, dict) or not terms or not set(terms) <= set(EXTRA_TERMS):
         raise ValueError(f"efe_success: an object of terms, each one of {sorted(EXTRA_TERMS)}")
     out = []
@@ -285,14 +304,12 @@ class Session:
             raise RuntimeError("compiled model differs from the frozen instance")
         self._success = env.task.should_terminate_episode   # the task's own condition (bound method)
         self._terms = extra_terms(env, self.spec)   # the instance's efe_success terms (none: VLABench's condition)
-        self._term_runs = [0] * len(self._terms)    # consecutive control steps each term has held, as of _term_time
-        self._term_time = float(env.physics.data.time)
         if self._terms:
             native = self._success
 
             def success(physics, native=native):   # VLABench's condition first, always (it sets its own flags)
                 ok = bool(native(physics))
-                self._count_terms(physics)
+                self._count_terms(physics, ok)
                 return ok and all(run >= steps for run, (_, _, steps) in zip(self._term_runs, self._terms))
 
             self._success = success
@@ -317,17 +334,23 @@ class Session:
         self.actions: list[np.ndarray] = []
         self.done = False
         self.targets = np.r_[env.robot.get_qpos(env.physics), [0.04, 0.04]].astype(np.float64)
+        self._term_runs = [0] * len(self._terms)   # consecutive control steps each term has held, as of _term_time
+        self._term_time = float(env.physics.data.time)
         return self.status()
 
-    def _count_terms(self, physics) -> None:
-        """Count the efe_success terms once per control step (keyed on the physics time: reading success twice in one
-        step counts once). dm_control's termination check counts in its step; _env_step counts every step again (a
-        no-op then), so the counts are the same in every mode and on every replay."""
+    def _count_terms(self, physics, native_ok: bool) -> None:
+        """Count the efe_success terms once per control step, keyed on the physics time (reading success twice in one
+        step counts once; time going back, e.g. a state set by hand, starts the counts again). A term's count grows
+        only while VLABench's condition holds too. dm_control's termination check counts within its step and _env_step
+        reads success after every step (a no-op then), so the counts are the same in every mode and on every replay."""
         t = float(physics.data.time)
         if t == self._term_time:
             return
+        if t < self._term_time:
+            self._term_runs = [0] * len(self._terms)
         self._term_time = t
-        self._term_runs = [run + 1 if pred(physics) else 0 for run, (_, pred, _) in zip(self._term_runs, self._terms)]
+        self._term_runs = [run + 1 if native_ok and pred(physics) else 0
+                           for run, (_, pred, _) in zip(self._term_runs, self._terms)]  # fmt: skip
 
     def _env_step(self, action=None):
         if self.done:
@@ -337,8 +360,8 @@ class Session:
             raise ValueError(f"an action is {N} finite numbers: 7 arm joint targets (rad) and 2 finger targets (m)")
         a = np.clip(a, self.lower, self.upper)
         result = self._native_step(a.copy())
-        if self._terms:
-            self._count_terms(self.env.physics)
+        if self._terms:   # every control step: VLABench's condition and the terms (agent-ended mode has no check)
+            self._success(self.env.physics)
         self.actions.append(a.copy())
         self.targets = a.copy()
         self.done = bool(result.last())

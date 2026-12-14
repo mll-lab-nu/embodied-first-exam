@@ -47,7 +47,7 @@ WORKDIR /app
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /rcb1.py /srv/rcb1.py
-COPY --from=ghcr.io/mll-lab-nu/efe:vlabench-files-0.9.0@sha256:3a2c035c596b85c20804aa2de53e1f521a0f01e5d34b717bc35c0ab77797cb08 \
+COPY --from=ghcr.io/mll-lab-nu/efe:vlabench-files-0.9.0@sha256:b694dd94a0731ada33c7595566ee7e10e88f5e74393a7d17a1209569b4edaab0 \
      /sim/server.py \
      /privileged/environment/vlb_tool.py \
      /srv/

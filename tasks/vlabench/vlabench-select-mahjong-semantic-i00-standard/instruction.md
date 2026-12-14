@@ -4,9 +4,10 @@
 Put the 9 man (9 of characters) mahjong tile on the placemat.
 
 ## Goal
-Success: the 9 man tile is over the placemat, at most a hand's width above it, let go and at rest: for the last half
-second (5 control steps) no part of the robot has touched it, it has rested on something, and it has moved slower than 5
-cm/s. A tile still held, falling or still moving does not count.
+Success: the 9 man tile is over the placemat, at most a hand's width above it, let go and at rest: at the end of each of
+the last 5 control steps (half a second) that held, no part of the robot touched it, it rested on something the robot
+does not touch, and it moved slower than 5 cm/s and turned slower than 0.5 rad/s. A tile still held, propped up, falling
+or still moving does not count.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 
