@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `fill_egg_holder`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the four eggs from the egg basket into the egg holder and close its lid. Then move both arms back to where they
