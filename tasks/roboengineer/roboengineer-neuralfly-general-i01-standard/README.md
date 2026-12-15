@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `roboengineer/neuralfly-general`, seed 1 |
 | Time limit | 4 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Fly the drone through six timed laps of its figure eight, keeping close to the moving target the whole time.
