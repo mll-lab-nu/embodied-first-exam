@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `bringing_water`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take both bottles from the fridge to the living-room coffee table, and close the fridge.

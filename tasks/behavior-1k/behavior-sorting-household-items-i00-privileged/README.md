@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `sorting_household_items`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the detergent bottles side by side under the sink, the napkins on the shelf, the soap dispenser and the cup on the

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `loading_the_car`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the camera into the container, then the container and the tennis racket into the car.

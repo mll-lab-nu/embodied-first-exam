@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cook_a_frozen_pie`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Cook the pie and put it on the tray.

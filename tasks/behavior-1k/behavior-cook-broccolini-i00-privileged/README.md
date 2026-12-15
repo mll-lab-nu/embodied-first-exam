@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cook_broccolini`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Cook the broccolini and the garlic in the frying pan on the stove.

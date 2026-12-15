@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `re_shelving_library_books`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the three books into the bookcases.

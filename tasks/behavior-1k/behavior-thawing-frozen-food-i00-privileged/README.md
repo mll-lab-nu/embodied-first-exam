@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `thawing_frozen_food`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Thaw the chicken on a plate in the closed, running microwave and the bread on a plate on the countertop, and close the

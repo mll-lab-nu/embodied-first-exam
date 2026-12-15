@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `putting_dishes_away_after_cleaning`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all eight plates into the same cabinet and keep every kitchen cabinet closed.

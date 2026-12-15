@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cook_cabbage`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Dice the cabbage and the chili and cook them together in the frying pan.

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `sorting_vegetables`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the bok choy with the onions, the leeks with the broccoli, and the corn into the mixing bowls, each group together

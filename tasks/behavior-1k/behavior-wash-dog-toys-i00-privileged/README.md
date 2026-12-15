@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `wash_dog_toys`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Clean the dirt, dust and debris off all four dog toys.

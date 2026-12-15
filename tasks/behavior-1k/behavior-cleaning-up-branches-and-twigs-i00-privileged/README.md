@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cleaning_up_branches_and_twigs`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the four branches into the recycling bin and leave the bin standing on the ground.

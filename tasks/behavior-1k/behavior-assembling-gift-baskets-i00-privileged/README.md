@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `assembling_gift_baskets`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put one candle, one cookie, one piece of cheese and one bow into each of the four gift baskets.

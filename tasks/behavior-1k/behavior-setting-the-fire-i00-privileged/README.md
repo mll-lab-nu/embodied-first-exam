@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `setting_the_fire`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Build a fire in the fireplace with both pieces of firewood on the newspaper, set them all burning, and switch the

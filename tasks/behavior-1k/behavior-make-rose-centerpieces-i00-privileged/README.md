@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `make_rose_centerpieces`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the three roses into the vase and stand it on the coffee table.

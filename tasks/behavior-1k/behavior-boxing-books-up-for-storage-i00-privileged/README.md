@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `boxing_books_up_for_storage`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all six books into the box.

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `turning_out_all_lights_before_sleep`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Switch off all three light switches and both table lamps.

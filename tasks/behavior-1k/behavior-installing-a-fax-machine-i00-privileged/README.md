@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `installing_a_fax_machine`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the fax machine on one of the carrels and switch it on.

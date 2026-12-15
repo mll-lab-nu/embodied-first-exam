@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cook_brussels_sprouts`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Cut the brussels sprouts in half, roast all the halves in the oven and leave them there, and close the oven and the

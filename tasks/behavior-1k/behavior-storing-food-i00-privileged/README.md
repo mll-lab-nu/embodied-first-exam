@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `storing_food`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all eight food items into the kitchen cabinets.

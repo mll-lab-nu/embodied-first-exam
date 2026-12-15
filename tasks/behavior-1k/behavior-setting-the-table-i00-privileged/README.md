@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `setting_the_table`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Set the breakfast table for two: both plates on it, a cupcake on each, and a fork and a knife next to each.

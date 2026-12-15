@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `packing_meal_for_delivery`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put each hamburger into its own sack and stand all three sacks on the storage container.

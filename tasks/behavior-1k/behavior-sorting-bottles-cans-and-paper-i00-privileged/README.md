@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `sorting_bottles_cans_and_paper`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Sort the wine bottles, the cans and the paper into the three buckets, one kind per bucket.

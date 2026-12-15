@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `canning_food`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Dice the steak and the pineapple, fill one bowl with the steak and the other with the pineapple, put both bowls back in

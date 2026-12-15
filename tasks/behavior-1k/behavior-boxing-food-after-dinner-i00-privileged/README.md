@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `boxing_food_after_dinner`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put both tacos into the tupperware and the tupperware into the fridge, put both plates into the sink, and close the

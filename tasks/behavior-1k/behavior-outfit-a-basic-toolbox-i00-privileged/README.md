@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `outfit_a_basic_toolbox`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all five tools into the toolbox, keep it on the table, and close it.

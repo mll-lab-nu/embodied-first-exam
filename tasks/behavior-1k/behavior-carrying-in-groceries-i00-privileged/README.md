@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `carrying_in_groceries`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the tomato and the milk from the car into one fridge, then close the car and the kitchen fridge

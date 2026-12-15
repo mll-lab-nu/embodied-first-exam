@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `tidying_living_room`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the plant and the newspaper on the coffee table, the hardback into a bookcase, and the notebook on the desk.
