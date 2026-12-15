@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `saucepan-to-hob`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take the saucepan out of the cabinet under the counter, set it on the hob and let go.
