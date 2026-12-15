@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `backflip`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Do a standing backflip: jump, turn a full backward somersault in the air, land on your feet and stand still.
