@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `robopaint_oil_starrynight`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Vincent van Gogh's The Starry Night) onto the main sheet with

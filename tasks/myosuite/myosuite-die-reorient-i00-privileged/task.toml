@@ -12,8 +12,8 @@ simulator = "myosuite"            # MyoSuite 2.12.2 on MuJoCo 3.6.0 (CPU)
 robot = "myohand"
 family = "die_reorient"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
-oracle = "none"
-oracle_evidence = "a successful model trial on this frozen instance: Claude Code + Claude Opus 5.5 (run `claude_code-claude_opus_5_5-default`, 2026-09-28), trial `myosuite-die-reorient-i00__EtyJ3X7` (225 rows); today's verifier scores its trajectory 1 in two fresh trials (tasks/myosuite/README.md); human review in PR #65"
+oracle = "full"
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its trajectory.npz, unchanged. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 2 trials (oh_cpu_b1c_oracle), nop 0 (oh_cpu_b1c_nop)."
 instance_seed = 0                 # myoChallengeDieReorientP1-v0: seed(0), then reset(seed=0)
 expert_time_estimate_hours = 3.0
 
