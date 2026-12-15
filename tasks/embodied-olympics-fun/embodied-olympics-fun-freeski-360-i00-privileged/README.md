@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `freeski_360`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Ski down the in-run, jump off the kicker and spin one full turn in the air, then land on your skis and ride away over
