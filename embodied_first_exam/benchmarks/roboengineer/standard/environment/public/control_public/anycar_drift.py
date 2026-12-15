@@ -3,7 +3,7 @@
 import json
 import math
 
-SCHEMA = "anycar-drift-controller/1"
+SCHEMA = "drift-controller/1"
 DT = 0.02
 HORIZON = 16.0
 BOUNDS = dict(
@@ -19,7 +19,7 @@ BOUNDS = dict(
     settle_gain=(0.1, 3.0),
 )
 DEFAULT = {
-    "schema": "anycar-drift-controller/1",
+    "schema": "drift-controller/1",
     "route_speed": 1.2,
     "entry_speed": 2.632360684649053,
     "trigger_x": -1.66,
@@ -80,7 +80,7 @@ def wrap(a):
 class Controller:
     def __init__(self, p, course):
         validate(p)
-        from scripts.control_transfer.components.anycarbench.drift import route
+        from scripts.tuning.components.vehicle_model.drift import route
 
         self.path = route(course)
         self.index = 0

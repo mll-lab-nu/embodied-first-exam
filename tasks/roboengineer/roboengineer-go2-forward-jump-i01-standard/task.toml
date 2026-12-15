@@ -34,7 +34,7 @@ command = "kill -9 -1 2>/dev/null; exit 0"   # docs/protocol/invariants.md H.4: 
 timeout_sec = 30
 [[verifier.collect]]
 service = "sim"
-command = "python -m scripts.control_transfer.trusted.collect"
+command = "python -m scripts.tuning.trusted.collect"
 timeout_sec = 1800
 [agent]
 timeout_sec = 14400.0

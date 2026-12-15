@@ -92,7 +92,7 @@ Native Harbor integration now includes egress controls, policy-task protocol dec
 
 ## Visual presentation
 
-`trusted/rendering.py` builds a separate MuJoCo render model (`flight-studio/1`) with a detailed procedural airframe, animated propellers, a marked landing circle, architectural background, studio lighting and perimeter scale marks. The physics model is unchanged. The camera is fixed in world coordinates; all sixteen agent image samples use the same scene and contain no score or privileged-state overlays. Rotor animation uses the public noisy RPM readings. Each rendered run saves `rendering.json`; sessions pin the render style and refuse to resume across a style change. Earlier recordings remain archived with their original appearance. This visual shell is not manufacturer CAD or additional physical calibration.
+`trusted/rendering.py` builds a separate MuJoCo render model (`studio/1`) with a detailed procedural airframe, animated propellers, a marked landing circle, architectural background, studio lighting and perimeter scale marks. The physics model is unchanged. The camera is fixed in world coordinates; all sixteen agent image samples use the same scene and contain no score or privileged-state overlays. Rotor animation uses the public noisy RPM readings. Each rendered run saves `rendering.json`; sessions pin the render style and refuse to resume across a style change. Earlier recordings remain archived with their original appearance. This visual shell is not manufacturer CAD or additional physical calibration.
 
 ## Native Harbor packaging and validation
 

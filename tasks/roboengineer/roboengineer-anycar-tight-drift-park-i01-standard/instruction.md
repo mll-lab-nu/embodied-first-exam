@@ -1,4 +1,4 @@
-# roboEngineer · anycar-tight-drift-park (standard)
+# Car tight drift park (standard)
 
 ## Task
 Drive the car round the U-bend, then drift through a half turn into the tight parking space on the inside, between the
@@ -26,12 +26,12 @@ Rules:
   state, contacts or grades, nor anything about the held-out cases.
 
 ## Robot Interface
-A simulated AnyCar racing car (an RC car; MuJoCo). You tune its numeric controller on the public nominal model in your
+A simulated racing car (an RC car; MuJoCo). You tune its numeric controller on the public nominal model in your
 container. Then you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs
 as a service that you reach only through its client.
 
 ### Client
-- `from control_public.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
+- `from robot_api.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
 - `deploy(policy, diagnosis)` for one deployment round: it runs your policy on the development cases and returns their
   feedback. A diagnosis should briefly state the observed failure, proposed change and expected effect.
 - A deployment can take minutes: if your tool call times out and the response is lost, `result(round_id)` returns that
@@ -42,9 +42,9 @@ as a service that you reach only through its client.
 ### Training
 Use the public nominal model and write fitting/optimization code locally. Submit the documented numeric controller
 parameters. You can change only the controller's numeric parameters, not its code. Run
-`python -m control_public.anycar_drift_v3_nominal --out /app/output/nominal` for local nominal rollouts. The controller
-entry point is `control_public.anycar_drift_v3`; the coefficients of its current version (/3) are in
-`control_public.anycar_drift_feedback`, and the older version (/2) is also accepted.
+`python -m robot_api.car_drift_v3_nominal --out /app/output/nominal` for local nominal rollouts. The controller
+entry point is `robot_api.car_drift_v3`; the coefficients of its current version (/3) are in
+`robot_api.car_drift_feedback`, and the older version (/2) is also accepted.
 
 ### Feedback
 Each round reuses the same 3 development cases. Each response preserves the public course in `feedback.command`, all 161
@@ -62,7 +62,7 @@ failures from the returned video frames and noisy telemetry, then revise.
   time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 6 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1,7 +1,7 @@
 {
-  "schema": "control-transfer/1",
+  "schema": "task-spec/1",
   "protocol": "eai-policy/1.1",
-  "name": "neural-fly-general-skydio-v1",
+  "name": "quadrotor-general-skydio-v1",
   "goal": "Fly the drone through six timed laps of its figure eight, keeping close to the moving target the whole time.",
   "score": "Crash or escape: 0. Otherwise 100 exp(-max(0,RMSE_m-0.03)/0.25). Success requires the full horizon and RMSE<0.25 m; acquisition is included.",
   "max_rounds": 3,
@@ -85,9 +85,9 @@
   },
   "telemetry_interval_s": 0.1,
   "image_interval_s": 1.0,
-  "limitations": "Flight-data quadratic force surrogate and approximate rigid-body/actuator dynamics; not a learned aerodynamics model or flight-stack simulation. Fixed 50-degree command tilt envelope; 2.2 thrust-to-weight limit. Skydio X2 appearance only; the underlying Neural Fly surrogate is not calibrated Skydio dynamics.",
+  "limitations": "Flight-data quadratic force surrogate and approximate rigid-body/actuator dynamics; not a learned aerodynamics model or flight-stack simulation. Fixed 50-degree command tilt envelope; 2.2 thrust-to-weight limit. Skydio X2 appearance only; the underlying flight-log surrogate is not calibrated Skydio dynamics.",
   "task_revision": "general-eight/1",
-  "observation_revision": "neuralfly-skydio/1",
+  "observation_revision": "skydio-visual/1",
   "visual_profile": "skydio-x2/1",
   "video_resolution": [
     960,

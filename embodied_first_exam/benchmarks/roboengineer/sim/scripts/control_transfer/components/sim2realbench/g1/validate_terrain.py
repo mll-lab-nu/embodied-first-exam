@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 import numpy as np
-from control_public.weights import arrays, shapes
+from robot_api.weights import arrays, shapes
 from .terrain import make_spec
 
 

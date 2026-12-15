@@ -1,4 +1,4 @@
-# roboEngineer · Quadrotor landing adaptation (standard)
+# Quadrotor landing adaptation (standard)
 
 ## Task
 Land the drone gently near the centre of the round pad as quickly as you safely can, and keep it there, level and still,
@@ -80,7 +80,7 @@ counts as failed.
   time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

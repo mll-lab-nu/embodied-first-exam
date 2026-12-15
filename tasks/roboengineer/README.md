@@ -50,7 +50,7 @@ docker build -f images/quadrotor-landing/Dockerfile -t ghcr.io/mll-lab-nu/efe-pr
 
 `BUILD_TRAIN=1 bash images/control-transfer/build.sh` also builds the training image (`TRAIN_ONLY=1` builds it alone
 FROM the nominal tag). The Neural Fly fit's digest is pinned in each Neural Fly task's
-`environment/sim/scripts/control_transfer/trusted/fly.py` `ASSET_SHA256`.
+`environment/sim/scripts/tuning/trusted/fly.py` `ASSET_SHA256`.
 
 ## Upstream and license
 
@@ -60,7 +60,7 @@ roboEngineer is an original suite of Embodied First Exam. Its plants and assets 
 |---|---|---|
 | Neural Fly (`neuralfly-*`) | [aerorobotics/neural-fly](https://github.com/aerorobotics/neural-fly) @ `0ed50246`: figure-eight reference, airframe mass and thrust, flight logs for the force fit | the logs are **for personal and educational use only**; written permission from the authors is needed for further use. The fit is made locally and never distributed. Skydio X2 visual model: MuJoCo Menagerie @ `d7b481ba`, Apache License 2.0 |
 | Neural Landing (`landing-random-pad`) | [GuanyaShi/neural_lander_sim_1d](https://github.com/GuanyaShi/neural_lander_sim_1d) @ `30ab04cb`: Intel Aero calibration and the Neural Lander checkpoint, converted to NumPy (SHA-256 `bebb6c7f…`) | the repository states no licence |
-| AnyCar (`anycar-*`) | [LeCAR-Lab/anycar](https://github.com/LeCAR-Lab/anycar) @ `20fc50a6`: wheel, suspension, steering and actuator mechanism; circuit outlines from [f1db/f1db](https://github.com/f1db/f1db) @ `7cf634e8` | AnyCar: Apache License 2.0 (declared in its README; `anycarbench/LICENSE.anycar`, `NOTICE`); F1DB: CC BY 4.0 (`LICENSE.f1db`) |
+| AnyCar (`anycar-*`) | [LeCAR-Lab/anycar](https://github.com/LeCAR-Lab/anycar) @ `20fc50a6`: wheel, suspension, steering and actuator mechanism; circuit outlines from [f1db/f1db](https://github.com/f1db/f1db) @ `7cf634e8` | AnyCar: Apache License 2.0 (declared in its README; `vehicle_model/LICENSE.vehicle_model`, `NOTICE`); F1DB: CC BY 4.0 (`LICENSE.f1db`) |
 | Go2 (`go2-*`) | MuJoCo Menagerie @ `0059d433`, `unitree_go2` | BSD 3-Clause (Unitree Robotics) |
 | G1 (`g1-terrain-walk`) | [unitreerobotics/unitree_rl_mjlab](https://github.com/unitreerobotics/unitree_rl_mjlab) @ `1425b15f`: robot model, actuator interface, base PPO task | Apache License 2.0 |
 

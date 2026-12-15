@@ -8,25 +8,23 @@ COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81
      /standard/environment/public/control_public/client.py \
      /standard/environment/public/control_public/fly.py \
      /standard/environment/public/control_public/weights.py \
-     /srv/control_public/
-COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 \
-     /sim/neuralfly_constants.py \
-     /standard/environment/public/neuralfly_nominal.py \
-     /standard/environment/public/variants/0ef344f0f7/neuralfly_video.py \
-     /standard/environment/public/neuralfly_visual.py \
-     /srv/
+     /srv/robot_api/
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /sim/neuralfly_constants.py /srv/fly_constants.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /standard/environment/public/neuralfly_nominal.py /srv/fly_nominal.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /standard/environment/public/variants/0ef344f0f7/neuralfly_video.py /srv/fly_video.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /standard/environment/public/neuralfly_visual.py /srv/fly_visual.py
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /sim/scripts/__init__.py /srv/scripts/__init__.py
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 \
      /sim/scripts/__init__.py \
-     /sim/neuralfly_constants.py \
-     /standard/environment/public/neuralfly_nominal.py \
-     /standard/environment/public/variants/0ef344f0f7/neuralfly_video.py \
-     /standard/environment/public/neuralfly_visual.py \
-     /srv/scripts/control_transfer/
-COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /sim/scripts/__init__.py /srv/scripts/control_transfer/components/__init__.py
+     /srv/scripts/tuning/
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /sim/neuralfly_constants.py /srv/scripts/tuning/fly_constants.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /standard/environment/public/neuralfly_nominal.py /srv/scripts/tuning/fly_nominal.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /standard/environment/public/variants/0ef344f0f7/neuralfly_video.py /srv/scripts/tuning/fly_video.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /standard/environment/public/neuralfly_visual.py /srv/scripts/tuning/fly_visual.py
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /sim/scripts/__init__.py /srv/scripts/tuning/components/__init__.py
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 \
      /sim/scripts/__init__.py \
      /standard/environment/public/control_public/client.py \
      /standard/environment/public/control_public/fly.py \
      /standard/environment/public/control_public/weights.py \
-     /srv/scripts/control_transfer/control_public/
+     /srv/scripts/tuning/robot_api/
