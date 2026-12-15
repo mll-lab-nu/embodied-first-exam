@@ -246,6 +246,11 @@ No physics runs on an error.
 | 413 | a body over 64 MB, `/finish`'s too |
 | 500 | a simulator error; the episode ends with `reason = "error"`; the client raises `EpisodeOver`; the grader reports `sim_error = 1` |
 
+A simulator divergence (an adapter that checks for one, e.g. RoboLab) is not an HTTP error. The call that diverged
+answers 200 with `done = true` and `reason = "sim_diverged"`; later calls are refused as after any other end (409). The grader reports
+`sim_diverged = 1`, `sim_error = 1` and `infra_error = 1`: infrastructure, not the agent's result
+([tasks.md](tasks.md#grading)).
+
 Each 400 leaves the episode as it was. `video_fps` lies in [1, `max_video_fps`]: 30 on the sidecar and realtime
 layers; on the shared and operations layers `/spec.max_video_fps` where the adapter declares it, else the larger of
 30 and `control_hz`.

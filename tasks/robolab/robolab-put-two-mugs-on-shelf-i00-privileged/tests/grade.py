@@ -21,6 +21,12 @@ Whose failure a 0 is (every path writes a reward; `deterministic`, `grader_error
   pickled or object arrays, the wrong shape, NaN/inf, more than MAX_STEPS rows), or no replay completing the task. The
   replays read a copy holding only the checked `task` and `actions`: no other entry
   of the agent's file is ever unpacked;
+- the simulator's (`infra_error` = 1, `sim_error` = 1, `sim_diverged` = 1: no verdict on the agent; issue #624): no replay
+  completed the task without a simulator divergence and at least one replay diverged (rcb_robolab.DivergenceGuard: a
+  non-finite robot or object state, an arm joint past its limit, an object teleported or out of the workspace, the table
+  or the robot base moved; the replay stops there). A diverged replay is never a success, whatever the task's term
+  said; a later replay can still succeed. Each replay also writes its arm joints after every control step to
+  replay_joints_<n>.npz in the log directory (`rcb_robolab.py replay --joint-log`: evidence, never the verdict);
 - the verifier's (`grader_error` = 1, with `infra_error` = 1: no verdict on the agent): a replay process that ends
   without a result (Isaac died) or runs out of its time limit (`replay_timed_out`), the rebuilt frozen scene not matching
   the recorded instance (`instance_ok` = 0: the host, not the trajectory), or any other error in this script.
@@ -125,7 +131,8 @@ def main() -> int:
         t0 = time.time(); runs = []; outs = []; limit = replay_timeout(int(acts.shape[0]))
         for i in range(a.repeat):                          # stop at the first replay that succeeds
             video = os.path.join(LOG_DIR, "replay.mp4") if not a.no_video else None   # never affects the verdict
-            cmd = [sys.executable, tool, "replay", "--task", a.family, "--instance", a.instance, "--traj", traj] + (["--video", video, "--fps", str(a.video_fps)] if video else [])
+            cmd = [sys.executable, tool, "replay", "--task", a.family, "--instance", a.instance, "--traj", traj,
+                   "--joint-log", os.path.join(LOG_DIR, f"replay_joints_{i + 1}.npz")] + (["--video", video, "--fps", str(a.video_fps)] if video else [])
             try:
                 p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=sys.stderr, text=True, timeout=limit, env={**os.environ, "RCB_SESSION_LOG": ""})
             except subprocess.TimeoutExpired:
@@ -145,14 +152,19 @@ def main() -> int:
                 print(f"[grade] replay {i + 1} gave no result: {run.get('error')}", file=sys.stderr, flush=True)
                 write(False, {**ERR, "replay_failed": 1, "n_actions": int(len(acts)), "replays": len(outs),
                               "replay_wall_s": round(time.time() - t0, 1), **cost}); return 0
+            o["success"] = bool(o.get("success")) and not o.get("diverged")   # a diverged replay is never a success
             runs.append(run); outs.append(o)
             if not run.get("instance_matches") or o.get("success"):   # no verdict (instance_ok 0 below), or a success
                 break
         all_success = all(o.get("success") for o in outs)
+        diverged = sum(1 for o in outs if o.get("diverged"))
         deterministic = len({o.get("state_sha") for o in outs}) == 1   # evidence only; one replay: 1, nothing compared
         instance_ok = all(bool(r.get("instance_matches")) for r in runs)
         won = next((k + 1 for k, o in enumerate(outs) if o.get("success")), 0)
         ok = bool(won) and instance_ok
+        sim_diverged = bool(diverged) and not ok              # no clean success, and the simulator diverged: no verdict
+        div = next((o.get("divergence") for o in outs if o.get("diverged")), None)
+        div = div if isinstance(div, dict) else {}
         dec = outs[won - 1] if won else outs[-1]            # the deciding replay: the successful one, else the last
         out = {"success": int(ok), "all_success": int(all_success), "deterministic": int(deterministic),
                "determinism_checked": int(len(outs) >= 2), "replays": len(outs), "replays_max": a.repeat,
@@ -161,7 +173,10 @@ def main() -> int:
                "sim_steps": int(dec.get("sim_steps") or 0), "final_reward": float(dec.get("progress") or 0.0),
                "replay_wall_s": round(time.time() - t0, 1), "replay_timeout_s": round(limit, 1),
                # the rebuilt frozen scene is not the recorded one: this host, not the trajectory (no verdict on the agent)
-               "grader_error": int(not instance_ok), "infra_error": int(not instance_ok),
+               "grader_error": int(not instance_ok), "infra_error": int(not instance_ok or sim_diverged),
+               "sim_error": int(sim_diverged), "sim_diverged": int(sim_diverged), "replays_diverged": diverged,
+               "divergence_step": int(div.get("control_step") or 0) if isinstance(div.get("control_step"), int) else 0,
+               "max_joint_excess_rad": round(max([float(o.get("max_joint_excess_rad") or 0.0) for o in outs] + [0.0]), 4),
                "video_rendered": int(os.path.isfile(os.path.join(LOG_DIR, "replay.mp4"))), **cost}
         write(ok, out)
     except Exception:  # noqa: BLE001

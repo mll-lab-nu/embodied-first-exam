@@ -362,6 +362,13 @@ declares runs on the live simulator. `reward.json` says `graded_by_live = 1` and
 - A simulator error is the agent's failure. An episode that ended in `error`, or in which the simulator raised an
   error on the agent's actions, scores 0 (`success = 0`, `sim_error = 1`), whatever it had reached before. It is an
   infrastructure failure only when the service records `infra_error = 1` (the agent had not acted yet).
+- A simulator divergence is an infrastructure failure, not the agent's. The physics blows up on commands that are
+  inside the action space: a non-finite state, joints far past their limits, objects teleported or out of the
+  workspace, fixtures or a fixed robot base moving. A task whose simulator detects divergence reports it as
+  `sim_diverged = 1` with `sim_error = 1` and `infra_error = 1`, and the trial is never a success. `infra_error`
+  decides: the trial gets no verdict and is rerun. `sim_diverged` tells it apart from a simulator error that is the
+  agent's (`sim_error = 1`, `infra_error = 0`). RoboLab is the first such task family (`tasks/robolab/README.md`,
+  "Simulator divergence").
 
 **Videos.**
 - Every graded trial leaves a playable video and the replayable trajectory it was graded on. The one exception is a
