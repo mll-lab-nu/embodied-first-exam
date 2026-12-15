@@ -4,7 +4,10 @@
 Put the striped 14 ball into the middle pocket on the robot's right side of the table.
 
 ## Goal
-Success: the striped 14 ball is in the middle pocket on the robot's right.
+Success: the striped 14 ball is in the middle pocket on the robot's right, let go and at rest: at the end of each of the
+last 5 control steps (half a second) that held, no part of the robot touched it, it rested on something the robot does
+not touch, and it moved slower than 5 cm/s and turned slower than 0.5 rad/s. A ball still held, propped up, falling or
+still moving does not count.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 
