@@ -151,7 +151,7 @@ authors' (`ATTRIBUTION.csv` in the bundle).
 | retrieve_cube | `02-retrieve-cube-v0` | yes | full (model-recorded) |
 | stack_bowls | `19-stack-bowls-v0` | yes | full (model-recorded) |
 | stack_cubes | `14-stack-cubes-v0` | no | partial |
-| stand_bulb | `16-stand-bulb-v0` | yes | privileged: full (model-recorded) |
+| stand_bulb | `16-stand-bulb-v0` | yes | full (model-recorded) |
 | stand_pages | `07-stand-pages-v0` | no | full (model-recorded) |
 
 - RoboWits ships no expert or planner. dominos and stack_cubes have a written reference solution (`solution/`,
