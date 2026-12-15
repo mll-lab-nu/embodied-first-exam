@@ -439,20 +439,43 @@ def _end_from_signal():
 
 
 def _end_on_main():
-    with LOCK:
-        E["exiting"] = True
-        if not E["done"]: finish("timeout")
-        else: dump()
-        if VID is not None:              # the episode is over: no frame comes any more
-            v = VID.close()
-            log({"ev": "video", **v})
-            try:
-                ep = L._read_json(os.path.join(DATA, "episode.json")); ep.update(v)
-                L._write_json(os.path.join(DATA, "episode.json"), ep)
-            except Exception as exc:  # noqa: BLE001 -- never the verdict
-                log({"ev": "video_error", "error": repr(exc)[:300]})
-        log({"ev": "exit", "reason": "collect hook: episode dumped and video closed, releasing the simulator"})
-    sys.stdout.flush(); sys.stderr.flush()
+    t_end = time.time() - 2.0                # a verdict counts as this end's only if episode.json was written from here on
+                                             # (2 s of slack for coarse file timestamps; an earlier start's file is far older)
+    try:
+        with LOCK:
+            E["exiting"] = True
+            if not E["done"]: finish("timeout")
+            else: dump()
+            if VID is not None:              # the episode is over: no frame comes any more
+                v = VID.close()
+                log({"ev": "video", **v})
+                try:
+                    ep = L._read_json(os.path.join(DATA, "episode.json")); ep.update(v)
+                    L._write_json(os.path.join(DATA, "episode.json"), ep)
+                except Exception as exc:  # noqa: BLE001 -- never the verdict
+                    log({"ev": "video_error", "error": repr(exc)[:300]})
+            log({"ev": "exit", "reason": "collect hook: episode dumped and video closed, releasing the simulator"})
+    except BaseException as exc:  # noqa: BLE001
+        # Once this end has written the verdict (episode.json), a failure in the cleanup after it must not make the process exit
+        # non-zero: a restart would resume from the last checkpoint and could rewrite that verdict. Without a written
+        # verdict, exit non-zero as before (the service's crash handling then applies).
+        try:
+            written = os.path.getmtime(os.path.join(DATA, "episode.json")) >= t_end
+        except OSError:
+            written = False
+        try:
+            log({"ev": "exit_error", "error": repr(exc)[:300], "verdict_written": written})
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            sys.stdout.flush(); sys.stderr.flush()
+        except Exception:  # noqa: BLE001
+            pass
+        os._exit(0 if written else 1)
+    try:
+        sys.stdout.flush(); sys.stderr.flush()
+    except Exception:  # noqa: BLE001 -- the verdict is written: never a restart from here
+        pass
     os._exit(0)          # frees the GPU and the memory: finalize.sh writes final.json once this process is gone
 
 
