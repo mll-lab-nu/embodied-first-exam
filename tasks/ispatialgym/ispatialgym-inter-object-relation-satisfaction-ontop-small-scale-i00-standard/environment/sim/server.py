@@ -321,7 +321,10 @@ def clip_row(row: np.ndarray, clipped: list, ri: int) -> np.ndarray:
 
 def ctrl_step(a: np.ndarray, rec: L.Recorder) -> bool:
     """One recorded and journaled control step. True when the call must stop: the episode is over, or the layer stops
-    the call (max_call_wall_s, the client hung up)."""
+    the call (max_call_wall_s, the client hung up), or the collect hook asked for the end (no further agent step runs
+    after it: the end itself then runs on the main thread)."""
+    if _END.is_set():
+        return True
     done = S.step(a); stop = EP.journal(a); rec.tick(); video_step()
     AE.hidden_success(E, S.success, log, S.n)   # the state's success, recorded only (never shown); it never ends the episode
     if done: finish(MAX_STEPS_REASON)
@@ -415,6 +418,8 @@ _HTTPD = []                              # the listening server, once rcb_limite
 _END = threading.Event()                 # the collect hook asked for the end
 _ENDED = threading.Event()               # the main thread's end is over (set only if it raised: os._exit ends it)
 _END_LOCK = threading.Lock()
+_T_START = time.time() - 2.0             # this process's start (2 s of slack for coarse file timestamps): an episode.json
+                                         # written by this process counts as its verdict, one left by an earlier start not
 
 
 def _bind_keep(*args, _bind=L.bind, **kwargs):
@@ -439,8 +444,6 @@ def _end_from_signal():
 
 
 def _end_on_main():
-    t_end = time.time() - 2.0                # a verdict counts as this end's only if episode.json was written from here on
-                                             # (2 s of slack for coarse file timestamps; an earlier start's file is far older)
     try:
         with LOCK:
             E["exiting"] = True
@@ -456,11 +459,11 @@ def _end_on_main():
                     log({"ev": "video_error", "error": repr(exc)[:300]})
             log({"ev": "exit", "reason": "collect hook: episode dumped and video closed, releasing the simulator"})
     except BaseException as exc:  # noqa: BLE001
-        # Once this end has written the verdict (episode.json), a failure in the cleanup after it must not make the process exit
+        # Once this process has written the verdict (episode.json), a failure in the cleanup after it must not make the process exit
         # non-zero: a restart would resume from the last checkpoint and could rewrite that verdict. Without a written
         # verdict, exit non-zero as before (the service's crash handling then applies).
         try:
-            written = os.path.getmtime(os.path.join(DATA, "episode.json")) >= t_end
+            written = os.path.getmtime(os.path.join(DATA, "episode.json")) >= _T_START
         except OSError:
             written = False
         try:
