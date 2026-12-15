@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `clean_boxing_gloves`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Clean the dust off both boxing gloves.

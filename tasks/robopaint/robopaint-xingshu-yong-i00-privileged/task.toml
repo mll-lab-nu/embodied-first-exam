@@ -13,7 +13,7 @@ robot = "franka-panda"            # PandaStick with a Chinese brush: rigid handl
 family = "robopaint_xingshu_yong"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
-oracle_evidence = "Reference solution in solution/, made by the calligraphy planner (README, Reference solution; tasks/robopaint/README.md, Tasks). Validated on EFE main 4a9883d512 on MAST: oracle 1 in 2 trials (oh_cpu_rp_oracle2), nop 0 (oh_cpu_n2g_nop). Independent evidence of solvability: an earlier agent trial's own solution scored 1 on this task."
+oracle_evidence = "Reference solution in solution/, made by the calligraphy planner (README, Reference solution; tasks/robopaint/README.md, Tasks). Validated on EFE main 4a9883d512 in our validation runs on an H100 GPU host: oracle 1 in 2 trials, nop 0. Independent evidence of solvability: an earlier agent trial's own solution scored 1 on this task."
 instance_seed = 0                 # scene = environment/instance.json (agent's copy: sheets, brush, ink stone, start joints, the rule, instance_sha)
 expert_time_estimate_hours = 4.0
 difficulty = "hard"             # RoboPaint tiers: line easy; xingshu singles hard, works extreme

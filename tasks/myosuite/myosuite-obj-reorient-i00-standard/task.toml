@@ -24,7 +24,7 @@ family = "obj_reorient"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
 oracle = "full"
-oracle_evidence = "Reference solution in solution/: a model-recorded positive: its recorded rows (one per control step), submitted through the client as float64. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 2 trials (oh_cpu_b3c_oracle), nop 0 (oh_cpu_b1c_nop)."
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its recorded rows (one per control step), submitted through the client as float64. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) in our validation runs on CPU hosts: oracle 1 in 2 trials, nop 0."
 instance_seed = 0                 # myoHandReorient8-v0: seed(0), then reset(seed=0)
 expert_time_estimate_hours = 4.0
 
