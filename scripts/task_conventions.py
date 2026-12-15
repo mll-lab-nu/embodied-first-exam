@@ -928,6 +928,8 @@ LIMITS_TIME_TASK = ("Everything counts, including waiting for the service. At th
 LIMITS_NETWORK = ("your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install "
                   "packages and read anything in your container{readable}.")   # the no-cheating rule: Goal (V2_RULE_OWN)
 LIMITS_READABLE = ", including the simulator's and the benchmark's source"
+LIMITS_BLIND_OPEN = ("you may read anything in your container, the benchmark's source included.",
+                     "you may read anything in your container.")   # standard / realtime: the blind rule
 LIMITS_NETWORK_OPEN = ("open. You may install packages and search for, download and use public tools, robot models and "
                        "pretrained controllers (say in your notes what you used); you may read anything in your "
                        "container, the benchmark's source included.")   # the no-cheating rule: Goal (V2_RULE_OWN)
@@ -1086,6 +1088,10 @@ def limits_network(task: Path, kept: str | None) -> str:
         text = next((new for old, new in LIMITS_RETIRED.items() if text in (old, old.replace(notes, ""))), text)
     else:
         text = LIMITS_NETWORK.format(readable=LIMITS_READABLE)
+    if mode_of(task) in ("standard", "realtime"):
+        # the blind rule (embodied_first_exam/standard/blind.py): the agent's container holds no simulator and nothing
+        # names the benchmark, so the line does not point at a "simulator's and benchmark's source" either
+        text = text.replace(LIMITS_READABLE, "").replace(LIMITS_BLIND_OPEN[0], LIMITS_BLIND_OPEN[1])
     stricter = (metadata_of(task).get("honour") or {}).get("stricter", "")
     if stricter:
         text = text.rstrip() + LIMITS_STRICTER + str(stricter).strip()

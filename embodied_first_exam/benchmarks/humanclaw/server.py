@@ -196,7 +196,7 @@ def _agent_finish(self) -> dict:
         self.log("error", path="/finish", error=repr(exc)[:500])
         self._closing = None
         self._end("error")
-        raise rcb_service.Refused(500, {"error": "simulator error", "detail": repr(exc)[:200]}) from None
+        raise rcb_service.Refused(500, {"error": "simulator error", "detail": rcb_service.blind.error_text(exc)}) from None
     finally:
         self._closing = None
     if not self.done:                    # (HumanCLAW always ends at a stop; never left running)

@@ -14,6 +14,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.8.1@sha256:460a7cf59a8199
 COPY --from=ghcr.io/mll-lab-nu/efe:roboarc-files-0.8.1@sha256:b0bad2448350e29ec8ed5a07286b0fd02100302592939bcc9c26158d89667832 /nyx_direct.py /srv/nyx_direct.py
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 \
      /rcb1.py \
+     /blind.py \
+     /blind_names.json \
      /operations/rcb_limited.py \
      /run.sh \
      /srv/

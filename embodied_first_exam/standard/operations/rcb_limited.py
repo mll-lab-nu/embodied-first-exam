@@ -55,6 +55,7 @@ from typing import Any, Callable
 
 import numpy as np
 
+import blind   # the blind rule: nothing served names the simulator, its parameters or the task (blind.py)
 import rcb1
 
 PROTOCOL = "eai-standard/3.0"
@@ -969,8 +970,8 @@ def refuse_forever(reason: str, infra: bool, port: int | None = None) -> None:
     (DexJoCo with fewer than 4 CPUs, a frozen instance that does not rebuild) or after its crashes -- and the client's
     Robot() and wait_ready() waited out their whole timeout, an hour, for a simulator that would never answer. The
     client raises EpisodeOver on this answer at once. The verdict is on disk already: nothing here reads or changes it."""
-    body = json.dumps({"error": "the sim service gave up on this episode and will not serve it", "reason": reason,
-                       "gave_up": True, "infra_error": int(bool(infra))}).encode()
+    body = json.dumps(blind.public({"error": "the sim service gave up on this episode and will not serve it",
+                                    "reason": reason, "gave_up": True, "infra_error": int(bool(infra))})).encode()
 
     class Refusal(BaseHTTPRequestHandler):
         timeout = 30                         # a client that stops sending must not hold the only thread
@@ -1431,10 +1432,10 @@ def make_handler(svc: Service):
                 pass
 
         def _json(self, code: int, obj: dict) -> None:
-            self._send(code, "application/json", json.dumps(obj).encode())
+            self._send(code, "application/json", json.dumps(blind.public(obj)).encode())
 
         def _rcb1(self, meta: dict, parts: list) -> None:
-            self._send(200, "application/x-rcb1", encode_response(meta, parts, svc.max_resp))
+            self._send(200, "application/x-rcb1", encode_response(blind.public(meta), blind.parts(parts), svc.max_resp))
 
         def log_message(self, *a):
             pass
@@ -1459,11 +1460,11 @@ def make_handler(svc: Service):
                 meta, parts = rcb1.decode(raw)
                 if not isinstance(meta, dict):
                     raise ValueError("the RCB1 frame's meta must be a JSON object")
-                return meta, parts
+                return blind.private(meta), parts     # the public names of blind_names.json back to the simulator's
             body = json.loads(raw or b"{}")
             if not isinstance(body, dict):
                 raise ValueError("body must be a JSON object or an RCB1 frame")
-            return body, {}
+            return blind.private(body), {}
 
         def do_GET(self):
             if self.path.startswith("/operations/") and svc.episode:
@@ -1498,7 +1499,7 @@ def make_handler(svc: Service):
                 except ValueError as exc:
                     return self._json(400, {"error": str(exc)[:300]})
                 except Exception as exc:  # noqa: BLE001
-                    traceback.print_exc(); return self._json(500, {"error": "kinematics error", "detail": repr(exc)[:200]})
+                    traceback.print_exc(); return self._json(500, {"error": "kinematics error", "detail": blind.error_text(exc)})
                 finally:
                     if ep:
                         ep.call_end(cid, self.path)
@@ -1544,7 +1545,7 @@ def make_handler(svc: Service):
                         svc.on_submit_error(exc)    # docs/protocol/eai-standard.md#errors: a simulator error ends the episode (reason "error")
                     except Exception:  # noqa: BLE001
                         traceback.print_exc()
-                    err = (500, {"error": "simulator error", "detail": repr(exc)[:200]})
+                    err = (500, {"error": "simulator error", "detail": blind.error_text(exc)})
                 finally:
                     if ep:
                         stopped = ep.stop_reason

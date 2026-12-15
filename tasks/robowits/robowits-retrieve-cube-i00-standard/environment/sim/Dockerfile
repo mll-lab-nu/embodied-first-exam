@@ -5,6 +5,8 @@ FROM ghcr.io/mll-lab-nu/efe:robowits-0.1.1
 COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 \
      /rcb1.py \
+     /blind.py \
+     /blind_names.json \
      /rcb_limited.py \
      /run.sh \
      /srv/

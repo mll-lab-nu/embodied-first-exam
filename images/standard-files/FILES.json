@@ -3,6 +3,8 @@
  "source": "embodied_first_exam/standard",
  "files": {
   "agent_end/rcb_agent_end.py": "86c7174762d0c9c68062c907f2c598f6994f664cc2ac2a39b227f3c75b4cf8e4",
+  "blind.py": "a3bc09825cf7de80839302a51cde01c4450f4505dae70e7eb9485a977d99ff47",
+  "blind_names.json": "f2e5c9557ed884bfd4d5dccd071f313447a254c955b29213ef2a80e0b109c895",
   "live_video.py": "eb4f98634ffbade423a0c10cc45140b78695dc42c86bc8d6fa5b4941c3b19075",
   "mcp/rcb_tools.py": "372fe8d0a3b17f8534f663663875262c4283fd57c01c7a8c339fed9d4a72006e",
   "mcp/schema.py": "384f9433c9fd7a69452b8b34acae280e00be4b68d283804776b6757128aa37d3",

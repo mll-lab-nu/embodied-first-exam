@@ -346,7 +346,7 @@ ROBOT_NAME = "franka-allegro-bimanual" if BIM else "franka-allegro"
 try:
     TASK_TEXT = open(TASK_TEXT_FILE).read().strip()
 except OSError:
-    TASK_TEXT = f"DexJoCo {TASK}"
+    TASK_TEXT = "Do the task in your instructions."   # the blind rule: no benchmark or task name
 SPEC = {
     "protocol": L.PROTOCOL,
     "simulator": "DexJoCo @ 8d23b0f on MuJoCo 3.4.0 (CPU physics, OSMesa rendering)",

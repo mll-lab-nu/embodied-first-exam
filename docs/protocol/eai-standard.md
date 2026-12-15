@@ -112,8 +112,8 @@ service without it.
 
 The robot's facts. Fixed for the service's life. Base keys:
 
-- `protocol` (`"eai-standard/3.0"`), `simulator`, `robot`, `task_text`;
-- `control_hz` or `control_dt`, `physics_substeps` (or `physics_hz`), `max_chunk_s`, `max_video_fps`,
+- `protocol` (`"eai-standard/3.0"`), `robot`, `task_text`;
+- `control_hz` or `control_dt`, `max_chunk_s`, `max_video_fps`,
   `max_frames_per_call`, `max_control_steps`;
 - `cameras`, `action_types` (dims, layouts, limits, semantics; `not_yet` lists types not offered yet),
   `proprio_layout`, `proprio_groups`;
@@ -463,7 +463,15 @@ in `plan`. Types not offered yet are listed under `spec.action_types.not_yet` (`
 `ee_delta`, `joint_torque`).
 
 **Never provided.** No endpoint, part or `/spec` field gives object poses, scene files, seeds, the success predicate,
-segmentation, or physical parameters of the scene other than the robot's own drive gains. Provided: the robot and its
+segmentation, or physical parameters of the scene other than the robot's own drive gains. Nor does anything a service
+answers say which simulator runs it, give a simulation parameter (physics rate, substeps, solver, timestep, physics-step
+counts), or name the benchmark, suite or task (**the blind rule**). Every service layer sends its JSON bodies and the meta
+of its RCB1 frames through `blind.public()` (`embodied_first_exam/standard/blind.py`, in the sidecar only): it drops
+the keys that would (`simulator`, `physics_*`, `substeps`, `sim_steps`, model paths, `task_id`, `benchmark`, `version`,
+...), makes simulator and benchmark names in free text neutral, and renames the identifiers that echo an upstream
+project (camera, robot and frame names) by `blind_names.json`, mapping them back in requests. A 500 says
+`the robot service failed on this request`, never the exception's text. An adapter may keep `simulator` in its own
+`spec()` for the episode log; it is never served. `ci_checks/check-blind-spec.py` checks it. Provided: the robot and its
 tool, camera calibration, world conventions, the budget, and what the task's texts give. Whether a task's texts state
 world coordinates of workspace items is its benchmark's decision. `rcb_limited.check_spec` refuses to start a service
 whose `/spec` names a forbidden field or puts a position into `static`. A calibrated camera aimed at the workspace

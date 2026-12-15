@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["RCB_AGENT_TRACE_DIR"] = ""  # the service records the episode itself (rcb_live, trajectory); no per-rollout agent traces
+import blind  # noqa: E402  (the blind rule: nothing served names the simulator, its parameters or the task)
 import rcb1  # noqa: E402
 import rcb_live  # noqa: E402
 
@@ -896,13 +897,13 @@ def _status() -> dict:
 
 class H(BaseHTTPRequestHandler):
     def _json(self, code: int, obj: dict) -> None:
-        b = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        b = json.dumps(blind.public(obj)).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def _rcb1(self, meta: dict, parts: list) -> None:
         if rcb1.size(meta, parts) > MAX_RESP:  # degrade: drop frames/depth, keep mp4 + last + proprio (sized before it is built)
             for p in parts:
                 if p[0].startswith(("frames/", "depth/")) and isinstance(p[2], rcb1.Frames): p[2].arrays.clear()
             parts = [p for p in parts if not (p[0].startswith("frames/") or p[0].startswith("depth/"))]; meta = {**meta, "degraded": f"response over {MAX_RESP} bytes: frames/depth dropped"}
-        body = rcb1.encode(meta, parts)
+        body = rcb1.encode(blind.public(meta), blind.parts(parts))
         self.send_response(200); self.send_header("Content-Type", "application/x-rcb1"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a): pass
     def _length(self) -> int:
@@ -913,6 +914,10 @@ class H(BaseHTTPRequestHandler):
         if n > MAX_BODY: raise ValueError("request too large")
         return n
     def _body(self):
+        meta, parts = self._body_raw()
+        return blind.private(meta), parts   # the public names of blind_names.json back to the simulator's
+
+    def _body_raw(self):
         n = self._length()
         raw = self.rfile.read(n) if n else b""
         if raw[:4] == rcb1.MAGIC:
@@ -961,7 +966,7 @@ class H(BaseHTTPRequestHandler):
             out, blobs = do_submit(q) if self.path == "/submit" else do_observe(q)
         except Exception as exc:  # noqa
             traceback.print_exc(); E["error"] = repr(exc); log({"ev": "error", "error": repr(exc)}); finish("error")
-            return self._json(500, {"error": "simulator error", "detail": repr(exc)[:200]})
+            return self._json(500, {"error": "simulator error", "detail": blind.error_text(exc)})
         return self._rcb1(out, blobs)
 
 

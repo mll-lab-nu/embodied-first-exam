@@ -381,8 +381,8 @@ SPEC = {
                "clock": "time_s and elapsed_s count from your first request to the service; time_left_s is wall_clock_s minus "
                         "that, so it never runs out before the harness's limit does"},
     "episode": ("one episode, no reset. It ends when you call POST /finish (reason finished), when the wall-clock budget is used "
-                 "up (reason timeout), on a simulator breakdown (reason sim_breakdown, no success: a non-finite state, a MuJoCo "
-                 f"BADQACC / BADQPOS / BADQVEL warning, a part contact deeper than {R.BREAKDOWN_DEPTH_M * 1000:g} mm) or on a "
+                 "up (reason timeout), on a simulator breakdown (reason sim_breakdown, no success: a non-finite state, a solver "
+                 f"instability warning, a part contact deeper than {R.BREAKDOWN_DEPTH_M * 1000:g} mm) or on a "
                  "simulator error. Reaching the goal does not end it and is not shown. At finish or at the end of your session it "
                  "is judged as it stands: the task's success requirements AND the terminal rules (no robot link touches any part, "
                  f"every part at rest: at most {R.REST_LIN_M_S:g} m/s and {R.REST_ANG_RAD_S:g} rad/s, no simulator breakdown), "

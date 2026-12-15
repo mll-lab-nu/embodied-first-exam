@@ -372,7 +372,7 @@ SPEC = {
                 "the steps it already held count) with no goal object in a gripper and every goal object at rest (slower than "
                 f"{M.REST_SPEED_M_S:g} m/s). It also ends, as a failure, when the robot has fallen over (reason "
                 f"\"{M.FALL_REASON}\", the fall rule held for {M.FALL_HOLD_STEPS / CTRL_HZ:g} s) or on a simulator breakdown "
-                f"(reason \"{M.BREAKDOWN_REASON} (...)\"); on a simulator error (error); or at the runaway guard of "
+                f"(reason \"{M.BREAKDOWN_REASON}\"); on a simulator error (error); or at the runaway guard of "
                 f"{M.MAX_STEPS} control steps (step_limit, judged as it stands). There is no step budget otherwise"),
     "robot_spec": RSPEC,
     "kinematics": KSPEC,

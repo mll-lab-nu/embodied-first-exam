@@ -5,6 +5,8 @@ FROM ghcr.io/mll-lab-nu/efe:mujoco-0.1.3
 COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 \
      /rcb1.py \
+     /blind.py \
+     /blind_names.json \
      /realtime/rcb_realtime.py \
      /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:mujoco-playground-files-0.10.0@sha256:d3036c958ee18f62d28e156212b36c09c2af4f5da3e11948f99fcb171473fc26 \
