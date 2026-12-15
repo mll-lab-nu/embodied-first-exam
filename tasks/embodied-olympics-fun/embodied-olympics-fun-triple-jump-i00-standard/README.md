@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `triple_jump`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Do a triple jump: run up, then hop, step and jump into the sand pit, landing at least 7 m from the take-off line.

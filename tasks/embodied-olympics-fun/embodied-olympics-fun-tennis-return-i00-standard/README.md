@@ -9,7 +9,7 @@
 | Opponent | A ball machine behind the far baseline (scripted), serving one ball at 30 m/s into the right service box at about 3 s |
 | Instance | `tennis_return`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Return the serve: after it bounces once, hit it with the racket in your right hand over the net into the singles court,
