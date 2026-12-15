@@ -4,9 +4,11 @@
 Put the striped 14 ball into the middle pocket on the robot's right side of the table.
 
 ## Goal
-Success: the striped 14 ball is in the middle pocket on the robot's right. Your trajectory is replayed from the fixed
-start. The episode ends as soon as the task is done, and the trajectory must end on that step: any action after it makes
-the trajectory invalid.
+Success: the striped 14 ball is in the middle pocket on the robot's right, let go and at rest: at the end of each of the
+last 5 control steps (half a second) that held, no part of the robot touched it, it rested on something the robot does
+not touch, and it moved slower than 5 cm/s and turned slower than 0.5 rad/s. A ball still held, propped up, falling or
+still moving does not count. Your trajectory is replayed from the fixed start. The episode ends as soon as the task is
+done, and the trajectory must end on that step: any action after it makes the trajectory invalid.
 
 Deliverable: `/app/output/trajectory.npz`, written with `s.save_trajectory()`: key `actions`, shape `(T, 9)`, 1 ≤ T ≤
 4000; only this file is graded. Also leave two files for the people who read your work. `/app/output/gen.py`: the script
