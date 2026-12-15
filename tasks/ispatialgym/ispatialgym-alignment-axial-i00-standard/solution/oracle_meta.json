@@ -1,0 +1,1 @@
+{"source": "upstream's reference demonstration of this instance (house_single_floor_task_alignment_axial_board_game_0_0_template-demo.hdf5, HF kmy17518/ispatialgym-eval-data@v1.0 ispatialgym-eval-demos, MIT): data/demo_0/action, 806 control steps at 30 Hz", "action": "joint_position", "action_dim": 23, "control_hz": 30, "control_steps": 806, "interpolate": "hold"}
