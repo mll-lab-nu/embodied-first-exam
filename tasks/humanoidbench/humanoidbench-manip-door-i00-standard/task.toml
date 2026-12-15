@@ -30,8 +30,8 @@ dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the
 protocol = "eai-standard/3.0"
 instance_seed = 0
 expert_time_estimate_hours = 6.0
-oracle = "none"
-oracle_evidence = "Claude Opus 5.5's privileged-mode trajectory (676.02 / 600 on image 0.1.6, MuJoCo 3.1.6), run `claude_code-claude_opus_5_5-medium` on the results site; it is open-loop, so it does not carry over to image 0.2.0's physics (9.24 / 600 there); human review in PR #9"
+oracle = "full"
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its recorded rows (one per control step), submitted through the client as float64 (from the privileged-mode twin's positive). Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 2 trials (oh_cpu_b1g_oracle), nop 0 (oh_cpu_b1g_nop)."
 
 [verifier]
 timeout_sec = 900.0

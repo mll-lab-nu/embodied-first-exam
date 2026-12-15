@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `dribble_slalom`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Dribble the football out through the six cones on their yellow-mark sides and back on the other sides over the start

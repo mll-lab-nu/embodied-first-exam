@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `dex_apple_lift`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Lift the apple, following the recorded reference motion.

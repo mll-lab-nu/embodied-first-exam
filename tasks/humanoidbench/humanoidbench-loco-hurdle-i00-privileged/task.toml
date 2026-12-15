@@ -17,8 +17,8 @@ dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the
 # scene = environment/instance.npz (frozen MuJoCo state); identity = the dataset.toml digest
 instance_seed = 0
 expert_time_estimate_hours = 3.0
-oracle = "none"
-oracle_evidence = "no rollout of this instance; published RL passes the bar (FastTD3 887 / 700); human review in PR #9"
+oracle = "full"
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its trajectory.npz, unchanged. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 2 trials (oh_cpu_b1c_oracle), nop 0 (oh_cpu_b1c_nop)."
 
 [verifier]
 timeout_sec = 900.0
