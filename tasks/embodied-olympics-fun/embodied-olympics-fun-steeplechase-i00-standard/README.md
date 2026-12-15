@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `steeplechase`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Go over the steeplechase barrier and across the water pit behind it, then stand beyond the pit.

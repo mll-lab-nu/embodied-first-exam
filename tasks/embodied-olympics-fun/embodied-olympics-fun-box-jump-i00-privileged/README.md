@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `box_jump`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Jump onto the box in front of you from both feet, land on top with both feet and stand up straight on it.
