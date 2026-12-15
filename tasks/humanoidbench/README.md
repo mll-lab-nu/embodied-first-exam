@@ -12,7 +12,7 @@ Whole-body humanoid control: locomotion and manipulation on a Unitree H1, scored
 | score | an episode's summed reward (≤ 1000 steps; cube ≤ 500); pass = at least upstream's success bar |
 | tasks | 10 families × 3 modes = 30 tasks: `tasks/humanoidbench/humanoidbench-<category>-<task>-i00-privileged`, `-standard` (the standard protocol) and `-realtime` (standard mode on a clock that does not stop, below) |
 | image | `ghcr.io/mll-lab-nu/efe:humanoidbench-0.2.0` (`images/humanoidbench/`) |
-| oracle | `sit_simple` (the fixture): full, all three modes; balance_hard, hurdle, cube, door, window: full in privileged and standard mode (a model-recorded positive of an earlier agent trial, `oracle_evidence` in each task.toml); the rest: none, human review (`oracle_evidence` in each task.toml) |
+| oracle | `sit_simple` (the fixture): full, all three modes; balance_hard, hurdle, cube, door, window: full, all three modes (a model-recorded positive of an earlier agent trial, `oracle_evidence` in each task.toml); the rest: none, human review (`oracle_evidence` in each task.toml) |
 
 Quick start:
 ```bash
