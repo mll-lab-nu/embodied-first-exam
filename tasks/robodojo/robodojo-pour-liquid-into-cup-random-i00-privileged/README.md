@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `pour_liquid_into_cup_random`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pour the liquid from the bottle into the cup, then stand the bottle upright again.
