@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `puzzle.stack_blocks.g1.pink_ik`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stack the four blocks into one tower on the square pad.

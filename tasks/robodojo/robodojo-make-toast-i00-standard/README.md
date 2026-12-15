@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `make_toast`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put two slices of bread from the bread shelf into the toaster, one in each slot, and press the lever down. Then move

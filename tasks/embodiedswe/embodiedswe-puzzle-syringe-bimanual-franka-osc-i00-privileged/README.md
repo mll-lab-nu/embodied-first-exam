@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `puzzle.syringe.bimanual_franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Fill the syringe from the beaker, put about a third of a syringe into each of the three test tubes, then lay the syringe

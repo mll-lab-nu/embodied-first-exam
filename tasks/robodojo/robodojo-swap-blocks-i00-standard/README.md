@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `swap_blocks`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Swap the two cubes in three moves, lifting each cube and using the empty mat as a parking spot. After each move, pull

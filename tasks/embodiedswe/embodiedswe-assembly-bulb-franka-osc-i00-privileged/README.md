@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `assembly.bulb.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pick up the light bulb and screw it into the lamp socket.

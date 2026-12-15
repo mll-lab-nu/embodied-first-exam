@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `red_dishes_in_bin`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the red mug and the red bowl in the grey bin.

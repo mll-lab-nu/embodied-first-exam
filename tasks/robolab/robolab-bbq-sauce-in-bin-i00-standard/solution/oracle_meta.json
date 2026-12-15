@@ -1,0 +1,1 @@
+{"source": "a recorded positive live episode of this instance, 696 control steps, ended by /finish", "action": "joint_position", "action_dim": 8, "control_hz": 15, "control_steps": 696, "interpolate": "hold"}

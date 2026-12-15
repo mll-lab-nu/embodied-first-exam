@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dusty_transfer`, seed 16 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Wipe the dust out of the stockpot with the sponge, then move the potato from the chopping board into the stockpot

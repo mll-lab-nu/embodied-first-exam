@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `cabinet_pickup`, seed 26 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Open a cabinet drawer, put the head cabbage inside, and close it.

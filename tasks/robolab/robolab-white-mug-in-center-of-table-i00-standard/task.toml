@@ -24,8 +24,8 @@ robot = "franka-robotiq-2f85"
 family = "white_mug_in_center_of_table"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
-oracle = "none"
-oracle_evidence = "No reference solution: RoboLab ships no expert or planner. Positive examples graded 1 by the separate verifier: robolab-white-mug-in-center-of-t__Jf6tksp (robolab-white-mug-in-center-of-table-i00-standard, an earlier version of the task, run codex-gpt6_luna-xhigh, robolab-lunaxh-limited-0928). The positives were graded under an earlier success term (one-finger gripper contact, no settle hold); not re-graded under the current term (both-finger contact, settle hold) unless stated here. Human review per family (docs/protocol/tasks.md#grading)."
+oracle = "full"
+oracle_evidence = "solution/oracle_replay.py streams a recorded positive episode's per-control-step joint targets (solution/oracle_qpos.npy) through the client, then sends /finish. Validated on this version on an H100 GPU host: in two validation runs the oracle scored 1 on these exact task files; nop 0."
 instance_seed = 0
 expert_time_estimate_hours = 2.0
 

@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `pick_from_conveyor_by_image`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the object shown in the photo on the board into the basket on the belt, then lift the basket with it at least a

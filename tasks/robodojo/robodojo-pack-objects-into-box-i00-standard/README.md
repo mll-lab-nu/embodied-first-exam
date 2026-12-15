@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `pack_objects_into_box`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the car, the toothbrush, the hammer and the shoe in the box, each lying lengthwise with its front end pointing left,

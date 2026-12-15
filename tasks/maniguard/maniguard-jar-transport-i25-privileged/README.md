@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `jar_transport`, seed 25 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Close the lid of the glass jar with the box of yogurt in it, then carry the jar into the green goal sphere and hold it

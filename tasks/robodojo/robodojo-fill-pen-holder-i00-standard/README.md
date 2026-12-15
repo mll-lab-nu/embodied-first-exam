@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `fill_pen_holder`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all four pens in the pen holder: the white ballpoint tip down, the other three cap end up. Then make sure the holder

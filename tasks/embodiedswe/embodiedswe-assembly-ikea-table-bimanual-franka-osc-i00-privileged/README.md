@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `assembly.ikea_table.bimanual_franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Screw the four loose legs onto the studs of the tabletop.

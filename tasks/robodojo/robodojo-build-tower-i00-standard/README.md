@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `build_tower`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Build a three-level tower: the long board across two pillars, one from each side; the other two pillars on it, under the

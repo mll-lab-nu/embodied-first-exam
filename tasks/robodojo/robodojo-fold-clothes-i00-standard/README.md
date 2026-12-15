@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `fold_clothes`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Fold the shirt: first both sleeves in across the chest, then the bottom hem up to the shoulders. Then move both arms

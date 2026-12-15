@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `hang_mugs_random`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Hang the three mugs on the mug rack, each on any arm: the red mug by its handle, and the two pink pumpkin mugs with the

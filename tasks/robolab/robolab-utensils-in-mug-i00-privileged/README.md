@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `utensils_in_mug`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the fork and the spoon in the ceramic mug.

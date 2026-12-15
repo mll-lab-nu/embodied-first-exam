@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `puzzle.spatula.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Flip the bread in the pan with the spatula, then lift it out on the spatula and set it down flat on the plate.

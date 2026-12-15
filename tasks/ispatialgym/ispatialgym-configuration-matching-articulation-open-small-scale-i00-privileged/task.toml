@@ -12,8 +12,8 @@ simulator = "ispatialgym"
 robot = "r1pro"
 family = "configuration_matching_articulation_open_small_scale"
 dynamics = "static"               # objects move only by the robot or gravity (tasks/ispatialgym/README.md)
-oracle = "none"
-oracle_evidence = "upstream's goal image of this instance is the last frame of a successful replay of upstream's own demonstration of it (kmy17518/ispatialgym-eval-data@15cb9a7, ispatialgym-eval-instances/README.md, Goal images)"
+oracle = "full"
+oracle_evidence = "solution/oracle_trajectory.npz is upstream's own reference demonstration of this instance (data/demo_0/action of house_single_floor_task_configuration_matching_articulation_open_small_scale_blender_0_0_template-demo.hdf5, Hugging Face kmy17518/ispatialgym-eval-data revision v1.0 = 1cbedf0, ispatialgym-eval-demos, MIT), handed in as the deliverable. Validated on this version on an H100 GPU host: in two validation runs the oracle scored 1 on these exact task files; nop 0."
 instance_seed = 0
 expert_time_estimate_hours = 1.0
 

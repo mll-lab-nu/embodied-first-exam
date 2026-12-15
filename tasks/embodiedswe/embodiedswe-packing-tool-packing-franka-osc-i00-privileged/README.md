@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `packing.tool_packing.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the stapler in the top drawer of the chest, the scissors in the second drawer and the utility knife in the third,

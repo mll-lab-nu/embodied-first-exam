@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `packing.egg_carton.g1.pink_ik`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put three of the eggs upright in three different pockets of the egg carton, then close its lid. The fourth egg can stay

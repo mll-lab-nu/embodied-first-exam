@@ -1,0 +1,1 @@
+{"source": "the privileged twin's reference trajectory of this instance, rows 1..563", "action": "joint_position", "action_dim": 8, "control_hz": 15, "control_steps": 563, "interpolate": "hold"}

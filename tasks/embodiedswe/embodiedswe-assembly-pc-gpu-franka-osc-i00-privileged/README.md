@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `assembly.pc_gpu.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Install the graphics card in the PC: press it fully into the motherboard's PCIe x16 slot.

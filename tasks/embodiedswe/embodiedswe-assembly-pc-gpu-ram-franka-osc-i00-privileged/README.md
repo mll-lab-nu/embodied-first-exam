@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `assembly.pc_gpu_ram.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Install the graphics card and the two RAM sticks in the PC. The card goes in the PCIe x16 slot, the stick from the

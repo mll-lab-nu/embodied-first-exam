@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `hang_mugs`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Hang the three mugs by their handles on the arms of the rack, any arm for each. Then move both arms back to where they

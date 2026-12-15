@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `play_stacking_toy`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all ten blocks of the stacking toy on their matching pegs of the base, all blocks of one kind on the same peg, each

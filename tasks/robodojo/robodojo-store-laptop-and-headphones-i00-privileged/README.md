@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `store_laptop_and_headphones`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Hang the headphones by their headband on the headphone stand, the ear cup now on the right still on the right and the

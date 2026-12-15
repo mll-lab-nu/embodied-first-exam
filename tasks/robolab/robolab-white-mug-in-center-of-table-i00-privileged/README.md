@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `white_mug_in_center_of_table`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the white mug in the centre of the table.

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cutting.dice.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pick up the knife and dice the tomato along its scored lines, keeping every piece on the chopping board.

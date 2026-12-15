@@ -1,0 +1,1 @@
+{"source": "the privileged twin's reference trajectory of this instance, rows 1..688, then a 30-step settle tail (the last joint targets held, gripper opened)", "action": "joint_position", "action_dim": 8, "control_hz": 15, "control_steps": 718, "interpolate": "hold"}

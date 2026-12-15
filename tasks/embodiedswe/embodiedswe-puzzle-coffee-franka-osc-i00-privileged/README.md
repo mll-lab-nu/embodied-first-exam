@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `puzzle.coffee.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make a cup of coffee with the machine, using the capsule and the green mug, then stand the filled mug upright on the

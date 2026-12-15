@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `sweep_blocks_random`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Sweep the toy brick, the two earbuds and the two paper balls into the dustpan, keeping the dustpan flat on the table,

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `assembly.pc_motherboard.franka.osc`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Use the allen key to screw the seven bolts already started in the motherboard's holes all the way down.

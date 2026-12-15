@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `mental_rotation`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make the scene look like the goal image /app/goal.png, the head camera's view once the task is done, and keep holding

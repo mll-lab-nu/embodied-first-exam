@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `stack_bowls_random`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stack the three bowls one inside another, all upright. Then move both arms back to where they started.

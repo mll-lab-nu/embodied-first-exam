@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `sort_nesting_dolls_by_size`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stand the five yellow rubber ducks upright in a straight left-to-right row, smallest on the left to largest on the

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `store_tools_in_toolbox`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the hammer, the pliers, the tape measure and the wrench each into its own matching slot in the toolbox, the same

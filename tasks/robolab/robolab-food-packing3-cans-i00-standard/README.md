@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `food_packing3_cans`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the Spam, tomato soup and tuna cans in the dark grey bin.

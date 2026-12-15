@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `put_two_mugs_on_shelf`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put 2 of the mugs on the wire shelf.

@@ -12,8 +12,8 @@ simulator = "embodiedswe"         # EmbodiedSWE's robobench on Isaac Lab 2.3.2 /
 robot = "franka-panda"
 family = "puzzle.coffee.franka.osc"
 dynamics = "static"
-oracle = "none"
-oracle_evidence = "No reference solution in the repository, and none written for this scene yet; the build, the start-state hash and a do-nothing run scoring 0 are checked."
+oracle = "full"
+oracle_evidence = "solution/policy/ is a recorded positive policy program for this instance, handed in as /app/output/solution/. Validated on this version on a GPU host with a Landlock ABI >= 4 kernel: in two validation runs the oracle scored 1 on these exact task files; nop 0."
 instance_seed = 0
 upstream_commit = "67f44e8a2ca51c3e133867e5e669377778e8f97d"
 expert_time_estimate_hours = 4.0

@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `pour_balls_into_vase`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pour all seven balls from the cup into the vase and stand the cup upright again. Then move both arms back to where they

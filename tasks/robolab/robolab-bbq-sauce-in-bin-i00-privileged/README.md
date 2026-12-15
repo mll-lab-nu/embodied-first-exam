@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `bbq_sauce_in_bin`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the 2 red BBQ sauce bottles in the grey bin.
