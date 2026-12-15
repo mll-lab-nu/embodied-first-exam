@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `osl_run`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Run 30 m down the track to the finish, staying on your feet and near the middle of the track.
