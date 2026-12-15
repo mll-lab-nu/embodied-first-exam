@@ -51,6 +51,7 @@ COPY --from lines; ci_checks/check-tooling-identity.sh fails until then).
 from __future__ import annotations
 
 import base64
+import fcntl
 import hashlib
 import io
 import json
@@ -61,6 +62,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -96,6 +98,7 @@ def _repo(ref: str) -> str:
 
 
 _FETCHED: set[str] = set()
+_FETCH_LOCK = threading.Lock()
 
 
 def copied_from(dockerfile: Path) -> tuple[dict[str, Path], list[str]]:
@@ -200,33 +203,45 @@ def fetch(name: str) -> int:
     if not hf:
         return 0
     src = ROOT / s["source"]
+    items = sorted(s["files"].items())
+    if all((src / f).is_file() and sha256(src / f) == want for f, want in items):
+        return 0
     base = f"https://huggingface.co/datasets/{hf['repo']}/resolve/{hf['revision']}/{hf['path'].strip('/')}/"
+    src.mkdir(parents=True, exist_ok=True)
     token, n = None, 0
-    for f, want in sorted(s["files"].items()):
-        out = src / f
-        if out.is_file() and sha256(out) == want:
-            continue
-        if token is None:
-            token = _hf_token() or ""
-        headers = {"Accept-Encoding": "identity"}       # no content encoding: the bytes as stored
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-        try:
-            with urllib.request.urlopen(urllib.request.Request(base + urllib.parse.quote(f), headers=headers),
-                                        timeout=300) as r:
-                data = r.read()
-        except urllib.error.HTTPError as e:
-            hint = (" (a private dataset: $HF_TOKEN or `hf auth login` with read access to it)"
-                    if e.code in (401, 403, 404) else "")
-            raise SystemExit(f"fetch {name}: {hf['repo']}@{hf['revision'][:12]} {hf['path']}/{f}: HTTP {e.code}{hint}")
-        if hashlib.sha256(data).hexdigest() != want:
-            raise SystemExit(f"fetch {name}: {hf['path']}/{f}: sha256 differs from images/{name}/FILES.json")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        tmp = out.with_name(out.name + ".part")
-        tmp.write_bytes(data)
-        tmp.chmod(0o644)
-        tmp.replace(out)
-        n += 1
+    with _FETCH_LOCK, (src / ".fetch.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for f, want in items:
+            out = src / f
+            if out.is_file() and sha256(out) == want:
+                continue
+            if token is None:
+                token = _hf_token() or ""
+            headers = {"Accept-Encoding": "identity"}       # no content encoding: the bytes as stored
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            try:
+                with urllib.request.urlopen(urllib.request.Request(base + urllib.parse.quote(f), headers=headers),
+                                            timeout=300) as r:
+                    data = r.read()
+            except urllib.error.HTTPError as e:
+                hint = (" (a private dataset: $HF_TOKEN or `hf auth login` with read access to it)"
+                        if e.code in (401, 403, 404) else "")
+                raise SystemExit(f"fetch {name}: {hf['repo']}@{hf['revision'][:12]} {hf['path']}/{f}: HTTP {e.code}{hint}")
+            if hashlib.sha256(data).hexdigest() != want:
+                raise SystemExit(f"fetch {name}: {hf['path']}/{f}: sha256 differs from images/{name}/FILES.json")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp_name = tempfile.mkstemp(prefix=f".{out.name}.", suffix=".part", dir=out.parent)
+            tmp = Path(tmp_name)
+            try:
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(data)
+                tmp.chmod(0o644)
+                tmp.replace(out)
+            except BaseException:
+                tmp.unlink(missing_ok=True)
+                raise
+            n += 1
     return n
 
 
