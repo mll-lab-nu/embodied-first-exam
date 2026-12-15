@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `play_Xylophone`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pick up the mallet and strike all eight xylophone keys in order from left to right, lifting the mallet head clear of the
