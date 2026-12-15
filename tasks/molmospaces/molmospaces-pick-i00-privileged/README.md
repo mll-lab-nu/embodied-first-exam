@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `pick`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pick up the pie and hold it up.
