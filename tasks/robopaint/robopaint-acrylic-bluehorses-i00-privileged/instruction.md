@@ -72,7 +72,7 @@ python /opt/tools/rcb_brush.py replay --instance /app/instance.json --traj /app/
 ```
 
 ### Actions
-An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), ManiSkill's `pd_joint_pos` controller;
+An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), a `pd_joint_pos` controller;
 `s.hold_action()` is the no-op. Control runs at 20 Hz (physics 100 Hz). World frame: z up, table top z = 0, the robot's
 base at (-0.615, 0, 0), x forward (away from the base), y to the robot's left. Quaternions are WXYZ. At the start the
 brush points straight down with the tip at about (0.000, 0.000, 0.108).
@@ -87,13 +87,13 @@ brush points straight down with the tip at about (0.000, 0.000, 0.108).
   starts dry.
 - Sheets (surface z = 0.020 m): the main sheet, a 227.18 mm square centred at world (-0.100, 0.000), is scored; the
   practice sheet, 227.18 x 99.41 mm centred at (-0.100, -0.1856), is for test strokes and is never scored or counted.
-- How the paint goes on: at every physics step (100 Hz) the tip over a sheet is one motion event for libmypaint, with
-  the mypaint-brushes preset `tanda/acrylic-03-paint` (dab size scaled to the paper). The result is an opaque acrylic
-  paint whose mark width follows the pressure (press depth / 15 mm): straight strokes at 40 mm/s are about 1.6 mm wide
-  at a 1 mm press, 2.4 mm at 3 mm, 3.5 mm at 5 mm, 5.2 mm at 7 mm, 7.5 mm at 9 mm, 11 mm at 11 mm and 16 mm at 13 mm.
-  The dabs also depend on the speed and direction and carry the engine's own jitter (deterministic). Later strokes cover
-  earlier ones. The engine is `MyPaintPainter` in `/opt/tools/rcb_brush.py` (+ `/opt/mypaint`). One continuous contact
-  is one stroke; paint is permanent (only `s.reset()` clears it).
+- How the paint goes on: at every physics step (100 Hz) the tip over a sheet is one motion event for the paint engine,
+  with the brush preset `tanda/acrylic-03-paint` (dab size scaled to the paper). The result is an opaque acrylic paint
+  whose mark width follows the pressure (press depth / 15 mm): straight strokes at 40 mm/s are about 1.6 mm wide at a 1
+  mm press, 2.4 mm at 3 mm, 3.5 mm at 5 mm, 5.2 mm at 7 mm, 7.5 mm at 9 mm, 11 mm at 11 mm and 16 mm at 13 mm. The dabs
+  also depend on the speed and direction and carry the engine's own jitter (deterministic). Later strokes cover earlier
+  ones. The engine is in `/opt/tools/rcb_brush.py`. One continuous contact is one stroke; paint is permanent (only
+  `s.reset()` clears it).
 - The arm is position-controlled (PD, 20 Hz targets): a moving target is followed with a lag of about 0.1 s.
 
 ### The target picture

@@ -11,23 +11,21 @@ stand it up.
 Deliverable: `/app/output/trajectory.npz` with `task` and `actions`, a (T, 14) float array of at most 15,000 rows, one
 per action (1/25 s); write it with `s.save_trajectory()`. Anything else (another shape, NaN, more rows) scores 0. Leave
 the script that produced it at `/app/output/gen.py`. It is replayed from the fixed start up to 3 times and passes if the
-task succeeds in any replay. Replays of this task can end in different states (the liquid is simulated as GPU PhysX
-particles and does not replay exactly): leave a margin. Save a valid one early and overwrite it when you have a better
-one.
+task succeeds in any replay. Replays of this task can end in different states (the liquid is simulated as GPU particles
+and does not replay exactly): leave a margin. Save a valid one early and overwrite it when you have a better one.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two simulated ARX X5 arms with parallel two-finger grippers at a table, in RoboDojo's dual-arm simulation (Isaac Sim /
-Isaac Lab, PhysX). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of robot actions.
+Two simulated ARX X5 arms with parallel two-finger grippers at a table, in RoboDojo's dual-arm simulation. The scene is
+one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_robodojo.py`, importable as `rcb_robodojo`:
 ```python
 from rcb_robodojo import Session
-s = Session("pour_liquid_into_cup", instance="/app/instance.json")   # ~3-5 min: launches Isaac Sim, builds the scene, resets onto the layout
+s = Session("pour_liquid_into_cup", instance="/app/instance.json")   # ~3-5 min: launches the simulator, builds the scene, resets onto the layout
 s.reset()                          # back to the frozen layout (as often as you like; see the note below)
 s.instruction()                    # RoboDojo's own language instruction for this layout
 s.objects()                        # label -> position, orientation_wxyz (env frame), bbox_corners

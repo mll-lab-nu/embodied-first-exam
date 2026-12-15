@@ -18,15 +18,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two simulated I2RT YAM arms with parallel two-finger grippers on a workstation table (YAMLab's bimanual setup on Isaac
-Lab / Isaac Sim 5.1, PhysX). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of robot actions.
+Two simulated I2RT YAM arms with parallel two-finger grippers on a workstation table (YAMLab's bimanual setup). The
+scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_yamlab.py`, importable as `rcb_yamlab`:
 ```python
 from rcb_yamlab import Session
-s = Session("put_pot_on_cooktop", instance="/app/instance.json")   # ~2-3 min (the first start ~10 min): launches Isaac Sim, builds the scene, restores the frozen state
+s = Session("put_pot_on_cooktop", instance="/app/instance.json")   # ~2-3 min (the first start ~10 min): launches the simulator, builds the scene, restores the frozen state
 s.reset()                          # back to the frozen initial state (as often as you like; an exact state restore)
 p = s.primitives()                 # thin wrappers of the low-level action; each has a docstring: help(p["move_ee"])
 s.objects()                        # name -> position, orientation_wxyz, size (own frame), bounds (AABB), velocity
@@ -49,8 +48,8 @@ s.start_video("/app/output/try.mp4"); ...; s.stop_video()   # film the steps in 
 ```
 
 The primitives are deliberately thin (IK moves, joint moves, grippers, hold): grasping, lifting, handing over and
-placing are yours to build from them. One `Session` per process. Isaac Sim launches once, then the scene builds (~1.5-3
-min). The very first start in this container also compiles Isaac's shaders (~10 min on a busy host). Physics is PhysX on
+placing are yours to build from them. One `Session` per process. The simulator launches once, then the scene builds
+(~1.5-3 min). The very first start in this container also compiles its shaders (~10 min on a busy host). Physics runs on
 the **CPU**; rendering (on the GPU) happens only when a frame is asked for and never moves anything. Stepping runs at
 about 60-120 control steps/s. Do not call `s.close()` before writing every output. YAMLab's source is in `/opt/yamlab`
 (read-only). The grader replays with this command; run it to self-check (it stops at the first success):

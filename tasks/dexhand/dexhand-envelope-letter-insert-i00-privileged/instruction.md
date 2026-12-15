@@ -29,23 +29,16 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk (DexHand, MuJoCo). The scene is
-one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk (DexHand). The scene is one fixed
+instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
-`/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`: ```python from rcb_dexhand import Session s =
-Session("envelope_letter_insert") # default hand: DEXHAND_HAND or "sharpa" s = Session("envelope_letter_insert",
-hand="wuji") # explicit hand s.hand, s.action_dim, s.actuator_names # selected hand, row width and exact row order
-s.hold_action() # current motor targets s.model.actuator_ctrlrange # native target limits s.model, s.data # privileged
-MuJoCo model and state s.features() # corners in the envelope frame, contacts, speeds, failure details s.status() #
-success, done, reason, steps, stage (completed stages), total_stages s.step(row) # ten 2 ms physics substeps; a no-op
-once the episode is done s.render_frame("overview") # RGB uint8 (480, 640, 3); also "closeup", "mouth" s.reset() # exact
-frozen reset s.replay(actions) # reset, run rows until the episode ends, return status() s.save_trajectory(actions,
-"/app/output/trajectory.npz") ``` The world frame has z up; lengths are in metres and angles in radians. The desk top is
-at z = 0.70 m. The robot's start targets (the chassis pose `base_x`, `base_y`, `base_yaw` first) are `task.json`
-`initial_targets`; `s.data.xpos` / `s.data.xmat` of the body `right_hand_C_MC` (the hand root on the right flange) give
-the hand's pose, and MuJoCo's Jacobians (`mujoco.mj_jacBody`) are available for your own inverse kinematics (none is
-supplied).
+`/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
+```python from rcb_dexhand import Session s = Session("envelope_letter_insert") # default hand: DEXHAND_HAND or "sharpa" s = Session("envelope_letter_insert", hand="wuji") # explicit hand s.hand, s.action_dim, s.actuator_names # selected hand, row width and exact row order s.hold_action() # current motor targets s.model.actuator_ctrlrange # native target limits s.model, s.data # privileged model and state s.features() # corners in the envelope frame, contacts, speeds, failure details s.status() # success, done, reason, steps, stage (completed stages), total_stages s.step(row) # ten 2 ms physics substeps; a no-op once the episode is done s.render_frame("overview") # RGB uint8 (480, 640, 3); also "closeup", "mouth" s.reset() # exact frozen reset s.replay(actions) # reset, run rows until the episode ends, return status() s.save_trajectory(actions, "/app/output/trajectory.npz") ```
+The world frame has z up; lengths are in metres and angles in radians. The desk top is at z = 0.70 m. The robot's start
+targets (the chassis pose `base_x`, `base_y`, `base_yaw` first) are `task.json` `initial_targets`; `s.data.xpos` /
+`s.data.xmat` of the body `right_hand_C_MC` (the hand root on the right flange) give the hand's pose, and the
+simulator's body Jacobians (on `s.model` / `s.data`) are available for your own inverse kinematics (none is supplied).
 
 ### Actions
 Each row is one 50 Hz control step: one target per actuator, in `s.actuator_names` order. The first 25 are Gento Luna

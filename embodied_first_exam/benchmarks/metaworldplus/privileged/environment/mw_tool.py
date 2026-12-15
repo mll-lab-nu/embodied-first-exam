@@ -255,7 +255,7 @@ class Session:
         a = np.clip(a, -1.0, 1.0)
         self.obs, reward, _, _, info = self.env.step(a.copy())
         if self.env._did_see_sim_exception:
-            raise RuntimeError("MuJoCo reported a simulation instability")
+            raise RuntimeError("the simulator reported a simulation instability")
         self.actions.append(a)
         self.targets = a
         self.reward, self.info = float(reward), info

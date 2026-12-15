@@ -30,8 +30,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid with two Shadow dexterous hands (HumanoidBench, MuJoCo). The scene is one fixed
-instance. You have the full simulator to develop with; you hand in a trajectory of servo targets.
+A simulated Unitree H1 humanoid with two Shadow dexterous hands (HumanoidBench). The scene is one fixed instance. You
+have the full simulator to develop with; you hand in a trajectory of servo targets.
 
 ### Session
 `/opt/tools/rcb_hb.py`, importable as `rcb_hb` (installed; run `python` from any directory):
@@ -74,8 +74,8 @@ depends on whether that pose is stable under gravity and contact.
   software rendering (~130 ms/frame) otherwise.
 
 ## Others
-- The trajectory is replayed open-loop, but MuJoCo on the CPU repeats exactly, so actions recorded from a feedback
-  controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
+- The trajectory is replayed open-loop, but the simulation on the CPU repeats exactly, so actions recorded from a
+  feedback controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

@@ -93,7 +93,7 @@ def _launch_app(cameras: bool = False):
     Once per process: the first Session decides."""
     global _APP, _APP_CAMERAS
     if _APP is not None and cameras != _APP_CAMERAS:
-        raise RuntimeError(f"this process launched Isaac Sim with cameras={_APP_CAMERAS}: one Session (one setting) per process")
+        raise RuntimeError(f"this process launched the simulator with cameras={_APP_CAMERAS}: one Session (one setting) per process")
     if _APP is None:
         _APP_CAMERAS = cameras
         from isaaclab.app import AppLauncher
@@ -917,7 +917,7 @@ class Session:
                  "velocity_limit": r6(vel[i]), "effort_limit": r6(eff[i]), "group": "arm"}
             if min(-float(lim[i, 0]), float(lim[i, 1])) >= 2 * np.pi:
                 j.update(type="continuous", position_limits=None,
-                         note=f"the asset's range is [{r6(lim[i, 0])}, {r6(lim[i, 1])}] rad (PhysX enforces it; more than a turn each way)")
+                         note=f"the asset's range is [{r6(lim[i, 0])}, {r6(lim[i, 1])}] rad (the simulator enforces it; more than a turn each way)")
             return j
         joints = [arm_joint(i) for i in arm]
         joints += [{"name": names[i], "type": "prismatic", "unit": "m", "position_limits": [r6(lim[i, 0]), r6(lim[i, 1])],
@@ -926,8 +926,7 @@ class Session:
         self._robot_spec = {
             "name": "ambench-fahexa",
             "description": "AM-Bench's FA-Hexa: a fully actuated hexarotor (six tilted rotors: it can hold any attitude while hovering) "
-                           "carrying a 4-joint arm (three pitch joints and a roll joint) with a two-finger gripper; AM-Bench @ 60bf5b7 "
-                           "on Isaac Lab / Isaac Sim 5.1",
+                           "carrying a 4-joint arm (three pitch joints and a roll joint) with a two-finger gripper; AM-Bench @ 60bf5b7",
             "base": {"type": "mobile", "link": base_link,
                      "note": "a free-flying airframe: no fixed base; its measured pose is the proprio group base_pose (world frame, "
                              "relative to the environment's origin) and /kinematics takes it as base_pose"},

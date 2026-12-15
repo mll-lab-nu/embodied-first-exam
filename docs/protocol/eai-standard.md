@@ -471,7 +471,8 @@ the keys that would (`simulator`, `physics_*`, `substeps`, `sim_steps`, model pa
 ...), makes simulator and benchmark names in free text neutral, and renames the identifiers that echo an upstream
 project (camera, robot and frame names) by `blind_names.json`, mapping them back in requests. A 500 says
 `the robot service failed on this request`, never the exception's text. An adapter may keep `simulator` in its own
-`spec()` for the episode log; it is never served. `ci_checks/check-blind-spec.py` checks it. Provided: the robot and its
+`spec()` for the episode log; it is never served. No task's `instruction.md`, in any mode (privileged included), names
+the simulator, physics engine or renderer. `ci_checks/check-blind-spec.py` checks it. Provided: the robot and its
 tool, camera calibration, world conventions, the budget, and what the task's texts give. Whether a task's texts state
 world coordinates of workspace items is its benchmark's decision. `rcb_limited.check_spec` refuses to start a service
 whose `/spec` names a forbidden field or puts a position into `static`. A calibrated camera aimed at the workspace

@@ -1,4 +1,4 @@
-# MuJoCo Playground · SpotGetup (privileged)
+# SpotGetup (privileged)
 
 | | |
 |---|---|

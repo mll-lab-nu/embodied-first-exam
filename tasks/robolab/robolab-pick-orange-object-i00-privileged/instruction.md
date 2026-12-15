@@ -18,16 +18,16 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm with a Robotiq 2F-85 gripper at a table (NVIDIA RoboLab's DROID setup, Isaac Sim / PhysX). The scene
-is one fixed instance: the objects and the robot start the same way after every reset. You have the full simulator to
-develop with; you hand in one replayable trajectory of robot actions, not a general policy.
+A Franka Panda arm with a Robotiq 2F-85 gripper at a table (NVIDIA RoboLab's DROID setup). The scene is one fixed
+instance: the objects and the robot start the same way after every reset. You have the full simulator to develop with;
+you hand in one replayable trajectory of robot actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_robolab.py`, importable as `rcb_robolab` (run `python` from any directory):
 ```python
 from rcb_robolab import Session
-s = Session("pick_orange_object", instance="/app/instance.json")   # ~1-2 min: launches Isaac Sim, builds the scene, restores the frozen state
-s.reset()                          # back to the frozen initial state, as often as you like (not every PhysX internal: see Others)
+s = Session("pick_orange_object", instance="/app/instance.json")   # ~1-2 min: launches the simulator, builds the scene, restores the frozen state
+s.reset()                          # back to the frozen initial state, as often as you like (not every physics internal: see Others)
 p = s.primitives()                 # thin wrappers of the low-level action; each has a docstring: help(p["move_ee"])
 s.objects()                        # objects: name -> position, orientation_wxyz, bounds, size, velocity (env-local frame)
 p["move_ee"](pos, quat_wxyz, speed=0.2)   # straight-line fingertip move, one differential-IK update per control step
@@ -69,7 +69,7 @@ s.start_video("/app/output/try.mp4"); ...; s.stop_video()          # film the st
   gives its orientation for a vertical approach, with the finger-closing direction rotated by `yaw` (rad, about z) from
   the reset pose. At yaw 0 the fingers close along `p["get_finger_closing_dir"]()` (world y at the reset pose).
   `p["yaw_for_closing_dir"]([dx, dy])` gives the yaw for any horizontal closing direction. The Robotiq opens to 8.5 cm.
-- One `Session` per process (Isaac Sim launches once, ~70 s; the scene ~30 s more). Physics is PhysX on the CPU,
+- One `Session` per process (the simulator launches once, ~70 s; the scene ~30 s more). Physics runs on the CPU,
   rendering on the GPU; ~15 control steps/s.
 
 After your last row, its command is held for about two seconds more, so a release in the last rows completes. A
@@ -80,10 +80,10 @@ trajectory that ends with an object in the gripper goes on holding it.
   so stop recording there.
 - Do not call `s.close()` before you have written every output.
 - The first episode of a process (a live run before any `s.reset()`, or the first `s.replay()`) ends in the same state
-  as the grader's replay of the same actions. After `s.reset()` the state is restored, but not every PhysX internal. So
-  a live run recorded after a reset, and later replays in the same process, can end differently: a success after a few
-  resets has failed the grader's replay. Record the final trajectory from the first episode of a new process, and check
-  it with the replay CLI, which runs in a new process.
+  as the grader's replay of the same actions. After `s.reset()` the state is restored, but not every physics internal.
+  So a live run recorded after a reset, and later replays in the same process, can end differently: a success after a
+  few resets has failed the grader's replay. Record the final trajectory from the first episode of a new process, and
+  check it with the replay CLI, which runs in a new process.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

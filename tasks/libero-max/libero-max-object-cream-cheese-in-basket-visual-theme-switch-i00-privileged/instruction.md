@@ -17,8 +17,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm at a table (LIBERO on robosuite / MuJoCo). The scene is one fixed instance, and it changes once while
-you work (see Others). You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm at a table (LIBERO). The scene is one fixed instance, and it changes once while you work (see
+Others). You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/lmx_tool.py`, importable as `lmx_tool`:
@@ -45,7 +45,7 @@ does this for you.
   × 0.5 rad (axis-angle, world frame). `grip` +1 closes the gripper, -1 opens it.
 - World frame: metres, x forward (across the table), y to the robot's left, z up; quaternions are w x y z. The robot's
   base is at (-0.6, 0, 0), facing +x.
-- Everything in `s.env` (robosuite's LIBERO environment) and `s.sim` is readable (privileged mode).
+- Everything in `s.env` (the LIBERO environment) and `s.sim` is readable (privileged mode).
 
 ## Others
 - Labels in `s.state()`: `cream_cheese_1` (the cream cheese), `basket_1` (the basket).

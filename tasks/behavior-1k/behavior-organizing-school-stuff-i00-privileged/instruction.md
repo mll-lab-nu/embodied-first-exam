@@ -22,15 +22,15 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-An R1Pro mobile bimanual robot in a simulated house (BEHAVIOR-1K: OmniGibson on Isaac Sim). The scene is one fixed
-instance: the objects and the robot start the same way after every reset. You have the full simulator to develop with;
-you hand in one replayable trajectory of robot actions, not a general policy.
+An R1Pro mobile bimanual robot in a simulated house (BEHAVIOR-1K). The scene is one fixed instance: the objects and the
+robot start the same way after every reset. You have the full simulator to develop with; you hand in one replayable
+trajectory of robot actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_behavior.py`, importable as `rcb_behavior` (run `python` from any directory):
 ```python
 from rcb_behavior import Session
-s = Session("organizing_school_stuff", instance="/app/instance.json")   # ~3 min: launches Isaac Sim and loads the scene
+s = Session("organizing_school_stuff", instance="/app/instance.json")   # ~3 min: launches the simulator and loads the scene
 s.reset()                          # back to the fixed start (as often as you like; approximate within a process, exact in a new one)
 p = s.primitives()                 # thin wrappers of the low-level action; each has a docstring: help(p["move_ee"])
 s.objects()                        # task objects: BDDL name -> category, world position, orientation (xyzw)
@@ -45,7 +45,7 @@ s.robot_spec(); s.robot_state()    # joints with real limits, gripper rule, driv
 s.kinematics({"op": "fk", "q": q}) # stateless FK / IK ({"op": "ik", "targets": {"left_tcp": pose}, "seed": q}), base frame; s.kinematics_spec()
 p["get_robot_pose"](); p["get_eef_pose"]("left"); p["get_object_pose"](name)   # world (position, quaternion xyzw); p["top_down_quat"](yaw)
 s.render_grid(); s.start_video(path); s.stop_video(); s.state_sha(); s.episode_done  # camera tiles, mp4 of what follows, state hash
-s.robot, s.env, s.get_object(name) # OmniGibson robot / environment / objects (with their object states) for closed-loop control
+s.robot, s.env, s.get_object(name) # the simulator's robot / environment / objects (with their object states) for closed-loop control
 s.step(action)                     # one low-level action (25 floats, below) = one control step; s.hold_action() holds the targets
 s.record_start(); ...; actions = s.record_stop()   # (T, 25) actions, one row per control step (30 Hz)
 s.status()                         # {'success', 'goal', 'goal_objects_held', 'goal_objects_moving', 'fallen', 'breakdown', 'q_score', 'sim_steps', 'state_sha', ...}
@@ -61,13 +61,13 @@ s.render_video(actions, "/app/output/check.mp4")   # tiled robot cameras while r
 - In `s.status()`, `success` is the success above, and `goal` covers the task's conditions alone. `goal_objects_held` /
   `goal_objects_moving` say what keeps those conditions from counting. `s.goal_objects` lists every object the task
   names, a tool or appliance included. `fallen` and `breakdown` report the failures.
-- OmniGibson itself is installed (`/behavior-src/OmniGibson`) with its own libraries; `/behavior-src` and the tooling in
+- The simulator itself is installed (under `/behavior-src`) with its own libraries; `/behavior-src` and the tooling in
   `/opt/tools` are read-only.
 - The replay CLI does what the grader does; run it to check yourself:
   `python /opt/tools/rcb_behavior.py replay --task organizing_school_stuff --instance /app/instance.json --traj /app/output/trajectory.npz`
 
 ### Actions
-- Coordinates are in the world frame (metres, +z up); quaternions are XYZW (OmniGibson's convention); yaw in radians.
+- Coordinates are in the world frame (metres, +z up); quaternions are XYZW; yaw in radians.
 - An action has 25 entries: base (3), trunk (4), left arm (7), left gripper (2), right arm (7), right gripper (2);
   indices per controller: `s.robot.controller_action_idx`. Trunk, arm and gripper entries are absolute joint targets. A
   gripper is 2 finger targets, 0 = closed. Grasping is assisted: a closing gripper holds what it touches and lets go

@@ -795,7 +795,7 @@ class Task(TaskBase):
         "A throw is a release after which the ball, touching nothing, rises at least {min_rise_m} m above where it "
         "left the hand; a hand-to-hand pass is not a throw. So that a ball laid on the other hand and lifted is "
         "not one, the rise counts only until the ball first touches you again.",
-        "The balls are spheres of a juggling ball's size and mass with a soft bounce; they fly in air (MuJoCo's "
+        "The balls are spheres of a juggling ball's size and mass with a soft bounce; they fly in air (an "
         "ellipsoid fluid model: drag, a quasi-steady model), still air.",
     ]
     time_limit_s = 20.0

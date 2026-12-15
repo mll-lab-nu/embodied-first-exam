@@ -470,7 +470,7 @@ class Session:
         # recorded in instance.json, so the agent's sessions, the standard service and the grader all run the same physics
         self.physx = dict((inst or {}).get("physics") or {}) if physx is None else dict(physx)
         t0 = time.time()
-        _log(f"launching Isaac Sim (headless, cameras on) for RoboDojo task {task}; a few minutes (the first start in a container "
+        _log(f"launching the simulator (headless, cameras on) for RoboDojo task {task}; a few minutes (the first start in a container "
              f"also compiles shaders) ...")
         self.app = _launch_app()
         cwd = os.getcwd()
@@ -1120,7 +1120,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("make-instance"); q.add_argument("--task", required=True); q.add_argument("--seed", type=int, default=0)
     q.add_argument("--layout", type=int, default=0); q.add_argument("--out", required=True)
-    q.add_argument("--physx", action="append", help="key=json-value on top of RoboDojo's PhysX settings, recorded in the instance "
+    q.add_argument("--physx", action="append", help="key=json-value on top of RoboDojo's physics settings, recorded in the instance "
                                                     "(e.g. enable_enhanced_determinism=true)")
     q.set_defaults(fn=cmd_make_instance)
     q = sub.add_parser("run-actions"); q.add_argument("--task", required=True); q.add_argument("--instance", required=True)

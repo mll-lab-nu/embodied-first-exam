@@ -16,8 +16,8 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 A Franka Panda arm (7 joints) with its two-finger gripper, fixed to a laboratory bench, in LabUtopia's simulated
-chemistry laboratory (NVIDIA Isaac Sim). The scene is one fixed instance. You have the full simulator to develop with;
-you hand in a trajectory of robot actions.
+chemistry laboratory. The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+trajectory of robot actions.
 
 ### Session
 `rcb_labutopia` (installed; run `python` from any directory):
@@ -26,7 +26,7 @@ from rcb_labutopia import Session
 s = Session(instance="/app/instance.json")   # ONE per process. Simulation only (no renderer): about a minute the first
                                    # time in this container, then about 20 s
 # s = Session(instance="/app/instance.json", cameras=True)   # with the renderer and the task's cameras: the first such
-                                   # Session in this container takes 5 to 10 minutes (Isaac Sim prepares the stage
+                                   # Session in this container takes 5 to 10 minutes (the simulator prepares the stage
                                    # for rendering once; longer on a busy host), later ones about 30 s. The physics
                                    # is the same either way
 s.reset()                          # back to the initial state (unlimited; see "Fresh processes" below)
@@ -53,15 +53,15 @@ s.camera_info(cam)                 # (cameras=True) intrinsics and pose of a cam
 s.render_video(actions, "/app/output/check.mp4", cameras=["camera_1"])   # (cameras=True)
 ```
 There are no ready-made motions: LabUtopia's scripted controllers and their motion primitives are not in this image. The
-rest of LabUtopia is in this image, under `/opt/labutopia` (importable once a Session exists). So is Isaac Sim's own
-motion generation for the Franka: RMPflow and the Lula kinematics (`isaacsim.robot_motion.motion_generation`).
-LabUtopia's wrapper for it is `/opt/labutopia/robots/franka/rmpflow_controller.py`. Import `pxr`, `omni.*` and
-`isaacsim.*` modules only after the Session exists. Isaac Sim loads its own build of USD when the application starts; if
-`pxr` was imported earlier, some of its extensions fail to start, and at worst the process ends with a symbol lookup
-error. Do not name a script after a standard-library module (`inspect.py`, `types.py`): Isaac Sim imports those as it
-starts. One control step is one physics step, 1/60 s (LabUtopia's own rate): a row is executed for exactly one step, so
-a motion lasting 1 s is 60 rows (repeat a row to hold a target). Your wall-clock time is the budget (a replay runs at
-about 100 control steps/s here); a trajectory has at most 36,000 rows (600 s of simulated time).
+rest of LabUtopia is in this image, under `/opt/labutopia` (importable once a Session exists). So is the simulator's own
+motion generation for the Franka: RMPflow and the Lula kinematics. LabUtopia's wrapper for it is
+`/opt/labutopia/robots/franka/rmpflow_controller.py`. Import `pxr` and the simulator's own modules only after the
+Session exists. The simulator loads its own build of USD when the application starts; if `pxr` was imported earlier,
+some of its extensions fail to start, and at worst the process ends with a symbol lookup error. Do not name a script
+after a standard-library module (`inspect.py`, `types.py`): the simulator imports those as it starts. One control step
+is one physics step, 1/60 s (LabUtopia's own rate): a row is executed for exactly one step, so a motion lasting 1 s is
+60 rows (repeat a row to hold a target). Your wall-clock time is the budget (a replay runs at about 100 control steps/s
+here); a trajectory has at most 36,000 rows (600 s of simulated time).
 
 ### Actions
 - An action has 18 numbers per control step. First comes a position target for each of the 9 joints: `panda_joint1` ..
@@ -80,15 +80,15 @@ about 100 control steps/s here); a trajectory has at most 36,000 rows (600 s of 
   `s.robot_spec()["base"]["pose"]`.
 
 ### Startup output
-- Isaac Sim prints a lot when it starts. Without cameras this includes Vulkan errors (`vkCreateInstance failed`,
+- The simulator prints a lot when it starts. Without cameras this includes errors (`vkCreateInstance failed`,
   `GPU Foundation is not initialized`). They are expected: the simulation-only Session runs without the renderer. Your
   own `print` output comes through as usual, and an uncaught exception still ends your script with a non-zero status.
 
 ## Others
 - Labels in `s.rule.values()` (USD paths): `handle` (the oven door's handle).
-- Isaac Sim repeats an episode exactly only in a newly started process. After `s.reset()` the start state differs from
-  the first one by about 1e-5, and a contact-rich motion can amplify that difference. So check the final trajectory from
-  the command line before you stop:
+- The simulator repeats an episode exactly only in a newly started process. After `s.reset()` the start state differs
+  from the first one by about 1e-5, and a contact-rich motion can amplify that difference. So check the final trajectory
+  from the command line before you stop:
   `python /opt/tools/rcb_labutopia.py replay --instance /app/instance.json --traj /app/output/trajectory.npz` (prints
   `RESULT {...}` with `success` and `state_sha`; `--video FILE` also renders it).
 

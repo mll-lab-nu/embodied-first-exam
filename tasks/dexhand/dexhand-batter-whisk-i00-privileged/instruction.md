@@ -32,8 +32,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter with a steel
-bowl of batter (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand
-in a trajectory of motor targets.
+bowl of batter (DexHand). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -44,7 +44,7 @@ s = Session("batter_whisk", hand="wuji")  # explicit hand
 s.hand, s.action_dim, s.actuator_names    # selected hand, row width and exact row order
 s.hold_action()                           # current motor targets
 s.model.actuator_ctrlrange                # native target limits
-s.model, s.data                           # privileged MuJoCo model and state
+s.model, s.data                           # privileged model and state
 s.features()                              # stage, pickup/revolutions/drain/hold counters, contacts, bowl tilt/slide
 s.status()                                # success, done, reason, steps, stage, total_stages (5)
 s.step(row)                               # ten 2 ms physics substeps; a no-op once the episode is done

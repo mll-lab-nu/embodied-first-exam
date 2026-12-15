@@ -851,7 +851,7 @@ class Task(TaskBase):
         "Rule 12 (the service): the serve is played by a two-wheel volleyball machine on a stand 0.6 m behind the "
         "far end line instead of an opponent, the same in every attempt: its wheels, at equal speeds, drive the ball "
         "out {machine_z_m} m above the floor at about {launch_speed_m_s:.0f} m/s without spin (a float serve); the ball "
-        "follows MuJoCo's drag model, without a float serve's sideways wobble.",
+        "follows the simulator's drag model, without a float serve's sideways wobble.",
         "Rule 9.2 lets a team-mate play the ball next; here nobody does, and a good reception is defined as volleyball "
         "coaching grades it: the pass rises above the net's height and comes down in the setter's target, a circle of "
         "{target_radius_m} m radius {target_off_net_m} m from the net between positions 2 and 3, judged where the "

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""The blind rule of the standard and realtime modes (docs/protocol/eai-standard.md, "Never provided";
-embodied_first_exam/standard/blind.py): nothing the agent reads names the simulator, a simulation parameter, or the
-benchmark, suite or task. Static: no simulator, no docker. Rules (a finding of R1-R6 fails: exit 1):
+"""The blind rule (docs/protocol/eai-standard.md, "Never provided"; embodied_first_exam/standard/blind.py): in the
+standard and realtime modes nothing the agent reads names the simulator, a simulation parameter, or the benchmark, suite
+or task; in every mode, privileged included, no instruction names the simulator, physics engine or renderer. Static: no
+simulator, no docker. Rules (any finding fails: exit 1):
 
   R1  every service that answers the agent sends through blind.public(): the service layers (rcb_limited.py,
       operations/rcb_limited.py, sidecar/rcb_service.py, and the realtime layer through it) and every server with an
@@ -15,17 +16,23 @@ benchmark, suite or task. Static: no simulator, no docker. Rules (a finding of R
       environment/efe_mcp/manifest.json names no simulator or benchmark; a manifest has no suite / task / benchmark key;
   R5  blind.py and blind_names.json never reach the agent's container (their lists of names would tell the agent what to
       look for);
-  R6  blind_names.json maps each internal name to one public name that names no simulator or benchmark.
-
-Advisory (exit 3 when R1-R6 hold): string literals of free text in the servers' sources that name a simulator or a
-benchmark. blind.public() makes them neutral when served; the author's own wording is better.
+  R6  blind_names.json maps each internal name to one public name that names no simulator or benchmark;
+  R7  no task's instruction.md names a simulator, physics engine or renderer (blind.engine_in), privileged included
+      (owner, 12-15); a standard or realtime instruction.md also names no planner, benchmark, suite or task
+      (blind.name_in). INSTR_EXEMPT below lists the benchmarks excepted, each with its reason;
+  R8  no free-text string literal in a server's source (the /spec dicts, served notes, errors and status texts; not
+      docstrings, log or print calls, or the values of keys blind.public() drops) names a simulator or a benchmark.
+      blind.public() would make it neutral when served, but the source says it itself. A literal that is never served
+      (it is matched against a library's error text, or is code run in a subprocess) carries `# blind: not served` on
+      its line.
 
 The task families that are not blind by design (a task that hands the agent a model of its own to tune, a match whose
 exported core is unchanged) are BLIND_EXEMPT below, each with its reason.
 
     python3 ci_checks/check-blind-spec.py [--repo DIR] [--list] [--tier invariants|advisory] [task dirs]
-      --list: every advisory finding, not a summary; --tier invariants (ci_checks/run_invariants.sh, H.3): R1-R6 only,
-      exit 0 when they hold; task dirs: R3-R5 on those tasks only (the repo-level rules are skipped)
+      --list: every finding, not the first 200; --tier: kept for ci_checks/run_invariants.sh (H.3), the rules are the
+      same in both tiers (R1-R8 are all invariants); task dirs: R3-R5 and R7 on those tasks only (the repo-level rules
+      are skipped)
 """
 from __future__ import annotations
 
@@ -48,6 +55,12 @@ BLIND_EXEMPT = {
     "roboengineer": "its agent tunes a controller on a public nominal model in its own container (eai-policy/1.x)",
     "embodied-olympics-match/sim": "the match's exported core (sim/core/) is unchanged; its eai_std/ layer is blind",
 }
+# R7: instruction.md files that may still name the physics package (each with its reason)
+INSTR_EXEMPT = {
+    "embodied-olympics-match": "its match program's import allowlist and its training kit name the physics package the "
+                               "agent imports (owner question pending, 12-15)",
+}
+NOT_SERVED = "blind: not served"
 DETAIL_RE = re.compile(r"""["']detail["']\s*:\s*(?:repr|str)\(\s*\w+\s*\)""")
 LIST = False
 MANIFEST_KEYS = ("suite", "task", "benchmark", "task_id", "task_name")
@@ -103,9 +116,10 @@ def free_text_literals(src: str, name_in, drop_key=lambda k: False) -> list[tupl
         elif isinstance(n, ast.Raise) and n.exc is not None:
             pass
     out = []
+    lines = src.splitlines()
     for n in ast.walk(tree):
         if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in doc and id(n) not in skip \
-                and " " in n.value.strip():
+                and " " in n.value.strip() and NOT_SERVED not in lines[n.lineno - 1]:
             hit = name_in(n.value)
             if hit:
                 out.append((n.lineno, hit))
@@ -131,7 +145,8 @@ def main() -> int:
     # the rule itself still fires (a check that went blind fails here)
     probe = blind.public({"simulator": "MuJoCo 3", "physics_substeps": 4, "task_id": "x",
                           "note": "RoboTwin's frame, see /opt/RoboTwin/a.py"})
-    if probe != {"note": "the robot's frame, see a.py"} or not blind.name_in("Isaac Sim") or blind.name_in("a behavior"):
+    if probe != {"note": "the robot's frame, see a.py"} or not blind.name_in("Isaac Sim") or blind.name_in("a behavior") \
+            or blind.engine_in("LIBERO's frame") or blind.engine_in("mujoco_link0") or not blind.engine_in("`mujoco.mj_step`"):
         print(f"FAIL check-blind-spec: blind.public no longer removes what it must ({probe})")
         return 2
     bad: list[str] = []
@@ -148,7 +163,6 @@ def main() -> int:
                 if repo_level else ()):
         if DETAIL_RE.search((repo / rel).read_text()):
             bad.append(f"R2 {rel}: a served error carries the exception's text (blind.error_text(exc))")
-    advisory: list[str] = []
     for p in (servers(repo) if repo_level else ()):
         rel = str(p.relative_to(repo))
         if exempt(rel):
@@ -158,7 +172,8 @@ def main() -> int:
             bad.append(f"R1 {rel}: an HTTP handler of its own that does not send through blind.public()")
         for m in DETAIL_RE.finditer(src):
             bad.append(f"R2 {rel}:{src[:m.start()].count(chr(10)) + 1}: a served error carries the exception's text")
-        advisory += [f"{rel}:{ln}: names {hit}" for ln, hit in free_text_literals(src, blind.name_in, blind.drop_key)]
+        bad += [f"R8 {rel}:{ln}: a free-text literal names {hit} (reword it, or mark a never-served one `# {NOT_SERVED}`)"
+                for ln, hit in free_text_literals(src, blind.name_in, blind.drop_key)]
     # R6: the rename table (blind_names.json): an internal name has one public name, a public name is no internal name
     # and names no simulator or benchmark
     try:
@@ -195,6 +210,16 @@ def main() -> int:
     for d in task_glob("environment/Dockerfile"):
         if re.search(r"blind(?:\.py|_names\.json)", d.read_text()):
             bad.append(f"R5 {rel_of(d)}: blind.py or blind_names.json in the agent's container")
+    # R7: every mode's instruction.md
+    for f in task_glob("instruction.md"):
+        task, bench = f.parent.name, f.parent.parent.name
+        if bench in INSTR_EXEMPT:
+            continue
+        s = f.read_text(errors="replace")
+        blind_mode = task.endswith("-standard") or "-realtime" in task
+        hit = (blind.name_in(s) if blind_mode else None) or blind.engine_in(s)
+        if hit:
+            bad.append(f"R7 {rel_of(f)}: names {hit} (the agent reads this file)")
     # R4: what the agent's container gets
     for rel in (AGENT_FILES if repo_level else ()):
         p = std / rel
@@ -220,18 +245,6 @@ def main() -> int:
         if len(bad) > 200:
             print(f"  ... and {len(bad) - 200} more")
         return 1
-    if advisory and a.tier == "invariants":
-        print(f"check-blind-spec (invariants): R1-R6 hold ({len(advisory)} advisory literal(s): run_all.sh lists them)")
-        return 0
-    if advisory:
-        files: dict[str, int] = {}
-        for x in advisory:
-            files[x.split(":")[0]] = files.get(x.split(":")[0], 0) + 1
-        print(f"check-blind-spec: R1-R6 hold; {len(advisory)} free-text literal(s) in {len(files)} server source(s) name a "
-              "simulator or benchmark (blind.public() makes them neutral when served; better reworded at the source):")
-        for x in (advisory if a.list else [f"{f}: {n}" for f, n in sorted(files.items(), key=lambda kv: -kv[1])]):
-            print("  " + x)
-        return 3
     print("check-blind-spec: clean")
     return 0
 

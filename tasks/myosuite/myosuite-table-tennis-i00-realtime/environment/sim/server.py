@@ -71,7 +71,7 @@ def _resolve_gl_backend() -> str:
             f.write('{"file_format_version": "1.0.0", "ICD": {"library_path": "libEGL_nvidia.so.0"}}\n')
         mesa = "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
         os.environ["__EGL_VENDOR_LIBRARY_FILENAMES"] = manifest + (f":{mesa}" if os.path.exists(mesa) else "")
-    probe = ("import os; os.environ['MUJOCO_GL'] = os.environ['PYOPENGL_PLATFORM'] = 'egl'; import mujoco; "
+    probe = ("import os; os.environ['MUJOCO_GL'] = os.environ['PYOPENGL_PLATFORM'] = 'egl'; import mujoco; "   # blind: not served
              "c = mujoco.GLContext(8, 8); c.make_current(); import OpenGL.GL as g; "
              "r = g.glGetString(g.GL_RENDERER).decode(); c.free(); print(r)")
     try:

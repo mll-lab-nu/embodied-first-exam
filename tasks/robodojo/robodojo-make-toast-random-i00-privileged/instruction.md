@@ -19,15 +19,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two simulated ARX X5 arms with parallel two-finger grippers at a table, in RoboDojo's dual-arm simulation (Isaac Sim /
-Isaac Lab, PhysX). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of robot actions.
+Two simulated ARX X5 arms with parallel two-finger grippers at a table, in RoboDojo's dual-arm simulation. The scene is
+one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_robodojo.py`, importable as `rcb_robodojo`:
 ```python
 from rcb_robodojo import Session
-s = Session("make_toast_random", instance="/app/instance.json")   # ~3-5 min: launches Isaac Sim, builds the scene, resets onto the layout
+s = Session("make_toast_random", instance="/app/instance.json")   # ~3-5 min: launches the simulator, builds the scene, resets onto the layout
 s.reset()                          # back to the frozen layout (as often as you like; see the note below)
 s.instruction()                    # RoboDojo's own language instruction for this layout
 s.objects()                        # label -> position, orientation_wxyz (env frame), bbox_corners

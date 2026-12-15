@@ -71,7 +71,7 @@ class VLABench:
         try:
             self.s = vlb_tool.Session(instance)
         except (RuntimeError, ValueError) as exc:   # the scene does not rebuild the frozen instance (vlb_tool's checks)
-            refused = ("differs from the frozen instance", "another VLABench commit", "solved at the start")
+            refused = ("differs from the frozen instance", "another VLABench commit", "solved at the start")   # blind: not served
             if any(k in str(exc) for k in refused):
                 raise InstanceMismatch(str(exc)) from exc
             raise

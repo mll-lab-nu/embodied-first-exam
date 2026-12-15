@@ -87,7 +87,8 @@ This invariant covers the standard and realtime modes.
 - Nothing the service answers, and nothing the agent's container holds from the service layers, names the simulator,
   gives a simulation parameter, or names the benchmark, suite or task (the blind rule,
   [eai-standard.md](eai-standard.md), "Never provided"): every answer passes `blind.public()`, a served error carries
-  no exception text, and identifiers that echo an upstream project have public names.
+  no exception text, and identifiers that echo an upstream project have public names. No task's `instruction.md`, in
+  any mode (privileged included), names the simulator, physics engine or renderer.
 
 *CI:* `check-standard-agent-image.sh`, `check-verifier-isolation.sh` (topology, ports),
 `check-agent-end.py --tier invariants`, `check-protocol-strings.py` (one protocol, `eai-standard/3.0`),

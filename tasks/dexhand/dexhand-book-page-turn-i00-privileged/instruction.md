@@ -28,9 +28,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm (both arms may be used), at a
-desk (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of motor targets.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm (both arms may be used), at
+a desk (DexHand). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory
+of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -41,7 +41,7 @@ s = Session("book_page_turn", hand="wuji")  # explicit hand
 s.hand, s.action_dim, s.actuator_names      # selected hand, row width and exact row order
 s.hold_action()                             # current motor targets
 s.model.actuator_ctrlrange                  # native target limits
-s.model, s.data                             # privileged MuJoCo model and state
+s.model, s.data                             # privileged model and state
 s.features()                                # leaf-2 angle and speed, other-leaf changes, contacts, book pose change
 s.status()                                  # success, done, reason, steps, stage (0-4), total_stages
 s.step(row)                                 # ten 2 ms physics substeps; a no-op once the episode is done

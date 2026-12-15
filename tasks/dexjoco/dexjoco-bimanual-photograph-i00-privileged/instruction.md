@@ -17,8 +17,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two Franka Panda arms, each with a 16-joint Allegro hand (DexJoCo, MuJoCo). The scene is one fixed instance. You have
-the full simulator to develop with; you hand in a trajectory of actions.
+Two Franka Panda arms, each with a 16-joint Allegro hand (DexJoCo). The scene is one fixed instance. You have the full
+simulator to develop with; you hand in a trajectory of actions.
 
 ### Session
 `/opt/tools/rcb_dexjoco.py`, importable as `rcb_dexjoco` (installed; run `python` from any directory):
@@ -42,8 +42,8 @@ s.save_trajectory(actions, "/app/output/trajectory.npz")
 s.render_video(actions, "/app/output/check.mp4", cameras=["front"])   # replays from the frozen state into a video
 ```
 The primitives are deliberately thin (tcp target moves, hand joint targets, hold): grasping, pressing, striking and
-every other skill are yours to build from them. `s.bodies()` lists every MuJoCo body for `p["get_body_pose"]`. The same
-replay from the shell:
+every other skill are yours to build from them. `s.bodies()` lists every body for `p["get_body_pose"]`. The same replay
+from the shell:
 `python /opt/tools/rcb_dexjoco.py replay --task bimanual_photograph --instance /app/instance.npz --traj /app/output/trajectory.npz`.
 
 ### Actions

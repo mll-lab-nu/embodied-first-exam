@@ -1,4 +1,4 @@
-# MuJoCo Playground · Panda pick cube with orientation (privileged)
+# Panda pick cube with orientation (privileged)
 
 | | |
 |---|---|

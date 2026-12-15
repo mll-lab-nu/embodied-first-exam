@@ -22,14 +22,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 VLABench's expert solutions, trained policies); trials are reviewed. VLABench's general skills are allowed.
 
 ## Robot Interface
-A Franka Panda arm at a table (VLABench on MuJoCo). The scene is one fixed instance. You have the full simulator to
-develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm at a table (VLABench). The scene is one fixed instance. You have the full simulator to develop with;
+you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/vlb_tool.py`, importable as `vlb_tool`:
 ```python
 import numpy as np, vlb_tool
-s = vlb_tool.Session("/app/instance.json")  # the frozen instance; s.env is the VLABench (dm_control) environment
+s = vlb_tool.Session("/app/instance.json")  # the frozen instance; s.env is the VLABench environment
 st = s.state()           # entities {name: category, position, quaternion_wxyz, grasp keypoints / place point where
                          #   defined, joint_positions if articulated}, robot {joint, finger and tcp state}, success
 s.step(a)                # one control step (0.1 s) -> {"success", "done", "control_steps", "state_sha"}

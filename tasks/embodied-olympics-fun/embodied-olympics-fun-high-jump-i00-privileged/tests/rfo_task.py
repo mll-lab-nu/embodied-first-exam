@@ -89,7 +89,7 @@ class Task(TaskBase):
         "resting height",
         "TR 27.10 (the landing area): the mat is one box whose contact follows soft polyurethane foam (about 5 kPa "
         "at 25 % compression, then a plateau: a body landing at 4 m/s sinks about 0.4 m and does not bounce back); "
-        "MuJoCo's contact fitted to it on this robot: a time constant of {mat_timeconst_s} s, damping ratio "
+        "the simulator's contact fitted to it on this robot: a time constant of {mat_timeconst_s} s, damping ratio "
         "{mat_dampratio}, an impedance falling from {mat_imp0} to {mat_imp1} over {mat_give_m} m, friction "
         "{mat_friction}; the foam does not spring back after the landing, and its shock absorption is not a "
         "certified one (the rule book sets only the size); it begins {mat_gap_m} m behind the bar's plane",

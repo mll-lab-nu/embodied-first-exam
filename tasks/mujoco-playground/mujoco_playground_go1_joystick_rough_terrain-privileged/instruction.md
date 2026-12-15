@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1JoystickRoughTerrain (privileged)
+# Go1JoystickRoughTerrain (privileged)
 
 ## Task
 Make the robot follow the joystick's commands for the whole schedule on the bumpy ground without falling over.
@@ -15,9 +15,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-The Unitree Go1 quadruped (MuJoCo Playground's scene, in MuJoCo), driven by 12 joint position actuators: there is no
-walking or balance controller. The scene is one fixed instance. You have the full simulator to develop with; you hand in
-a trajectory of joint targets.
+The Unitree Go1 quadruped, driven by 12 joint position actuators: there is no walking or balance controller. The scene
+is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of joint targets.
 
 ### Session
 `rcb_quadruped` (installed; run `python` from any directory):
@@ -29,8 +28,8 @@ s.home                               # the standing pose (its `home` keyframe), 
 s.step(row)                          # one control step: 12 joint targets, 5 physics steps of 0.004 s; returns s.check()
 s.check()                            # the task's check on the steps so far
 s.state()                            # qpos, qvel, IMU (local_linvel, gyro, gravity, accelerometer, pose), feet, contacts, command
-s.sensor(name); s.gravity()          # one MuJoCo sensor; gravity's direction in the IMU frame
-s.model, s.data                      # the live MuJoCo model and data (read them; changing them is not part of the replay)
+s.sensor(name); s.gravity()          # one sensor; gravity's direction in the IMU frame
+s.model, s.data                      # the live model and data (read them; changing them is not part of the replay)
 s.render(cam); s.cameras             # uint8 (240, 320, 3) from cameras that follow the robot: `track`, `side`, `back`, `top` (they follow the robot)
 s.reset()                            # back to t = 0
 s.replay(rows)                       # reset, run the rows, return the check and the final state's hash
@@ -48,7 +47,7 @@ step 0.02 s (5 physics steps). A row holds until the next one.
 
 ### Observations
 `s.state()`: qpos, qvel, the IMU (`local_linvel`, `gyro`, `gravity`, `accelerometer`, pose), the feet and their
-contacts, the command; `s.sensor(name)` reads one MuJoCo sensor. The cameras follow the robot.
+contacts, the command; `s.sensor(name)` reads one sensor. The cameras follow the robot.
 
 ### Commands
 A command is a velocity in the robot's own frame: vx forward, vy to the left (the trunk's planar velocity), and the yaw

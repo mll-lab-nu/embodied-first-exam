@@ -22,8 +22,8 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 A TidyBot++ mobile manipulator (a holonomic base, a Kinova Gen3 7-joint arm and a Robotiq 2F-85 gripper), in a simulated
-scene (KinDER, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of actions.
+scene (KinDER). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory
+of actions.
 
 ### Session
 `/opt/tools/rcb_kinder.py`, importable as `rcb_kinder` (installed; run `python` from any directory):

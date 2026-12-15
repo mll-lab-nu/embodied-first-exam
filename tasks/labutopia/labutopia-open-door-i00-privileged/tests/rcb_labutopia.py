@@ -147,7 +147,7 @@ def _start_app(render: bool = False):
         sys.excepthook = _excepthook
         atexit.register(_at_exit)
     elif render and not _RENDER:
-        raise RuntimeError("Isaac Sim was started without its renderer in this process: start it with Session(..., cameras=True)")
+        raise RuntimeError("the simulator was started without its renderer in this process: start it with Session(..., cameras=True)")
     return _APP
 
 
@@ -694,7 +694,7 @@ class Session:
         it the Session only simulates, and starts in about a minute the first time, about 20 s later."""
         global _SESSION
         if _SESSION is not None:
-            raise RuntimeError("one Session per process: Isaac Sim holds one stage (use reset(), or a new process)")
+            raise RuntimeError("one Session per process: the simulator holds one stage (use reset(), or a new process)")
         self.instance = json.load(open(instance))
         self.family = family or self.instance["family"]
         if self.family != self.instance["family"] or self.family not in FAMILIES:

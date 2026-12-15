@@ -19,8 +19,8 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 Two UR5e arms fixed to the bench: `arm1` carries a dexterous hand that holds a pipette (its thumb presses the plunger);
-`arm2` has a Robotiq 2F-85 gripper, in AutoBio's simulated biology laboratory (MuJoCo). The scene is one fixed instance.
-You have the full simulator to develop with; you hand in a trajectory of robot actions.
+`arm2` has a Robotiq 2F-85 gripper, in AutoBio's simulated biology laboratory. The scene is one fixed instance. You have
+the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `rcb_autobio` (installed; run `python` from any directory):
@@ -29,7 +29,7 @@ from rcb_autobio import Session
 s = Session(instance="/app/instance.json")   # a few seconds
 s.reset()                          # back to the frozen initial state (unlimited)
 s.state()                          # privileged view: qpos, qvel, ctrl, the targets in effect, tool poses, gripper openings, score
-s.task, s.model, s.data            # AutoBio's task object (its scene helpers and check()), MuJoCo model / data: read them freely
+s.task, s.model, s.data            # AutoBio's task object (its scene helpers and check()), model / data: read them freely
 s.actuators()                      # the 14 controlled actuators in action order: name, unit, range, kp, kv, force range
 s.command()                        # the targets in effect (after reset: the ones that hold the initial pose)
 s.step(a)                          # one control step (2 ms) with 14 targets; s.step(a, n=25) holds them 25 steps; False once the episode is over

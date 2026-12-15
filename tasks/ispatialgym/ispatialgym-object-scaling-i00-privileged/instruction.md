@@ -23,14 +23,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-An R1Pro mobile robot with two arms, in a simulated house (iSpatialGym on BEHAVIOR-1K's OmniGibson). You have the full
-simulator to develop with; you hand in a trajectory of robot actions.
+An R1Pro mobile robot with two arms, in a simulated house (iSpatialGym). You have the full simulator to develop with;
+you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_ispatialgym.py`, on `PYTHONPATH`:
 ```python
 from rcb_ispatialgym import Session
-s = Session("/app")                     # one per process: Isaac Sim starts and the scene loads
+s = Session("/app")                     # one per process: the simulator starts and the scene loads
                                         # (3 min; the first start in a container is the slowest)
 a = s.hold_action()                     # 23 floats: the current targets with the base at rest (the no-op)
 s.step(a)                               # one control step; s.rows holds every row since the start or the last reset
@@ -39,7 +39,7 @@ s.cameras(); s.frames(cams)             # the three RGB cameras, 1080x1080, afte
 s.extrinsics(cams)                      # per camera, odometry frame -> camera (3x4, OpenCV axes) of its last frame
 s.robot_spec(); s.proprio_layout(); s.proprio_row()   # joints and limits, the gripper rule, the TCP; named proprioception
 s.kinematics_spec(); s.kinematics({"op": "fk", "q": q}); s.kinematics({"op": "ik", "targets": {"left_tcp": pose}, "seed": q})
-s.env, s.robot                          # OmniGibson's environment and robot: every object's pose and state
+s.env, s.robot                          # the simulator's environment and robot: every object's pose and state
 s.state_sha(); s.save_trajectory("/app/output/trajectory.npz")
 ```
 Check a trajectory the way the grader replays it, from the frozen start in a process of its own (it prints the final
@@ -67,9 +67,9 @@ gripper (1).
   goal image's camera) and the two wrists. `s.frames(cams)` gives their images after the last step, and
   `s.extrinsics(cams)` gives their poses (odometry frame to camera, OpenCV axes). While the robot moves, a camera frame
   shows the scene 2 control steps earlier.
-- `s.env` and `s.robot` are OmniGibson's environment and robot: every object's pose and state. OmniGibson and
-  iSpatialGym's simulator code are installed. This tooling gives you no motion primitives or planners beyond what those
-  installed packages ship themselves: moving the robot is up to you.
+- `s.env` and `s.robot` are the simulator's environment and robot: every object's pose and state. The simulator and
+  iSpatialGym's code are installed. This tooling gives you no motion primitives or planners beyond what those installed
+  packages ship themselves: moving the robot is up to you.
 
 ### Goal image
 `/app/goal.png` is what the robot's head camera (`robot_r1:zed_link:Camera:0`) sees once the task is done. It is the

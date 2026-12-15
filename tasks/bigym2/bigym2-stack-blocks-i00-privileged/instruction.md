@@ -21,11 +21,10 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree G1 humanoid robot with two-finger grippers (BiGym 2.0, MuJoCo). NVIDIA's GR00T whole-body controller
-drives the legs and waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You
-command where it walks, how high its pelvis is, how far its torso leans forward, its arm joints and its grippers. The
-scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of whole-body
-commands.
+A simulated Unitree G1 humanoid robot with two-finger grippers (BiGym 2.0). NVIDIA's GR00T whole-body controller drives
+the legs and waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You command
+where it walks, how high its pelvis is, how far its torso leans forward, its arm joints and its grippers. The scene is
+one fixed instance. You have the full simulator to develop with; you hand in a trajectory of whole-body commands.
 
 ### Session
 `rcb_bigym2` (installed; run `python` from any directory):
@@ -38,7 +37,7 @@ done = s.step(row)                     # one control step (50 Hz); True once the
 s.status()                             # success, done, outcome, fell, steps, horizon, state_sha
 s.reset()                              # back to the frozen instance (unlimited; under a second, a new Session ~3 s)
 s.task                                 # BiGym's task env: its props (s.task.cup, ...) and s.task.robot
-s.env, s.tools, s.model, s.data        # the env wrapper steps go through, BiGym's EnvTools, MuJoCo model and data
+s.env, s.tools, s.model, s.data        # the env wrapper steps go through, BiGym's EnvTools, model and data
 s.tools.ik(left_pos=p, right_pos=q)    # BiGym's IK: 14 arm targets (left 7, right 7) putting each gripper's
                                        # *_end_effector site (the point between its finger pads) at a world point
 s.image("head", 256, 256)              # an onboard camera's RGB image (head, left_wrist, right_wrist); 84x84 by
@@ -67,9 +66,8 @@ closed, in [0, 1]. Values outside the bounds are clipped. The row that stands st
 bounds, not the joint's own range [-2.2515, 1.5882]: a command outside them is clipped.
 
 ### Observations
-`s.status()`, `s.task` (BiGym's task env: its props and `s.task.robot`), `s.model` / `s.data` (MuJoCo) and
-`s.held(prop)` read the full state; `s.image(camera, w, h)` renders an onboard camera (`head`, `left_wrist`,
-`right_wrist`).
+`s.status()`, `s.task` (BiGym's task env: its props and `s.task.robot`), `s.model` / `s.data` and `s.held(prop)` read
+the full state; `s.image(camera, w, h)` renders an onboard camera (`head`, `left_wrist`, `right_wrist`).
 
 ### Notes
 The episode also ends when the pelvis gets more than 10 m from the scene's origin, on a physics error, and after 8750

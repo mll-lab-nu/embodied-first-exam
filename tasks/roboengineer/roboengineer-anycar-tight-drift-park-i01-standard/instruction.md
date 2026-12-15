@@ -26,9 +26,9 @@ Rules:
   state, contacts or grades, nor anything about the held-out cases.
 
 ## Robot Interface
-A simulated racing car (an RC car; MuJoCo). You tune its numeric controller on the public nominal model in your
-container. Then you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs
-as a service that you reach only through its client.
+A simulated racing car (an RC car). You tune its numeric controller on the public nominal model in your container. Then
+you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs as a service that
+you reach only through its client.
 
 ### Client
 - `from robot_api.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.

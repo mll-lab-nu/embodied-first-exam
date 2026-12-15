@@ -1,4 +1,4 @@
-# MuJoCo Playground · BarkourJoystick (privileged)
+# BarkourJoystick (privileged)
 
 ## Task
 Make the robot follow the joystick's commands for the whole schedule without falling over, even when it gets pushed.
@@ -16,9 +16,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Google's Barkour vB quadruped (MuJoCo Playground's scene, in MuJoCo), driven by 12 joint position actuators: there is no
-walking or balance controller. The scene is one fixed instance. You have the full simulator to develop with; you hand in
-a trajectory of joint targets.
+Google's Barkour vB quadruped, driven by 12 joint position actuators: there is no walking or balance controller. The
+scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of joint targets.
 
 ### Session
 `rcb_quadruped` (installed; run `python` from any directory):
@@ -30,8 +29,8 @@ s.home                               # the standing pose (its `home` keyframe), 
 s.step(row)                          # one control step: 12 joint targets, 5 physics steps of 0.002 s; returns s.check()
 s.check()                            # the task's check on the steps so far
 s.state()                            # qpos, qvel, IMU (local_linvel, gyro, gravity, accelerometer, pose), feet, contacts, command
-s.sensor(name); s.gravity()          # one MuJoCo sensor; gravity's direction in the IMU frame
-s.model, s.data                      # the live MuJoCo model and data (read them; changing them is not part of the replay)
+s.sensor(name); s.gravity()          # one sensor; gravity's direction in the IMU frame
+s.model, s.data                      # the live model and data (read them; changing them is not part of the replay)
 s.render(cam); s.cameras             # uint8 (240, 320, 3) from cameras that follow the robot: `track` (follows the robot) and `realsense/rgb` (on its head)
 s.reset()                            # back to t = 0
 s.replay(rows)                       # reset, run the rows, return the check and the final state's hash
@@ -51,7 +50,7 @@ allowed joint ranges (leaving one ends the episode as a failure): abduction [-0.
 
 ### Observations
 `s.state()`: qpos, qvel, the IMU (`local_linvel`, `gyro`, `gravity`, `accelerometer`, pose), the feet and their
-contacts, the command; `s.sensor(name)` reads one MuJoCo sensor. The cameras follow the robot.
+contacts, the command; `s.sensor(name)` reads one sensor. The cameras follow the robot.
 
 ### Commands
 A command is a velocity in the robot's own frame: vx forward, vy to the left (the trunk's planar velocity), and the yaw

@@ -17,10 +17,10 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 The MyoLeg + OSL, a free-standing musculoskeletal model of a human whose right leg is an Open-Source Leg knee-ankle
-prosthesis (MyoSuite, MuJoCo), driven only through its actuators (54 muscles and 2 other actuators): there is no
-joint-level controller. The prosthesis's knee and ankle (`osl_knee_angle_r`, `osl_ankle_angle_r`) are driven by its own
-controller, so you command only the 54 muscles. The scene is one fixed instance. You have the full simulator to develop
-with; you hand in a trajectory of actuator commands.
+prosthesis (MyoSuite), driven only through its actuators (54 muscles and 2 other actuators): there is no joint-level
+controller. The prosthesis's knee and ankle (`osl_knee_angle_r`, `osl_ankle_angle_r`) are driven by its own controller,
+so you command only the 54 muscles. The scene is one fixed instance. You have the full simulator to develop with; you
+hand in a trajectory of actuator commands.
 
 ### Session
 `rcb_myosuite` (installed; run `python` from any directory):
@@ -31,7 +31,7 @@ s.reset()                          # back to the frozen initial state (unlimited
 s.state()                          # the task's observation dict (privileged; see Observations)
 s.actuators(); s.muscles(); s.joints()   # 56 actuators (kind, command); muscles; hinge/slide joints (qpos/dof address, range)
 s.moment_arms()                    # (56, nv) actuator moment arms at the current pose
-s.model, s.data                    # MuJoCo model / data: read them freely; only the actions you record are replayed
+s.model, s.data                    # model / data: read them freely; only the actions you record are replayed
 s.excitation(a); s.command_for(u)  # muscle command a -> excitation u = 1/(1+exp(-5(a-0.5))) and its inverse
 s.step(a)                          # one control step (5 ms): 56 commands; False once the episode is over
 s.rest_action()                    # every command at -1 (muscles relaxed)

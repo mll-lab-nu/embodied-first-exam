@@ -351,7 +351,7 @@ for c in CAMS:
                    "rgb_renderer": ("path tracer (32 samples per pixel, denoised, Reinhard tone "
                                     "mapping, SMAA, studio HDRI and point lights)" if NYX is not None else "OpenGL raster (EGL)")}
 SPEC = {
-    "protocol": PROTOCOL, "simulator": "mujoco 3.14.0 (CPU, float64; the scene's own runtime and mechanism)",
+    "protocol": PROTOCOL,
     "robot": R_SPEC["name"], "task_text": TEXTS["task_text"],
     "control_hz": CTRL_HZ, "control_dt": CTRL_DT, "physics_substeps": int(R.SUBSTEPS), "physics_dt": float(s.timestep),
     "max_chunk_s": MAX_CHUNK_S, "max_frames_per_call": MAX_FRAMES, "max_video_fps": MAX_VIDEO_FPS,
@@ -363,8 +363,7 @@ SPEC = {
             "units": f"per arm (left{SEP}, then right{SEP}): {ARM_WORDS}; then the gripper command ({GRIP_WORDS})",
             "limits": {n: l for n, l in zip(ACT, ACT_LIM)},
             "step_limit_per_control_step": {ACT[c]: float(STEP_LIMIT[c]) for c in LIM_COLS},
-            "semantics": (f"absolute actuator targets, one control step = {CTRL_DT * 1000:g} ms ({CTRL_HZ:g} Hz: the row is applied "
-                          f"for {R.SUBSTEPS} physics steps of {s.timestep * 1000:g} ms). Rows are `dt` apart (a multiple of "
+            "semantics": (f"absolute actuator targets, one control step = {CTRL_DT * 1000:g} ms ({CTRL_HZ:g} Hz). Rows are `dt` apart (a multiple of "
                           f"{CTRL_DT:g} s, at most 0.5 s), with `hold` (every control step of the row uses the row) or `linear` "
                           f"(default; the arm targets are interpolated from the previous row per control step; {GRIP_RULE}). "
                           "Out-of-limit values are clipped to the actuator's control range and reported in clipped[]; null "

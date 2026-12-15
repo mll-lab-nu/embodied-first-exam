@@ -35,12 +35,12 @@ A Franka Emika Panda arm with a parallel-jaw gripper, fixed to the table. You ha
 you hand in a program that completes the task (`/app/output/solution/`).
 
 ### Session
-The env is EmbodiedSWE's `assembly.bulb.franka.osc` preset: one environment (`num_envs = 1`), seed 0, PhysX on the GPU
+The env is EmbodiedSWE's `assembly.bulb.franka.osc` preset: one environment (`num_envs = 1`), seed 0, physics on the GPU
 (`device="cuda:0"`), the same build as in grading. Build it as grading does (`/opt/efe/rcb_embodiedswe.py`):
 ```python
 import sys; sys.path.insert(0, "/opt/efe")
 from rcb_embodiedswe import make_env
-env = make_env()        # launches Isaac Sim headless first, then builds and resets the env from /app/instance.json
+env = make_env()        # launches the simulator headless first, then builds and resets the env from /app/instance.json
 ```
 `make_env()` checks the start state against the frozen instance of this task (`/app/instance.json`). In development
 anything goes: reset it, restore states, read anything, make cameras, run many processes. `env.step(action)` takes a
@@ -72,13 +72,13 @@ against is built from the same frozen instance and reset. It gets a proxy `env` 
   raised in `solve`, as in EmbodiedSWE. If `solve` handles it, the run goes on; otherwise the run ends there, and the
   verdict is read on the state at that moment.
 
-What `solve.py` can use: its process has no simulator and no Isaac Sim app; it is sandboxed and sees only its own files:
+What `solve.py` can use: its process has no simulator app; it is sandboxed and sees only its own files:
 - it can import the Python standard library, `numpy`, `torch` (CPU only; 4 threads), `scipy`, `pinocchio` and `pink`,
-  the pure-Python parts of `robobench` that import no Isaac module, and your own modules in `solution/`; it can read the
-  files in `solution/` (relative to `__file__`) and the installed packages;
-- it cannot import `isaaclab`, `isaacsim`, `omni` or `pxr`, because they need the running app. That includes
-  `isaaclab.utils.math`: copy the few quaternion helpers you need into your folder. Calling the robot's controller
-  objects through the proxy is refused like any other non-read;
+  the pure-Python parts of `robobench` that import no simulator module, and your own modules in `solution/`; it can read
+  the files in `solution/` (relative to `__file__`) and the installed packages;
+- it cannot import the simulator's own packages, because they need the running app. That includes their math utilities:
+  copy the few quaternion helpers you need into your folder. Calling the robot's controller objects through the proxy is
+  refused like any other non-read;
 - it can write only to its own scratch directory (`$TMPDIR`, also its working directory and `$HOME`), not to
   `solution/`; it sees no other process, no `/tmp`, no `/app`, and has no network;
 - it can start subprocesses (at most 512 processes in all); every one of them is ended with it.
@@ -93,18 +93,19 @@ Test the graded path itself before you finish.
 `python /opt/efe/rcb_embodiedswe.py check --solution /app/output/solution` runs your folder exactly as grading does: a
 fresh simulator, your `solve` as an unprivileged process behind the proxy, and the same 30-minute limit from the
 process's start. Its last printed line is a JSON summary with `success`, `n_actions`, `solve_status`, `boot_s` and the
-proxy's refusals. It takes a few minutes: one Isaac Sim launch plus your rollout.
+proxy's refusals. It takes a few minutes: one simulator launch plus your rollout.
 
 ### Development
-- The first Isaac Sim launch in the container takes a few minutes (shader cache); later ones are faster. Run long jobs
-  in the background and poll their logs. Kit sometimes hangs on exit: `os._exit(0)` after your script has written its
-  results is fine.
+- The first simulator launch in the container takes a few minutes (shader cache); later ones are faster. Run long jobs
+  in the background and poll their logs. The app sometimes hangs on exit: `os._exit(0)` after your script has written
+  its results is fine.
 - Physics runs on the GPU. Do not count on a recorded action sequence repeating exactly: the grading machine's GPU may
   be another model than yours, and drawing frames between steps changes later physics in some scenes. A closed-loop
   solve that reads the state and reacts is robust to both. The proxy adds a little time per call (about 0.05 ms per read
   or step request, measured), so reading state every step is fine.
-- You can look at the scene: add a camera (`make_env(cameras=True)`, then Isaac Lab's `Camera`), save frames to PNG and
-  look at the images themselves. The graded run draws nothing, so judge a solution by `check`, not by a rendered run.
+- You can look at the scene: add a camera (`make_env(cameras=True)`, then the simulator's `Camera` sensor), save frames
+  to PNG and look at the images themselves. The graded run draws nothing, so judge a solution by `check`, not by a
+  rendered run.
 
 ## Others
 - Every Python process starts from a fresh simulator; nothing carries over between scripts.

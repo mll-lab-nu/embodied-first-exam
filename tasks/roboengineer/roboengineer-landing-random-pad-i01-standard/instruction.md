@@ -29,10 +29,10 @@ Rules:
   estimate the mismatch.
 
 ## Robot Interface
-A simulated Intel Aero quadrotor (MuJoCo, with a learned ground-effect residual in the evaluator). The deployment
-simulator includes unmodeled dynamics. You tune its numeric controller on the public nominal model in your container.
-Then you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs as a service
-that you reach only through its client.
+A simulated Intel Aero quadrotor (with a learned ground-effect residual in the evaluator). The deployment simulator
+includes unmodeled dynamics. You tune its numeric controller on the public nominal model in your container. Then you
+deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs as a service that you
+reach only through its client.
 
 ### Client
 - `python -m scripts.quadrotor_landing.public.client describe`: your remaining budget (counts and deadline in the live

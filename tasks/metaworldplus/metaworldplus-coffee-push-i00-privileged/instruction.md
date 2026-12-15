@@ -17,14 +17,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 Meta-World's scripted policies, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Sawyer arm at a table (Meta-World, MuJoCo). The scene is one fixed instance. You have the full simulator to develop
-with; you hand in a trajectory of robot actions.
+A Sawyer arm at a table (Meta-World). The scene is one fixed instance. You have the full simulator to develop with; you
+hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/mw_tool.py`, importable as `mw_tool`:
 ```python
 import numpy as np, mw_tool
-s = mw_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the Meta-World env, s.model / s.data MuJoCo
+s = mw_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the Meta-World env, s.model / s.data its model and data
 st = s.state()        # tcp, gripper_opening, mocap_pos, target_pos, object_pos / object_quat_wxyz, object2_*,
                       #   observation (Meta-World's 39-d), qpos, qvel, bodies {name: pos, quat_wxyz}, success
 r = s.step([dx, dy, dz, grip])   # one control step -> {"success": ..., "control_steps": ..., ...}

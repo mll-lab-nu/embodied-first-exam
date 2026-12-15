@@ -20,16 +20,16 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two 7-DoF Franka Panda arms, each with the MuJoCo Menagerie Panda hand (two-finger, tendon-coupled), at a table
-(RoboARC's IKEA furniture-assembly suite, MuJoCo). The scene is one fixed instance. You have the full simulator to
-develop with; you hand in a trajectory of robot actions.
+Two 7-DoF Franka Panda arms, each with the Panda hand (two-finger, tendon-coupled), at a table (RoboARC's IKEA
+furniture-assembly suite). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_ikea.py`, importable as `rcb_ikea`:
 ```python
 from rcb_ikea import Session
 s = Session("vesken")                   # builds the frozen scene /opt/ikea/scenes/vesken (scene.py load())
-s.model, s.data                       # the MuJoCo MjModel / MjData (privileged: read anything; mujoco is importable)
+s.model, s.data                       # the simulator's model / data (privileged: read anything)
 s.S                                   # the scene object: s.S.mech (mechanism state), s.S.success(), s.S.task (task.json)
 s.actuators                           # the 16 actuator names, in action order
 s.step(row)                           # one control tick: data.ctrl[:] = s.applied(row) (ctrlrange + speed rule), 4 physics steps (+ the mechanism)
@@ -45,7 +45,7 @@ s.save_trajectory(path="/app/output/trajectory.npz")   # the rows recorded since
 
 - Scene details: `/opt/ikea/scenes/vesken/` (scene.py, task.json, layout.json, the mechanism modules, scene.xml).
 - There is no planner or skill library: inverse kinematics, grasping, screwing and every other skill are yours to build
-  (MuJoCo's Jacobians, `mujoco.mj_jacSite`, and saved states make that practical).
+  (the simulator's site Jacobians and saved states make that practical).
 - One `Session` per process (the scene's modules are imported once).
 - The grader replays with this command (run it to self-check):
   `python /opt/tools/rcb_ikea.py replay --task vesken --traj /app/output/trajectory.npz`
@@ -64,8 +64,8 @@ s.save_trajectory(path="/app/output/trajectory.npz")   # the rows recorded since
   actuators' gains and force limits are in the model.
 - Each row is applied for 4 physics steps of 0.625 ms: a 2.5 ms control tick (400 Hz). One control tick takes about 2.0
   ms of wall clock here: budget your experiments.
-- World frame: MuJoCo's, +z up, metres; quaternions are MuJoCo's **WXYZ**. Tool frames (sites): `left_tcp` / `right_tcp`
-  (between the fingertips).
+- World frame: +z up, metres; quaternions are **WXYZ**. Tool frames (sites): `left_tcp` / `right_tcp` (between the
+  fingertips).
 
 ### Grasping
 - Grasps are physical: only the friction of the finger contacts holds a part; nothing attaches it to a gripper.

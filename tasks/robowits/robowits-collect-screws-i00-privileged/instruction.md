@@ -18,8 +18,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated bimanual Marvin robot (two 7-DoF arms with Pika parallel grippers; RoboWits on Genesis 0.4.7 physics). The
-scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A simulated bimanual Marvin robot (two 7-DoF arms with Pika parallel grippers). The scene is one fixed instance. You
+have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_robowits.py`, importable as `rcb_robowits`:
@@ -51,7 +51,7 @@ s.render_video(actions, "/app/output/check.mp4")   # replays from the frozen sta
 The primitives are deliberately thin: IK moves, joint moves, gripper, hold. You build grasping, placing and every other
 skill from them. `s.replay(actions)` runs exactly what the grader runs, settle check included. It returns the verdict as
 `success`, and why it failed in `settle`. `s.status()["success"]` checks the same conditions at one instant, without the
-settle check. One `Session` per process (Genesis initialises once). The physics runs on Genesis' bit-deterministic CPU
+settle check. One `Session` per process (the simulator initialises once). The physics runs on a bit-deterministic CPU
 backend at ~700 control steps/s; the GPU only renders camera images. Do not call `s.close()` before writing every
 output. The grader replays with this command; run it to self-check:
 `python /opt/tools/rcb_robowits.py replay --task collect_screws --instance /app/instance.json --traj /app/output/trajectory.npz`

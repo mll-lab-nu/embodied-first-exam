@@ -132,7 +132,7 @@ class Task(TaskBase):
         "Equipment (the hand): the palm pads' contact with the ball is that of a ball on a human hand (a ball "
         "thrown at a still palm keeps " + f"{PALM_REBOUND:.2f}" + " of its speed, as a volleyball dropped onto a "
         "supported, relaxed hand does: Ivanova, ISBS 2000; friction " + f"{PALM_MU:g}" + "); the world has elliptic friction cones and an impedance ratio of " + f"{IMPRATIO:g}" + " "
-        "(MuJoCo settings that make a squeezed ball stay put; they apply to every contact, the lane's and the pins' "
+        "(settings that make a squeezed ball stay put; they apply to every contact, the lane's and the pins' "
         "too). The lane, the gutters and the pins keep their own contact parameters.",
         "Equipment (pins): each pin is six stacked cylinders and capsules that follow the official profile, with the "
         "official mass, centre of gravity and the profile's moments of inertia.",

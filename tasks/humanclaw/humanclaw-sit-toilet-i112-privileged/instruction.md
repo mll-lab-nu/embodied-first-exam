@@ -19,9 +19,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated adult human body in a furnished house (HumanCLAW: Habitat-Sim with Half-Physics, an HSSD scene); the body
-moves only by motion skills: walk, turn, side step, step back, steps up or down, sit and stop. The scene is one fixed
-instance. You have the full simulator to develop with; you hand in the list of actions of one episode.
+A simulated adult human body in a furnished house (HumanCLAW, an HSSD scene); the body moves only by motion skills:
+walk, turn, side step, step back, steps up or down, sit and stop. The scene is one fixed instance. You have the full
+simulator to develop with; you hand in the list of actions of one episode.
 
 ### Session
 `hc_tools`, already installed (`python` from any directory):
@@ -32,7 +32,7 @@ env.step(0, 0.4)                     # one action; returns env.state()
 env.state()                          # position, heading_deg, pelvis_rise_m, actions_used/left, done, success,
                                      # body_target_distance_m, sits_so_far, pelvis_touches_target
 env.targets()                        # the target objects' centres and bounding boxes, the rule
-env.shortest_path([x, y, z], agent_radius=0.35)  # Habitat navmesh path from the body to a point
+env.shortest_path([x, y, z], agent_radius=0.35)  # navmesh path from the body to a point
                                      # (agent_radius: a navmesh for a wider body; the default is narrow)
 env.rgb()                            # the head camera's image
 env.reset()                          # back to the frozen start (a fresh simulator), any number of times

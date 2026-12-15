@@ -377,7 +377,7 @@ class Session:
         self.assets = dict(assets)
         self.max_steps = int(max_steps or MAX_STEPS)
         t0 = time.time()
-        _log(f"launching Isaac Sim (headless, cameras on) for {self.spec['env']} with {self.assets}; ~2-3 min (the first start in a "
+        _log(f"launching the simulator (headless, cameras on) for {self.spec['env']} with {self.assets}; ~2-3 min (the first start in a "
              f"container also compiles shaders: ~10 min) ...")
         self.app = _launch_app()
         import torch
@@ -1061,8 +1061,7 @@ class Session:
         self._robot_spec = {
             "name": "i2rt-yam-bimanual",
             "description": "two I2RT YAM arms (6 revolute joints each, fixed bases on a workstation table) with parallel two-finger "
-                           "grippers (two prismatic fingers per arm, the second mirroring the first): YAMLab's bimanual setup (Isaac "
-                           "Lab / Isaac Sim 5.1)",
+                           "grippers (two prismatic fingers per arm, the second mirroring the first): YAMLab's bimanual setup",
             "base": {"type": "fixed", "link": f"left_{self._model['left'].root}", "pose": pose7(self._model["left"].base_T),
                      "per_arm": {a: {"type": "fixed", "link": f"{a}_{self._model[a].root}", "pose": pose7(self._model[a].base_T)} for a in ARMS},
                      "note": "two fixed-base arms; `pose` is the left arm's, `per_arm` has both"},
@@ -1074,7 +1073,7 @@ class Session:
                                     "the other finger gets the same target (YAMLab mirrors it); a closed gripper stops at the object"},
                 "opening_m": [0.0, round(-2 * FINGER_OPEN, 4)], "tcp_frame": f"{a}_tcp"} for a in ARMS},
             "controller": {
-                "type": "joint-position PD: PhysX implicit joint drives tracking absolute targets that are held for each control step "
+                "type": "joint-position PD: implicit joint drives tracking absolute targets that are held for each control step "
                         "(YAMLab's high_pd gains)",
                 "control_hz": round(1.0 / self.control_dt, 6), "physics_hz": round(1.0 / float(self.env.physics_dt), 6), "gains": gains,
                 "note": "effort = stiffness * (target - q) + damping * (0 - qdot), clipped to effort_limit; stiffness N m/rad (N/m for the "

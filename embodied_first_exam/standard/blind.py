@@ -73,8 +73,8 @@ DROP_KEYS = frozenset({
     "environment_id", "scene_id", "scene_name", "layout_id", "style_id", "instance", "instance_id", "instance_seed",
     "variant", "version",
 })
-DROP_KEY_RE = re.compile(r"(?:^|_)(?:mujoco|isaac|sapien|physx|genesis|bullet|omnigibson|robosuite|maniskill)(?:_|$)",
-                         re.I)
+DROP_KEY_RE = re.compile(r"(?:^|_)(?:mujoco|isaac|sapien|physx|genesis|bullet|omnigibson|robosuite|maniskill|nyx)(?:_|$)"
+                         r"|^physics_|substep", re.I)   # physics_steps_watch, n_substeps_per_row, ...: simulation parameters
 # a content hash of the scene or the instance (state_sha, instance_start_sha, sha256, ...): it would identify the
 # instance; the service's log keeps it
 SHA_KEY_RE = re.compile(r"(?:^|_)sha(?:256|1)?(?:_|$)", re.I)
@@ -148,6 +148,19 @@ def _neutral(m: re.Match) -> str:
 def name_in(s: str) -> str | None:
     """The first simulator, planner or benchmark name in `s`, or None."""
     m = _ANY_RE.search(s) or _EXACT_RE.search(s)
+    return m.group("name") if m else None
+
+
+# The simulator, physics-engine and renderer names alone: no mode's instruction.md names one, privileged included
+# (owner, 12-15); ci_checks/check-blind-spec.py R7.
+ENGINES = sorted(set(_SIM + _SIM_EXACT + ["Nyx"]), key=len, reverse=True)
+_ENGINE_ANY_RE = re.compile(_EDGE_L + "(?P<name>(?i:" + _alt(_SIM) + "))" + _EDGE_R)
+_ENGINE_EXACT_RE = re.compile(_EDGE_L + "(?P<name>" + _alt(_SIM_EXACT + ["Nyx"]) + ")" + _EDGE_R)
+
+
+def engine_in(s: str) -> str | None:
+    """The first simulator, physics-engine or renderer name in `s` (benchmark and planner names aside), or None."""
+    m = _ENGINE_ANY_RE.search(s) or _ENGINE_EXACT_RE.search(s)
     return m.group("name") if m else None
 
 
