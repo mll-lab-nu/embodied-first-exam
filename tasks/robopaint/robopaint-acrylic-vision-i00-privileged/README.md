@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_acrylic_vision`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Paul Gauguin's Vision after the Sermon) onto the main sheet in at most 390

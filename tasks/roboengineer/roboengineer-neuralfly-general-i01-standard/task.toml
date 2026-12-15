@@ -13,8 +13,8 @@ robot = "neural-fly-partial"
 family = "roboengineer/neuralfly-general"
 dynamics = "dynamic"
 protocol = "eai-policy/1.1"
-oracle = "partial"
-oracle_evidence = "Harbor 0.23.0 oracle agent on a cloud CPU host, 2026-10-18, image efe-private:control-transfer-0.2.0: the reference controller (solution/, three feedback rounds) succeeded on 8/10 held-out cases, mean engineering score 71.61; nop 0. No full oracle: human review (docs/protocol/tasks.md#grading)."
+oracle = "full"
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its sealed policy, deployed unchanged and sealed. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1, 1 (run oh_cpu_b2c_oracle), nop 0 (run oh_cpu_re_nop)."
 instance_seed = 1
 expert_time_estimate_hours = 4.0
 

@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `roboengineer/go2-yaw-jump`, seed 1 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make the Go2 jump and turn to its left in the air by the commanded angle, then land steadily in place.

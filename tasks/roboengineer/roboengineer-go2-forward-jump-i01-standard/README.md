@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `roboengineer/go2-forward-jump`, seed 1 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make the Go2 jump straight ahead the commanded distance in one real jump and land steadily.

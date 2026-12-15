@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `dextoolbench/hammer/mallet_hammer/swing_side`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the mallet and swing it sideways, following the green ghost mallet through its poses in order.
