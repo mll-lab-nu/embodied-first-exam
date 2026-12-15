@@ -19,8 +19,9 @@ source_task = "roboolympics/tabletennis-match-wallclock-program-standard"
 exporter = "Embodied Olympics full-simulator exporter"
 official = false
 expert_time_estimate_hours = 1.0
-oracle = "full"
-oracle_evidence = "Reference (model-recorded): the final policy program of a successful model trial, handed in as it was; on this task's files the reference scored 1 in 2 of 2 oracle trials and nop scored 0. The previous reference program (replaced by this one): full-state reference program (solution/): the camera-only reference player's serve and stroke planner fed the true ball state (the earlier table-tennis twins' smoke controller); a local Harbor oracle run lost 4:6 (valid, replay identical); the nop (no program) scores 0"
+oracle = "partial"
+oracle_evidence = "full-state reference program (solution/): the camera-only reference player's serve and stroke planner fed the true ball state (the earlier table-tennis twins' smoke controller); a local Harbor oracle run lost 4:6 (valid, replay identical); the nop (no program) scores 0"
+validated = false
 
 [metadata.seeds]
 # the seeds a runner may draw from (a list, { from = A, to = B } or "any") and the ones the reference solution

@@ -9,7 +9,7 @@
 | Opponent | Learned team at level 5: two Booster T1s under joint control like yours (12 leg joint targets every 20 ms, the same limits), each walking on a gait policy trained by reinforcement learning (PPO), with a learned plan choosing what each robot does; it reads the simulator's true state |
 | Instance | `soccer_jointmatch`, seed 101 |
 | Time limit | 4 h |
-| Reference solution | Included |
+| Reference solution | Pipeline check only |
 
 ## Task
 Win a 2 v 2 robot soccer match against the other team, controlling your robots through their leg joint targets alone.

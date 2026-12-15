@@ -190,7 +190,6 @@ name = "embodied-olympics-match-soccer-jointcpu-i01-privileged"
 source_task = "roboolympics/soccer-match-wallclock-program-lowlevel-standard"
 source_commits = ["7ae66874c32e"]
 kind = "fullsim-policy"
-patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-soccer-jointgpu-i01-privileged"
@@ -215,7 +214,6 @@ name = "embodied-olympics-match-tabletennis-match-i04-privileged"
 source_task = "roboolympics/tabletennis-match-wallclock-program-standard"
 source_commits = ["e25d8cc11861"]
 kind = "fullsim-policy"
-patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-tabletennis-matchlow-i01-privileged"
