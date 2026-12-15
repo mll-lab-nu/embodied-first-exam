@@ -252,6 +252,24 @@ class Blocky(Toy):
         return out[0], out[1], ({"blocked": True} if self.n >= 4 else {})
 
 
+class KinToy(Toy):
+    """Toy with stateless /kinematics capability."""
+    def spec(self):
+        return {**super().spec(), "kinematics": {
+            "endpoint": "/kinematics", "joint_names": ["j1", "j2"], "frame": "world",
+            "quaternion_order": "wxyz", "links": ["tcp"], "tcp_frames": ["tcp"],
+            "ee_frames": ["tcp"], "ik_targets": ["tcp"],
+        }}
+
+    def kinematics(self, req: dict) -> dict:
+        if req["op"] == "fk":
+            return {"ok": True, "op": "fk", "frame": "world",
+                    "poses": {k: [float(req["q"][0]), float(req["q"][1]), 0.5, 1.0, 0.0, 0.0, 0.0] for k in req["links"]}}
+        tg = req["targets"]["tcp"]
+        return {"ok": True, "op": "ik", "frame": "world", "q": [float(tg[0]), float(tg[1])],
+                "error": {"tcp": {"pos_m": 0.0, "rot_rad": 0.0}}}
+
+
 def test_v3_more(S, tag) -> None:
     """The fixes of the 3.0 review on one copy (module docstring, the last sentences)."""
     import rcb1
@@ -347,6 +365,36 @@ def test_v3_more(S, tag) -> None:
         if "first_success" in S.RESERVED:
             check(fin.get("first_success") is True and fin.get("first_reason") == "step_limit" and fin["success"] is False,
                   f"{tag}: first episode (a success at the step limit, then a reset): {fin}")
+    finally:
+        shutil.rmtree(d)
+
+    d = tempfile.mkdtemp()
+    try:                                         # /kinematics: 404 when absent, 200 stateless when offered, 400 malformed, 409 after /finish
+        svc_plain = S.Service(Toy(), data=d)
+        svc_plain.start()
+        code, m, _ = poster(svc_plain)("/kinematics", {"op": "fk", "q": [0.0, 0.0]})
+        check(code == 404, f"{tag}: /kinematics without sim capability: {code} {m}")
+    finally:
+        shutil.rmtree(d)
+
+    d = tempfile.mkdtemp()
+    try:
+        svc = S.Service(KinToy(), data=d)
+        svc.start()
+        post = poster(svc)
+        code, m, _ = post("/kinematics", {"op": "fk", "q": [0.25, -0.5]})
+        check(code == 200 and m["poses"]["tcp"][:2] == [0.25, -0.5], f"{tag}: /kinematics fk: {code} {m}")
+        code, m, _ = post("/kinematics", {"op": "ik", "targets": {"tcp": [0.3, 0.4, 0.5, 1.0, 0.0, 0.0, 0.0]}})
+        check(code == 200 and m["ok"] and m["q"] == [0.3, 0.4], f"{tag}: /kinematics ik: {code} {m}")
+        check(svc.calls == 0 and svc.status()["control_steps"] == 0, f"{tag}: /kinematics must not advance steps/calls")
+        for bad in ({"op": "bad"}, {"op": "fk", "q": [0.0]}, {"op": "fk", "q": [0.0, 0.0], "links": ["nope"]},
+                    {"op": "ik", "targets": {"nope": [0, 0, 0, 1, 0, 0, 0]}},
+                    {"op": "fk", "q": [0.0, 0.0], "base_pose": [0, 0, 0, 1, 0, 0, 0]}):
+            code, m, _ = post("/kinematics", bad)
+            check(code == 400, f"{tag}: malformed /kinematics {bad} -> {code} {m}")
+        post("/finish", {})
+        code, m, _ = post("/kinematics", {"op": "fk", "q": [0.0, 0.0]})
+        check(code == 409, f"{tag}: /kinematics after /finish: {code} {m}")
     finally:
         shutil.rmtree(d)
 

@@ -83,6 +83,7 @@ import contextlib
 import errno
 import faulthandler
 import json
+import math
 import os
 import signal
 import tempfile
@@ -254,6 +255,52 @@ def bad_request():
         raise
     except Exception as exc:  # noqa: BLE001 -- a wrong type, value or shape of any field
         raise Refused(400, {"error": str(exc)[:300] or type(exc).__name__}) from None
+
+
+def _kin_vec(x, n: int, what: str) -> list:
+    a = np.asarray(x, dtype=np.float64).reshape(-1) if x is not None else None
+    if a is None or a.size != n or not np.all(np.isfinite(a)):
+        raise ValueError(f"{what} must be {n} finite numbers")
+    return a.tolist()
+
+
+def _kin_pose(x, what: str) -> list:
+    p = _kin_vec(x, 7, what)
+    nq = math.sqrt(sum(v * v for v in p[3:]))
+    if nq < 1e-6:
+        raise ValueError(f"{what}: quaternion has zero norm")
+    return p[:3] + [v / nq for v in p[3:]]
+
+
+def _parse_kinematics(body: dict, kin: dict) -> dict:
+    if not isinstance(body, dict):
+        raise ValueError("body must be a JSON object")
+    op = body.get("op")
+    n = len(kin["joint_names"])
+    base = None
+    if body.get("base_pose") is not None:
+        if kin.get("frame") != "base":
+            raise ValueError("base_pose is only accepted by a mobile robot (spec kinematics.frame == 'base')")
+        base = _kin_pose(body["base_pose"], "base_pose")
+    if op == "fk":
+        links = body.get("links") or list(kin["links"])
+        if not isinstance(links, list) or any(link not in kin["links"] for link in links):
+            raise ValueError(f"links must be a list of names from spec kinematics.links: {kin['links']}")
+        return {"op": "fk", "q": _kin_vec(body.get("q"), n, "q"), "links": links, "base_pose": base}
+    if op == "ik":
+        tg = body.get("targets")
+        if not isinstance(tg, dict) or not tg or any(k not in kin["ik_targets"] for k in tg):
+            raise ValueError(f"targets must map frames from spec kinematics.ik_targets {kin['ik_targets']} to poses")
+        ik = kin.get("ik", {})
+        seed = None if body.get("seed") is None else _kin_vec(body["seed"], n, "seed")
+        tol_p = float(body.get("tol_pos_m", ik.get("tol_pos_m", 0.005)))
+        tol_r = float(body.get("tol_rot_rad", ik.get("tol_rot_rad", 0.05)))
+        it = int(body.get("max_iters", ik.get("max_iters", 200)))
+        if not (1e-5 <= tol_p <= 0.5 and 1e-4 <= tol_r <= 3.2 and 1 <= it <= 5000):
+            raise ValueError("tol_pos_m in [1e-5, 0.5], tol_rot_rad in [1e-4, 3.2], max_iters in [1, 5000]")
+        return {"op": "ik", "targets": {k: _kin_pose(v, f"targets[{k}]") for k, v in tg.items()},
+                "seed": seed, "base_pose": base, "tol_pos_m": tol_p, "tol_rot_rad": tol_r, "max_iters": it}
+    raise ValueError("op must be 'fk' or 'ik'")
 
 
 CRASH_LOG = "crash.log"
@@ -823,6 +870,24 @@ class Service:
                 return self._reply_json(exc.code, exc.body)
             finally:
                 self.log("call_end", path=path)
+        if method == "POST" and path == "/kinematics":
+            if not ("kinematics" in self.spec and callable(getattr(self.sim, "kinematics", None))):
+                return self._reply_json(404, {"error": "no such endpoint"})
+            if (len(body) if content_length is None else content_length) > MAX_BODY:
+                return self._reply_json(413, {"error": f"request body over {MAX_BODY} bytes"})
+            if self.done or self.stopping:
+                err = self._conflict()
+                return self._reply_json(err.code, err.body)
+            try:
+                with bad_request():
+                    raw = json.loads(body or b"{}")
+                    req = _parse_kinematics(raw, self.spec["kinematics"])
+                return self._reply_json(200, self.sim.kinematics(req))
+            except Refused as exc:
+                return self._reply_json(exc.code, exc.body)
+            except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
+                traceback.print_exc()
+                return self._reply_json(500, {"error": "kinematics error", "detail": repr(exc)[:200]})
         routes = {"/submit": self._submit, "/observe": self._observe}
         if self.reset_budget:
             routes["/reset"] = self._reset

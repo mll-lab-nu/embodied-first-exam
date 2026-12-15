@@ -85,6 +85,7 @@ class LiberoMax:
             + [f"joint{i}_pos" for i in range(1, 8)]
             + [f"joint{i}_vel" for i in range(1, 8)]
             + [f"cmd_{a}" for a in lmx_tool.ACTION_NAMES]
+            + [f"joint{i}_effort" for i in range(1, 8)]
         )
 
     # ---------------------------------------------------------------- what the agent may know
@@ -128,6 +129,7 @@ class LiberoMax:
                 "not_yet": ["joint_position", "ee_pose"],
             },
             "cameras": cams,
+            "kinematics": self.s.kinematics_spec(),
         }
 
     def interpolable(self, type: str) -> bool:
@@ -172,6 +174,9 @@ class LiberoMax:
 
     def state_sha(self) -> str:
         return self.s.state_sha()
+
+    def kinematics(self, req: dict) -> dict:
+        return self.s.kinematics(req)
 
     # ---------------------------------------------------------------- the verdict's record and the video
     def live_verdict(self, rows: np.ndarray, success: bool) -> dict:

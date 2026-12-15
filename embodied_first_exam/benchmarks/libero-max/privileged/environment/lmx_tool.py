@@ -276,6 +276,7 @@ class Session:
             "gripper_qpos": self.sim.data.qpos[robot._ref_gripper_joint_pos_indexes].copy(),
             "joint_pos": self.sim.data.qpos[robot._ref_joint_pos_indexes].copy(),
             "joint_vel": self.sim.data.qvel[robot._ref_joint_vel_indexes].copy(),
+            "joint_effort": self.joint_effort(),
             "objects": objs,
             "fixtures": fixtures,
             "articulations": self.articulations(),
@@ -297,6 +298,21 @@ class Session:
     def goal(self) -> list:
         return [list(g) for g in self.env.parsed_problem["goal_state"]]
 
+    def _mj(self):
+        return getattr(self.sim.model, "_model", self.sim.model), getattr(self.sim.data, "_data", self.sim.data)
+
+    def _kin_data(self, m):
+        kd = getattr(self, "_kd", None)
+        if kd is None:
+            kd = mujoco.MjData(m)
+            self._kd = kd
+        return kd
+
+    def joint_effort(self) -> np.ndarray:
+        robot = self.env.robots[0]
+        _, d = self._mj()
+        return np.asarray(d.actuator_force[robot._ref_joint_actuator_indexes], dtype=np.float64).copy()
+
     def proprio(self) -> np.ndarray:
         robot = self.env.robots[0]
         e = self.eef()
@@ -308,8 +324,98 @@ class Session:
                 self.sim.data.qpos[robot._ref_joint_pos_indexes],
                 self.sim.data.qvel[robot._ref_joint_vel_indexes],
                 self.targets,
+                self.joint_effort(),
             ]
         ).astype(np.float32)
+
+    def kinematics_spec(self) -> dict:
+        return {
+            "endpoint": "/kinematics",
+            "joint_names": [f"joint{i}_pos" for i in range(1, 8)],
+            "frame": "world",
+            "quaternion_order": "wxyz",
+            "links": ["tcp", "wrist", "agentview"],
+            "tcp_frames": ["tcp"],
+            "ee_frames": ["tcp"],
+            "ik_targets": ["tcp"],
+            "ik": {
+                "solver": "damped least squares on the Panda MuJoCo model (mj_kinematics + mj_jacSite)",
+                "seed": "the robot's current joint positions (or the request's `seed`)",
+                "tol_pos_m": 0.005,
+                "tol_rot_rad": 0.05,
+                "max_iters": 500,
+            },
+        }
+
+    def kinematics(self, req: dict) -> dict:
+        """Stateless forward/inverse kinematics on a private MjData copy (never modifies live physics state)."""
+        m, d = self._mj()
+        kd = self._kin_data(m)
+        robot = self.env.robots[0]
+        pos_idx = np.asarray(robot._ref_joint_pos_indexes, dtype=int)
+        vel_idx = np.asarray(robot._ref_joint_vel_indexes, dtype=int)
+        jnt_idx = np.asarray(robot._ref_joint_indexes, dtype=int)
+        sid = int(robot.eef_site_id)
+
+        def mat_to_quat(mat9) -> list[float]:
+            q4 = np.zeros(4, dtype=np.float64)
+            mujoco.mju_mat2Quat(q4, np.asarray(mat9, dtype=np.float64).reshape(9))
+            return q4.tolist()
+
+        def eval_fk(q7) -> None:
+            kd.qpos[:] = d.qpos
+            kd.qpos[pos_idx] = np.asarray(q7, dtype=np.float64)
+            mujoco.mj_kinematics(m, kd)
+            mujoco.mj_comPos(m, kd)
+            mujoco.mj_camlight(m, kd)
+
+        if req["op"] == "fk":
+            eval_fk(req["q"])
+            poses = {}
+            for name in req["links"]:
+                if name == "tcp":
+                    poses[name] = [*kd.site_xpos[sid].tolist(), *mat_to_quat(kd.site_xmat[sid])]
+                elif name in CAMERAS:
+                    cid = int(mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_CAMERA, CAMERAS[name]))
+                    poses[name] = [*kd.cam_xpos[cid].tolist(), *mat_to_quat(kd.cam_xmat[cid])]
+                else:
+                    raise ValueError(f"unsupported kinematics link {name!r}")
+            return {"ok": True, "op": "fk", "frame": "world", "poses": poses}
+
+        pose = req["targets"]["tcp"]
+        q = np.array(req["seed"] if req["seed"] is not None else d.qpos[pos_idx], dtype=np.float64)
+        tp, tq = np.asarray(pose[:3], dtype=np.float64), np.asarray(pose[3:7], dtype=np.float64)
+        tq = tq / max(float(np.linalg.norm(tq)), 1e-12)
+        limited = np.asarray(m.jnt_limited[jnt_idx], dtype=bool)
+        lo = np.where(limited, m.jnt_range[jnt_idx, 0], -np.inf)
+        hi = np.where(limited, m.jnt_range[jnt_idx, 1], np.inf)
+        jp, jr = np.zeros((3, m.nv), dtype=np.float64), np.zeros((3, m.nv), dtype=np.float64)
+        for _ in range(int(req["max_iters"])):
+            eval_fk(q)
+            ep = tp - kd.site_xpos[sid]
+            cq = np.array(mat_to_quat(kd.site_xmat[sid]), dtype=np.float64)
+            dq, neg, er = np.zeros(4), np.zeros(4), np.zeros(3)
+            mujoco.mju_negQuat(neg, cq)
+            mujoco.mju_mulQuat(dq, tq, neg)
+            mujoco.mju_quat2Vel(er, dq, 1.0)
+            if np.linalg.norm(ep) < req["tol_pos_m"] and np.linalg.norm(er) < req["tol_rot_rad"]:
+                break
+            mujoco.mj_jacSite(m, kd, jp, jr, sid)
+            j_arm = np.vstack([jp[:, vel_idx], jr[:, vel_idx]])
+            step = j_arm.T @ np.linalg.solve(j_arm @ j_arm.T + 1e-4 * np.eye(6), np.concatenate([ep, er]))
+            q = np.clip(q + step, lo, hi)
+        eval_fk(q)
+        ep_f = float(np.linalg.norm(tp - kd.site_xpos[sid]))
+        cq_f = np.array(mat_to_quat(kd.site_xmat[sid]), dtype=np.float64)
+        rot_f = 2.0 * math.acos(min(1.0, abs(float(np.dot(cq_f, tq)))))
+        ok = ep_f <= req["tol_pos_m"] and rot_f <= req["tol_rot_rad"]
+        return {
+            "ok": bool(ok),
+            "op": "ik",
+            "frame": "world",
+            "q": q.tolist(),
+            "error": {"tcp": {"pos_m": ep_f, "rot_rad": rot_f}},
+        }
 
     # -- cameras -------------------------------------------------------------------------------------------------
     def calibration(self, camera: str, hw: int) -> dict:
