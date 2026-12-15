@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `slicing_vegetables`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Dice all five vegetables and close the fridge.
