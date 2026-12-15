@@ -31,8 +31,8 @@ dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the
 protocol = "eai-standard/3.0"
 instance_seed = 0
 expert_time_estimate_hours = 8.0
-oracle = "none"
-oracle_evidence = "no reference solution; the referee is tested: the start is just after a mount: the deck 3 degrees from level with its left end low, the robot standing square on it and tilted with it, its centre of mass 4.2 cm left of the roller's line of contact; left alone the deck is down at 0.8 s. Positive by injection (a spring-damper force on the torso, a helper's hand, for the 30 s: the deck brought level, at most 3.0 degrees); negatives: the do-nothing agent, the walking policy, the weight over one end, left alone after 20 s, off the board, lying on the deck. A feedback tuned for an exactly level start, which holds the board there without visible motion, falls at 0.85 s from this start, as does a linear ride; human review in the pull request that adds the benchmark (docs/protocol/tasks.md#grading)"
+oracle = "full"
+oracle_evidence = "Reference (model-recorded): the sim rows of a successful model trial's episode (in the privileged twin) as the client's typed rows (one row per control step, interpolate = hold), streamed through the client, as in the suite's other standard references; on this task's files the reference scored 1 in 2 of 2 oracle trials and nop scored 0. Before it: the referee is tested: the start is just after a mount: the deck 3 degrees from level with its left end low, the robot standing square on it and tilted with it, its centre of mass 4.2 cm left of the roller's line of contact; left alone the deck is down at 0.8 s. Positive by injection (a spring-damper force on the torso, a helper's hand, for the 30 s: the deck brought level, at most 3.0 degrees); negatives: the do-nothing agent, the walking policy, the weight over one end, left alone after 20 s, off the board, lying on the deck. A feedback tuned for an exactly level start, which holds the board there without visible motion, falls at 0.85 s from this start, as does a linear ride"
 
 [verifier]
 timeout_sec = 900.0

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `volleyball_spike`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Spike the set: jump and hit the ball with a hand above the net down into the opponent's court, then land on your feet
