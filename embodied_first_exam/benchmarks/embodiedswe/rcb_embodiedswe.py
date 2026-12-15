@@ -805,7 +805,12 @@ def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_
         os.chmod(work, 0o711)                         # `nobody` may pass through to solution/ and scratch/, not list
         if isolation == FALLBACK:                     # no Landlock / seccomp notification: SandboxUnavailable (infra)
             from esw_isolation import Fallback
-            fallback = Fallback(head=_preexec_fallback_head)
+            from esw_proxy import PROTECTED, _fallback_trees
+            # the verifier's own Landlock domain for the solution: the proxy's narrowed trees, holding back what
+            # `nobody` could not have read there (esw_isolation.exact_rules); the proxy adds its own domain inside
+            fallback = Fallback(head=_preexec_fallback_head, landlock=dict(
+                read_exec=[t for t in _fallback_trees([str(HERE), BENCH_ROOT]) if t != "/sys"], read=[str(sol)],
+                write=[str(scratch)], protect=[*PROTECTED, str(work.parent)]))
     # the solution's two pipes: it reads requests' answers on c_in, writes requests on c_out
     p_r, c_w = os.pipe()        # child -> parent
     c_r, p_w = os.pipe()        # parent -> child

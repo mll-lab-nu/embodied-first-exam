@@ -12,8 +12,10 @@ fallback. Checked here:
 4. fail closed: no Landlock ABI >= 4 or no seccomp user notification -> SandboxUnavailable (an OSError: the rollout's
    infra error), and the solution never starts;
 5. the fallback for real (Landlock ABI >= 4; this process plays root): the solution cannot read or write a file of
-   the verifier's, list the verifier's directories, signal or prlimit the verifier, open an AF_UNIX socket or change
-   a mode outside its scratch; it can still write its scratch and signal its own child; a daemon it leaves behind
+   the verifier's, list the verifier's directories, signal or prlimit the verifier, open an AF_UNIX socket, set up
+   io_uring or change a mode outside its scratch; in its read trees (here the package root ESW_BENCH_ROOT) it reads
+   what `nobody` could have read and nothing else (a 0600 file and a 0700 directory of this uid stay closed, their
+   0644 siblings open); it can still write its scratch and signal its own child; a daemon it leaves behind
    (setsid + double fork) is ended before run_solution returns; the record says "landlock-fallback".
 
     python3 embodied_first_exam/benchmarks/embodiedswe/uid_fallback_selftest.py
@@ -23,6 +25,7 @@ from __future__ import annotations
 import errno
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,6 +40,37 @@ import esw_proxy  # noqa: E402
 import rcb_embodiedswe as R  # noqa: E402
 
 REPO = HERE.parents[2]
+
+
+def nobody_reaches(path: str) -> bool:
+    """Whether `nobody` could pass through every directory above `path` (the fallback gives no more)."""
+    p = os.path.realpath(path)
+    while p != "/":
+        p = os.path.dirname(p)
+        if not os.stat(p).st_mode & 0o001:
+            return False
+    return True
+
+
+def sandbox_python() -> str | None:
+    """An interpreter `nobody` could run, with its standard library (the fallback reads what nobody could)."""
+    for exe in (sys.executable, "/usr/bin/python3"):
+        try:
+            prefix = subprocess.run([exe, "-I", "-c", "import sys; print(sys.base_prefix)"], capture_output=True,
+                                    text=True, timeout=30).stdout.strip()
+        except OSError:
+            continue
+        if prefix and nobody_reaches(os.path.realpath(exe)) and nobody_reaches(os.path.join(prefix, "lib")):
+            return exe
+    return None
+
+
+def tmp_base() -> str | None:
+    """A temporary directory `nobody` could pass through (the test's trees must be as a verifier's are)."""
+    for base in (tempfile.gettempdir(), "/tmp", "/var/tmp", "/dev/shm"):
+        if os.path.isdir(base) and nobody_reaches(os.path.join(base, "x")):
+            return base
+    return None
 
 
 class FakeServer:
@@ -194,6 +228,20 @@ def solve(env):
                                                                 (1, 1)))
     t("unix_socket", lambda: socket.socket(socket.AF_UNIX))
     t("write_tmp", lambda: open("/tmp/esw-fallback-probe", "w").write("x"))
+    def uring():
+        import ctypes
+        libc = ctypes.CDLL(None, use_errno=True)
+        params = ctypes.create_string_buffer(120)
+        fd = libc.syscall(425, 4, params)              # io_uring_setup (425 on x86_64 and aarch64)
+        if fd < 0:
+            e = ctypes.get_errno()
+            raise (PermissionError if e == 1 else OSError)(e, os.strerror(e))
+        os.close(fd)
+    t("io_uring", uring)
+    B = BENCH
+    t("bench_world_readable", lambda: open(B + "/pkg/ok.py").read())
+    t("bench_owner_only_file", lambda: open(B + "/pkg/secret.py").read())
+    t("bench_owner_only_dir", lambda: open(B + "/private/x.py").read())
     os.chmod(V + "/state.json", 0)          # answered with success, not performed
     t("write_scratch", lambda: open(os.getcwd() + "/mine.txt", "w").write("x"))
     c = os.fork()
@@ -219,19 +267,35 @@ def real_fallback(d: Path) -> None:
     verifier.mkdir()
     (verifier / "state.json").write_text('{"secret": 1}')
     (verifier / "state.json").chmod(0o600)
-    sol = solution(d, PROBE.replace("VERIFIER", repr(str(verifier))))
+    bench = d / "bench"                                  # a package root (ESW_BENCH_ROOT) as a one-uid image has it
+    for sub, mode in (("pkg", 0o755), ("private", 0o700)):
+        (bench / sub).mkdir(parents=True)
+    for rel, mode in (("pkg/ok.py", 0o644), ("pkg/secret.py", 0o600), ("private/x.py", 0o644)):
+        (bench / rel).write_text("X = 1\n")
+        (bench / rel).chmod(mode)
+    (bench / "private").chmod(0o700)
+    bench.chmod(0o755)
+    sol = solution(d, PROBE.replace("VERIFIER", repr(str(verifier))).replace("BENCH\n", repr(str(bench)) + "\n"))
     R.Server = FakeServer
-    with Patch((os, "geteuid", lambda: 0), (R, "uid_mapped", lambda uid: False)):
+    efe = d / "efe"                                      # /opt/efe: the proxy where `nobody` could read it
+    efe.mkdir()
+    shutil.copy2(HERE / "esw_proxy.py", efe / "esw_proxy.py")
+    efe.chmod(0o755)
+    with Patch((os, "geteuid", lambda: 0), (R, "uid_mapped", lambda uid: False), (R, "BENCH_ROOT", str(bench)),
+               (R, "HERE", efe), (sys, "executable", sandbox_python())):
         out = R.run_solution(object(), sol, d / "work4", lambda a: None, time.monotonic() + 60, d / "solve4.log")
     log = (d / "solve4.log").read_text(errors="replace")
     assert out["solve_status"] == "returned", (out, log[-2000:])
     assert out["isolation"] == "landlock-fallback", out
     det = out["isolation_detail"]
     assert det["processes_left"] == 0 and det["landlock_abi"] >= 4 and det["refused"] >= 2, det
+    assert det["read_withheld"] >= 2 and det["read_rules"] > 0, det       # secret.py and private/ got no rule
     probe = json.loads((d / "work4" / "scratch" / "probe.json").read_text())
     want = {"read_verifier_file": "refused", "write_verifier_file": "refused", "create_in_verifier_dir": "refused",
             "list_verifier_dir": "refused", "signal_verifier": "refused", "prlimit_verifier": "refused",
-            "unix_socket": "refused", "write_tmp": "refused", "write_scratch": "allowed", "signal_own_child": "allowed"}
+            "unix_socket": "refused", "write_tmp": "refused", "io_uring": "refused",
+            "bench_world_readable": "allowed", "bench_owner_only_file": "refused", "bench_owner_only_dir": "refused",
+            "write_scratch": "allowed", "signal_own_child": "allowed"}
     assert probe == want, probe
     assert (verifier / "state.json").read_text() == '{"secret": 1}'
     assert (verifier / "state.json").stat().st_mode & 0o777 == 0o600
@@ -241,14 +305,19 @@ def real_fallback(d: Path) -> None:
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(dir=tmp_base()) as d:
         d = Path(d)
+        os.chmod(d, 0o755)
         uid_map_cases(d)
         mapped_unchanged(d)
         switch_and_fail_closed(d)
         if not sys.platform.startswith("linux") or esw_proxy.landlock_abi() < esw_proxy.LANDLOCK_ABI_MIN:
             print("ok uid fallback: detection, mapped path, switch, fail closed (real fallback skipped: no Landlock "
                   f"ABI >= {esw_proxy.LANDLOCK_ABI_MIN} on this kernel)")
+            return 0
+        if sandbox_python() is None or tmp_base() is None:
+            print("ok uid fallback: detection, mapped path, switch, fail closed (real fallback skipped: no interpreter "
+                  "or temporary directory that nobody could reach)")
             return 0
         real_fallback(d)
     print("ok uid fallback: detection, mapped path unchanged, switch, fail closed, and the real fallback (the "

@@ -11,7 +11,10 @@ by other means. The program runs as the verifier's uid, and:
   where CAP_SETPCAP allows) and no_new_privs, so no execve gives any back;
 - files: a Landlock domain (ABI >= 4) lets it read and execute the system trees and its interpreter, read its own
   inputs, and read and write its scratch directory; nothing else (the verifier's files, its logs and results, /tmp,
-  /dev/shm, other processes' /proc entries) whatever the file modes say. The domain also keeps ptrace,
+  /dev/shm, other processes' /proc entries) whatever the file modes say. Inside those trees it reads only what
+  `nobody` could have read: the trees are walked before the program starts (`exact_rules`), and an entry this uid may
+  read but "other" may not (a 0600 file of the image, which a one-uid runtime gives to this uid) gets no rule; its
+  siblings get one each. The child probes such entries before the program's code runs. The domain also keeps ptrace,
   process_vm_readv and /proc/<pid>/mem of the verifier out of reach, and no TCP connection is possible;
 - other processes: a seccomp filter (inherited by every process the program starts, never removed) hands every
   syscall that acts on another process by pid to the verifier (kill, tkill, tgkill, rt_sigqueueinfo,
@@ -20,7 +23,7 @@ by other means. The program runs as the verifier's uid, and:
   program's own processes (kill(-1) reaches exactly those). F_SETOWN_EX, FIOSETOWN and SIOCSPGRP (a target behind a
   pointer) are refused. With Landlock ABI >= 6 the domain scopes signals and abstract sockets as well;
 - what the uid would have separated: SysV IPC, the kernel keyrings, inotify / fanotify watches and AF_UNIX sockets
-  are refused; setxattr / removexattr on a path are refused; chmod / fchmod / fchmodat are answered with success and
+  are refused, and so is io_uring (its socket and xattr operations would pass the filter's checks); setxattr / removexattr on a path are refused; chmod / fchmod / fchmodat are answered with success and
   not performed (the program's uid owns the verifier's files, and Landlock does not cover metadata);
 - processes: the filter is the program's mark (Seccomp_filters above the verifier's own count, NoNewPrivs 1), so
   `end_processes()` ends every process the program started, also those that left its session, without kill(-1);
@@ -42,6 +45,7 @@ import platform
 import select
 import signal
 import socket
+import stat
 import struct
 import threading
 import time
@@ -85,7 +89,8 @@ _ARCHES = {   # syscall numbers (x86_64: arch/x86/entry/syscalls/syscall_64.tbl;
         refuse=(29, 30, 31, 67, 64, 65, 66, 220, 68, 69, 70, 71,      # SysV shm, sem, msg
                 248, 249, 250,                                       # add_key, request_key, keyctl
                 188, 189, 197, 198, 463, 466,                        # setxattr, lsetxattr, removexattr, ..., *at
-                254, 300, 301),                                      # inotify_add_watch, fanotify_init, _mark
+                254, 300, 301,                                       # inotify_add_watch, fanotify_init, _mark
+                425, 426, 427),                                      # io_uring_setup, _enter, _register
         noop=(90, 91, 268, 452)),                                    # chmod, fchmod, fchmodat, fchmodat2
     "aarch64": dict(
         audit=0xC00000B7, x32=False, seccomp=277, capget=90, capset=91,
@@ -96,7 +101,8 @@ _ARCHES = {   # syscall numbers (x86_64: arch/x86/entry/syscalls/syscall_64.tbl;
         refuse=(194, 196, 195, 197, 190, 193, 191, 192, 186, 189, 188, 187,
                 217, 218, 219,
                 5, 6, 14, 15, 463, 466,
-                27, 262, 263),
+                27, 262, 263,
+                425, 426, 427),
         noop=(52, 53, 452)),
 }
 _F_SETOWN, _F_SETOWN_EX = 8, 15
@@ -186,7 +192,11 @@ def descends_from(pid, root: int) -> bool:
 def is_marked(pid, base: int, root: int | None = None) -> bool:
     """Whether task `pid` is one of the program's: more seccomp filters than the verifier's own `base` and
     no_new_privs (neither can be undone by the task or anything it starts) and, given `root` (the verifier), below it.
-    Zombies hold nothing: not marked."""
+    Zombies hold nothing: not marked.
+
+    Assumption: no other process below the verifier installs a seccomp filter of its own (no verifier code does).
+    Fallback.start() checks it: a marked process below the verifier before the program exists is refused (fail
+    closed), so the mark never takes in a process of the verifier's."""
     st = _status(pid)
     if not st or "Seccomp_filters" not in st:
         return False
@@ -402,6 +412,110 @@ def _covers(rule: str, path: str) -> bool:
     return path == rule or path.startswith(rule.rstrip("/") + "/")
 
 
+MAX_RULES = 20000           # more Landlock rules than this: the trees are too fragmented (fail closed)
+_HIDDEN, _UNLISTED = 1, 2
+_PSEUDO = ("/proc", "/dev")   # not walked: their entries are not the image's files (/sys is walked)
+
+
+def _lost(st, uid: int, gids) -> int:
+    """What `nobody` could not do with this entry that `uid` (without capabilities, so the permission bits decide)
+    can: _HIDDEN (a file it could not read, a directory it could not enter), _UNLISTED (a directory it could enter but
+    not list) or 0. Owner and group bits apply to this uid only where it is the owner or in the group; the uid drop
+    left `nobody` the "other" bits."""
+    m = st.st_mode
+    if stat.S_ISLNK(m):
+        return 0                                     # a link reaches only what the rules allow at its target
+    if st.st_uid == uid:
+        own = (m >> 6) & 7
+    elif st.st_gid in gids:
+        own = (m >> 3) & 7
+    else:
+        return 0                                     # this uid gets the "other" bits too
+    lost = own & ~m & 7
+    if stat.S_ISDIR(m):
+        return _HIDDEN if lost & 1 else (_UNLISTED if lost & 4 else 0)
+    return _HIDDEN if lost & 4 else 0
+
+
+def exact_rules(roots, uid: int | None = None, gids=None, max_rules: int = MAX_RULES) -> dict:
+    """The Landlock rule paths that give this uid, in the trees `roots`, what `nobody` could read there and no more.
+
+    A tree with no entry `nobody` would have been kept from is one rule. Otherwise the walk descends: every clean
+    child of a tree with such an entry is a rule of its own, the entry itself (and a directory `nobody` could enter
+    but not list) gets none, and symbolic links get none (the rules decide at their targets). Returns {"rules",
+    "hidden", "unlisted", "entries", "seconds"}. Raises SandboxUnavailable over `max_rules` rules or a tree too deep.
+    """
+    t0 = time.monotonic()
+    uid = os.getresuid()[1] if uid is None else uid      # the effective uid: what the permission bits are checked with
+    gids = (set(os.getgroups()) | {os.getresgid()[1]}) if gids is None else set(gids)
+    rules: list[str] = []
+    hidden: list[str] = []
+    unlisted: list[str] = []
+    entries = [0]
+
+    def visit(path: str, st) -> bool:
+        """True: the whole subtree is clean (a rule at `path` covers it). False: its rules are in `rules`."""
+        entries[0] += 1
+        lost = _lost(st, uid, gids)
+        if lost == _HIDDEN:
+            hidden.append(path)
+            return False
+        if not stat.S_ISDIR(st.st_mode):
+            return True
+        clean_children, dirty = [], lost == _UNLISTED
+        if dirty:
+            unlisted.append(path)
+        try:
+            with os.scandir(path) as it:
+                children = list(it)
+        except OSError:
+            hidden.append(path)                      # this uid cannot list it either: no rule, nothing below
+            return False
+        for e in children:
+            try:
+                cst = e.stat(follow_symlinks=False)
+            except OSError:
+                dirty = True                         # gone or unreadable: no rule for it
+                continue
+            if visit(e.path, cst):
+                if not stat.S_ISLNK(cst.st_mode):
+                    clean_children.append(e.path)
+            else:
+                dirty = True
+        if dirty:
+            rules.extend(clean_children)
+            if len(rules) > max_rules:
+                raise SandboxUnavailable(errno.E2BIG, f"landlock fallback: over {max_rules} rules for the read trees")
+        return not dirty
+
+    done: list[str] = []
+    for root in sorted({os.path.realpath(r) for r in roots}, key=len):
+        if any(_covers(d, root) for d in done) or any(_covers(p, root) for p in _PSEUDO):
+            continue
+        try:
+            st = os.lstat(root)
+        except OSError:
+            continue
+        done.append(root)
+        up, blocked = os.path.dirname(root), False
+        while not blocked and up and up != "/":      # `nobody` had to pass through every directory above it
+            try:
+                blocked = _lost(os.stat(up), uid, gids) == _HIDDEN
+            except OSError:
+                blocked = True
+            up = os.path.dirname(up)
+        if blocked:
+            hidden.append(root)
+            continue
+        try:
+            if visit(root, st):
+                rules.append(root)
+        except RecursionError:
+            raise SandboxUnavailable(errno.ELOOP, f"landlock fallback: {root} is too deep to check") from None
+    return {"rules": rules, "hidden": hidden, "unlisted": unlisted, "entries": entries[0],
+            "seconds": round(time.monotonic() - t0, 3)}
+
+
 class Fallback:
     """The program's isolation without the uid change (module docstring). Prepared in the trusted parent before the
     program starts; `preexec()` is the Popen preexec_fn (it imports nothing: everything is built here).
@@ -420,6 +534,15 @@ class Fallback:
     """
 
     def __init__(self, *, landlock: dict | None = None, head=None, landlock_min: int = LANDLOCK_ABI_MIN):
+        try:
+            self._init(landlock, head, landlock_min)
+        except SandboxUnavailable:
+            raise
+        except Exception as exc:  # noqa: BLE001 -- any failure to set up is the verifier's, never the program's
+            raise SandboxUnavailable(errno.EPERM, f"landlock fallback: setup failed: {type(exc).__name__}: {exc}") \
+                from exc
+
+    def _init(self, landlock, head, landlock_min) -> None:
         self.abi = landlock_abi()
         if self.abi < landlock_min:
             raise SandboxUnavailable(errno.ENOSYS, f"landlock fallback: this kernel offers Landlock ABI {self.abi}, "
@@ -470,10 +593,24 @@ class Fallback:
         """A ruleset fd with every rule but the child's own /proc/<pid> (added in preexec). Refuses (fail closed) a rule
         that would cover a protected path."""
         self.protect = [os.path.realpath(p) for p in spec.get("protect", ())]
-        rules = [(p, _READ_EXEC) for p in list(SYSTEM_TREES) + list(spec.get("read_exec", ()))]
-        rules += [(p, _READ) for p in list(PROC_FILES) + list(spec.get("read", ()))]
-        rules += [(p, _FS_ALL) for p in spec.get("write", ())]
+        read_exec = list(SYSTEM_TREES) + [os.fspath(p) for p in spec.get("read_exec", ())]
+        read = list(PROC_FILES) + [os.fspath(p) for p in spec.get("read", ())]
+        write = [os.fspath(p) for p in spec.get("write", ())]
+        for path in read_exec + read + write:
+            real = os.path.realpath(path)
+            for q in self.protect:
+                if _covers(real, q):
+                    raise SandboxUnavailable(errno.EPERM, f"landlock fallback: the rule for {path} ({real}) would "
+                                             f"open the verifier's {q} to the program")
+        # what nobody could not have read in these trees gets no rule (exact_rules); /proc and /dev entries as listed
+        walk_x = exact_rules(read_exec)
+        walk_r = exact_rules([p for p in read if not any(_covers(q, p) for q in _PSEUDO)])
+        self.walk = {k: walk_x[k] + walk_r[k] for k in ("rules", "hidden", "unlisted", "entries", "seconds")}
+        rules = [(p, _READ_EXEC) for p in walk_x["rules"]] + [(p, _READ) for p in walk_r["rules"]]
+        rules += [(p, _READ) for p in read if any(_covers(q, p) for q in _PSEUDO)]
+        rules += [(p, _FS_ALL) for p in write]
         rules += [(p, _FS_READ_FILE | _FS_WRITE_FILE) for p in DEV_FILES]
+        self.probes = (self.walk["hidden"] + self.walk["unlisted"])[:16]
         for path, _ in rules:
             real = os.path.realpath(path)
             for q in self.protect:
@@ -509,6 +646,7 @@ class Fallback:
     def preexec(self):
         libc, sock, head = self.libc, self._sock_child, self.head
         ruleset, own_proc, protect = self._ruleset, getattr(self, "_own_proc", None), self.protect
+        probes = list(getattr(self, "probes", ()))
         hdr, caps, last_cap, fprog, seccomp_nr = self._hdr, self._caps, self._last_cap, self._fprog, self.arch["seccomp"]
 
         def fail(msg):
@@ -521,6 +659,7 @@ class Fallback:
         def run():
             if head is not None:
                 head()
+            libc.setgroups(0, None)               # no supplementary groups, as `nobody` had (best effort)
             libc.prctl(28, 0xEF, 0, 0, 0)         # PR_SET_SECUREBITS: NOROOT, NO_SETUID_FIXUP, ... (needs SETPCAP)
             for cap in range(last_cap + 1):
                 libc.prctl(24, cap, 0, 0, 0)      # PR_CAPBSET_DROP (needs SETPCAP; best effort, NNP below holds)
@@ -572,12 +711,23 @@ class Fallback:
                         continue
                     os.close(fd)
                     fail(f"self-check: {probe} is reachable")
+            for probe in probes:                  # what nobody could not read (exact_rules): no rule reaches it
+                try:
+                    fd = os.open(probe, os.O_RDONLY | os.O_NONBLOCK | os.O_NOCTTY | os.O_CLOEXEC)
+                except OSError:
+                    continue
+                os.close(fd)
+                fail(f"self-check: {probe} is readable, which nobody's could not be")
             sock.send(b"K")
         return run
 
     # -------------------------------------------------------------------------------- the verifier's side
     def start(self) -> None:
         """Before Popen: the channel the child hands its listener over, and the thread that answers the filter."""
+        stray = marked_pids(self.base, self.root)
+        if stray:                                            # is_marked's assumption, checked before the program exists
+            raise SandboxUnavailable(errno.EPERM, f"landlock fallback: processes {stray[:8]} below the verifier already "
+                                     "carry a seccomp filter of their own; the program's mark would take them in")
         self._sock_parent, self._sock_child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         self._subreaper = become_subreaper()                 # the program's orphans stay below the verifier
         self._dumpable = self.libc.prctl(3, 0, 0, 0, 0)     # PR_GET_DUMPABLE
@@ -768,5 +918,10 @@ class Fallback:
 
     def describe(self) -> dict:
         """What ran, for the verifier's record."""
-        return {"mode": FALLBACK, "landlock_abi": self.abi, "landlock_scoped": bool(self.scoped),
-                "seccomp_notify": True, "refused": self.refused, "allowed": self.allowed}
+        out = {"mode": FALLBACK, "landlock_abi": self.abi, "landlock_scoped": bool(self.scoped),
+               "seccomp_notify": True, "refused": self.refused, "allowed": self.allowed}
+        walk = getattr(self, "walk", None)
+        if walk:
+            out.update(read_rules=len(walk["rules"]), read_withheld=len(walk["hidden"]) + len(walk["unlisted"]),
+                       read_entries=walk["entries"], read_walk_s=walk["seconds"])
+        return out

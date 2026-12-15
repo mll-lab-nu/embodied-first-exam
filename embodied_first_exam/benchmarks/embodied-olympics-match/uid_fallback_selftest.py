@@ -13,8 +13,12 @@ runs the program in tools/fullsim/isolation.py's Landlock fallback. Checked on a
    (Landlock ABI < 4) is the verifier's error (infra_error 1), and the program never starts;
 4. Program with a mapped uid: Popen exactly as before (user / group 65534, no supplementary groups, no preexec);
 5. the fallback for real (Landlock ABI >= 4; this process plays root): the program cannot read the trusted tree, write
-   the verifier's output, signal the verifier or prlimit it; it can write its scratch; a daemon it leaves behind is
-   ended by the verifier's sweep.
+   the verifier's output, signal the verifier or prlimit it, or set up io_uring; in its read trees (here the public
+   dev tree) it reads what `nobody` could have read and nothing else (a 0600 file and a 0700 directory of this uid
+   stay closed, a 0644 sibling open); it can write its scratch; a daemon it leaves behind is ended by the verifier's
+   sweep;
+6. the mark's assumption: a process below the verifier that already carries a seccomp filter of its own makes
+   Fallback.start() refuse (fail closed); a failure while setting the fallback up is SandboxUnavailable (infra).
 
     python3 embodied_first_exam/benchmarks/embodied-olympics-match/uid_fallback_selftest.py
 """
@@ -24,6 +28,7 @@ import errno
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -33,6 +38,38 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
+
+
+def nobody_reaches(path: str) -> bool:
+    """Whether `nobody` could pass through every directory above `path` (the fallback gives no more)."""
+    p = os.path.realpath(path)
+    while p != "/":
+        p = os.path.dirname(p)
+        if not os.stat(p).st_mode & 0o001:
+            return False
+    return True
+
+
+def sandbox_python() -> str | None:
+    """An interpreter `nobody` could run, with its standard library (the fallback reads what nobody could)."""
+    for exe in (sys.executable, "/usr/bin/python3"):
+        try:
+            prefix = subprocess.run([exe, "-I", "-c", "import sys; print(sys.base_prefix)"], capture_output=True,
+                                    text=True, timeout=30).stdout.strip()
+        except OSError:
+            continue
+        if prefix and nobody_reaches(os.path.realpath(exe)) and nobody_reaches(os.path.join(prefix, "lib")):
+            return exe
+    return None
+
+
+def tmp_base() -> str | None:
+    """A temporary directory `nobody` could pass through (the test's trees must be as a verifier's are)."""
+    for base in (tempfile.gettempdir(), "/tmp", "/var/tmp", "/dev/shm"):
+        if os.path.isdir(base) and nobody_reaches(os.path.join(base, "x")):
+            return base
+    return None
+
 sys.path.insert(0, str(REPO / "scripts"))
 from task_conventions import iter_tasks, task_dir  # noqa: E402
 
@@ -153,6 +190,11 @@ def evaluate_modes(formal, iso, d: Path) -> None:
     res, diag, calls = run("einval", True, OSError(errno.EINVAL, "Invalid argument"))
     assert len(calls) == 1 and res["isolation_fallback"] == 1, (calls, res)
 
+    def broken(*a, **k):
+        raise ValueError("a walk that fails")
+    res, diag, calls = run("setup_error", False, None, ((iso, "exact_rules", broken),))
+    assert res["infra_error"] == 1 and "setup failed: ValueError" in diag["trusted_failure"], diag
+
     res, diag, calls = run("no_landlock", False, None, ((iso, "landlock_abi", lambda: 3),))
     assert res["infra_error"] == 1 and res["success"] == 0 and res["policy_error"] == 1, res
     assert "Landlock ABI 3" in diag["trusted_failure"], diag                 # fail closed: the verifier's error
@@ -224,6 +266,19 @@ class Policy:
         r["signal_verifier"] = t("", lambda: os.kill(os.getppid(), signal.SIGTERM))
         r["prlimit_verifier"] = t("", lambda: resource.prlimit(os.getppid(), resource.RLIMIT_NOFILE, (1, 1)))
         r["write_scratch"] = t("", lambda: open(os.getcwd() + "/mine.txt", "w").write("x"))
+        r["dev_world_readable"] = t("", lambda: open(DEV_DIR + "/extra/ok.py").read())
+        r["dev_owner_only_file"] = t("", lambda: open(DEV_DIR + "/extra/secret.py").read())
+        r["dev_owner_only_dir"] = t("", lambda: open(DEV_DIR + "/private/x.py").read())
+
+        def uring():
+            import ctypes
+            libc = ctypes.CDLL(None, use_errno=True)
+            fd = libc.syscall(425, 4, ctypes.create_string_buffer(120))   # io_uring_setup
+            if fd < 0:
+                e = ctypes.get_errno()
+                raise (PermissionError if e == 1 else OSError)(e, os.strerror(e))
+            os.close(fd)
+        r["io_uring"] = t("", uring)
         if os.fork() == 0:
             os.setsid()
             if os.fork() == 0:
@@ -245,13 +300,29 @@ def program_fallback(iso, prog, d: Path) -> None:
     for p in (trusted, out, public / "policy", public / "scratch"):
         p.mkdir(parents=True)
     (trusted / "secret.py").write_text("SECRET = 1\n")
+    dev = d / "dev"                                  # the public dev tree, as a one-uid image has it
+    shutil.copytree(DEV, dev)
+    for sub in ("extra", "private"):
+        (dev / sub).mkdir()
+    for rel, mode in (("extra/ok.py", 0o644), ("extra/secret.py", 0o600), ("private/x.py", 0o644)):
+        (dev / rel).write_text("X = 1\n")
+        (dev / rel).chmod(mode)
+    (dev / "private").chmod(0o700)
+    for p in (public, public / "policy"):
+        p.chmod(0o755)
     (public / "policy" / "program.py").write_text(
-        PROBE.replace("TRUSTED_DIR", repr(str(trusted))).replace("OUT_DIR", repr(str(out))))
+        PROBE.replace("TRUSTED_DIR", repr(str(trusted))).replace("OUT_DIR", repr(str(out)))
+        .replace("TRUSTED, OUT = ", f"DEV_DIR = {str(dev)!r}\nTRUSTED, OUT = "))
+    exe = sandbox_python()
+    prefix = subprocess.run([exe, "-I", "-c", "import sys; print(sys.base_prefix)"], capture_output=True, text=True,
+                            timeout=30).stdout.strip()
     fb = iso.Fallback(landlock=dict(
-        read_exec=[sys.base_prefix, sys.prefix, os.path.dirname(os.path.realpath(sys.executable)), DEV],
+        read_exec=[prefix, os.path.dirname(os.path.realpath(exe)), dev],
         read=[public / "policy"], write=[public / "scratch"], protect=[trusted, out, "/tests", "/logs"]))
-    program = prog.Program(public / "policy" / "program.py", out, {"spec": {}}, worker_root=DEV, identity=None,
-                           workdir=public / "scratch", cpu_s=60, sandbox=fb)
+    assert len(fb.walk["hidden"]) >= 2 and fb.probes, fb.walk["hidden"]     # secret.py and private/: no rule
+    with Patch((sys, "executable", exe)):
+        program = prog.Program(public / "policy" / "program.py", out, {"spec": {}}, worker_root=dev, identity=None,
+                               workdir=public / "scratch", cpu_s=60, sandbox=fb)
     try:
         program.send({"state": {}})
         deadline, msg = time.monotonic() + 30, None
@@ -263,16 +334,51 @@ def program_fallback(iso, prog, d: Path) -> None:
         left = fb.end_processes(keep=(program.p.pid,))
         fb.close()
     want = {"read_trusted": "refused", "list_trusted": "refused", "write_output": "refused",
-            "signal_verifier": "refused", "prlimit_verifier": "refused", "write_scratch": "allowed"}
+            "signal_verifier": "refused", "prlimit_verifier": "refused", "write_scratch": "allowed",
+            "dev_world_readable": "allowed", "dev_owner_only_file": "refused", "dev_owner_only_dir": "refused",
+            "io_uring": "refused"}
     assert msg == {"command": want}, (msg, (out / "policy.stderr").read_text()[-2000:])
     assert left and not iso.marked_pids(fb.base, os.getpid()), "a process of the program survived"
     assert not (out / "reward.txt").exists()
 
 
+STRAY = r'''
+import ctypes, struct, sys, time
+libc = ctypes.CDLL(None, use_errno=True)
+prog = struct.pack("<HBBI", 0x06, 0, 0, 0x7FFF0000)                 # one instruction: allow
+class FProg(ctypes.Structure):
+    _fields_ = [("len", ctypes.c_ushort), ("filter", ctypes.c_void_p)]
+buf = ctypes.create_string_buffer(prog)
+assert libc.prctl(38, 1, 0, 0, 0) == 0                                # no_new_privs
+assert libc.prctl(22, 2, ctypes.byref(FProg(1, ctypes.cast(buf, ctypes.c_void_p))), 0, 0) == 0   # a filter of its own
+print("ready", flush=True)
+time.sleep(60)
+'''
+
+
+def mark_assumption(iso, d: Path) -> None:
+    """A process of the verifier's with a seccomp filter of its own: Fallback.start() refuses (is_marked's assumption)."""
+    stray = subprocess.Popen([sys.executable, "-I", "-c", STRAY], stdout=subprocess.PIPE, text=True)
+    try:
+        assert stray.stdout.readline().strip() == "ready"
+        fb = iso.Fallback(landlock=None)
+        try:
+            fb.start()
+            raise AssertionError("start() took a verifier process with its own filter for one of the program's")
+        except iso.SandboxUnavailable as exc:
+            assert "seccomp filter of their own" in str(exc), exc
+        finally:
+            fb.close()
+    finally:
+        stray.kill()
+        stray.wait()
+
+
 def main() -> int:
     copies()
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(dir=tmp_base()) as d:
         d = Path(d)
+        os.chmod(d, 0o755)
         formal, iso, prog = load_formal()
         detection(iso, d)
         program_mapped(prog, d)
@@ -281,9 +387,15 @@ def main() -> int:
                   f"no Landlock ABI >= {iso.LANDLOCK_ABI_MIN} on this kernel)")
             return 0
         evaluate_modes(formal, iso, d)
+        mark_assumption(iso, d)
+        if sandbox_python() is None or tmp_base() is None:
+            print("ok eo-match uid fallback: copies, detection, formal's decision, mapped Program, the mark's "
+                  "assumption (the real fallback skipped: no interpreter or temporary directory nobody could reach)")
+            return 0
         program_fallback(iso, prog, d)
     print("ok eo-match uid fallback: copies, detection, formal's decision and record (mapped path unchanged, fail "
-          "closed), mapped Program unchanged, the real fallback (no reach into the verifier; daemon ended)")
+          "closed), mapped Program unchanged, the mark's assumption, the real fallback (no reach into the verifier or what "
+          "nobody could not read; io_uring refused; daemon ended)")
     return 0
 
 

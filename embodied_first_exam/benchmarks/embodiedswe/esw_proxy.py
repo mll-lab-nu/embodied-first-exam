@@ -325,11 +325,13 @@ def landlock_abi() -> int:
     return int(libc.syscall(444, None, 0, 1))          # landlock_create_ruleset(NULL, 0, LANDLOCK_CREATE_RULESET_VERSION)
 
 
-def _fallback_trees() -> list[str]:
-    """READ_TREES in the Landlock fallback: /root only where the interpreter lives (its real prefixes)."""
-    trees = [p for p in READ_TREES if p != "/root"]
-    for p in (sys.base_prefix, sys.prefix, sys.base_exec_prefix, sys.exec_prefix,
-              os.path.dirname(os.path.realpath(sys.executable))):
+def _fallback_trees(extra=()) -> list[str]:
+    """READ_TREES in the Landlock fallback, narrowed to what this process uses: of /opt only this directory (/opt/efe)
+    and the package roots it is given (`extra`: ESW_BENCH_ROOT), of /root only the interpreter's real prefixes. The
+    trusted side builds the same list (rcb_embodiedswe.run_solution) for its own, exact, Landlock domain."""
+    trees = [p for p in READ_TREES if p not in ("/root", "/opt")]
+    for p in (os.path.dirname(os.path.realpath(__file__)), *extra, sys.base_prefix, sys.prefix, sys.base_exec_prefix,
+              sys.exec_prefix, os.path.dirname(os.path.realpath(sys.executable))):
         real = os.path.realpath(p)
         if real not in trees and not any(real == t or real.startswith(t + "/") for t in trees):
             trees.append(real)
@@ -340,7 +342,7 @@ def _fallback_trees() -> list[str]:
     return trees
 
 
-def sandbox(solution: str, scratch: str, fallback: bool = False) -> int:
+def sandbox(solution: str, scratch: str, fallback: bool = False, extra=()) -> int:
     """Restrict this process (and everything it starts) with Landlock. Returns the ABI; raises when unavailable."""
     import ctypes
     libc = ctypes.CDLL(None, use_errno=True)
@@ -363,7 +365,7 @@ def sandbox(solution: str, scratch: str, fallback: bool = False) -> int:
         rs = ScopedRuleset(fs_all, _NET_BIND_TCP | _NET_CONNECT_TCP, _SCOPE_ABSTRACT_UNIX | _SCOPE_SIGNAL)
     else:
         rs = Ruleset(fs_all, _NET_BIND_TCP | _NET_CONNECT_TCP)
-    trees = _fallback_trees() if fallback else READ_TREES
+    trees = _fallback_trees(extra) if fallback else READ_TREES
     fd = libc.syscall(444, ctypes.byref(rs), ctypes.sizeof(rs), 0)
     if fd < 0:
         raise OSError(ctypes.get_errno(), "landlock_create_ruleset")
@@ -469,7 +471,7 @@ def main(argv: list[str]) -> int:
     try:
         scratch = hello.get("scratch") or os.getcwd()
         fallback = hello.get("isolation") == FALLBACK  # the trusted side's decision (issue #619)
-        status["sandbox"] = f"landlock/{sandbox(sol, scratch, fallback)}" + ("/fallback" if fallback else "")
+        status["sandbox"] = f"landlock/{sandbox(sol, scratch, fallback, argv[4:])}" + ("/fallback" if fallback else "")
         _verify_sandbox(scratch, fallback)           # fail closed: a sandbox that did not take effect = no run
     except Exception as exc:  # noqa: BLE001 — no sandbox, no run: the trusted side reports an infrastructure failure
         wire.send({"op": "done", "sandbox_failed": f"{type(exc).__name__}: {exc}"})

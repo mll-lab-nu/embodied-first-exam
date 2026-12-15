@@ -276,7 +276,10 @@ def numbers(e: dict) -> dict:
            "proxy_requests": int(ro.get("requests", 0)), "proxy_refused": int(ro.get("refused", 0)),
            # how the solution was isolated (issue #619): 0 = as uid 65534, 1 = the Landlock fallback (rollout.json:
            # "isolation", "isolation_detail")
-           "isolation_fallback": int(ro.get("isolation") == "landlock-fallback")}
+           "isolation_fallback": int(ro.get("isolation") == "landlock-fallback"),
+           # processes of the solution its rollout's sweep did not end (the Landlock fallback records it; the uid
+           # drop's kill(-1) leaves none); information only, the verdict does not read it
+           "processes_left": int((ro.get("isolation_detail") or {}).get("processes_left", 0))}
     if ro.get("tool_only"):
         out.update(tool_only=1, disqualified=int(ro.get("disqualified", 0) or 0),
                    tool_contact=int(ro.get("tool_contact", 0) or 0))
