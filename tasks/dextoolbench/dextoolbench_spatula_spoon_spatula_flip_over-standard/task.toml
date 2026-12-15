@@ -23,8 +23,8 @@ dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the
 instance_seed = 0                 # DexToolBench fixes the start pose and goals (from a human demo); no randomization
 expert_time_estimate_hours = 4.0
 protocol = "eai-standard/3.0"
-oracle = "partial"
-oracle_evidence = "SimToolReal's pretrained policy, replayed in this scene, reaches 6/40 goals (solution/)"
+oracle = "full"
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its recorded rows (one per control step), submitted through the client as float64 (from the privileged-mode twin's positive). Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 3 trials (oh_cpu_b1g_oracle, oh_cpu_b2g_oracle), nop 0 (oh_cpu_b1g_nop)."
 
 [verifier]
 timeout_sec = 1200.0
