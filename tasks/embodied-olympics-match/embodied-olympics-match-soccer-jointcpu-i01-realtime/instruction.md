@@ -51,7 +51,7 @@ Robot soccer 2 v 2 at the joint level: four simulated Booster T1 humanoids (lowe
 real robot's joint and motor limits) and one ball on a boarded 10 × 7 m pitch. There is no walking policy and no kick
 skill: each of your robots takes 12 leg joint targets every 20 ms of game time, and balance, walking, turning, kicking
 and getting through contacts are yours to build. You are seat `A` and command both robots of team A. This is the
-CPU-only tier: no GPU and no ML framework installed (numpy, SciPy and MuJoCo); any method is allowed, your own learning
+CPU-only tier: no GPU and no ML framework installed (numpy, SciPy and `mujoco`); any method is allowed, your own learning
 code included. The world runs at 1/S of real speed (S = 10). The robot runs as a service you reach through its client or
 its MCP tools, as if it were real hardware, on a clock that does not stop while you think: one live episode.
 

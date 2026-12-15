@@ -151,7 +151,7 @@ you implement it yourself from your toolkit, and the match is played with your i
 decides when and where, your skill turns each decision into the robot's commands.
 
 - Your robot's own model is `/opt/robot/robot_only.xml` (MJCF: the base, the pedestal, the arm and the racket only,
-  nothing of the world; meshes in `/opt/robot/assets`), with MuJoCo at the simulator's version. Your toolkit
+  nothing of the world; meshes in `/opt/robot/assets`), with `mujoco` at the simulator's version. Your toolkit
   (`/opt/robot/toolkit.toml`) also holds two optional libraries: `/opt/robot/lib/bm_kinematics.py` (RacketKinematics:
   forward kinematics and Jacobians of the 9 joints, damped least-squares IK of the racket head centre and string-face
   normal with the base at a given position, the self-collision clearance, the base's go-to law) and
@@ -222,7 +222,7 @@ decides when and where, your skill turns each decision into the robot's commands
   m/s gives about 10 m/s. A lofted shot at 10 m/s flies about 4-5 m in 1.3-1.5 s.
 
 ### Container
-- Your container: Python 3.12 with numpy, SciPy and Pillow, MuJoCo at the simulator's version with its dependencies.
+- Your container: Python 3.12 with numpy, SciPy and Pillow, `mujoco` at the simulator's version with its dependencies.
 
 ## Others
 - The opponent is a scripted robot at level 2 with the same limits as yours: it predicts the shuttle's flight exactly,

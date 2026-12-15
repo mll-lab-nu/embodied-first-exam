@@ -3,7 +3,7 @@
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 FROM ghcr.io/mll-lab-nu/efe:robopaint-0.2.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:robopaint-files-0.9.1@sha256:e0cd2a974f2f7ed77da9e5df0b5912ffde946af5780d64d580966ade11d3f9d3 \
+COPY --from=ghcr.io/mll-lab-nu/efe:robopaint-files-0.10.0@sha256:1d8cdca105e73dfd5708a42227bba1dd269bf01f733cf9b0128da9ec116fe960 \
      /sim/variants/f948360d71/NOTICE-exemplar.md \
      /sim/finalize.sh \
      /rcb_brush.py \
@@ -11,7 +11,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:robopaint-files-0.9.1@sha256:e0cd2a974f2f7ed7
      /rcb_brush_strict.py \
      /sim/server.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 \
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.11.0@sha256:eefbc79c202b8daa989fd54b4f99227b00b0f34e09804ac0af29ef6a1658671c \
      /rcb1.py \
      /blind.py \
      /blind_names.json \
@@ -19,4 +19,4 @@ COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa
      /run.sh \
      /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:robopaint-pictures-files-0.1.0@sha256:3ce92526aa79918994ccb934390221e1dd6c3f4364109a40e5746140def6062e /xingshu-yong-i00/target.png /srv/target.png
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /agent_end/rcb_agent_end.py /srv/rcb_agent_end.py
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.11.0@sha256:eefbc79c202b8daa989fd54b4f99227b00b0f34e09804ac0af29ef6a1658671c /agent_end/rcb_agent_end.py /srv/rcb_agent_end.py

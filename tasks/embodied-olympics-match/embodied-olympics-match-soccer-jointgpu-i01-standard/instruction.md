@@ -161,8 +161,8 @@ the match service.
 - GPU: one NVIDIA GPU (keep your GPU memory under about 10 GB; about 140 000 20-ms steps/s including PPO updates at 4096
   envs with the GPU free, 2-4x less when it is shared; the full match world: about 45 000-60 000 control steps/s at
   4096-8192 worlds).
-- Two Python environments: `python3` (system: numpy, SciPy, MuJoCo at the match's version; your match program,
-  practice.py, scrimmage.py and pool.py run here) and `/opt/train/bin/python` (mjlab on MuJoCo Warp with PyTorch (CUDA)
+- Two Python environments: `python3` (system: numpy, SciPy, `mujoco` at the match's version; your match program,
+  practice.py, scrimmage.py and pool.py run here) and `/opt/train/bin/python` (`mjlab` on `mujoco_warp` with PyTorch (CUDA)
   and rsl_rl, ETH's PPO). No other ML packages; no internet access besides the package registries.
 - The full 2 v 2 match world on the GPU `/opt/robot/train2v2/soc_mjlab.py`: four T1s, the ball, the referee's rules, the
   match's limiter, PD and motors, the scripted team at levels 1-3 (compiled: a black box, as in practice) or self-play;

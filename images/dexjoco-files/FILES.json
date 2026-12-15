@@ -1,11 +1,11 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:dexjoco-files-0.7.1@sha256:e1d050c8729d5d060254cfdab27f5418e99bc3715805ed309fc199403aa44ad3",
+ "image": "ghcr.io/mll-lab-nu/efe:dexjoco-files-0.8.0@sha256:57985b2f33d14e1259b6ac987f0a41ba1c3e273de210e6586a7062643fb01949",
  "source": "embodied_first_exam/benchmarks/dexjoco",
  "files": {
   "privileged/environment/rcb_dexjoco.py": "4935bae8ff430091c30aba9b31c450b85ed0230793dcf5396950fbf470e12d4e",
   "privileged/tests/grade.py": "03782af449a4e80d59792bfa35c65e485fd9a0a91271c0714000aa5b213f30d7",
   "sim/finalize.sh": "753e90f37eb0e8fd1662a40a15427e6540fae2c258a5d32ed3d38f698f706379",
-  "sim/server.py": "900cc8ba3295784fe59d4dec0ad04fd4828f96c73082423a2bb3e239c9941f4a",
+  "sim/server.py": "c187cc95aee769895ee9b38cf7ecc68384766a83f388fd41cab52b0708505cb6",
   "sim/video.py": "a789efb17f4efd702c274f33ffa00efaaaa46d94aeb67a27d9ca931f8ee6ec40",
   "standard/tests/grade.py": "471342169fd9826cdbcc155e1d1bffd04a9c60dee975b5cc3deba5994adb2f11"
  }

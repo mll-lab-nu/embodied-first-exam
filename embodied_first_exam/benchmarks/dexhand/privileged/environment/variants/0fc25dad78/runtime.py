@@ -316,7 +316,7 @@ class Session:
         unstable = any(d.warning[w].number for w in warnings)
         mujoco.mj_forward(m, d)
         if unstable:
-            self._fail("unstable_physics", "MuJoCo reported a bad position, velocity or acceleration")
+            self._fail("unstable_physics", "the simulator reported a bad position, velocity or acceleration")
         else:
             self._evaluate()
         if not self.done and self.steps >= self.max_rows:

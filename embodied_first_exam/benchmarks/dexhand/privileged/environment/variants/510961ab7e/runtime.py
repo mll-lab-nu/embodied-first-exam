@@ -107,7 +107,7 @@ class Session:
                                                         mujoco.mjtWarning.mjWARN_BADQVEL,
                                                         mujoco.mjtWarning.mjWARN_BADQACC)):
                 self.checker.failure = "unstable_physics"
-                self.checker.failure_detail = {"detail": "MuJoCo bad qpos/qvel/qacc", "control": control,
+                self.checker.failure_detail = {"detail": "the simulator reported a bad qpos/qvel/qacc", "control": control,
                                                "substep": substep}
                 break
             # Fail fast: the episode ends at the physics substep that broke an invariant.

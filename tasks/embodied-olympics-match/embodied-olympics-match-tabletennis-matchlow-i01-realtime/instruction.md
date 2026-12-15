@@ -155,7 +155,7 @@ you implement it yourself from your toolkit, and the match is played with your i
 decides when and where, your skill turns each decision into the robot's commands.
 
 - Your robot's own model is `/opt/robot/robot_only.xml` (MJCF: the rail base, the arm and the paddle only, nothing of
-  the world; meshes in `/opt/robot/assets`), with MuJoCo at the simulator's version. Your toolkit
+  the world; meshes in `/opt/robot/assets`), with `mujoco` at the simulator's version. Your toolkit
   (`/opt/robot/toolkit.toml`) also holds two optional libraries: `/opt/robot/lib/tt_kinematics.py` (PaddleKinematics:
   forward kinematics and Jacobians of the 9 joints, damped least-squares IK of the blade centre and face normal with the
   base at a given position, the rail's go-to law) and `/opt/robot/lib/tt_servo.py` (RobotSim: your robot's own servo law
@@ -221,7 +221,7 @@ decides when and where, your skill turns each decision into the robot's commands
   v_paddle).n)n.
 
 ### Container
-- Your container: Python 3.12 with numpy, SciPy and Pillow, opencv-python-headless, MuJoCo at the simulator's version
+- Your container: Python 3.12 with numpy, SciPy and Pillow, opencv-python-headless, `mujoco` at the simulator's version
   with its dependencies.
 
 ## Others

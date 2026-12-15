@@ -19,7 +19,8 @@ simulator, no docker. Rules (any finding fails: exit 1):
   R6  blind_names.json maps each internal name to one public name that names no simulator or benchmark;
   R7  no task's instruction.md names a simulator, physics engine or renderer (blind.engine_in), privileged included
       (owner, 12-15); a standard or realtime instruction.md also names no planner, benchmark, suite or task
-      (blind.name_in). INSTR_EXEMPT below lists the benchmarks excepted, each with its reason;
+      (blind.name_in). INSTR_IMPORT_NAMES below lists the package names an instruction may give for an import (as written,
+      lowercase), each with its reason;
   R8  no free-text string literal in a server's source (the /spec dicts, served notes, errors and status texts; not
       docstrings, log or print calls, or the values of keys blind.public() drops) names a simulator or a benchmark.
       blind.public() would make it neutral when served, but the source says it itself. A literal that is never served
@@ -55,10 +56,10 @@ BLIND_EXEMPT = {
     "roboengineer": "its agent tunes a controller on a public nominal model in its own container (eai-policy/1.x)",
     "embodied-olympics-match/sim": "the match's exported core (sim/core/) is unchanged; its eai_std/ layer is blind",
 }
-# R7: instruction.md files that may still name the physics package (each with its reason)
-INSTR_EXEMPT = {
-    "embodied-olympics-match": "its match program's import allowlist and its training kit name the physics package the "
-                               "agent imports (owner question pending, 12-15)",
+# R7: the import names an instruction may still give, per benchmark (owner, 12-15): only the package names the agent
+# types to import, as written (lowercase); any descriptive engine name still fails
+INSTR_IMPORT_NAMES = {
+    "embodied-olympics-match": ("mujoco",),   # the match program's import allowlist and the toolkit's own package
 }
 NOT_SERVED = "blind: not served"
 DETAIL_RE = re.compile(r"""["']detail["']\s*:\s*(?:repr|str)\(\s*\w+\s*\)""")
@@ -213,9 +214,9 @@ def main() -> int:
     # R7: every mode's instruction.md
     for f in task_glob("instruction.md"):
         task, bench = f.parent.name, f.parent.parent.name
-        if bench in INSTR_EXEMPT:
-            continue
         s = f.read_text(errors="replace")
+        for name in INSTR_IMPORT_NAMES.get(bench, ()):
+            s = re.sub(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", "", s)
         blind_mode = task.endswith("-standard") or "-realtime" in task
         hit = (blind.name_in(s) if blind_mode else None) or blind.engine_in(s)
         if hit:

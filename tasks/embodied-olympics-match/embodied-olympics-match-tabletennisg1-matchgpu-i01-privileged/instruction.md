@@ -51,7 +51,7 @@ python3 -c "from tools.g1tt_priv import match; import json; print(json.dumps(mat
 - The robot toolkit is at `/opt/fullsim/sport/seat` (`toolkit.toml`: the robot's model, a robot-only simulator); the
   sport's reference player (camera only, a learned striker) is `/opt/fullsim/sport/builtin_players.py` with
   `/opt/fullsim/sport/lowlevel/reference/`.
-- The GPU training kit: `/opt/train/bin/python` runs PyTorch, NVIDIA Warp, MuJoCo Warp, mjlab and rsl_rl (the pinned
+- The GPU training kit: `/opt/train/bin/python` runs PyTorch, `warp`, `mujoco_warp`, `mjlab` and rsl_rl (the pinned
   packages: `/opt/train/requirements.txt`); the kit's modules are in `/opt/robot/lib` (`bodies.gpu`,
   `/opt/robot/lib/bodies/gpu/README.md`), among them the official GPU twin of your G1 with its paddle
   (`/opt/ro/g1_tt_twin.xml`, `/opt/ro/g1_tt_chain.json`). Import `torch` and `torch._dynamo` before `warp`,

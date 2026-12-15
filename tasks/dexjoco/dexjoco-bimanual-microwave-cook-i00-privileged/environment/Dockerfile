@@ -1,7 +1,7 @@
 # Base image = DexJoCo on MuJoCo 3.4.0 (images/dexjoco/). Everything task-specific is copied here. CPU only.
 FROM ghcr.io/mll-lab-nu/efe:dexjoco-0.1.2
 COPY instance.npz /app/instance.npz
-COPY --from=ghcr.io/mll-lab-nu/efe:dexjoco-files-0.7.1@sha256:e1d050c8729d5d060254cfdab27f5418e99bc3715805ed309fc199403aa44ad3 /privileged/environment/rcb_dexjoco.py /opt/tools/rcb_dexjoco.py
+COPY --from=ghcr.io/mll-lab-nu/efe:dexjoco-files-0.8.0@sha256:57985b2f33d14e1259b6ac987f0a41ba1c3e273de210e6586a7062643fb01949 /privileged/environment/rcb_dexjoco.py /opt/tools/rcb_dexjoco.py
 ENV PYTHONPATH=/opt/tools
 # the simulation's result depends on OpenBLAS's thread count below 4; 4 is what the verifier runs with (tasks/dexjoco/README.md)
 ENV OPENBLAS_NUM_THREADS=4

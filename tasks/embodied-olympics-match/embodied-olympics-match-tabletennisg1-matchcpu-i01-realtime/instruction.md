@@ -102,8 +102,8 @@ and timing; `game rules` the complete rules):
 - The toolkit: the joint interface, robot models (your robot's: `/opt/ro/g1_robot_only.xml`), a simulator of your robot
   with the match's execution chain, actuator and motor models, a GPU training kit and other libraries and data; the full
   list is in `/opt/ro/toolkit.toml`.
-- The training kit: `/opt/train/bin/python` runs PyTorch, NVIDIA Warp, MuJoCo Warp, mjlab and rsl_rl (the pinned
-  packages: `/opt/train/requirements.txt`); the system `python3` runs the match's MuJoCo and has no CUDA. The kit is
+- The training kit: `/opt/train/bin/python` runs PyTorch, `warp`, `mujoco_warp`, `mjlab` and rsl_rl (the pinned
+  packages: `/opt/train/requirements.txt`); the system `python3` runs the match's physics and has no CUDA. The kit is
   optional. Import `torch` and `torch._dynamo` before `warp`, `mujoco_warp` or `mjlab`; another order can end the
   process with a segmentation fault (the kit's modules, `bodies.gpu.*` in `/opt/robot/lib`, import in this order).
   `/opt/robot/lib/bodies/gpu/README.md` explains the kit: a quick start, a PPO run and the known gaps. This seat has no

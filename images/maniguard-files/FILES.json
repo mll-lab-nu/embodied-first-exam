@@ -1,11 +1,11 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:maniguard-files-0.10.1@sha256:7e7443b54e3af8cdca397d1635f1f684a9ffb78e0ba88c062e60de240f19ac0c",
+ "image": "ghcr.io/mll-lab-nu/efe:maniguard-files-0.11.0@sha256:9db1d1923eadb8ea7e68d718beb05b623fd87d21b0569ea4611f5243b2f234be",
  "source": "embodied_first_exam/benchmarks/maniguard",
  "files": {
-  "privileged/environment/rcb_maniguard.py": "4cef8b41226a6f7d777760dd38063409185a6e38beef10150b8cc45abe9a406b",
+  "privileged/environment/rcb_maniguard.py": "f2d8c185756393a2cedcaeaa602d9eccb1993704ad1bf32fdcc155c7ec16f8f9",
   "privileged/tests/grade.py": "3e3836969d8a6e3906406c6bc548918605b6a3650a5c16f7a7a7ced7ddf19fe3",
   "sim/finalize.sh": "204e6bae4fe3e9986cd411dfe63c9445e02b6fbb4231b518105f5d9f0fb7bdc7",
-  "sim/server.py": "3dd52cd72717890363e1e26ac938d2d5fb2c9db9f9bf5bbac2644cfc4783ed10",
+  "sim/server.py": "24f1e1a1a0d2d9b6719093cd01045238975fa8f4ee2a42d010d73856b6069347",
   "standard/tests/grade.py": "051871f25b43040611169870ea8b08108ccca2d333f879841494d59ed6f03ceb"
  }
 }
