@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `can_meat`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put two bratwursts into each jar, close both jars, put them back in the cabinet they came from and close that cabinet.

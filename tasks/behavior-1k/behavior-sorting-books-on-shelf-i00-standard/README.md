@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `sorting_books_on_shelf`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stack the books in the bookcase by kind: the three comics in one pile, one notebook on the other and one hardback on the

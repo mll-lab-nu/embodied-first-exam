@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `vacuuming_floors`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Vacuum all the dust off the bedroom floor.

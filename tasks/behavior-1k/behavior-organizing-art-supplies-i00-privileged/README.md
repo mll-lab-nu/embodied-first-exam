@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `organizing_art_supplies`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pack the four art supplies into the carryall and put it on the desk.

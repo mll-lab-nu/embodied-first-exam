@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `polishing_shoes`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Brush the dust off both shoes, set them side by side next to one footstool, and leave the brush on the stand.

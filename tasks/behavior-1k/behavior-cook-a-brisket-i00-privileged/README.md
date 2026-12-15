@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cook_a_brisket`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Cook the brisket and put it on the chopping board, and leave the frying pan on the countertop.

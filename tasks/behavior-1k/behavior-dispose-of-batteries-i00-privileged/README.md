@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dispose_of_batteries`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all three batteries into the copy-room wastebasket and leave it standing on the floor.

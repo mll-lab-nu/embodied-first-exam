@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `store_produce`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the mangos and the pomegranates into the same fridge.
