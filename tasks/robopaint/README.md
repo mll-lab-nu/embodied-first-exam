@@ -308,7 +308,9 @@ Paintings (mean / p90 ΔE at most, SSIM of L* and edge correlation at least; pai
 - **Reference solutions.** Every task has one in `solution/`: a joint-target plan frozen at generation time
   (`solution/oracle_qpos.npy`). The privileged `solve.sh` replays it; the standard one streams the same targets through
   the client, waits out a service restart and continues from the control step the service reports. The oracle label is
-  `partial` on all 86 tasks.
+  `full` on the 44 core tasks (`docs/core_set.toml`), whose reference solutions were re-validated on MAST (oracle 1 in
+  two runs, nop 0), and `partial` on the other 42. Because the oil thresholds are calibrated on the references' own
+  execution, the core tasks' oracle_evidence also records independent solves by agent trials where available.
 - **Oil thresholds.** Each oil rule is the reference solution's execution by the robot with a margin (SSIM 0.04 below
   it; with 0.03 the reference painted 50 % faster misses on Pearl Earring, with 0.04 no coarse painting passes). The
   references paint 1316-1697 strokes in 49.7k-62.0k control steps, 41-52 of the episode's 60 simulated minutes; their

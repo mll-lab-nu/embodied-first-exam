@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_acrylic_bluehorses`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Franz Marc's The Large Blue Horses) onto the main sheet in at most 390

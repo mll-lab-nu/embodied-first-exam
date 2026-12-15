@@ -23,8 +23,8 @@ robot = "myolegs"
 family = "chase_tag"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 protocol = "eai-standard/3.0"
-oracle = "none"
-oracle_evidence = "no positive example in standard mode yet: the privileged twin's (Claude Code + Claude Opus 5.5 (run `claude_code-claude_opus_5_5-default`, 2026-10-06), trial `myosuite-chase-tag-i00-privilege__6GUXvYA`) fails once its rows are rounded to the client's float32 (the walk no longer reaches the opponent within its 329 rows); the family's solvability rests on the privileged twin; human review in PR #65"
+oracle = "full"
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its recorded rows (one per control step), submitted through the client as float64. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 2 trials (oh_cpu_b3c_oracle), nop 0 (oh_cpu_b1c_nop)."
 instance_seed = 0                 # myoChallengeChaseTagP1-v0: seed(0), then reset(seed=0)
 expert_time_estimate_hours = 6.0
 

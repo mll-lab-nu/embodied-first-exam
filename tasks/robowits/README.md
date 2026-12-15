@@ -139,23 +139,25 @@ authors' (`ATTRIBUTION.csv` in the bundle).
 | family | RoboWits task | BlenderKit models | reference solution |
 |---|---|---|---|
 | align_blocks | `01-align-blocks-v0` | yes | none |
-| ball_into_bottle | `12-ball-into-bottle-v0` | yes | none |
+| ball_into_bottle | `12-ball-into-bottle-v0` | yes | full (model-recorded) |
 | ball_onto_tower | `17-ball-onto-tower-v0` | yes | none |
 | collect_screws | `10-collect-screws-v0` | yes | none |
-| cover_with_lid | `13-cover-with-lid-v0` | yes | none |
+| cover_with_lid | `13-cover-with-lid-v0` | yes | full (model-recorded) |
 | dominos | `06-dominos-v0` | no | partial |
 | gap_retrieve | `03-gap-retrieve-v0` | yes | none |
 | hold_cup | `09-hold-cup-v0` | yes | none |
 | move_cube | `28-move-cube-v0` | yes | none |
 | raise_platform | `24-raise-platform-v0` | yes | none |
-| retrieve_cube | `02-retrieve-cube-v0` | yes | none |
-| stack_bowls | `19-stack-bowls-v0` | yes | none |
+| retrieve_cube | `02-retrieve-cube-v0` | yes | full (model-recorded) |
+| stack_bowls | `19-stack-bowls-v0` | yes | full (model-recorded) |
 | stack_cubes | `14-stack-cubes-v0` | no | partial |
-| stand_bulb | `16-stand-bulb-v0` | yes | none |
-| stand_pages | `07-stand-pages-v0` | no | none |
+| stand_bulb | `16-stand-bulb-v0` | yes | privileged: full (model-recorded) |
+| stand_pages | `07-stand-pages-v0` | no | full (model-recorded) |
 
 - RoboWits ships no expert or planner. dominos and stack_cubes have a written reference solution (`solution/`,
-  `oracle = "partial"`); the other families have none (`oracle = "none"`).
+  `oracle = "partial"`). The families marked model-recorded have a recorded positive of an earlier agent trial as
+  their reference solution (`oracle = "full"`; privileged: its trajectory.npz, standard: its rows streamed through the
+  client). The other families have none (`oracle = "none"`).
 - The frozen instance is `environment/instance.json` of each privileged task, with copies in `tests/` and in the
   standard task's `environment/sim/`. ball_into_bottle's is 2.05 MB, almost all of it the frozen Genesis convex
   decomposition of its meshes.

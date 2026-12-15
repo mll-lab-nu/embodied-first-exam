@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `cover_with_lid`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the lid that fits onto the pot, neatly centred.
