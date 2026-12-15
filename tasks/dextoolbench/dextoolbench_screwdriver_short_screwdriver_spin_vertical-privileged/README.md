@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dextoolbench/screwdriver/short_screwdriver/spin_vertical`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the screwdriver and spin it around a vertical axis, following the green ghost screwdriver through its poses in

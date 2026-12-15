@@ -12,8 +12,8 @@ simulator = "mujoco"
 robot = "kuka-iiwa14-sharpa-ha4"
 family = "dextoolbench/spatula/flat_spatula/flip_over"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
-oracle = "partial"
-oracle_evidence = "SimToolReal's pretrained policy, replayed in this scene, reaches 22/45 goals (solution/)"
+oracle = "full"
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its trajectory.npz, unchanged. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 2 trials (oh_cpu_b1g_oracle), nop 0 (oh_cpu_b1g_nop)."
 instance_seed = 0                 # DexToolBench fixes the start pose and goals (from a human demo); no randomization
 expert_time_estimate_hours = 4.0
 
