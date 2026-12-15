@@ -26,6 +26,7 @@ import ctypes
 import glob
 import hashlib
 import json
+import math
 import os
 import random
 import zipfile
@@ -684,14 +685,57 @@ class Session:
         names = [m.joint(i).name for i in range(m.njnt)]
         return [n for n in names if n.startswith(ROBOT_PREFIXES) and m.joint(n).type[0] != mujoco.mjtJoint.mjJNT_FREE]
 
+    def _arm_joint_ids(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
+        """For mobile Panda (12D / 13D), return `(jnt_idx, qpos_idx, dof_idx, actuator_idx)` for `robot0_joint1..7`."""
+        if getattr(self, "action_dim", None) not in (12, 13):
+            return None
+        m = self.model
+        jids: list[int] = []
+        for i in range(1, 8):
+            jid = int(mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, f"robot0_joint{i}"))
+            if jid < 0:
+                return None
+            jids.append(jid)
+        jnt_idx = np.asarray(jids, dtype=int)
+        pos_idx = np.asarray([int(m.jnt_qposadr[j]) for j in jids], dtype=int)
+        vel_idx = np.asarray([int(m.jnt_dofadr[j]) for j in jids], dtype=int)
+        act_by_jnt = {int(m.actuator_trnid[a, 0]): a for a in range(int(m.nu))}
+        if all(j in act_by_jnt for j in jids):
+            act_idx = np.asarray([act_by_jnt[j] for j in jids], dtype=int)
+        else:
+            robot = self.env.robots[0]
+            ref = getattr(robot, "_ref_joint_actuator_indexes", None)
+            if ref is None or len(ref) < 7:
+                return None
+            act_idx = np.asarray(ref[:7], dtype=int)
+        return jnt_idx, pos_idx, vel_idx, act_idx
+
+    def _kin_data(self, m):
+        kd = getattr(self, "_kd", None)
+        if kd is None or getattr(self, "_kd_model", None) is not m:
+            kd = mujoco.MjData(m)
+            self._kd = kd
+            self._kd_model = m
+        return kd
+
+    def joint_effort(self) -> np.ndarray:
+        """Current actuator torques (N m) for `robot0_joint1..7` on mobile Panda; empty array on GR1."""
+        ids = self._arm_joint_ids()
+        if ids is None:
+            return np.zeros(0, dtype=np.float64)
+        _, _, _, act_idx = ids
+        return np.asarray(self.data.actuator_force[act_idx], dtype=np.float64).copy()
+
     def _proprio_layout(self) -> list[str]:
         joints = self._robot_joints()
         arms = sorted(self.env.robots[0].eef_site_id)
+        effort = [f"joint{i}_effort" for i in range(1, 8)] if self._arm_joint_ids() is not None else []
         return (
             [f"{j}_pos" for j in joints]
             + [f"{j}_vel" for j in joints]
             + [f"eef_{arm}_{a}" for arm in arms for a in "xyz"]
             + [f"cmd_{n}" for n in self.action_names]
+            + effort
         )
 
     def proprio(self) -> np.ndarray:
@@ -701,7 +745,118 @@ class Session:
         qd = [d.qvel[m.joint(j).dofadr[0]] for j in joints]
         sites = self.env.robots[0].eef_site_id
         eef = [d.site_xpos[sites[arm]] for arm in sorted(sites)]
-        return np.concatenate([q, qd, *eef, self.targets]).astype(np.float32)
+        parts = [q, qd, *eef, self.targets]
+        if self._arm_joint_ids() is not None:
+            parts.append(self.joint_effort())
+        return np.concatenate(parts).astype(np.float32)
+
+    def kinematics_spec(self) -> dict | None:
+        """What `kinematics()` answers (standard-mode `/spec["kinematics"]`); None for unsupported robots."""
+        if self._arm_joint_ids() is None:
+            return None
+        m = self.model
+        links = ["tcp"]
+        if int(mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "mobilebase0_base")) >= 0:
+            links.append("base")
+        if int(mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "robot0_link0")) >= 0:
+            links.append("link0")
+        for cname in self.camera_views:
+            if cname not in links:
+                links.append(cname)
+        return {
+            "endpoint": "/kinematics",
+            "joint_names": [f"robot0_joint{i}_pos" for i in range(1, 8)],
+            "frame": "world",
+            "quaternion_order": "wxyz",
+            "links": links,
+            "tcp_frames": ["tcp"],
+            "ee_frames": ["tcp"],
+            "ik_targets": ["tcp"],
+            "ik": {
+                "solver": "damped least squares on the PandaOmron MuJoCo model (mj_kinematics + mj_jacSite)",
+                "seed": "the robot's current joint positions (or the request's `seed`)",
+                "tol_pos_m": 0.005,
+                "tol_rot_rad": 0.05,
+                "max_iters": 500,
+            },
+        }
+
+    def kinematics(self, req: dict) -> dict:
+        """Stateless forward/inverse kinematics on a private MjData copy (never modifies live physics state)."""
+        ids = self._arm_joint_ids()
+        if ids is None:
+            raise ValueError("kinematics is only available for mobile Panda robots")
+        jnt_idx, pos_idx, vel_idx, _ = ids
+        m, d = self.model, self.data
+        kd = self._kin_data(m)
+        sites = self.env.robots[0].eef_site_id
+        sid = int(sites["right"]) if isinstance(sites, dict) else int(sites)
+
+        def mat_to_quat(mat9) -> list[float]:
+            q4 = np.zeros(4, dtype=np.float64)
+            mujoco.mju_mat2Quat(q4, np.asarray(mat9, dtype=np.float64).reshape(9))
+            return q4.tolist()
+
+        def eval_fk(q7) -> None:
+            kd.qpos[:] = d.qpos
+            kd.qpos[pos_idx] = np.asarray(q7, dtype=np.float64)
+            mujoco.mj_kinematics(m, kd)
+            mujoco.mj_comPos(m, kd)
+            mujoco.mj_camlight(m, kd)
+
+        if req["op"] == "fk":
+            eval_fk(req["q"])
+            poses = {}
+            for name in req["links"]:
+                if name == "tcp":
+                    poses[name] = [*kd.site_xpos[sid].tolist(), *mat_to_quat(kd.site_xmat[sid])]
+                elif name == "base":
+                    bid = int(mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "mobilebase0_base"))
+                    poses[name] = [*kd.xpos[bid].tolist(), *mat_to_quat(kd.xmat[bid])]
+                elif name == "link0":
+                    bid = int(mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "robot0_link0"))
+                    poses[name] = [*kd.xpos[bid].tolist(), *mat_to_quat(kd.xmat[bid])]
+                elif name in self.camera_views and "camera" in self.camera_views[name]:
+                    cid = int(mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_CAMERA, self.camera_views[name]["camera"]))
+                    poses[name] = [*kd.cam_xpos[cid].tolist(), *mat_to_quat(kd.cam_xmat[cid])]
+                else:
+                    raise ValueError(f"unsupported kinematics link {name!r}")
+            return {"ok": True, "op": "fk", "frame": "world", "poses": poses}
+
+        pose = req["targets"]["tcp"]
+        q = np.array(req["seed"] if req["seed"] is not None else d.qpos[pos_idx], dtype=np.float64)
+        tp, tq = np.asarray(pose[:3], dtype=np.float64), np.asarray(pose[3:7], dtype=np.float64)
+        tq = tq / max(float(np.linalg.norm(tq)), 1e-12)
+        limited = np.asarray(m.jnt_limited[jnt_idx], dtype=bool)
+        lo = np.where(limited, m.jnt_range[jnt_idx, 0], -np.inf)
+        hi = np.where(limited, m.jnt_range[jnt_idx, 1], np.inf)
+        jp, jr = np.zeros((3, m.nv), dtype=np.float64), np.zeros((3, m.nv), dtype=np.float64)
+        for _ in range(int(req["max_iters"])):
+            eval_fk(q)
+            ep = tp - kd.site_xpos[sid]
+            cq = np.array(mat_to_quat(kd.site_xmat[sid]), dtype=np.float64)
+            dq, neg, er = np.zeros(4), np.zeros(4), np.zeros(3)
+            mujoco.mju_negQuat(neg, cq)
+            mujoco.mju_mulQuat(dq, tq, neg)
+            mujoco.mju_quat2Vel(er, dq, 1.0)
+            if np.linalg.norm(ep) < req["tol_pos_m"] and np.linalg.norm(er) < req["tol_rot_rad"]:
+                break
+            mujoco.mj_jacSite(m, kd, jp, jr, sid)
+            j_arm = np.vstack([jp[:, vel_idx], jr[:, vel_idx]])
+            step = j_arm.T @ np.linalg.solve(j_arm @ j_arm.T + 1e-4 * np.eye(6), np.concatenate([ep, er]))
+            q = np.clip(q + step, lo, hi)
+        eval_fk(q)
+        ep_f = float(np.linalg.norm(tp - kd.site_xpos[sid]))
+        cq_f = np.array(mat_to_quat(kd.site_xmat[sid]), dtype=np.float64)
+        rot_f = 2.0 * math.acos(min(1.0, abs(float(np.dot(cq_f, tq)))))
+        ok = ep_f <= req["tol_pos_m"] and rot_f <= req["tol_rot_rad"]
+        return {
+            "ok": bool(ok),
+            "op": "ik",
+            "frame": "world",
+            "q": q.tolist(),
+            "error": {"tcp": {"pos_m": ep_f, "rot_rad": rot_f}},
+        }
 
     def state(self) -> dict:
         """Privileged state (world frame, metres, quaternions w x y z)."""
