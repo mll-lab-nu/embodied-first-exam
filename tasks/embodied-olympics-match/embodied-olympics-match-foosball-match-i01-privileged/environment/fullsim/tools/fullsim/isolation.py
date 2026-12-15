@@ -11,7 +11,7 @@ by other means. The program runs as the verifier's uid, and:
   where CAP_SETPCAP allows) and no_new_privs, so no execve gives any back;
 - files: a Landlock domain (ABI >= 4) lets it read and execute the system trees and its interpreter, read its own
   inputs, and read and write its scratch directory; nothing else (the verifier's files, its logs and results, /tmp,
-  /dev/shm, other processes' /proc entries) whatever the file modes say. Inside those trees it reads only what
+  /dev/shm unless given as `shared`, other processes' /proc entries) whatever the file modes say. Inside those trees it reads only what
   `nobody` could have read: the trees are walked before the program starts (`exact_rules`), and an entry this uid may
   read but "other" may not (a 0600 file of the image, which a one-uid runtime gives to this uid) gets no rule; its
   siblings get one each. The child probes such entries before the program's code runs. The domain also keeps ptrace,
@@ -27,7 +27,14 @@ by other means. The program runs as the verifier's uid, and:
   not performed (the program's uid owns the verifier's files, and Landlock does not cover metadata);
 - processes: the filter is the program's mark (Seccomp_filters above the verifier's own count, NoNewPrivs 1), so
   `end_processes()` ends every process the program started, also those that left its session, without kill(-1);
-- limits: RLIMIT_NPROC counts every task of the uid, so the program's limit is raised by the verifier's own count.
+- limits: the program's own resource envelope is the uid drop's. Nothing of the fallback stays in the program's address
+  space (the preexec work ends at execve; RLIMIT_AS and the rest are set by the program's launcher after it, as
+  before). RLIMIT_NPROC counts every task of the uid, the verifier's included, so with `nproc` the supervisor counts
+  the program's own tasks at every clone / fork / vfork / clone3 (EAGAIN at `nproc`, as `nobody`'s limit did) and
+  RLIMIT_NPROC is only a backstop, raised by the verifier's tasks plus a margin of `nproc` (`env`);
+- shared directories (`shared`, e.g. /dev/shm for POSIX semaphores, which multiprocessing needs): a sticky
+  world-writable directory `nobody` could use is the program's too, only while it holds nothing that `nobody` could
+  not read and write (checked; fail closed).
 
 What stays (Landlock has no right for it): stat() and path lookup are not restricted, so the program can learn
 whether a path it names exists, and its size, mode and times; not its contents, and not the names in a directory.
@@ -86,6 +93,7 @@ _ARCHES = {   # syscall numbers (x86_64: arch/x86/entry/syscalls/syscall_64.tbl;
                  prlimit64=302, sched_setaffinity=203, sched_setscheduler=144, sched_setparam=142,
                  sched_setattr=314),
         who=dict(setpriority=141, ioprio_set=251), fcntl=72, ioctl=16, socket=41,
+        spawn=(56, 57, 58, 435),                                     # clone, fork, vfork, clone3
         refuse=(29, 30, 31, 67, 64, 65, 66, 220, 68, 69, 70, 71,      # SysV shm, sem, msg
                 248, 249, 250,                                       # add_key, request_key, keyctl
                 188, 189, 197, 198, 463, 466,                        # setxattr, lsetxattr, removexattr, ..., *at
@@ -98,6 +106,7 @@ _ARCHES = {   # syscall numbers (x86_64: arch/x86/entry/syscalls/syscall_64.tbl;
                  prlimit64=261, sched_setaffinity=122, sched_setscheduler=119, sched_setparam=118,
                  sched_setattr=274),
         who=dict(setpriority=140, ioprio_set=30), fcntl=25, ioctl=29, socket=198,
+        spawn=(220, 435),                                            # clone, clone3
         refuse=(194, 196, 195, 197, 190, 193, 191, 192, 186, 189, 188, 187,
                 217, 218, 219,
                 5, 6, 14, 15, 463, 466,
@@ -207,18 +216,48 @@ def is_marked(pid, base: int, root: int | None = None) -> bool:
     return root is None or descends_from(pid, root)
 
 
+def _below(root: int) -> set[int] | None:
+    """The processes below `root`, from the kernel's children lists (/proc/<pid>/task/<tid>/children): a walk of
+    the verifier's own tree, not of every process. None where the kernel has no children lists."""
+    out, frontier = set(), [root]
+    while frontier:
+        p = frontier.pop()
+        try:
+            tids = os.listdir(f"/proc/{p}/task")
+        except OSError:
+            continue
+        for t in tids:
+            try:
+                with open(f"/proc/{p}/task/{t}/children") as f:
+                    kids = f.read().split()
+            except FileNotFoundError:
+                if p == root and not os.path.exists(f"/proc/{p}/task/{t}/children"):
+                    return None                      # no CONFIG_PROC_CHILDREN
+                continue
+            except OSError:
+                continue
+            for k in kids:
+                k = int(k)
+                if k not in out:
+                    out.add(k)
+                    frontier.append(k)
+    return out
+
+
 def marked_pids(base: int, root: int) -> list[int]:
     """The live processes below `root` that carry the mark (thread group leaders; their threads carry it too)."""
-    parent = {}
-    for name in os.listdir("/proc"):
-        if name.isdigit():
-            pp = _ppid(name)
-            if pp is not None:
-                parent[int(name)] = pp
-    below, frontier = set(), {root}
-    while frontier:
-        frontier = {p for p, pp in parent.items() if pp in frontier and p not in below}
-        below |= frontier
+    below = _below(root)
+    if below is None:                                # every process's parent, from /proc/<pid>/stat
+        parent = {}
+        for name in os.listdir("/proc"):
+            if name.isdigit():
+                pp = _ppid(name)
+                if pp is not None:
+                    parent[int(name)] = pp
+        below, frontier = set(), {root}
+        while frontier:
+            frontier = {p for p, pp in parent.items() if pp in frontier and p not in below}
+            below |= frontier
     return sorted(p for p in below if is_marked(p, base))
 
 
@@ -283,12 +322,15 @@ def _reap(root: int, pids, keep=()) -> None:
             pass
 
 
+QUIET_S = 0.3   # how long the program's tree must stay empty before the sweep counts it ended
+
+
 def end_marked(base: int, root: int | None = None, rounds: int = 50, min_s: float = 2.0, keep=()) -> bool:
     """SIGKILL every process of the program (the mark, below `root`: this process by default), round after round,
     until none is left (True) or `rounds` rounds and `min_s` seconds have passed with one still alive (False). The
     killed ones this process adopted are collected, except the pids in `keep` (a Popen's own child). Never raises."""
     root = os.getpid() if root is None else root
-    t_end, n, killed = time.monotonic() + min_s, 0, set()
+    t_end, n, killed, quiet_since = time.monotonic() + min_s, 0, set(), None
     while True:
         n += 1
         try:
@@ -296,11 +338,19 @@ def end_marked(base: int, root: int | None = None, rounds: int = 50, min_s: floa
         except OSError:
             left = [0]
         if not left:
-            try:
-                _reap(root, killed, keep)
-            except OSError:
-                pass
-            return True
+            # one empty scan is not enough: an orphan whose parent was just reaped is in no parent chain until the
+            # kernel hands it to this subreaper; so the tree must stay empty for QUIET_S
+            now = time.monotonic()
+            quiet_since = now if quiet_since is None else quiet_since
+            if now - quiet_since >= QUIET_S:
+                try:
+                    _reap(root, killed, keep)
+                except OSError:
+                    pass
+                return True
+            time.sleep(0.02)
+            continue
+        quiet_since = None
         if n >= rounds and time.monotonic() >= t_end:
             return False
         for pid in left:
@@ -337,8 +387,9 @@ def tasks_of_uid(uid: int | None = None) -> int:
 
 
 # ------------------------------------------------------------------------------------------------ the fallback
-def _bpf(arch: dict) -> bytes:
-    """The seccomp program: USER_NOTIF for the pid syscalls, refusals and no-ops as listed, everything else allowed."""
+def _bpf(arch: dict, spawn: bool = False) -> bytes:
+    """The seccomp program: USER_NOTIF for the pid syscalls (and, with `spawn`, the calls that create a task),
+    refusals and no-ops as listed, everything else allowed."""
     prog: list[tuple[int, int, int, int]] = []
 
     def ins(code, jt, jf, k):
@@ -356,7 +407,7 @@ def _bpf(arch: dict) -> bytes:
     if arch["x32"]:
         ins(_JGE, 0, 1, 0x40000000)
         ins(_RET, 0, 0, _RET_KILL_PROCESS)
-    for nr in list(arch["pid"].values()) + list(arch["who"].values()):
+    for nr in list(arch["pid"].values()) + list(arch["who"].values()) + (list(arch["spawn"]) if spawn else []):
         ret_if(nr, _RET_USER_NOTIF)
     for nr in arch["refuse"]:
         ret_if(nr, eperm)
@@ -533,16 +584,17 @@ class Fallback:
     `landlock=None`: the program applies its Landlock domain itself after exec (EmbodiedSWE's esw_proxy.sandbox).
     """
 
-    def __init__(self, *, landlock: dict | None = None, head=None, landlock_min: int = LANDLOCK_ABI_MIN):
+    def __init__(self, *, landlock: dict | None = None, head=None, landlock_min: int = LANDLOCK_ABI_MIN,
+                 nproc: int | None = None):
         try:
-            self._init(landlock, head, landlock_min)
+            self._init(landlock, head, landlock_min, nproc)
         except SandboxUnavailable:
             raise
         except Exception as exc:  # noqa: BLE001 -- any failure to set up is the verifier's, never the program's
             raise SandboxUnavailable(errno.EPERM, f"landlock fallback: setup failed: {type(exc).__name__}: {exc}") \
                 from exc
 
-    def _init(self, landlock, head, landlock_min) -> None:
+    def _init(self, landlock, head, landlock_min, nproc) -> None:
         self.abi = landlock_abi()
         if self.abi < landlock_min:
             raise SandboxUnavailable(errno.ENOSYS, f"landlock fallback: this kernel offers Landlock ABI {self.abi}, "
@@ -559,7 +611,8 @@ class Fallback:
                                      "(SECCOMP_GET_NOTIF_SIZES failed; Linux >= 5.9 is needed)")
         if sizes[0] < _NOTIF.size or sizes[1] < _RESP.size:
             raise SandboxUnavailable(errno.EINVAL, f"landlock fallback: unexpected seccomp_notif sizes {list(sizes)}")
-        self._filter = ctypes.create_string_buffer(_bpf(arch))
+        self.nproc = nproc                             # the program's own task limit (as `nobody`'s RLIMIT_NPROC)
+        self._filter = ctypes.create_string_buffer(_bpf(arch, spawn=nproc is not None))
         self._fprog = _FProg(len(self._filter.raw) // 8, ctypes.cast(self._filter, ctypes.c_void_p))
         self._hdr = _CapHeader(0x20080522, 0)          # _LINUX_CAPABILITY_VERSION_3
         self._caps = (_CapData * 2)()
@@ -582,7 +635,7 @@ class Fallback:
         self.error = None
         self.refused = 0
         self.allowed = 0
-        self.nproc_shared = tasks_of_uid()
+        self.nproc_refused = 0
         self._dumpable = None
         self._subreaper = None
         self.root = os.getpid()
@@ -596,7 +649,10 @@ class Fallback:
         read_exec = list(SYSTEM_TREES) + [os.fspath(p) for p in spec.get("read_exec", ())]
         read = list(PROC_FILES) + [os.fspath(p) for p in spec.get("read", ())]
         write = [os.fspath(p) for p in spec.get("write", ())]
-        for path in read_exec + read + write:
+        shared = [os.fspath(p) for p in spec.get("shared", ()) if os.path.isdir(p)]
+        for path in shared:                              # e.g. /dev/shm: nobody could use it (1777); so may the program
+            self._check_shared(path)
+        for path in read_exec + read + write + shared:
             real = os.path.realpath(path)
             for q in self.protect:
                 if _covers(real, q):
@@ -608,7 +664,8 @@ class Fallback:
         self.walk = {k: walk_x[k] + walk_r[k] for k in ("rules", "hidden", "unlisted", "entries", "seconds")}
         rules = [(p, _READ_EXEC) for p in walk_x["rules"]] + [(p, _READ) for p in walk_r["rules"]]
         rules += [(p, _READ) for p in read if any(_covers(q, p) for q in _PSEUDO)]
-        rules += [(p, _FS_ALL) for p in write]
+        rules += [(p, _FS_ALL) for p in write + shared]
+        self.shared = shared
         rules += [(p, _FS_READ_FILE | _FS_WRITE_FILE) for p in DEV_FILES]
         self.probes = (self.walk["hidden"] + self.walk["unlisted"])[:16]
         for path, _ in rules:
@@ -638,9 +695,50 @@ class Fallback:
         self._own_proc = _PathBeneath(_READ, -1)
         return fd
 
+    @staticmethod
+    def _check_shared(path: str) -> None:
+        """A sticky world-writable directory `nobody` could use (/dev/shm), given to the program whole: fail closed
+        while it holds anything this uid could read, write or remove and `nobody` could not (the verifier keeps
+        nothing there; in a container whose /dev/shm this uid owns that means it must hold nothing at all)."""
+        uid, gids = os.getresuid()[1], set(os.getgroups()) | {os.getresgid()[1]}
+        st = os.stat(path)
+        if st.st_mode & 0o1007 != 0o1007:
+            raise SandboxUnavailable(errno.EPERM, f"landlock fallback: {path} is not a sticky world-writable directory")
+
+        def more(st) -> int:                         # the bits this uid has on it and "other" lacks
+            if st.st_uid == uid:
+                own = (st.st_mode >> 6) & 7
+            elif st.st_gid in gids:
+                own = (st.st_mode >> 3) & 7
+            else:
+                return 0
+            return own & ~st.st_mode & (7 if stat.S_ISDIR(st.st_mode) else 6)
+
+        for dirpath, dirs, files in os.walk(path):
+            dst = os.lstat(dirpath)
+            removable = bool(dst.st_mode & stat.S_ISVTX) and dst.st_uid == uid   # the sticky dir's owner removes all
+            for name in dirs + files:
+                p = os.path.join(dirpath, name)
+                est = os.lstat(p)
+                if removable or (not stat.S_ISLNK(est.st_mode) and more(est)):
+                    raise SandboxUnavailable(errno.EPERM, f"landlock fallback: {p} is in the shared {path}, and the "
+                                             "program could reach it where nobody could not")
+
     def env(self, name: str) -> dict:
-        """The environment entry that raises the program's own RLIMIT_NPROC by the tasks the uid already has."""
-        return {name: str(self.nproc_shared)}
+        """The environment entry that raises the program's own RLIMIT_NPROC above the tasks the uid has (the
+        verifier's, which grow while the program runs). Under the uid drop RLIMIT_NPROC counted the program's tasks
+        alone; here the supervisor does that (`nproc`: every clone / fork / vfork / clone3 of the program is refused
+        with EAGAIN once its own tasks reach `nproc`), and RLIMIT_NPROC stays as a backstop with a margin of
+        another `nproc`, so the verifier's tasks never take the program's share."""
+        return {name: str(tasks_of_uid() + (self.nproc or 0))}
+
+    def program_tasks(self) -> int:
+        """The program's tasks now (processes and threads): what RLIMIT_NPROC counted for `nobody`."""
+        n = 0
+        for pid in marked_pids(self.base, self.root):
+            st = _status(pid, ("Threads",)) or {}
+            n += int(st.get("Threads", "1") or 1)
+        return n
 
     # -------------------------------------------------------------------------------- the child (Popen preexec_fn)
     def preexec(self):
@@ -842,6 +940,11 @@ class Fallback:
             return v - (1 << 32) if v >= 1 << 31 else v
 
         a = self.arch
+        if self.nproc is not None and nr in a["spawn"]:  # a new task: within the program's own limit, as for nobody
+            if self.program_tasks() >= self.nproc:
+                self.nproc_refused += 1
+                return 0, -errno.EAGAIN, 0
+            return 0, 0, _FLAG_CONTINUE
         name = next((k for k, v in a["pid"].items() if v == nr), None)
         ok, err = False, errno.EPERM
         if name == "kill":
@@ -919,7 +1022,8 @@ class Fallback:
     def describe(self) -> dict:
         """What ran, for the verifier's record."""
         out = {"mode": FALLBACK, "landlock_abi": self.abi, "landlock_scoped": bool(self.scoped),
-               "seccomp_notify": True, "refused": self.refused, "allowed": self.allowed}
+               "seccomp_notify": True, "refused": self.refused, "allowed": self.allowed,
+               "nproc": self.nproc, "nproc_refused": self.nproc_refused, "shared": list(getattr(self, "shared", []))}
         walk = getattr(self, "walk", None)
         if walk:
             out.update(read_rules=len(walk["rules"]), read_withheld=len(walk["hidden"]) + len(walk["unlisted"]),

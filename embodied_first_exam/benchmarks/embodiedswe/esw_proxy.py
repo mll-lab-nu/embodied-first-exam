@@ -282,14 +282,18 @@ class RemoteEnv(RemoteObject):
 
 
 # ------------------------------------------------------------------------------------------------ untrusted entry
+NPROC_SOLUTION = 512
+
+
 def _limits() -> None:
     import resource
     gb = 1 << 30
     # in the Landlock fallback (issue #619) the solution shares the verifier's uid, whose tasks RLIMIT_NPROC counts
-    # too: the trusted side passes their number (esw_isolation.Fallback.env), so the solution's own limit stays 512
+    # too: the trusted side's supervisor counts the solution's own tasks against NPROC_SOLUTION, and passes the
+    # verifier's tasks plus a margin here, so RLIMIT_NPROC is only a backstop (esw_isolation.Fallback.env)
     shared = int(os.environ.get("ESW_NPROC_SHARED", "0") or 0)
     for res, val in ((resource.RLIMIT_AS, 24 * gb), (resource.RLIMIT_NOFILE, 512), (resource.RLIMIT_FSIZE, 1 * gb),
-                     (resource.RLIMIT_NPROC, 512 + shared), (resource.RLIMIT_CORE, 0)):
+                     (resource.RLIMIT_NPROC, NPROC_SOLUTION + shared), (resource.RLIMIT_CORE, 0)):
         try:
             resource.setrlimit(res, (val, val))
         except (ValueError, OSError):

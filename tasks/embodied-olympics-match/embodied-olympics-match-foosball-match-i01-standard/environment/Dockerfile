@@ -3,7 +3,7 @@
 FROM docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
 COPY client-requirements.txt /opt/client-requirements.txt
 RUN pip install --no-cache-dir -r /opt/client-requirements.txt
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.0@sha256:4617a05ea630d2899c7efc6eb179bb55b5a007243014e4ed9236ce11d2e5611e /standard-realtime/environment/variants/bbdd57d050/game /usr/local/bin/game
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.1@sha256:72875476cad96efc8e85f6f20de4ebf56c4b33566341f355f2ef7d8492c5913d /standard-realtime/environment/variants/bbdd57d050/game /usr/local/bin/game
 RUN chmod +x /usr/local/bin/game && mkdir -p /app/output
 # the eai-standard/3.0 client (docs/protocol/eai-standard.md): `from rcb_client import Robot`
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /rcb1.py /rcb_client.py /opt/tools/

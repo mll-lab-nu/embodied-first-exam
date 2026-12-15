@@ -17,7 +17,13 @@ runs the program in tools/fullsim/isolation.py's Landlock fallback. Checked on a
    dev tree) it reads what `nobody` could have read and nothing else (a 0600 file and a 0700 directory of this uid
    stay closed, a 0644 sibling open); it can write its scratch; a daemon it leaves behind is ended by the verifier's
    sweep;
-6. the mark's assumption: a process below the verifier that already carries a seccomp filter of its own makes
+6. the resource envelope (the badminton oracle under the fallback of 4f3eec29 ran out of address space: without
+   /dev/shm its process pool fell back to threads in one 2 GiB space): a memory-hungry program near RLIMIT_AS (a
+   fork process pool whose workers and the program itself each map 1.5 GiB, a second map in the program refused, then
+   threads until the address space ends) has the same outcome under the uid drop's launch (same uid, no sandbox here)
+   and under the fallback; the program's own tasks are limited exactly as `nobody`'s were, however many tasks the
+   verifier starts meanwhile;
+7. the mark's assumption: a process below the verifier that already carries a seccomp filter of its own makes
    Fallback.start() refuse (fail closed); a failure while setting the fallback up is SandboxUnavailable (infra).
 
     python3 embodied_first_exam/benchmarks/embodied-olympics-match/uid_fallback_selftest.py
@@ -32,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import types
 from pathlib import Path
@@ -223,6 +230,170 @@ def evaluate_modes(formal, iso, d: Path) -> None:
             assert seen["identity"] is None and isinstance(seen["sandbox"], iso.Fallback), seen
 
 
+HUNGRY = r'''
+import mmap, multiprocessing as mp, os, threading, time
+from concurrent.futures import ProcessPoolExecutor
+
+MB = 1 << 20
+
+
+def vm():
+    st = dict(line.split(":", 1) for line in open("/proc/self/status").read().splitlines() if ":" in line)
+    return int(st["VmSize"].split()[0]) // 1024
+
+
+def grab(n):
+    try:
+        m = mmap.mmap(-1, n * MB)                  # address space only: nothing is touched
+        return True
+    except (MemoryError, OSError):
+        return False
+
+
+class Policy:
+    def __init__(self):
+        import ctypes
+        ctypes.CDLL(None).mallopt(-8, 1)           # M_ARENA_MAX 1: a thread's cost is its stack, not a racy arena
+        threading.stack_size(32 * MB)              # so the address space, not the task limit, ends the threads
+        r = {"vm_start_mb": vm()}
+        try:
+            pool = ProcessPoolExecutor(max_workers=2, mp_context=mp.get_context("fork"))
+            r["workers_1500mb"] = [f.result(timeout=60) for f in [pool.submit(grab, 1500) for _ in range(2)]]
+            pool.shutdown()
+        except Exception as e:
+            r["workers_1500mb"] = f"{type(e).__name__}"
+        keep = mmap.mmap(-1, 1500 * MB) if grab(1500) else None
+        r["program_1500mb"] = keep is not None
+        r["program_another_1500mb"] = grab(1500)
+        keep = None
+        ts, stop = [], threading.Event()
+
+        def run(ready):
+            ready.buf = bytearray(4096)            # each thread allocates before the next starts (its own malloc arena)
+            ready.set()
+            stop.wait()
+        try:
+            while len(ts) < 400:
+                ready = threading.Event()
+                t = threading.Thread(target=run, args=(ready,))
+                t.start()
+                ts.append(t)
+                ready.wait()
+        except RuntimeError:
+            pass
+        r["threads"] = len(ts)
+        stop.set()
+        for t in ts:
+            t.join()
+        self.r = r
+
+    def act(self, view):
+        return self.r
+
+
+def make_policy(initial):
+    return Policy()
+'''
+
+TASKS = r'''
+import threading
+
+
+class Policy:
+    def __init__(self):
+        ts, stop = [], threading.Event()
+        try:
+            while len(ts) < 400:
+                t = threading.Thread(target=stop.wait, daemon=True)
+                t.start()
+                ts.append(t)
+        except RuntimeError:
+            pass
+        self.r = {"tasks": len(ts) + 1}
+        stop.set()
+
+    def act(self, view):
+        return self.r
+
+
+def make_policy(initial):
+    return Policy()
+'''
+
+
+def launch(iso, prog, d: Path, label: str, src: str, fallback: bool, nproc: int = 256, during=None):
+    """Run `src` as the formal program once: under the uid drop's launch (identity None here: this test is not root;
+    RLIMIT_NPROC raised by this uid's tasks, which for `nobody` were none) or under the fallback as formal.py builds
+    it. Returns (the program's first command, the fallback's describe() or None)."""
+    base = d / label
+    out, public = base / "out", base / "public"
+    for p in (out, public / "policy", public / "scratch"):
+        p.mkdir(parents=True)
+    for p in (base, public, public / "policy"):
+        p.chmod(0o755)
+    (public / "policy" / "program.py").write_text(src)
+    exe = sandbox_python()
+    prefix = subprocess.run([exe, "-I", "-c", "import sys; print(sys.base_prefix)"], capture_output=True, text=True,
+                            timeout=30).stdout.strip()
+    fb, orig_env = None, prog.child_env
+    if fallback:
+        fb = iso.Fallback(landlock=dict(read_exec=[prefix, os.path.dirname(os.path.realpath(exe)), DEV_COPY[0]],
+                                        read=[public / "policy"], write=[public / "scratch"],
+                                        protect=[out, "/tests", "/logs"], shared=["/dev/shm"]), nproc=nproc)
+    else:
+        shared = iso.tasks_of_uid() + nproc
+
+        def env():
+            return {**orig_env(), "FULLSIM_NPROC_SHARED": str(shared)}
+    with Patch((sys, "executable", exe), *(() if fallback else ((prog, "child_env", env),))):
+        program = prog.Program(public / "policy" / "program.py", out, {"spec": {}}, worker_root=DEV_COPY[0],
+                               identity=None, workdir=public / "scratch", cpu_s=120, sandbox=fb)
+    extra = during() if during else None
+    try:
+        program.send({"state": {}})
+        deadline, msg = time.monotonic() + 120, None
+        while msg is None and time.monotonic() < deadline:
+            msg = program.poll()
+            time.sleep(0.01)
+    finally:
+        program.close()
+        if extra:
+            extra()
+        if fb is not None:
+            fb.end_processes(keep=(program.p.pid,))
+            fb.close()
+    assert msg is not None, (out / "policy.stderr").read_text()[-2000:]
+    return msg["command"], (fb.describe() if fb is not None else None)
+
+
+DEV_COPY = [None]
+
+
+def envelope(iso, prog, d: Path) -> None:
+    drop, _ = launch(iso, prog, d, "hungry_drop", HUNGRY, fallback=False)
+    fall, det = launch(iso, prog, d, "hungry_fallback", HUNGRY, fallback=True)
+    assert drop["workers_1500mb"] == [True, True] and drop["program_1500mb"], drop
+    assert not drop["program_another_1500mb"], drop                       # RLIMIT_AS still binds
+    assert abs(fall["vm_start_mb"] - drop["vm_start_mb"]) <= 2, (drop, fall)   # nothing of the fallback stays
+    assert {k: v for k, v in fall.items() if k != "vm_start_mb"} == \
+        {k: v for k, v in drop.items() if k != "vm_start_mb"}, (drop, fall)
+    assert det["shared"] == ["/dev/shm"] and det["nproc"] == 256, det
+
+    def verifier_grows():                         # the verifier starts tasks while the program runs
+        stop = threading.Event()
+        ts = [threading.Thread(target=stop.wait, daemon=True) for _ in range(40)]
+        for t in ts:
+            t.start()
+
+        def end():
+            stop.set()
+            for t in ts:
+                t.join()
+        return end
+    got, det = launch(iso, prog, d, "tasks_fallback", TASKS, fallback=True, nproc=12, during=verifier_grows)
+    assert got["tasks"] == 12 and det["nproc_refused"] >= 1, (got, det)   # exactly nobody's limit, theirs not counted
+
+
 def program_mapped(prog, d: Path) -> None:
     calls = {}
 
@@ -318,7 +489,9 @@ def program_fallback(iso, prog, d: Path) -> None:
                             timeout=30).stdout.strip()
     fb = iso.Fallback(landlock=dict(
         read_exec=[prefix, os.path.dirname(os.path.realpath(exe)), dev],
-        read=[public / "policy"], write=[public / "scratch"], protect=[trusted, out, "/tests", "/logs"]))
+        read=[public / "policy"], write=[public / "scratch"], protect=[trusted, out, "/tests", "/logs"],
+        shared=["/dev/shm"]), nproc=256)
+    DEV_COPY[0] = dev
     assert len(fb.walk["hidden"]) >= 2 and fb.probes, fb.walk["hidden"]     # secret.py and private/: no rule
     with Patch((sys, "executable", exe)):
         program = prog.Program(public / "policy" / "program.py", out, {"spec": {}}, worker_root=dev, identity=None,
@@ -386,6 +559,12 @@ def main() -> int:
             print("ok eo-match uid fallback: copies, detection, mapped Program (formal and the real fallback skipped: "
                   f"no Landlock ABI >= {iso.LANDLOCK_ABI_MIN} on this kernel)")
             return 0
+        try:
+            iso.Fallback._check_shared("/dev/shm")
+        except iso.SandboxUnavailable as exc:      # e.g. this host's /dev/shm holds this uid's files: fail closed
+            print(f"ok eo-match uid fallback: copies, detection, mapped Program (formal and the real fallback "
+                  f"skipped: {exc})")
+            return 0
         evaluate_modes(formal, iso, d)
         mark_assumption(iso, d)
         if sandbox_python() is None or tmp_base() is None:
@@ -393,9 +572,10 @@ def main() -> int:
                   "assumption (the real fallback skipped: no interpreter or temporary directory nobody could reach)")
             return 0
         program_fallback(iso, prog, d)
+        envelope(iso, prog, d)
     print("ok eo-match uid fallback: copies, detection, formal's decision and record (mapped path unchanged, fail "
           "closed), mapped Program unchanged, the mark's assumption, the real fallback (no reach into the verifier or what "
-          "nobody could not read; io_uring refused; daemon ended)")
+          "nobody could not read; io_uring refused; daemon ended), the same resource envelope as the uid drop's launch")
     return 0
 
 

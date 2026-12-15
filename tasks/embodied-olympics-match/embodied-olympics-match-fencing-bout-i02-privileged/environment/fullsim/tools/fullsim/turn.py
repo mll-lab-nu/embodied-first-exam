@@ -122,7 +122,9 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
                 fallback = Fallback(landlock=dict(
                     read_exec=[sys.base_prefix, sys.prefix, sys.base_exec_prefix, sys.exec_prefix,
                                os.path.dirname(os.path.realpath(sys.executable)), dev_root],
-                    read=[public / "policy"], write=[scratch], protect=[ROOT, out, "/tests", "/logs"]))
+                    read=[public / "policy"], write=[scratch], protect=[ROOT, out, "/tests", "/logs"],
+                    shared=["/dev/shm"]),   # nobody had it (multiprocessing semaphores); no verifier file
+                    nproc=256)              # worker.py NPROC: the program's own tasks, as for nobody
         stage = "trusted"
         cfg = match_config(ad, level, seed)
         service = FullSimTurnService(NoRenderSport(plugin(ad.SPORT).SPORT), str(plugin_path(ad.SPORT)), cfg,
