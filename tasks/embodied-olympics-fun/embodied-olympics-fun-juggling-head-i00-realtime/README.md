@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `juggling_head`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Keep the football in the air with 10 counted headers, touching it only with your head and never letting it touch the
