@@ -168,8 +168,9 @@ import rcb_behavior as M  # noqa: E402
 S = M.Session(TASK, instance=INSTANCE, cameras=os.environ.get("RCB_CAMERAS", "tiny"), strict=False)
 S.agent_end = True                     # agent-ended episodes: the success rule never ends the episode
 if not S.instance_matches:              # before the agent is served: the episode must start from the frozen instance
-    EP.give_up(f"instance_mismatch: the frozen start state did not rebuild here (state sha {S.instance_sha}; poses differ "
-               "beyond tolerance)", infra=True)
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the frozen start state did not rebuild here (state sha {S.instance_sha}; poses differ "
+               "beyond tolerance)"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)
 BLOCKS = {"base": (0, 3), "trunk": (3, 7), "arm_left": (7, 14), "gripper_left": (14, 16), "arm_right": (16, 23), "gripper_right": (23, 25)}
 SWITCH = [0, 1, 2, 14, 15, 23, 24]      # base per-step targets and both grippers: switched at the row, never interpolated
 assert int(S.action_dim) == DIM, (S.action_dim, DIM)
@@ -180,6 +181,7 @@ PRIMS = S.primitives()
 S._curobo()                             # the ee_pose IK; built before the episode starts (it steps nothing)
 FIRST, _ = S._frames(sorted(S._cam_sensors()))
 CAMS = sorted(c for c, a in FIRST.items() if min(a.shape[:2]) >= 32)
+L.blind.cameras(CAMS)   # the blind rule: an undocumented camera gets a generic public name
 # /spec max_frames_per_call (docs/protocol/tasks.md#modes "Images per call"): the longest /observe (a 30 s window at the control rate,
 # + the first and the last frame) with every camera and its depth
 BUDGET_WATCH_S = 30.0   # the budget is a 30 s watch's whatever max_chunk_s is: the sim memory cap and the instruction use it
@@ -320,8 +322,8 @@ GROUPS = {"base_joint_pos": [0, NB, "virtual joints of the holonomic base (x, y,
           "joint_vel": [NJ + 21 + NB, NJ - NB, "measured joint velocities of robot_spec.joints (rad/s; fingers m/s)"],
           "gripper_opening": [2 * NJ + 21, 2, "left, right: measured opening in m (the two fingers' travel summed: 0 = fingertips touch, 0.1 = fully open; stays above 0 when closed on an object)"],
           "tcp_pose": [2 * NJ + 23, 14, "left, then right fingertip centre (robot_spec.tcp left_tcp / right_tcp) world pose x y z qx qy qz qw"],
-          "base_joint_effort": [2 * NJ + 37, NB, "drive efforts of the virtual base joints as PhysX measures them"],
-          "joint_effort": [2 * NJ + 37 + NB, NJ - NB, "drive effort per joint of robot_spec.joints (N m; fingers N), the simulator's measured joint force (PhysX), not an estimate"]}
+          "base_joint_effort": [2 * NJ + 37, NB, "drive efforts of the virtual base joints as the simulation measures them"],
+          "joint_effort": [2 * NJ + 37 + NB, NJ - NB, "drive effort per joint of robot_spec.joints (N m; fingers N), the simulator's measured joint force, not an estimate"]}
 assert GROUPS["joint_effort"][0] + GROUPS["joint_effort"][1] == len(PROPRIO), len(PROPRIO)
 
 
@@ -347,8 +349,8 @@ SPEC = {
                                         "interpolate between rows, the base entries and the grippers switch at the row; out-of-limit values are clipped and reported"},
         "ee_pose": {"dim": 16, "layout": ["l_x", "l_y", "l_z", "l_qx", "l_qy", "l_qz", "l_qw", "left_gripper",
                                           "r_x", "r_y", "r_z", "r_qx", "r_qy", "r_qz", "r_qw", "right_gripper"],
-                    "frame": "OmniGibson world frame, metres, +z up (the floor is z = 0)", "quaternion": "xyzw, unit norm",
-                    "semantics": "each row: cuRobo inverse kinematics for both end effectors together (trunk + both arms; no collision "
+                    "frame": "the scene's world frame, metres, +z up (the floor is z = 0)", "quaternion": "xyzw, unit norm",
+                    "semantics": "each row: inverse kinematics for both end effectors together (trunk + both arms; no collision "
                                  "checking), then the trunk and arm joints are driven there in joint space (at most 0.02 rad per control step); "
                                  "`dt` is ignored; the base stands still; if the IK finds no solution nothing moves and plan[] says so; "
                                  "gripper 1 = open, 0 = closed, switched at the start of the row (closing on an object holds it: assisted grasping)",
@@ -356,8 +358,8 @@ SPEC = {
         "not_yet": ["joint_delta", "joint_velocity", "ee_delta", "joint_torque"]},
     "proprio_layout": PROPRIO,
     "proprio_groups": GROUPS,
-    "static": {"floor_z": 0.0, "frame": "OmniGibson world frame, metres, +z up; the floor is the plane z = floor_z; poses are position + quaternion XYZW"},
-    "world": {"frame": "OmniGibson's world frame of the scene: right-handed, z up, the floor is the plane z = 0 (the robot starts on it); "
+    "static": {"floor_z": 0.0, "frame": "the scene's world frame, metres, +z up; the floor is the plane z = floor_z; poses are position + quaternion XYZW"},
+    "world": {"frame": "the world frame of the scene: right-handed, z up, the floor is the plane z = 0 (the robot starts on it); "
                        "x and y horizontal. The robot's base frame (robot_spec.base) is its base_link: x forward, y left, z up",
               "up": "+z", "units": {"length": "m", "angle": "rad", "time": "s"}, "quaternion_order": "xyzw",
               "camera_axes": "intrinsic_cv / extrinsic_cv: OpenCV (x right, y down, z forward); cam2world_gl: OpenGL (x right, y up, z backward)",
@@ -529,7 +531,7 @@ def run_ee_pose(A: np.ndarray, rec: L.Recorder, plan: list) -> None:
         try:
             sol, st = S.ik(tg), None
         except Exception as exc:  # noqa: BLE001
-            sol, st = None, f"failed: IK error {repr(exc)[:120]}"; traceback.print_exc()
+            sol, st = None, "failed: planning failed"; traceback.print_exc()
         if sol is not None and not all(np.all(np.isfinite(v)) for v in sol.values()):
             sol, st = None, "failed: the IK returned a non-finite solution (nothing moved)"
         if sol is not None:

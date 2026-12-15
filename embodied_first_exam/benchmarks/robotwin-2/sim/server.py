@@ -319,8 +319,8 @@ SPEC = {
         "ee_pose": {"dim": 16, "layout": ["l_x", "l_y", "l_z", "l_qw", "l_qx", "l_qy", "l_qz", "left_gripper", "r_x", "r_y", "r_z", "r_qw", "r_qx", "r_qy", "r_qz", "right_gripper"],
                     "frame": "world: origin at the table centre on the floor plane, +z up, robot base at y = -0.65 facing +y, table top at z ~= 0.74",
                     "quaternion": "wxyz, unit norm",
-                    "semantics": "each row is planned by CuRobo (table-only collision) and executed; `dt` is ignored (the planner sets the duration); a failed plan holds that arm and is reported in plan[]",
-                    "note": "same convention as proprio endpose: RoboTwin's end-effector frame, 0.12 m BEHIND the gripper centre (TCP) along the approach axis; to put the fingers at p command p - 0.12*approach_axis"},
+                    "semantics": "each row is planned by a motion planner (table-only collision) and executed; `dt` is ignored (the planner sets the duration); a failed plan holds that arm and is reported in plan[]",
+                    "note": "same convention as proprio endpose: the robot's end-effector frame, 0.12 m BEHIND the gripper centre (TCP) along the approach axis; to put the fingers at p command p - 0.12*approach_axis"},
         "not_yet": ["joint_delta", "joint_velocity", "ee_delta", "joint_torque"]},
     "proprio_layout": PROPRIO_LAYOUT,
     "proprio_groups": PROPRIO_GROUPS,
@@ -331,7 +331,7 @@ SPEC = {
                                    "before the harness stops you: your real time left is time_left_s minus the time you spent before that "
                                    "first request. Plan by time_left_s.")},
     "episode": ("one episode, no reset: it ends at your POST /finish, " + ("at the step limit, " if STEP_LIMIT else "")
-                + "when your time is up, or on a simulator error; the state at that end is graded (RoboTwin's check_success)"),
+                + "when your time is up, or on a simulator error; the state at that end is graded (the task's success check)"),
     "success_signal": SUCCESS_SIGNAL_NOTE,
 }
 if STEP_LIMIT:

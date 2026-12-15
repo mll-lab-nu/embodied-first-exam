@@ -268,12 +268,12 @@ SPEC = {
                          "command": "the action's <side>_gripper entry: 0 = closed, 1 = open (each finger 0.0475 m "
                          "from closed), up to 1.042; a position servo on the finger travel",
                          "tcp_frame": f"{s}_tcp"} for s in M.SIDES},
-        "controller": {"type": "joint position servos (MuJoCo position actuators with velocity damping) on the 12 arm "
+        "controller": {"type": "joint position servos (position actuators with velocity damping) on the 12 arm "
                        "joints and the 2 grippers", "control_hz": CTRL_HZ, "physics_hz": CTRL_HZ * SUBSTEPS,
                        "gains": _gains(),
                        "note": "the targets are held for the whole control step; force limits in joints[].effort_limit"},
         "tcp": {f"{s}_tcp": {"parent_link": f"{s}_link_6", "link_T_frame": _link_T_site(f"{s}_tcp_site"),
-                             "definition": f"the arm's tool centre point (abc_sim's {s}_tcp_site)"} for s in M.SIDES}
+                             "definition": f"the arm's tool centre point (the {s}_tcp_site site)"} for s in M.SIDES}
         | {f"{s}_grasp": {"parent_link": f"{s}_link_6", "link_T_frame": _link_T_site(f"{s}_grasp_site"),
                           "definition": f"the point between the finger pads ({s}_grasp_site)"} for s in M.SIDES},
     },
@@ -678,7 +678,8 @@ if not any(e.get("ev") == "start" for e in EP.events()) and S.state_sha() != S.i
         _fin = os.path.join(DATA, "final.json")
         L._write_json(_fin, {**L._read_json(_fin), "instance_mismatch": 1, "start_sha": S.state_sha(),
                              "instance_sha": S.instance_sha})
-    EP.give_up(f"instance_mismatch: the scene started at {S.state_sha()}, the frozen instance records {S.instance_sha}",
+    EP.log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the scene started at {S.state_sha()}, the frozen instance records {S.instance_sha}"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance",
                infra=True)
 RESUMED = EP.begin(state=E, step=replay_row, state_sha=resume_sha, proprio=proprio_row, spec=SPEC,
                    on_end=end_from_signal,

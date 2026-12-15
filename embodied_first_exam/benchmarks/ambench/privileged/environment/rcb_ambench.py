@@ -937,14 +937,14 @@ class Session:
                                                  "rule": "the action row's 8th value: -1 = closed .. +1 = open (AM-Bench's gripper command)"},
                                      "tcp_frame": "tcp"}},
             "controller": {
-                "type": "AM-Bench's whole-body controller (FA-Hexa, Abs-PID profile): every control step the end-effector target goes "
+                "type": "the robot's whole-body controller (FA-Hexa, Abs-PID profile): every control step the end-effector target goes "
                         "through a floating-base IK (Pyroki) to an airframe pose and arm joint targets; a PID turns the airframe pose "
                         "into the six rotor thrusts; the arm and the fingers track their targets with PD joint drives",
                 "control_hz": float(CONTROL_HZ), "physics_hz": float(CONTROL_HZ),
                 "gains": {names[i]: {"stiffness": r6(kp[i]), "damping": r6(kd[i])} for i in arm + grip},
                 "note": "the joint drives' stiffness (N m/rad, N/m) and damping (N m s/rad, N s/m); the airframe has no joint"},
             "tcp": {"tcp": {"parent_link": ee_link, "link_T_frame": np.eye(4).tolist(),
-                            "definition": f"the {ee_link} frame itself: AM-Bench's end-effector command frame for the FA-Hexa (the "
+                            "definition": f"the {ee_link} frame itself: the end-effector command frame of the FA-Hexa (the "
                                           "ee_pose action, the proprio tcp_pose and ee_cmd use it)"}}}
         self._kin_spec = {
             "endpoint": "/kinematics", "joint_names": [names[i] for i in arm], "frame": "base", "quaternion_order": "wxyz",

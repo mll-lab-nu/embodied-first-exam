@@ -92,15 +92,15 @@ M.SESSION_LOG = ""           # the sidecar's Session is not the agent's interact
 from rcb_service import main  # noqa: E402
 
 ROBOT = {
-    "hand": ("MyoHand", "a musculoskeletal model of a human forearm and hand (MyoSuite)"),
-    "arm": ("MyoArm", "a musculoskeletal model of a human shoulder, arm and hand (MyoSuite)"),
+    "hand": ("MyoHand", "a musculoskeletal model of a human forearm and hand"),
+    "arm": ("MyoArm", "a musculoskeletal model of a human shoulder, arm and hand"),
     "body": ("MyoArm with torso", "a musculoskeletal model of a human torso, right arm and hand on a pelvis that slides "
-                                  "on the floor (MyoSuite)"),
-    "bimanual": ("MyoArm + MPL", "a musculoskeletal right arm and hand (MyoSuite's MyoArm) next to a motorized "
+                                  "on the floor"),
+    "bimanual": ("MyoArm + MPL", "a musculoskeletal right arm and hand (MyoArm) next to a motorized "
                                  "prosthetic left arm (the Modular Prosthetic Limb)"),
-    "legs": ("MyoLegs", "a free-standing musculoskeletal model of a human torso and both legs (MyoSuite)"),
+    "legs": ("MyoLegs", "a free-standing musculoskeletal model of a human torso and both legs"),
     "osl": ("MyoLeg + OSL", "a free-standing musculoskeletal model of a human with the right leg's muscles and an "
-                            "Open-Source Leg knee-ankle prosthesis on the left (MyoSuite)"),
+                            "Open-Source Leg knee-ankle prosthesis on the left"),
 }
 MUSCLE_TEXT = (
     "muscles: one real number a per muscle; excitation u = 1 / (1 + exp(-5 (a - 0.5))), a not clipped (a = -1: u ~ "
@@ -148,6 +148,8 @@ class MyoSuite:
         self.root = root if root >= 0 and int(m.jnt_type[root]) == 0 else None
         self.own_joints = set(self.j_id) | ({self.root} if self.root is not None else set())
         self.cameras = tuple(self.s.cameras())
+        import rcb_service
+        rcb_service.blind.cameras(self.cameras)   # the blind rule: an undocumented camera gets a generic public name
         self.scene_cams = {c for c in self.cameras if self._scene_camera(c)}
         self.depth_cameras = tuple(c for c in self.cameras if c not in self.scene_cams)
         self.proprio_layout = ([f"q_{n}" for n in self.j_names] + [f"qd_{n}" for n in self.j_names]
@@ -222,7 +224,7 @@ class MyoSuite:
                   "units": MUSCLE_TEXT + ("; the other actuators: see `actuators`" if self.other else ""),
                   "semantics": "one row per control step, every actuator in `layout` order; rows dt apart (a whole "
                                "multiple of control_dt), `linear` (default: a straight line from the command in force) "
-                               "or `hold` between rows; nothing is clipped by the service (MuJoCo clips the non-muscle "
+                               "or `hold` between rows; nothing is clipped by the service (the simulation clips the non-muscle "
                                "controls to their ranges)"}
         if self.other:
             action["actuators"] = [{k: a[k] for k in ("index", "name", "kind", "command")} for a in self.other]
@@ -246,14 +248,14 @@ class MyoSuite:
                                          "quaternion, linear (m/s, world axes) and angular velocity (rad/s, its own axes)"}
                               if self.root is not None else {})}},
             "static": {"muscles": self.muscles},
-            "world": {"frame": "MyoSuite's world frame, z up (no positions of the scene are given)", "up": "+z",
+            "world": {"frame": "the scene's world frame, z up (no positions of the scene are given)", "up": "+z",
                       "units": {"length": "m", "angle": "rad", "time": "s"}, "quaternion_order": "wxyz"},
             "robot_spec": {
                 "name": robot[0],
                 "joints": [{"name": n, "type": "prismatic" if int(m.jnt_type[j]) == 2 else "revolute",
                             "position_limits": [lo[k], hi[k]] if lo[k] is not None else None}
                            for k, (n, j) in enumerate(zip(self.j_names, self.j_id))],
-                "controller": "muscle actuators (MuJoCo muscle model); no joint-level controller"
+                "controller": "muscle actuators (Hill-type muscle model); no joint-level controller"
                               + ("; plus the non-muscle actuators in action_types" if self.other else ""),
                 "physics_hz": round(1.0 / self.control_dt * int(self.s.base.frame_skip), 3),
             },

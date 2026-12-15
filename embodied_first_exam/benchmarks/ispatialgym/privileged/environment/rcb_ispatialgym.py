@@ -497,7 +497,7 @@ class Session:
              "joint_vel": [nj + 24, nj, "measured joint velocities of robot_spec.joints (rad/s; fingers m/s)"],
              "gripper_opening": [2 * nj + 24, 2, "left, right: measured opening in m (the two fingers' travel summed)"],
              "tcp_pose": [2 * nj + 26, 14, "left, then right fingertip centre (robot_spec.tcp left_tcp / right_tcp) in the odometry frame"],
-             "joint_effort": [2 * nj + 40, nj, "drive effort per joint of robot_spec.joints as PhysX measures it (N m; fingers N)"]}
+             "joint_effort": [2 * nj + 40, nj, "drive effort per joint of robot_spec.joints as the simulation measures it (N m; fingers N)"]}
         assert g["joint_effort"][0] + nj == len(lay)
         return lay, g
 

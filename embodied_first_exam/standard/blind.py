@@ -48,6 +48,12 @@ def _load_names(path: str = NAMES_FILE) -> dict[str, str]:
 RENAME: dict[str, str] = _load_names()
 UNRENAME: dict[str, str] = {v: k for k, v in RENAME.items()}
 
+try:
+    with open(NAMES_FILE) as _f:
+        DOCUMENTED: frozenset = frozenset(n for v in json.load(_f).get("documented_cameras", {}).values() for n in v)
+except (OSError, ValueError):
+    DOCUMENTED = frozenset()
+
 # Keys removed wherever they appear (compared lower-case). Timing that is the robot's interface stays: control_dt,
 # control_hz, max_chunk_s, the realtime clock (timing.*), the controller's own rate (robot_spec.controller.control_hz).
 DROP_KEYS = frozenset({
@@ -65,10 +71,29 @@ DROP_KEYS = frozenset({
     # the task's identity
     "benchmark", "suite", "task_id", "task_name", "task_family", "family", "env", "env_id", "env_name",
     "environment_id", "scene_id", "scene_name", "layout_id", "style_id", "instance", "instance_id", "instance_seed",
-    "variant", "version", "protocol_compat",
+    "variant", "version",
 })
 DROP_KEY_RE = re.compile(r"(?:^|_)(?:mujoco|isaac|sapien|physx|genesis|bullet|omnigibson|robosuite|maniskill)(?:_|$)",
                          re.I)
+# a content hash of the scene or the instance (state_sha, instance_start_sha, sha256, ...): it would identify the
+# instance; the service's log keeps it
+SHA_KEY_RE = re.compile(r"(?:^|_)sha(?:256|1)?(?:_|$)", re.I)
+# a hex hash in free text ("the scene started at 3fa9c1...", "(state sha 0123abcd...)"): 12 or more hex digits with a
+# letter and a digit among them; the words that only framed it go with it
+_HEX_RE = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{12,64}\b(?:\.\.\.|\u2026)?", re.I)
+_HEX_LEFT = [(re.compile(r"\b(?:state\s+)?sha(?:-?256)?\s+(?=[,;)]|$)", re.I), ""),
+             (re.compile(r"\b(?:state|start|frozen)\s+(?=[,;)])", re.I), ""),
+             (re.compile(r"\(\s*[,;]?\s*\)"), ""), (re.compile(r"\s+([,;.)])"), r"\1"), (re.compile(r"  +"), " ")]
+
+
+def _no_hash(s: str) -> str:
+    if not _HEX_RE.search(s):
+        return s
+    s = _HEX_RE.sub("", s)
+    for rx, new in _HEX_LEFT:
+        s = rx.sub(new, s)
+    return s
+
 
 # Simulator, planner and benchmark names in free text -> a neutral word. Longest names first, at word boundaries, with an
 # optional possessive ("RoboDojo's controller" -> "the robot's controller"). Distinctive names match in any case; names
@@ -130,6 +155,7 @@ def text(s: str) -> str:
     """A free text with no simulator or benchmark name and no file path in it."""
     s = _PATH_RE.sub(lambda m: m.group(0).rstrip("/").rsplit("/", 1)[-1] if "/" in m.group(0) else m.group(0), s)
     s = _WARN_RE.sub("solver instability", s)
+    s = _no_hash(s)
     if _RENAME_RE is not None:
         s = _RENAME_RE.sub(lambda m: RENAME[m.group(0)], s)
     return _EXACT_RE.sub(_neutral, _ANY_RE.sub(_neutral, s))
@@ -141,7 +167,7 @@ def is_text(s: str) -> bool:
 
 def drop_key(k: Any) -> bool:
     k = str(k)
-    return k.lower() in DROP_KEYS or bool(DROP_KEY_RE.search(k))
+    return k.lower() in DROP_KEYS or bool(DROP_KEY_RE.search(k)) or bool(SHA_KEY_RE.search(k))
 
 
 def public(obj: Any) -> Any:
@@ -158,6 +184,31 @@ def public(obj: Any) -> Any:
             return RENAME[obj]
         return text(obj) if is_text(obj) else obj
     return obj
+
+
+def cameras(names) -> dict[str, str]:
+    """An adapter that finds its cameras at run time (in the scene file, the first frame, the instance) names them here,
+    once, before it serves /spec. A camera of blind_names.json keeps its public name, one the instructions cite
+    (DOCUMENTED) keeps its own; every other one gets a generic public name, camera_0, camera_1, ... in sorted order,
+    so an undocumented upstream name never reaches the agent. Returns the map {internal: public} it added."""
+    global _RENAME_RE
+    taken = set(RENAME.values()) | set(DOCUMENTED) | {n for n in names if n in DOCUMENTED}
+    added: dict[str, str] = {}
+    i = 0
+    for n in sorted(set(names)):
+        if n in RENAME or n in DOCUMENTED or n in UNRENAME:
+            continue
+        while f"camera_{i}" in taken or f"camera_{i}" in RENAME:
+            i += 1
+        added[n] = f"camera_{i}"
+        taken.add(added[n])
+        i += 1
+    if added:
+        RENAME.update(added)
+        UNRENAME.update({v: k for k, v in added.items()})
+        _RENAME_RE = re.compile(r"(?<![\w:-])(" + "|".join(re.escape(n) for n in sorted(RENAME, key=len, reverse=True))
+                                + r")(?![\w:-])")
+    return added
 
 
 def private(obj: Any) -> Any:

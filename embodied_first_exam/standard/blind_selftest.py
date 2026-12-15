@@ -106,6 +106,19 @@ def renames() -> None:
               {"cameras": [cam], "targets": {cam: [0.0]}}, "renamed back in")
         ps = blind.parts([(f"last/{cam}", "array", b"", {}), ("proprio", "array", b"", {})])
         check([x[0] for x in ps] == ["last/head_camera", "proprio"], f"part names: {ps}")
+        saved_doc = blind.DOCUMENTED
+        blind.DOCUMENTED = frozenset({"side_view"})
+        try:
+            added = blind.cameras([cam, "side_view", "zed_mini_upstream", "agent_rig_cam"])
+            check(added == {"agent_rig_cam": "camera_0", "zed_mini_upstream": "camera_1"}, f"generic camera names: {added}")
+            pub = blind.public({"cameras": {cam: {}, "side_view": {}, "zed_mini_upstream": {}}, "default_cameras": ["agent_rig_cam"]})
+            check(pub == {"cameras": {"head_camera": {}, "side_view": {}, "camera_1": {}}, "default_cameras": ["camera_0"]},
+                  f"undocumented cameras served generic: {pub}")
+            check(blind.private({"cameras": ["camera_1", "side_view"]}) == {"cameras": ["zed_mini_upstream", "side_view"]},
+                  "generic camera names mapped back")
+            check(blind.cameras([cam, "zed_mini_upstream"]) == {}, "a second call adds nothing")
+        finally:
+            blind.DOCUMENTED = saved_doc
         json.dump({"benchmarks": {"a": {"x": "p"}, "b": {"x": "q"}}}, open(p, "w"))
         try:
             blind._load_names(p)

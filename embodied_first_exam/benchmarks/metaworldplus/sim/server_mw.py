@@ -1128,10 +1128,12 @@ def _check_start() -> None:
     want = os.environ.get("RCB_INSTANCE_SHA")
     got = str(getattr(S, "instance_sha", ""))
     if want and got != want:
-        _give_up(f"instance_mismatch: the instance's SHA-256 is {got[:16]}, the frozen one's {want[:16]}", infra=True)
+        log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the instance's SHA-256 is {got[:16]}, the frozen one's {want[:16]}"})   # the hashes stay in the log (blind rule)
+        _give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)
     want = os.environ.get("RCB_START_SHA")
     if want and S.state_sha() != want:
-        _give_up(f"instance_mismatch: the scene started at {S.state_sha()[:16]}, the frozen instance at {want[:16]}",
+        log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the scene started at {S.state_sha()[:16]}, the frozen instance at {want[:16]}"})   # the hashes stay in the log (blind rule)
+        _give_up("instance_mismatch: the rebuilt scene is not the frozen instance",
                  infra=True)
 
 

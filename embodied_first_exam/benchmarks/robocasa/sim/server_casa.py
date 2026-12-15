@@ -287,7 +287,7 @@ ACTION = {
     "parts": S.action_spec["parts"],
     "frame": S.action_spec["frame"],
     "semantics": (
-        "the robot's native composite-controller command (robosuite), applied once per control step; "
+        "the robot's native composite-controller command, applied once per control step; "
         "kinds: delta = motion per control step (0 holds still), absolute = target, grip / mode = held setting"
     ),
     **{k: S.action_spec[k] for k in ("grip", "hybrid_mode") if k in S.action_spec},

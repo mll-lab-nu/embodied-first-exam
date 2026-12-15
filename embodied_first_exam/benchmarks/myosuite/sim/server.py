@@ -95,15 +95,16 @@ SUBSTEPS = int(S.base.frame_skip)
 ROWS: list = []  # every executed row (a resume replays them first): trajectory.npz
 BODY = M.BODY[TASK]
 ROBOT = {
-    "hand": ("MyoHand", "a musculoskeletal model of a human forearm and hand (MyoSuite)"),
-    "arm": ("MyoArm", "a musculoskeletal model of a human shoulder, arm and hand (MyoSuite)"),
-    "body": ("MyoArm with torso", "a musculoskeletal model of a human torso, right arm and hand on a pelvis that slides on the floor (MyoSuite)"),
-    "bimanual": ("MyoArm + MPL", "a musculoskeletal right arm and hand (MyoSuite's MyoArm) next to a motorized prosthetic left arm (the Modular Prosthetic Limb)"),
-    "legs": ("MyoLegs", "a free-standing musculoskeletal model of a human torso and both legs (MyoSuite)"),
-    "osl": ("MyoLeg + OSL", "a free-standing musculoskeletal model of a human with the right leg's muscles and an Open-Source Leg knee-ankle prosthesis on the left (MyoSuite)"),
+    "hand": ("MyoHand", "a musculoskeletal model of a human forearm and hand"),
+    "arm": ("MyoArm", "a musculoskeletal model of a human shoulder, arm and hand"),
+    "body": ("MyoArm with torso", "a musculoskeletal model of a human torso, right arm and hand on a pelvis that slides on the floor"),
+    "bimanual": ("MyoArm + MPL", "a musculoskeletal right arm and hand (MyoArm) next to a motorized prosthetic left arm (the Modular Prosthetic Limb)"),
+    "legs": ("MyoLegs", "a free-standing musculoskeletal model of a human torso and both legs"),
+    "osl": ("MyoLeg + OSL", "a free-standing musculoskeletal model of a human with the right leg's muscles and an Open-Source Leg knee-ankle prosthesis on the left"),
 }[BODY]
 TASK_INFO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "task.json")))
 CAMS = list(S.cameras())
+L.blind.cameras(CAMS)   # the blind rule: an undocumented camera gets a generic public name
 DEFAULT_CAMS = list(TASK_INFO["default_cameras"])
 ACTS = S.actuators()
 ACT_NAMES = [a["name"] for a in ACTS]
@@ -172,7 +173,7 @@ if ROOT is not None:
         ("root_pose", ["root_x", "root_y", "root_z", "root_qw", "root_qx", "root_qy", "root_qz"],
          "the pelvis (the free-floating root) in the world frame: position (m) and wxyz quaternion"),
         ("root_vel", ["root_vx", "root_vy", "root_vz", "root_wx", "root_wy", "root_wz"],
-         "the root's linear (m/s, world axes) and angular velocity (rad/s, its own axes), as MuJoCo's free joint reports them"),
+         "the root's linear (m/s, world axes) and angular velocity (rad/s, its own axes), as the free joint reports them"),
     ]
 PROPRIO_LAYOUT = [n for _, names, _ in GROUPS for n in names]
 PROPRIO_GROUPS, _i = {}, 0
@@ -227,7 +228,7 @@ def _mount(cam: str) -> dict:
                 "and the per-frame extrinsic_cv rows are NaN"}
     if mode != 0:       # MuJoCo tracking cameras follow a body (or the model's centre of mass) at a fixed offset
         return {"type": "link", "parent_link": body, "tracking": CAM_MODES.get(mode, str(mode)),
-                "note": "a MuJoCo tracking camera: it follows its body's position (or the centre of mass of its "
+                "note": "a tracking camera: it follows its body's position (or the centre of mass of its "
                 "subtree) without turning with it; its pose is in every response (extrinsic_cv per frame)"}
     if body == "world":
         info = camera_info(cam)
@@ -348,7 +349,7 @@ EPISODE = {
     "(see task_text), or when your time is over (timeout); the challenge's success event does not end it, and counts once "
     "it has happened",
     "track": f"{ONE}: it lasts {S.track_steps} control steps (the reference motion; then it is judged: step_limit), ends "
-    "early at MyoDex's termination (failure), when you POST /finish (finished) or when your time is over (timeout), judged as it stands",
+    "early at the task's termination rule (failure), when you POST /finish (finished) or when your time is over (timeout), judged as it stands",
 }[S.rule]
 MUSCLE_TEXT = (
     "muscles: one real number a per muscle; excitation u = 1 / (1 + exp(-5 (a - 0.5))), a not clipped (a = -1: u ~ "
@@ -362,7 +363,7 @@ ACTION = {
     "units": MUSCLE_TEXT if not OTHER else MUSCLE_TEXT + "; the other actuators: see `actuators`",
     "semantics": "one row per control step, every actuator in `layout` order. Rows are `dt` apart (a whole multiple of "
     "the control period, at most 0.5 s), `linear` (default: from the previous command) or `hold` between rows; "
-    "nothing is clipped by the service (MuJoCo clips the non-muscle controls to their ranges)",
+    "nothing is clipped by the service (the simulation clips the non-muscle controls to their ranges)",
 }
 if OTHER:
     ACTION["actuators"] = [{"index": a["index"], "name": a["name"], "kind": a["kind"], "command": a["command"]} for a in OTHER]
@@ -397,7 +398,7 @@ SPEC = {
     "proprio_groups": PROPRIO_GROUPS,
     "static": {"muscles": MUSCLES},
     "world": {
-        "frame": "MyoSuite's world frame, z up"
+        "frame": "the scene's world frame, z up"
         + ("; the body stands free in it (its root pose is proprioception)" if ROOT is not None
            else "; the body's root is fixed in it")
         + " (no positions of the scene are given)",
@@ -434,7 +435,7 @@ SPEC = {
         ],
         "grippers": {},
         "controller": {
-            "type": "muscle actuators (MuJoCo muscle model); no joint-level controller"
+            "type": "muscle actuators; no joint-level controller"
             + ("; plus the non-muscle actuators in action_types" if OTHER else ""),
             "control_hz": CTRL_HZ,
             "physics_hz": CTRL_HZ * SUBSTEPS,
@@ -914,7 +915,8 @@ if not any(e.get("ev") == "start" for e in EP.events()) and S.state_sha() != S.i
         _fin = os.path.join(DATA, "final.json")
         L._write_json(_fin, {**L._read_json(_fin), "instance_mismatch": 1, "start_sha": S.state_sha(),
                              "instance_sha": S.instance_sha})
-    EP.give_up(f"instance_mismatch: the scene started at {S.state_sha()}, the frozen instance records {S.instance_sha}",
+    EP.log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the scene started at {S.state_sha()}, the frozen instance records {S.instance_sha}"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance",
                infra=True)   # writes the verdict (never overwrites one) and answers 409 until the container ends
 RESUMED = EP.begin(
     state=E,
