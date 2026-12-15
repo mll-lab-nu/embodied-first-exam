@@ -1,4 +1,4 @@
-# LabUtopia · press (privileged)
+# A robot task (privileged)
 
 ## Task
 Press the red button on the instrument's front panel and hold it in for a second.
@@ -14,9 +14,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm (7 joints) with its two-finger gripper, fixed to a laboratory bench, in LabUtopia's simulated
-chemistry laboratory. The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of robot actions.
+A Franka Panda arm (7 joints) with its two-finger gripper, fixed to a laboratory bench, in a simulated chemistry
+laboratory. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of
+robot actions.
 
 ### Session
 `rcb_labutopia` (installed; run `python` from any directory):
@@ -31,12 +31,12 @@ s = Session(instance="/app/instance.json")   # ONE per process. Simulation only 
 s.reset()                          # back to the initial state (unlimited; see "Fresh processes" below)
 s.state()                          # joint positions / velocities, the targets in effect, tool pose, gripper opening, what the rule looks at
 s.rule.values(); s.rule.text       # the quantities of the rule at the current state, and the rule in words
-s.centre(path); s.size(path); s.origin(path); s.pose(path)   # LabUtopia's readings of any prim (USD path, e.g. from s.rule.values());
-                                   # s.size is its bounding-box extent as LabUtopia computes it: a component can be negative
+s.centre(path); s.size(path); s.origin(path); s.pose(path)   # the environment's readings of any prim (USD path, e.g. from s.rule.values());
+                                   # s.size is its bounding-box extent as the environment computes it: a component can be negative
 s.rigid_bodies()                   # the USD paths of every rigid body of the scene
 s.hand(); s.tcp_pose()             # the point between the fingertips: position; x y z + wxyz quaternion
-s.task, s.cfg, s.stage, s.robot, s.objects   # LabUtopia's task object and config, the USD stage, the robot, its ObjectUtils: read freely
-s.command()                        # the 18 targets in effect (after reset: LabUtopia's initial targets)
+s.task, s.cfg, s.stage, s.robot, s.objects   # the task object and config, the USD stage, the robot, its ObjectUtils: read freely
+s.command()                        # the 18 targets in effect (after reset: the initial targets)
 s.action_limits()                  # (18, 2): the range of each entry
 s.step(q)                          # one control step (1/60 s): 9 position targets; s.step(q, qd) adds 9 velocity targets;
                                    # s.step(q, n=30) holds them 30 steps; False once the episode is over
@@ -51,16 +51,16 @@ s.render_frame("camera_1")       # (cameras=True) RGB uint8 (512, 512, 3); camer
 s.camera_info(cam)                 # (cameras=True) intrinsics and pose of a camera
 s.render_video(actions, "/app/output/check.mp4", cameras=["camera_1"])   # (cameras=True)
 ```
-There are no ready-made motions: LabUtopia's scripted controllers and their motion primitives are not in this image. The
-rest of LabUtopia is in this image, under `/opt/labutopia` (importable once a Session exists). So is the simulator's own
-motion generation for the Franka: RMPflow and the Lula kinematics. LabUtopia's wrapper for it is
-`/opt/labutopia/robots/franka/rmpflow_controller.py`. Import `pxr` and the simulator's own modules only after the
-Session exists. The simulator loads its own build of USD when the application starts; if `pxr` was imported earlier,
+There are no ready-made motions: the environment's scripted controllers and their motion primitives are not in this
+image. The rest of the environment's code is in this image, under `/opt/labutopia` (importable once a Session exists).
+So is the simulator's own motion generation for the Franka: RMPflow and the Lula kinematics. The environment's wrapper
+for it is `/opt/labutopia/robots/franka/rmpflow_controller.py`. Import `pxr` and the simulator's own modules only after
+the Session exists. The simulator loads its own build of USD when the application starts; if `pxr` was imported earlier,
 some of its extensions fail to start, and at worst the process ends with a symbol lookup error. Do not name a script
 after a standard-library module (`inspect.py`, `types.py`): the simulator imports those as it starts. One control step
-is one physics step, 1/60 s (LabUtopia's own rate): a row is executed for exactly one step, so a motion lasting 1 s is
-60 rows (repeat a row to hold a target). Your wall-clock time is the budget (a replay runs at about 400 control steps/s
-here); a trajectory has at most 36,000 rows (600 s of simulated time).
+is one physics step, 1/60 s (the environment's own rate): a row is executed for exactly one step, so a motion lasting 1
+s is 60 rows (repeat a row to hold a target). Your wall-clock time is the budget (a replay runs at about 400 control
+steps/s here); a trajectory has at most 36,000 rows (600 s of simulated time).
 
 ### Actions
 - An action has 18 numbers per control step. First comes a position target for each of the 9 joints: `panda_joint1` ..
@@ -73,7 +73,7 @@ here); a trajectory has at most 36,000 rows (600 s of simulated time).
   0.1 rad; fingers: -0.1 .. 0.1 m). The joint then stops and the drive keeps pushing, so a finger target below the point
   where the finger meets an object squeezes it (400 N/m of error, at most 7.2 N). Targets outside `s.action_limits()`
   are clipped, and all targets are stored as float32.
-- At the start the arm is not at rest. LabUtopia's reset leaves it straight up, moving towards its home pose (the
+- At the start the arm is not at rest. The environment's reset leaves it straight up, moving towards its home pose (the
   targets in effect, `s.command()`). Holding those targets brings it there in about two seconds.
 - World frame: z up, metres; poses are x y z + wxyz quaternion; angles in rad. The arm's base is at
   `s.robot_spec()["base"]["pose"]`.

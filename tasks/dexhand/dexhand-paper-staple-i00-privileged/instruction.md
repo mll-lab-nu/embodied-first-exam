@@ -1,4 +1,4 @@
-# DexHand · Align and staple three paper sheets (privileged)
+# Align and staple three paper sheets (privileged)
 
 ## Task
 Square up the 3 loose A5 sheets and staple them together at a corner with the desk stapler, then let go.
@@ -31,8 +31,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk (DexHand). The scene is one fixed
-instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk in a sandbox. The scene is one
+fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

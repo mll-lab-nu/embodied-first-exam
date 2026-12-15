@@ -1,4 +1,4 @@
-# Embodied Olympics · balance beam (privileged)
+# Balance beam (privileged)
 
 | | |
 |---|---|

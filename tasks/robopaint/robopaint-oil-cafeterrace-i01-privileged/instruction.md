@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Cafe Terrace at Night (after van Gogh) (privileged)
+# Oil painting from a reference · Cafe Terrace at Night (after van Gogh) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Vincent van Gogh's Cafe Terrace at Night) onto the main sheet

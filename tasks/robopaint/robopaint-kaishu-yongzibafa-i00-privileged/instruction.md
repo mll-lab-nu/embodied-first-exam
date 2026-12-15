@@ -1,4 +1,4 @@
-# RoboPaint · 楷书 臨帖 · 永字八法 (privileged)
+# 楷书 臨帖 · 永字八法 (privileged)
 
 ## Task
 Copy the characters 永字八法 (regular script, 楷书) in `/app/target.png` onto the main sheet with brush and ink, in at most 21

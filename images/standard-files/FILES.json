@@ -1,9 +1,9 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.11.0@sha256:eefbc79c202b8daa989fd54b4f99227b00b0f34e09804ac0af29ef6a1658671c",
+ "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f",
  "source": "embodied_first_exam/standard",
  "files": {
   "agent_end/rcb_agent_end.py": "009ecddbc8d9755912698144ff2d8493c8d0694428ea7dfa26f9abe2d6010198",
-  "blind.py": "cae927f1203cc2a999cb7203ccdaacf651cc146a87626e4509ee5a330a5afa9f",
+  "blind.py": "e9a0e4b5a3194338e2ddf334670645b0bd828f441e5689c6cabe4b7bc6d511e1",
   "blind_names.json": "d5103c0019d9a169070bb3abcb55e8759d54bfab5130a87da95ee6995f50d167",
   "live_video.py": "eb4f98634ffbade423a0c10cc45140b78695dc42c86bc8d6fa5b4941c3b19075",
   "mcp/rcb_tools.py": "372fe8d0a3b17f8534f663663875262c4283fd57c01c7a8c339fed9d4a72006e",

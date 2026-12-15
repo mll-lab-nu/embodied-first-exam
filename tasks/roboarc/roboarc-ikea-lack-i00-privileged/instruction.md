@@ -1,4 +1,4 @@
-# RoboARC · LACK side table (privileged)
+# LACK side table (privileged)
 
 ## Task
 Screw the four legs onto the four studs of the tabletop, one leg per stud. Then let go of everything and move both arms
@@ -19,8 +19,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two 7-DoF Franka Panda arms, each with the Panda hand (two-finger, tendon-coupled), at a table (RoboARC's IKEA
-furniture-assembly suite). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+Two 7-DoF Franka Panda arms, each with the Panda hand (two-finger, tendon-coupled), at a table in a sandbox (IKEA
+furniture assembly). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
 trajectory of robot actions.
 
 ### Session

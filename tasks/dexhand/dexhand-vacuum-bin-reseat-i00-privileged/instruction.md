@@ -1,4 +1,4 @@
-# DexHand · Remove and reinstall a vacuum dust bin (privileged)
+# Remove and reinstall a vacuum dust bin (privileged)
 
 ## Task
 Remove the dust bin from the handheld vacuum on the counter and reinstall it.
@@ -28,7 +28,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter (DexHand).
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter in a sandbox.
 The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

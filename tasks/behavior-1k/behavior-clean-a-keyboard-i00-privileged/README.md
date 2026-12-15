@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_a_keyboard (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

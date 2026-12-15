@@ -1,4 +1,4 @@
-# MyoSuite · chase_tag (privileged)
+# A robot task (privileged)
 
 ## Task
 Tag the opponent: get right next to it.
@@ -16,9 +16,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-The MyoLegs, a free-standing musculoskeletal model of a human torso and both legs (MyoSuite), driven only through its
-actuators (80 muscles): there is no joint-level controller. The scene is one fixed instance. You have the full simulator
-to develop with; you hand in a trajectory of actuator commands.
+The MyoLegs, a free-standing musculoskeletal model of a human torso and both legs, driven only through its actuators (80
+muscles): there is no joint-level controller. The scene is one fixed instance. You have the full simulator to develop
+with; you hand in a trajectory of actuator commands.
 
 ### Session
 `rcb_myosuite` (installed; run `python` from any directory):

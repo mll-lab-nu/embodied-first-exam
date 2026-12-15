@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · move_can_pot (privileged)
+# A robot task (privileged)
 
 ## Task
 Stand the can upright on the table right next to the pot, on the pot's right side and in line with the pot, neither in
@@ -17,8 +17,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A dual-arm ALOHA-AgileX robot at a table (RoboTwin 2.0). CuRobo plans the arms' motions. The scene is one fixed
-instance: the objects start the same way after every reset. You have the full simulator to develop with; you hand in one
+A dual-arm ALOHA-AgileX robot at a table in a sandbox. CuRobo plans the arms' motions. The scene is one fixed instance:
+the objects start the same way after every reset. You have the full simulator to develop with; you hand in one
 replayable trajectory of robot actions, not a general policy.
 
 ### Session
@@ -27,7 +27,7 @@ replayable trajectory of robot actions, not a general policy.
 from rcb_traj import Session
 s = Session("move_can_pot", instance="/app/instance.json")   # rebuilds the scene, loads the CuRobo planner (~1 min first time)
 s.reset()                          # back to the fixed start (as often as you like; each reset rebuilds the scene, a few seconds)
-env = s.env                        # the RoboTwin task env (envs/move_can_pot.py + envs/_base_task.py under /opt/RoboTwin)
+env = s.env                        # the task env (envs/move_can_pot.py + envs/_base_task.py under /opt/RoboTwin)
 env.robot                          # Robot: get_left_tcp_pose(), get_left_arm_jointState(), left_plan_path(pose), ...
 s.record_start(); ...; actions = s.record_stop()   # actions: (T, 34) rows, one per physics step (1/250 s); at most 200,000 rows are graded
 s.status()                         # {'success': bool, 'sim_steps': int, 'resets': int, 'state_sha': str}
@@ -36,14 +36,13 @@ s.save_trajectory(actions, "/app/output/trajectory.npz")
 ```
 - The scene's objects are attributes of the task env (`env.arm_tag`, `env.can`, `env.can_id`, `env.orig_z`, `env.pot`,
   `env.pot_id`; see `load_actors` in `/opt/RoboTwin/envs/move_can_pot.py`).
-- RoboTwin's planning primitives on `env` (see `envs/_base_task.py`; read the docstrings):
-  `env.move(actions1, actions2=None)` executes action lists built by
-  `env.grasp_actor(actor, arm_tag, pre_grasp_dis, grasp_dis, contact_point_id, ...)`,
+- The planning primitives on `env` (see `envs/_base_task.py`; read the docstrings): `env.move(actions1, actions2=None)`
+  executes action lists built by `env.grasp_actor(actor, arm_tag, pre_grasp_dis, grasp_dis, contact_point_id, ...)`,
   `env.place_actor(actor, arm_tag, target_pose, functional_point_id, pre_dis, dis, is_open, constrain, ...)`,
   `env.move_by_displacement(arm_tag, x, y, z, quat, move_axis)`, `env.move_to_pose(arm_tag, target_pose)`,
   `env.open_gripper(arm_tag)`, `env.close_gripper(arm_tag)`, `env.back_to_origin(arm_tag)`; `ArmTag("left"|"right")`,
-  `Action`, and `GRASP_DIRECTION_DIC` from `envs.utils` / `envs._GLOBAL_CONFIGS`. Objects are RoboTwin `Actor`s
-  (`.get_pose()`, `.get_functional_point(i)`, `.get_contact_point(i)`; articulated ones also `.get_qpos()`).
+  `Action`, and `GRASP_DIRECTION_DIC` from `envs.utils` / `envs._GLOBAL_CONFIGS`. Objects are `Actor`s (`.get_pose()`,
+  `.get_functional_point(i)`, `.get_contact_point(i)`; articulated ones also `.get_qpos()`).
 - While recording is on, every physics step these primitives take is recorded. When a plan fails, `env.plan_success`
   turns False and later moves are skipped. Low-level control: `s.step(row)` with a row in the recorded layout (see
   Actions below).

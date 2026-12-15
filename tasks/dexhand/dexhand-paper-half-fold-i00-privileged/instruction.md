@@ -1,4 +1,4 @@
-# DexHand · Fold a sheet of paper in half with a permanent crease (privileged)
+# Fold a sheet of paper in half with a permanent crease (privileged)
 
 ## Task
 Fold the sheet of paper on the table in half: lift its free half over its fixed half, press a permanent crease along the
@@ -30,7 +30,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table (DexHand). The scene is one fixed
+Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table in a sandbox. The scene is one fixed
 instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

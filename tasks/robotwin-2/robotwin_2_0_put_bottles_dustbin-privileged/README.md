@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · put_bottles_dustbin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# DexToolBench · sharpie marker · draw_smile (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the marker and draw a smiley face, following the green ghost marker through its poses in order.
@@ -17,9 +17,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a sharpie marker on it
-(DexToolBench). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory
-of joint targets.
+A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a sharpie marker on it in a
+sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of joint
+targets.
 
 ### Session
 `/opt/tools/rcb_dtb.py`, importable as `rcb_dtb`:

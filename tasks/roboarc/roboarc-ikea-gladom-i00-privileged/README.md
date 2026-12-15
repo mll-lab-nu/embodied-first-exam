@@ -1,4 +1,4 @@
-# RoboARC · GLADOM tray table (privileged)
+# GLADOM tray table (privileged)
 
 | | |
 |---|---|

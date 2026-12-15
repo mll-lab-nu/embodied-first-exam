@@ -475,7 +475,7 @@ class Session:
         elif AGENT_END:
             self._agent_end_rule(solved, failed)
         elif self.solved_run >= self.hold_steps and self.task == "bimanual" and not self._bimanual_contacts_ok():
-            self.done, self.reason = True, "failure: placed without a clean hand-over (MyoChallenge's contact check)"
+            self.done, self.reason = True, "failure: placed without a clean hand-over (the task's contact check)"
         elif self.solved_run >= self.hold_steps:
             self.done, self.success, self.reason = True, True, "success"
         elif failed:
@@ -495,7 +495,7 @@ class Session:
         if self.rule == "event":
             if self.event_step is None and solved:
                 if self.task == "bimanual" and not self._bimanual_contacts_ok():
-                    self.done, self.reason = True, "failure: placed without a clean hand-over (MyoChallenge's contact check)"
+                    self.done, self.reason = True, "failure: placed without a clean hand-over (the task's contact check)"
                 else:
                     self.event_step, self.success = self.steps, True
             elif failed and not solved:          # the challenge's own `done` at (and after) its success event is no failure
@@ -602,7 +602,7 @@ class Session:
             if self.task in ("bimanual", "table_tennis"):   # their env's step maps [-1, 1] onto the control range
                 cmd = f"normalized: a in [-1, 1] maps linearly onto [{lo:g}, {hi:g}] ({kind} of joint {target})"
             if self.task == "osl_run":             # RunTrack.step overwrites them with the prosthesis's own controller
-                cmd = "ignored: the prosthesis's own impedance controller (MyoSuite's OSL state machine) sets it"
+                cmd = "ignored: the prosthesis's own impedance controller (its OSL state machine) sets it"
             out.append({"index": i, "name": name, "kind": kind, "joint": target, "ctrlrange": [lo, hi], "command": cmd})
         return out
 

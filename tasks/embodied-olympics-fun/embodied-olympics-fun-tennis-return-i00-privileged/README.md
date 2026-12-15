@@ -1,4 +1,4 @@
-# Embodied Olympics · tennis return (privileged)
+# Tennis return (privileged)
 
 | | |
 |---|---|

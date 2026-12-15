@@ -1,4 +1,4 @@
-# Embodied Olympics · double dutch (privileged)
+# Double dutch (privileged)
 
 ## Task
 Jump Double Dutch: get into the two turning ropes and make 10 counted jumps (one rope counts per jump) without a rope
@@ -37,11 +37,11 @@ The attempt fails at once if:
   is not on your feet
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg; the Embodied Olympics simulator). You
-have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same
-venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is
-above the point x = -1.5, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is above the point x =
+-1.5, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

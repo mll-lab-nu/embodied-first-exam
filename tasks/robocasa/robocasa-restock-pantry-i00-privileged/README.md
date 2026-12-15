@@ -1,4 +1,4 @@
-# RoboCasa · RestockPantry (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

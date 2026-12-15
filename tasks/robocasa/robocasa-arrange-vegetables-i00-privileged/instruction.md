@@ -1,4 +1,4 @@
-# RoboCasa · ArrangeVegetables (privileged)
+# A robot task (privileged)
 
 ## Task
 Put the carrot and the lemon from the sink on the cutting board, away from its edge, and move your hand away.
@@ -16,8 +16,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen (RoboCasa). The scene is one fixed
-instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen. The scene is one fixed instance.
+You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/casa_tool.py`, importable as `casa_tool`:

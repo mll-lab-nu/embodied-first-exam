@@ -1,4 +1,4 @@
-# MyoSuite · dex_apple_lift (privileged)
+# A robot task (privileged)
 
 ## Task
 Lift the apple, following the recorded reference motion.
@@ -17,9 +17,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-The MyoHand, a musculoskeletal model of a human forearm and hand (MyoSuite), driven only through its actuators (39
-muscles and 6 other actuators): there is no joint-level controller. The scene is one fixed instance. You have the full
-simulator to develop with; you hand in a trajectory of actuator commands.
+The MyoHand, a musculoskeletal model of a human forearm and hand, driven only through its actuators (39 muscles and 6
+other actuators): there is no joint-level controller. The scene is one fixed instance. You have the full simulator to
+develop with; you hand in a trajectory of actuator commands.
 
 ### Session
 `rcb_myosuite` (installed; run `python` from any directory):
@@ -58,9 +58,9 @@ position target of joint ARTy in [-0.5, 0.5]; `A_ARTz` (index 2): position targe
 ### Observations
 `s.state()`: the task's observation dict: `qp`, `qv`, `robot_err`, `curr_hand_qpos`, `curr_hand_qvel`, `targ_hand_qpos`,
 `targ_hand_qvel`, `curr_obj_com`, `curr_obj_rot`, `wrist_err`, `base_error`, `targ_obj_com`, `targ_obj_rot`,
-`hand_qpos_err`, `hand_qvel_err`, `obj_com_err`, `act`. The reference motion (the goal) is MyoDex's `s.base.ref`; per
-control step, it is also in the observation's `targ_obj_com` / `targ_obj_rot`. `curr_obj_com` / `curr_obj_rot` are the
-object's current values.
+`hand_qpos_err`, `hand_qvel_err`, `obj_com_err`, `act`. The reference motion (the goal) is `s.base.ref`; per control
+step, it is also in the observation's `targ_obj_com` / `targ_obj_rot`. `curr_obj_com` / `curr_obj_rot` are the object's
+current values.
 
 ## Others
 - To check a trajectory the way it is graded, replay it from the command line:

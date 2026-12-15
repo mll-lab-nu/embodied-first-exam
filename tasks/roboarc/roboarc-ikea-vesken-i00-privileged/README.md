@@ -1,4 +1,4 @@
-# RoboARC · VESKEN shelf unit (privileged)
+# VESKEN shelf unit (privileged)
 
 | | |
 |---|---|

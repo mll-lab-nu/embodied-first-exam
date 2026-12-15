@@ -1,4 +1,4 @@
-# RoboLab · keyboard_out_of_bin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

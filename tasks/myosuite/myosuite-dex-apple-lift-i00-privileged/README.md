@@ -1,4 +1,4 @@
-# MyoSuite · dex_apple_lift (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

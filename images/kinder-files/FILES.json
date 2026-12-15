@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:kinder-files-0.8.0@sha256:9e4fb7239ff9ffe537e3d145e512a73ce976e6dc44aba26b7fd8049a31dd515e",
+ "image": "ghcr.io/mll-lab-nu/efe:kinder-files-0.9.0@sha256:c2bccd06dbb27e295a22920d44e5b81d1cc89013dceb01a9cdbd9da28a4c544c",
  "source": "embodied_first_exam/benchmarks/kinder",
  "files": {
-  "privileged/environment/rcb_kinder.py": "3ea76496fe64a3b2c670a0688fdb44f5ff59c76ddc900accf02ffc02d14fa8d2",
+  "privileged/environment/rcb_kinder.py": "df1652bc11bf3e2342b7b9b5bc3400c7e8b3ec188661476ac9e1ce32f9d8e98d",
   "privileged/tests/grade.py": "c4761b1cfa6f86251ffafbb8961281794eb679ffcb588a1396de97b3b72e7537",
   "sim/server.py": "f4554a0204a2b704bfc53478b07d4a96f36334d38b8e0515c67a14ec051de8f9"
  }

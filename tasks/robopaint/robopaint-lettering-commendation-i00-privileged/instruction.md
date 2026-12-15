@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Commendation animates the mind. (privileged)
+# Lettering · Commendation animates the mind. (privileged)
 
 ## Task
 Copy the line "Commendation animates the mind." (English round hand) in `/app/target.png` onto the main sheet with pen

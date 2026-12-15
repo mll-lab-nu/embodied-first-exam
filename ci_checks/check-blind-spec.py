@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The blind rule (docs/protocol/eai-standard.md, "Never provided"; embodied_first_exam/standard/blind.py): in the
 standard and realtime modes nothing the agent reads names the simulator, a simulation parameter, or the benchmark, suite
-or task; in every mode, privileged included, no instruction names the simulator, physics engine or renderer. Static: no
-simulator, no docker. Rules (any finding fails: exit 1):
+or task; in every mode, privileged included, no instruction names the simulator, physics engine, renderer or source
+benchmark. Static: no simulator, no docker. Rules (any finding fails: exit 1):
 
   R1  every service that answers the agent sends through blind.public(): the service layers (rcb_limited.py,
       operations/rcb_limited.py, sidecar/rcb_service.py, and the realtime layer through it) and every server with an
@@ -17,9 +17,8 @@ simulator, no docker. Rules (any finding fails: exit 1):
   R5  blind.py and blind_names.json never reach the agent's container (their lists of names would tell the agent what to
       look for);
   R6  blind_names.json maps each internal name to one public name that names no simulator or benchmark;
-  R7  no task's instruction.md names a simulator, physics engine or renderer (blind.engine_in), privileged included
-      (owner, 12-15); a standard or realtime instruction.md also names no planner, benchmark, suite or task
-      (blind.name_in). INSTR_IMPORT_NAMES below lists the package names an instruction may give for an import (as written,
+  R7  no task's instruction.md names a simulator, physics engine, renderer or source benchmark (blind.source_in),
+      privileged included (owner, 12-15); a standard or realtime instruction.md also names no planner (blind.name_in). INSTR_IMPORT_NAMES below lists the package names an instruction may give for an import (as written,
       lowercase), each with its reason;
   R8  no free-text string literal in a server's source (the /spec dicts, served notes, errors and status texts; not
       docstrings, log or print calls, or the values of keys blind.public() drops) names a simulator or a benchmark.
@@ -56,10 +55,18 @@ BLIND_EXEMPT = {
     "roboengineer": "its agent tunes a controller on a public nominal model in its own container (eai-policy/1.x)",
     "embodied-olympics-match/sim": "the match's exported core (sim/core/) is unchanged; its eai_std/ layer is blind",
 }
-# R7: the import names an instruction may still give, per benchmark (owner, 12-15): only the package names the agent
-# types to import, as written (lowercase); any descriptive engine name still fails
+# R7: the identifiers an instruction may still give, per benchmark (owner, 12-15): only the package names the agent
+# imports and the paths it reads or imports from, as written; any name in prose still fails
 INSTR_IMPORT_NAMES = {
-    "embodied-olympics-match": ("mujoco",),   # the match program's import allowlist and the toolkit's own package
+    "embodied-olympics-match": ("mujoco",),          # the match program's import allowlist and the toolkit's package
+    "autobio": ("/opt/AutoBio/autobio",),            # the code the agent imports once a Session exists (IK, timing)
+    "bigym2": ("bigym",),                            # the installed package whose source the agent is told to use
+    "molmospaces": ("molmo_spaces",),                # the installed simulator package the instruction documents
+    "embodied-olympics-fun": ("/opt/roboolympics",),  # the robot library: model, meshes, limits, gait policy weights
+    "labutopia": ("/opt/labutopia",),                # importable code and the motion-generation wrapper
+    "robotwin-2": ("/opt/RoboTwin",),                # env sources the agent reads; `envs.utils` is imported from there
+    "humanclaw": ("/opt/humanclaw/src/humanclaw_bench",),   # the source of the hc_tools modules the agent uses
+    "embodiedswe": ("/opt/embodiedswe",),           # the env sources that document the rest of the env API
 }
 NOT_SERVED = "blind: not served"
 DETAIL_RE = re.compile(r"""["']detail["']\s*:\s*(?:repr|str)\(\s*\w+\s*\)""")
@@ -147,7 +154,7 @@ def main() -> int:
     probe = blind.public({"simulator": "MuJoCo 3", "physics_substeps": 4, "task_id": "x",
                           "note": "RoboTwin's frame, see /opt/RoboTwin/a.py"})
     if probe != {"note": "the robot's frame, see a.py"} or not blind.name_in("Isaac Sim") or blind.name_in("a behavior") \
-            or blind.engine_in("LIBERO's frame") or blind.engine_in("mujoco_link0") or not blind.engine_in("`mujoco.mj_step`"):
+            or blind.engine_in("LIBERO's frame") or not blind.source_in("LIBERO's frame") or blind.source_in("cuRobo") or blind.engine_in("mujoco_link0") or not blind.engine_in("`mujoco.mj_step`"):
         print(f"FAIL check-blind-spec: blind.public no longer removes what it must ({probe})")
         return 2
     bad: list[str] = []
@@ -218,7 +225,7 @@ def main() -> int:
         for name in INSTR_IMPORT_NAMES.get(bench, ()):
             s = re.sub(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", "", s)
         blind_mode = task.endswith("-standard") or "-realtime" in task
-        hit = (blind.name_in(s) if blind_mode else None) or blind.engine_in(s)
+        hit = blind.name_in(s) if blind_mode else blind.source_in(s)
         if hit:
             bad.append(f"R7 {rel_of(f)}: names {hit} (the agent reads this file)")
     # R4: what the agent's container gets

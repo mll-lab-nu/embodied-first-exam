@@ -1,4 +1,4 @@
-# DexHand · Carry a tray with two filled glasses around a bottle to the other counter (privileged)
+# Carry a tray with two filled glasses around a bottle to the other counter (privileged)
 
 ## Task
 Carry the serving tray with the two filled glasses from the source counter to the receiving counter.
@@ -32,9 +32,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a serving tray
-(DexHand). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of
-motor targets.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a serving tray in a
+sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor
+targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

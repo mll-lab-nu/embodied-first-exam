@@ -1,4 +1,4 @@
-# DexToolBench · claw hammer · swing_side (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

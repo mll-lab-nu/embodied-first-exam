@@ -1,4 +1,4 @@
-# DexJoCo · pick_bucket (privileged)
+# A robot task (privileged)
 
 ## Task
 Put the boxed food into the bucket, then lift the bucket, with the food still inside, about a hand's length off the
@@ -17,8 +17,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm with a 16-joint Allegro hand (DexJoCo). The scene is one fixed instance. You have the full simulator
-to develop with; you hand in a trajectory of actions.
+A Franka Panda arm with a 16-joint Allegro hand in a sandbox. The scene is one fixed instance. You have the full
+simulator to develop with; you hand in a trajectory of actions.
 
 ### Session
 `/opt/tools/rcb_dexjoco.py`, importable as `rcb_dexjoco` (installed; run `python` from any directory):
@@ -27,7 +27,7 @@ from rcb_dexjoco import Session
 s = Session("pick_bucket", instance="/app/instance.npz")   # ~1 s: builds the env and loads the frozen state
 s.reset()                          # back to the frozen initial state (as often as you like; an exact snapshot restore)
 s.objects()                        # live task objects: name -> pos, quat_wxyz (bodies) / pos (sites) / qpos (joints)
-s.state()                          # DexJoCo's state dict: tcp_pose, gripper_pose (hand joints), INITIAL object poses, table height
+s.state()                          # the state dict: tcp_pose, gripper_pose (hand joints), INITIAL object poses, table height
 p = s.primitives()                 # thin wrappers of the low-level action; each has a docstring: help(p["move_ee"])
 p["move_ee"]("right", pos, quat_wxyz)      # straight-line + slerp motion of an arm's tcp target, then settle
 p["set_hand"]("right", q16)                # interpolate the 16 Allegro joint targets
@@ -48,9 +48,9 @@ from the shell:
 
 ### Actions
 - An action row (23): tcp target position (3), tcp target orientation (4, wxyz), 16 Allegro joint targets (rad). The arm
-  tracks the target through DexJoCo's operational-space controller, which lags a moving target and stops where contact
-  blocks it. The hand joints are position-controlled. `s.hold_action()` is the no-op. At the start the tcp target is
-  [-0.443, -0.0, 1.517] / [0.0, 1.0, 0.0, 0.0].
+  tracks the target through the operational-space controller, which lags a moving target and stops where contact blocks
+  it. The hand joints are position-controlled. `s.hold_action()` is the no-op. At the start the tcp target is [-0.443,
+  -0.0, 1.517] / [0.0, 1.0, 0.0, 0.0].
 - Allegro joint order: index finger 0-3, middle 4-7, ring 8-11, thumb 12-15 (joint 0 of a finger = spread, 1-3 = flexion
   from the knuckle out; thumb 12 = opposition). Target ranges (rad, same for every finger slot, thumb last): low [-0.47,
   -0.2, -0.17, -0.23, -0.47, -0.2, -0.17, -0.23, -0.47, -0.2, -0.17, -0.23, 0.26, -0.1, -0.19, -0.16], high [0.47, 1.61,

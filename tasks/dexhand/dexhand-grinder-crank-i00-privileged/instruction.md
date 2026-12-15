@@ -1,4 +1,4 @@
-# DexHand · Operate a manual coffee grinder (privileged)
+# Operate a manual coffee grinder (privileged)
 
 ## Task
 Hold the coffee grinder steady with one hand, turn its crank by the knob two full turns clockwise (seen from above) with
@@ -31,7 +31,7 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter with a manual
-coffee grinder (DexHand). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+coffee grinder in a sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a
 trajectory of motor targets.
 
 ### Session

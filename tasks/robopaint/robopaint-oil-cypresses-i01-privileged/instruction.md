@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Wheat Field with Cypresses (after van Gogh) (privileged)
+# Oil painting from a reference · Wheat Field with Cypresses (after van Gogh) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Vincent van Gogh's Wheat Field with Cypresses) onto the main

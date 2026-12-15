@@ -1,4 +1,4 @@
-# DexHand · Whisk batter in a bowl, drain and set the whisk down (privileged)
+# Whisk batter in a bowl, drain and set the whisk down (privileged)
 
 ## Task
 Pick up the balloon whisk, whisk the batter in the steel bowl, drain the whisk over the bowl and lay it down on the
@@ -32,7 +32,7 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter with a steel
-bowl of batter (DexHand). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+bowl of batter in a sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a
 trajectory of motor targets.
 
 ### Session

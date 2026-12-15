@@ -1,4 +1,4 @@
-# Embodied Olympics · freeski 360 (privileged)
+# Freeski 360 (privileged)
 
 | | |
 |---|---|

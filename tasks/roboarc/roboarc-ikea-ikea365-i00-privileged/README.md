@@ -1,4 +1,4 @@
-# RoboARC · IKEA 365+ serving stand (privileged)
+# IKEA 365+ serving stand (privileged)
 
 | | |
 |---|---|

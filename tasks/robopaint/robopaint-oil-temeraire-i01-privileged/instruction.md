@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · The Fighting Temeraire (after Turner) (privileged)
+# Oil painting from a reference · The Fighting Temeraire (after Turner) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of J. M. W. Turner's The Fighting Temeraire) onto the main sheet

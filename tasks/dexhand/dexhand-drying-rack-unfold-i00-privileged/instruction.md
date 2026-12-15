@@ -1,4 +1,4 @@
-# DexHand · Unfold a folding sweater dryer and stand it on its legs (privileged)
+# Unfold a folding sweater dryer and stand it on its legs (privileged)
 
 ## Task
 Set up the folding sweater dryer on the kitchen counter with the dexterous hand.
@@ -29,7 +29,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a kitchen counter (DexHand). The scene is
+Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a kitchen counter in a sandbox. The scene is
 one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

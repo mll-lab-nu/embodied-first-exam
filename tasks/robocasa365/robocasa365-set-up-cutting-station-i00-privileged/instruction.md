@@ -1,4 +1,4 @@
-# RoboCasa365 · SetUpCuttingStation (privileged)
+# A robot task (privileged)
 
 ## Task
 Put the knife from the drawer and the meat from the plate on the cutting board, and move your hand away.
@@ -16,8 +16,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen (RoboCasa365). The scene is one
-fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen. The scene is one fixed instance.
+You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/casa_tool.py`, importable as `casa_tool`:

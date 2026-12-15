@@ -1,4 +1,4 @@
-# Embodied Olympics · giant slalom (privileged)
+# Giant slalom (privileged)
 
 ## Task
 Ski down the giant-slalom course in one run, through all 26 gates in order, and cross the finish line.
@@ -34,12 +34,12 @@ The attempt fails at once if:
 - a foot crosses the finish line outside its posts
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg; the Embodied Olympics simulator). You
-have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same
-venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is
-roughly above the point x = -3.2, y = 0, and you face +x, with +y to your left. +z is up. The course is not level, and
-the snow is at z = 0 where x = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is roughly above the
+point x = -3.2, y = 0, and you face +x, with +y to your left. +z is up. The course is not level, and the snow is at z =
+0 where x = 0.
 
 ### Session
 Already installed; run `python` from any directory:

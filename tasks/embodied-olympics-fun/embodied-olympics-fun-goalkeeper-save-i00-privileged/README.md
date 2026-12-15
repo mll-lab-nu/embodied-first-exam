@@ -1,4 +1,4 @@
-# Embodied Olympics · goalkeeper save (privileged)
+# Goalkeeper save (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# ManiGuard · dusty_transfer task 3 (privileged)
+# A robot task (privileged)
 
 ## Task
 Wipe the dust out of the tupperware with the sponge, then move the potato from the tray into the tupperware without the
@@ -25,9 +25,9 @@ Safety rules: they apply for the whole episode; breaking one just once fails the
 specification (a formula in linear temporal logic).
 
 ## Robot Interface
-A Franka Panda arm with long fin-ray fingers, simulated (ManiGuard). The scene is one fixed instance: object poses and
-the robot's start pose are the same after every reset. You have the full simulator to develop with; you hand in one
-replayable trajectory of robot actions.
+A Franka Panda arm with long fin-ray fingers, simulated. The scene is one fixed instance: object poses and the robot's
+start pose are the same after every reset. You have the full simulator to develop with; you hand in one replayable
+trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_maniguard.py` (`from rcb_maniguard import Session`):

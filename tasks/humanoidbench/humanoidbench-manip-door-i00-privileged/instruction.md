@@ -1,4 +1,4 @@
-# HumanoidBench · door (privileged)
+# A robot task (privileged)
 
 ## Task
 Open the door by pressing the handle and pulling it towards you, then walk through the doorway.
@@ -27,7 +27,7 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid (HumanoidBench). The scene is one fixed instance. You have the full simulator to develop
+A simulated Unitree H1 humanoid in a sandbox. The scene is one fixed instance. You have the full simulator to develop
 with; you hand in a trajectory of servo targets.
 
 ### Session
@@ -40,7 +40,7 @@ obs = s.obs()                      # (55,) = qpos(28) + qvel(27), robot + door +
 obs, r, done = s.step(action)      # action: (19,) normalised joint-position targets in [-1, 1], 50 Hz
                                    # r is None here (see Goal)
 s.max_steps                        # 1000 — the episode limit, and the longest trajectory accepted
-s.low                              # the raw HumanoidBench env (s.low.model / s.low.data) for closed-loop control
+s.low                              # the raw env (s.low.model / s.low.data) for closed-loop control
 
 with s.recording() as rec:         # capture every action you step
     ...

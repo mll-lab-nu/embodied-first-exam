@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:myosuite-files-0.10.0@sha256:3d8429909aa93b6a2b6baba724076ab998b615084b7ccf2daf932d0c8f9031f6",
+ "image": "ghcr.io/mll-lab-nu/efe:myosuite-files-0.11.0@sha256:b166db9312881dab1aba43116240adecac244215578815ddbd8f8038974148c0",
  "source": "embodied_first_exam/benchmarks/myosuite",
  "files": {
-  "privileged/environment/rcb_myosuite.py": "bbc8c06942a3262d5e5ac413c2a07c3be2366d4cc6aea0bcea906c0dd5770a17",
+  "privileged/environment/rcb_myosuite.py": "adcd267774d67b19f32f86d93e535e25b383ae231037a2ccdbc72f030353cd42",
   "privileged/tests/grade.py": "dea3625597c775b30da847ecd9f78952289d2fa8427f273a0f44ed15d1325af1",
   "sim/finalize.sh": "cd8f01df0897ec0b92179f264d0c524ebc627dee25cc766988defb17a60c9745",
   "sim/server.py": "8812078f99616d770a2440a0fe9624d2b6750c43c0ada5c4569bf76a2ec543c9",

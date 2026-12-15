@@ -1,4 +1,4 @@
-# MyoSuite · bimanual (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the object with your right hand, pass it to the prosthetic left hand, and set it on top of the goal pillar. Each
@@ -20,9 +20,8 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 The MyoArm + MPL, a musculoskeletal right arm and hand next to a motorized prosthetic left arm (the Modular Prosthetic
-Limb) (MyoSuite), driven only through its actuators (63 muscles and 17 other actuators): there is no joint-level
-controller. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of
-actuator commands.
+Limb), driven only through its actuators (63 muscles and 17 other actuators): there is no joint-level controller. The
+scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of actuator commands.
 
 ### Session
 `rcb_myosuite` (installed; run `python` from any directory):

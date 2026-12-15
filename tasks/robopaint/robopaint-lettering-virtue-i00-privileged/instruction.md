@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Virtue. (privileged)
+# Lettering · Virtue. (privileged)
 
 ## Task
 Copy the flourished word "Virtue." (English round hand) in `/app/target.png` onto the main sheet with pen and ink, in at

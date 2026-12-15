@@ -1,4 +1,4 @@
-# RoboARC · interlocked_claws (privileged)
+# A robot task (privileged)
 
 ## Task
 Pull the two claw pieces completely apart and keep both still for a moment.
@@ -17,8 +17,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table (RoboARC). The scene is one fixed
-instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table in a sandbox. The scene is one
+fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_topogym.py`, importable as `rcb_topogym`:

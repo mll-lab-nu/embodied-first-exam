@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Bathers at Asnières (after Seurat) (privileged)
+# Oil painting from a reference · Bathers at Asnières (after Seurat) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Georges Seurat's Bathers at Asnières) onto the main sheet with

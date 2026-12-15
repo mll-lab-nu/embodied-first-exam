@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.9.0@sha256:8519d50e62629f459f09c8ad8e58240f02af6c30d4b4c806a9adc0b796381da6",
+ "image": "ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.10.0@sha256:ae7f9eaa28cd10f0c08152a1d84512534467f7bb63730ba1eb5b2736f8c6ed05",
  "source": "embodied_first_exam/benchmarks/ispatialgym",
  "files": {
-  "privileged/environment/rcb_ispatialgym.py": "ecca309219ab9439642e2fff8744d83d47ab5cfc08b62971f99fc7b45c27acda",
+  "privileged/environment/rcb_ispatialgym.py": "341f67f409558c35852446f80b7b87d3c9e739f740531e4e607df74e3a6edd56",
   "privileged/tests/grade.py": "5a326aa7fe023ca4aee8caca83e6e25b13033f58a3c6fdddd8911e5f5d5c5edb",
   "sim/finalize.sh": "e56f28d0f2bde79b9091fe13bc4a60399d4fbb83150f140fabe7ae6da8419114",
   "sim/server.py": "84fd043be07c4398a6c3e09bd4209cf9c9d605f9ff8ccf0b5aa8d943b5df41a7",

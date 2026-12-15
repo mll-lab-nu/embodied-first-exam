@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 中天哥吹分 (privileged)
+# 草书 臨帖 · 中天哥吹分 (privileged)
 
 ## Task
 Copy the characters 中天哥吹分 (cursive script, 草书) in `/app/target.png` onto the main sheet with brush and ink, in at most 8

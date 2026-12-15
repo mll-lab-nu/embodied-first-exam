@@ -1,4 +1,4 @@
-# RoboWits · raise_platform (privileged)
+# A robot task (privileged)
 
 ## Task
 Lay the book across the two cups so that it rests on top of them.
@@ -31,7 +31,7 @@ s = Session("raise_platform", instance="/app/instance.json")   # ~60 s: builds t
 s.reset()                          # back to the frozen initial state (unlimited; an exact snapshot restore)
 p = s.primitives()                 # thin wrappers of the low-level action; each has a docstring: help(p["move_ee"])
 s.objects()                        # objects: name -> position, orientation_wxyz, euler_xyz, bounds, size, velocity
-p["move_ee"]("left", pos, quat_wxyz, linear=3)   # IK (RoboWits' own) to a gripper-tip pose, then joint interpolation
+p["move_ee"]("left", pos, quat_wxyz, linear=3)   # IK (the environment's own) to a gripper-tip pose, then joint interpolation
 p["move_joints"]("left", q7); p["set_gripper"]("left", 0.0); p["open_gripper"]("left"); p["hold"](10)
 s.ee_pose("left"); s.joint_positions(); s.ik("left", pos, quat_wxyz)    # kinematics helpers
 s.render_frame("ego")              # RGB uint8 (480, 848, 3) from one camera (s.VIDEO_CAMERAS)

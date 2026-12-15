@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Liberty. (privileged)
+# Lettering · Liberty. (privileged)
 
 ## Task
 Copy the flourished word "Liberty." (English round hand) in `/app/target.png` onto the main sheet with pen and ink, in

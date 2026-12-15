@@ -1,4 +1,4 @@
-# RoboCasa · PnPMicrowaveToCounter (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

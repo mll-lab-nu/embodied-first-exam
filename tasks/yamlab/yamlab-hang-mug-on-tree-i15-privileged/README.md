@@ -1,4 +1,4 @@
-# YAMLab · HangMugOnTree-v0 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

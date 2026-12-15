@@ -1,4 +1,4 @@
-# RoboDojo · press_by_number (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

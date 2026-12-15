@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Bedroom (after van Gogh) (privileged)
+# Acrylic stroke copy · The Bedroom (after van Gogh) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Vincent van Gogh's The Bedroom) onto the main sheet in at most 388

@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 文 (privileged)
+# 草书 臨帖 · 文 (privileged)
 
 ## Task
 Copy the character 文 (cursive script, 草书) in `/app/target.png` onto the main sheet with brush and ink, in at most 2

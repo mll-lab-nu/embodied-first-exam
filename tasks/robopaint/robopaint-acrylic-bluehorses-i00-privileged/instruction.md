@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Large Blue Horses (after Marc) (privileged)
+# Acrylic stroke copy · The Large Blue Horses (after Marc) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Franz Marc's The Large Blue Horses) onto the main sheet in at most 390

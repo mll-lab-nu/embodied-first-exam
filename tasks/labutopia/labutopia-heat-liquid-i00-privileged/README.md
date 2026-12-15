@@ -1,4 +1,4 @@
-# LabUtopia · heat_liquid (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

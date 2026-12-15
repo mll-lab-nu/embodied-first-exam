@@ -1,4 +1,4 @@
-# MolmoSpaces · navigate-to (privileged)
+# A robot task (privileged)
 
 ## Task
 Go to one of the two table lamps and stop close by, with the lamp in view of the head camera.
@@ -19,9 +19,9 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 A Rainbow Robotics RB-Y1 mobile manipulator (holonomic base, 6-joint torso, two 7-joint arms with parallel grippers,
-head camera) in a simulated house (Ai2's MolmoSpaces). The episode is one fixed instance: the house, every object and
-the robot start the same way after every reset. You have the full simulator to develop with; you hand in one open-loop
-trajectory of robot actions, not a general policy.
+head camera) in a simulated house. The episode is one fixed instance: the house, every object and the robot start the
+same way after every reset. You have the full simulator to develop with; you hand in one open-loop trajectory of robot
+actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_molmospaces.py`, importable as `rcb_molmospaces` (run `python` from any directory):

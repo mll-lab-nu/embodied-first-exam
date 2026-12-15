@@ -1,4 +1,4 @@
-# EmbodiedSWE · sort the blocks by colour, Unitree G1 (privileged)
+# Sort the blocks by colour, Unitree G1 (privileged)
 
 | | |
 |---|---|

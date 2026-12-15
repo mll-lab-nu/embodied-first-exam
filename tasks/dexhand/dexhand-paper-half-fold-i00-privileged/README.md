@@ -1,4 +1,4 @@
-# DexHand · Fold a sheet of paper in half with a permanent crease (privileged)
+# Fold a sheet of paper in half with a permanent crease (privileged)
 
 | | |
 |---|---|

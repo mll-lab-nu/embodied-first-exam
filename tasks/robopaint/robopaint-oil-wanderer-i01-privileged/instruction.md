@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Wanderer above the Sea of Fog (after Friedrich) (privileged)
+# Oil painting from a reference · Wanderer above the Sea of Fog (after Friedrich) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Caspar David Friedrich's Wanderer above the Sea of Fog) onto

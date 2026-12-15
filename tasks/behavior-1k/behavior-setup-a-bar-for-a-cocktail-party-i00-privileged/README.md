@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · setup_a_bar_for_a_cocktail_party (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

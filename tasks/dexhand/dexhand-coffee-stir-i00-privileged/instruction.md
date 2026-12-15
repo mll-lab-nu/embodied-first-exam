@@ -1,4 +1,4 @@
-# DexHand · Stir milk into a mug of coffee with a teaspoon (privileged)
+# Stir milk into a mug of coffee with a teaspoon (privileged)
 
 ## Task
 Mix the milk into the coffee: stir it six times with the teaspoon, then lay the spoon on the worktop beside the mug.
@@ -32,8 +32,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a stone worktop (DexHand). The scene is
-one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a stone worktop in a sandbox. The scene
+is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

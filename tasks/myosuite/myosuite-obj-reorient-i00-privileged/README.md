@@ -1,4 +1,4 @@
-# MyoSuite · obj_reorient (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

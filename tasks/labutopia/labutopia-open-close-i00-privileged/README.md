@@ -1,4 +1,4 @@
-# LabUtopia · open_close (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

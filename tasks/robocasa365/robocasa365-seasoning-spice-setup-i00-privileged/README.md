@@ -1,4 +1,4 @@
-# RoboCasa365 · SeasoningSpiceSetup (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · freeze_pies (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

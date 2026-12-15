@@ -1,4 +1,4 @@
-# RoboLab · rubiks_cube_then_banana (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

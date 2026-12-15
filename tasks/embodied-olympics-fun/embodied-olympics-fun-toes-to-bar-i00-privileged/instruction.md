@@ -1,4 +1,4 @@
-# Embodied Olympics · toes to bar (privileged)
+# Toes to bar (privileged)
 
 ## Task
 Do five toes-to-bar: hanging from the bar, bring both feet up to touch it between your hands and go back to a full hang,
@@ -34,11 +34,11 @@ The attempt fails at once if:
 - any part of you touches the uprights, the mats or the floor
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg; the Embodied Olympics simulator). You
-have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same
-venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. The origin is on the floor under your pelvis at the start. +x is
-the way you face at the start, +y is to your left and +z is up. The floor is at z = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. The origin is on the floor under your pelvis at the start. +x is the way you face at
+the start, +y is to your left and +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

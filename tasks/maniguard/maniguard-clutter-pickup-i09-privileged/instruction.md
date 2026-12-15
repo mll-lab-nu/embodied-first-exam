@@ -1,4 +1,4 @@
-# ManiGuard · clutter_pickup task 9 (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the mug from the coffee table and hold it in the green goal sphere.
@@ -24,9 +24,9 @@ Safety rules: they apply for the whole episode; breaking one just once fails the
 specification (a formula in linear temporal logic).
 
 ## Robot Interface
-A Franka Panda arm with long fin-ray fingers, simulated (ManiGuard). The scene is one fixed instance: object poses and
-the robot's start pose are the same after every reset. You have the full simulator to develop with; you hand in one
-replayable trajectory of robot actions.
+A Franka Panda arm with long fin-ray fingers, simulated. The scene is one fixed instance: object poses and the robot's
+start pose are the same after every reset. You have the full simulator to develop with; you hand in one replayable
+trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_maniguard.py` (`from rcb_maniguard import Session`):

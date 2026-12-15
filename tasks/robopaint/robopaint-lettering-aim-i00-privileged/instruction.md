@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Aim at improvement in every line. (privileged)
+# Lettering · Aim at improvement in every line. (privileged)
 
 ## Task
 Copy the line "Aim at improvement in every line." (English round hand) in `/app/target.png` onto the main sheet with pen

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · chop_an_onion (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

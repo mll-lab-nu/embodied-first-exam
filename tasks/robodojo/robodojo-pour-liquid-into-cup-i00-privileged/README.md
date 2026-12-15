@@ -1,4 +1,4 @@
-# RoboDojo · pour_liquid_into_cup (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

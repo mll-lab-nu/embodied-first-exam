@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · carrying_out_garden_furniture (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

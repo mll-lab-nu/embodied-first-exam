@@ -1,4 +1,4 @@
-# DexToolBench · short screwdriver · spin_vertical (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the screwdriver and spin it around a vertical axis, following the green ghost screwdriver through its poses in
@@ -18,9 +18,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a short screwdriver on it
-(DexToolBench). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory
-of joint targets.
+A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a short screwdriver on it in a
+sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of joint
+targets.
 
 ### Session
 `/opt/tools/rcb_dtb.py`, importable as `rcb_dtb`:

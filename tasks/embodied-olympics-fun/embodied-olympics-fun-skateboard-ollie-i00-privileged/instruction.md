@@ -1,4 +1,4 @@
-# Embodied Olympics · skateboard ollie (privileged)
+# Skateboard ollie (privileged)
 
 ## Task
 Do an ollie: pop the skateboard into the air with your feet, land on it with both feet and all four wheels down, and
@@ -35,11 +35,11 @@ The attempt fails at once if:
 - after the landing a foot stays off the deck, or your torso tilts too far
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg; the Embodied Olympics simulator). You
-have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same
-venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is
-above the point x = 0, y = 0, and you face -y, with +x to your left. +z is up. The floor is at z = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is above the point x =
+0, y = 0, and you face -y, with +x to your left. +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

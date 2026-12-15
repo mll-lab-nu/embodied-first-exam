@@ -1,4 +1,4 @@
-# RoboCasa365 · CandleCleanup (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

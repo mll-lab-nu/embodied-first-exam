@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Business makes a Man respected. (privileged)
+# Lettering · Business makes a Man respected. (privileged)
 
 ## Task
 Copy the line "Business makes a Man respected." (English round hand) in `/app/target.png` onto the main sheet with pen

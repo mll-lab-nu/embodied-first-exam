@@ -1,4 +1,4 @@
-# Embodied Olympics · header (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

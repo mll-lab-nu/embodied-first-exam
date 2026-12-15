@@ -1,4 +1,4 @@
-# ABC Sim · spell agi (privileged)
+# Spell agi (privileged)
 
 ## Task
 Spell AGI with the letter blocks: lay A, G and I side by side in a straight row on the table, each with a letter face up
@@ -18,7 +18,7 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A bimanual robot in ABC Sim: two I2RT YAM arms (6 revolute joints and a parallel two-finger gripper each) side by side
+A bimanual robot in a sandbox: two I2RT YAM arms (6 revolute joints and a parallel two-finger gripper each) side by side
 at the near edge of a table, facing +x (the left arm is the one at +y). The scene is one fixed instance. You have the
 full simulator to develop with; you hand in a trajectory of robot actions.
 
@@ -33,7 +33,7 @@ s.state()                          # privileged: robot joints, tool frames, ever
                                    # evaluator and runtime state, the scene's randomization record
 s.objects()                        # every free body: [x, y, z, qw, qx, qy, qz] in the world frame
 s.robot_q(); s.hold_action()       # the 14 action coordinates now (holding them keeps the robot still)
-s.model, s.data, s.env             # model / data and the abc_sim env: read them; only the rows you record are replayed
+s.model, s.data, s.env             # model / data and the env: read them; only the rows you record are replayed
 s.step(a)                          # one control step (14 numbers); False once the episode is over
 s.status()                         # {'success', 'done', 'reason', 'steps', 'success_run', 'state_sha', 'info', ...}
 snap = s.snapshot(); s.restore(snap)   # save / restore a mid-episode state exactly (search, planning)

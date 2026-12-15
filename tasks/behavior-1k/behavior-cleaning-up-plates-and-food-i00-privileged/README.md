@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cleaning_up_plates_and_food (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

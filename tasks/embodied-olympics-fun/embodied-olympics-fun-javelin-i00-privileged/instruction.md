@@ -1,4 +1,4 @@
-# Embodied Olympics · javelin (privileged)
+# A robot task (privileged)
 
 ## Task
 Throw the javelin over your shoulder from behind the arc so that it lands point first inside the sector at least 20 m
@@ -39,11 +39,11 @@ The attempt fails at once if:
 - you fall
 
 ## Robot Interface
-You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg; the Embodied Olympics simulator).
-You have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the
-same venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is
-above the point x = -2, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
+You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is above the point x =
+-2, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

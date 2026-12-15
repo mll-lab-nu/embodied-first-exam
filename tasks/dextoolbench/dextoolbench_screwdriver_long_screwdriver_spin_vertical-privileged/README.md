@@ -1,4 +1,4 @@
-# DexToolBench · long screwdriver · spin_vertical (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

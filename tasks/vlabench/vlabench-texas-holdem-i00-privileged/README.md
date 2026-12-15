@@ -1,4 +1,4 @@
-# VLABench · texas_holdem (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

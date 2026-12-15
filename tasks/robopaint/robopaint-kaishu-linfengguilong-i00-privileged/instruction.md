@@ -1,4 +1,4 @@
-# RoboPaint · 楷书 臨帖 · 麟鳳龜龍 (privileged)
+# 楷书 臨帖 · 麟鳳龜龍 (privileged)
 
 ## Task
 Copy the characters 麟鳳龜龍 (regular script, 楷书) in `/app/target.png` onto the main sheet with brush and ink, in at most 71

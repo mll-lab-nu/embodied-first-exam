@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Catch, self-toss, recatch and deliver (S09) (privileged)
+# Catch, self-toss, recatch and deliver (S09) (privileged)
 
 | | |
 |---|---|

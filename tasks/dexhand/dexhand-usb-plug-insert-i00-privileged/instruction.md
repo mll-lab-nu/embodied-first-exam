@@ -1,4 +1,4 @@
-# DexHand · Plug a USB cable into a hub port (privileged)
+# Plug a USB cable into a hub port (privileged)
 
 ## Task
 Pick up the cable's plug and lift it a few centimetres off the desk, then plug it into the hub's rightmost port (seen
@@ -32,8 +32,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, in front of a desk (DexHand). The scene is
-one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, in front of a desk in a sandbox. The scene
+is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

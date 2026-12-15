@@ -1,4 +1,4 @@
-# RoboARC · fiber_bundling (privileged)
+# A robot task (privileged)
 
 ## Task
 Feed every fine fiber, tip first, and the front of the sheath through the fixed copper ring, touching only the thick
@@ -23,8 +23,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A 7-DoF Franka Panda arm with a Robotiq 2F-85 parallel gripper on a fixed base, at a table (RoboARC). The scene is one
-fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A 7-DoF Franka Panda arm with a Robotiq 2F-85 parallel gripper on a fixed base, at a table in a sandbox. The scene is
+one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_topogym.py`, importable as `rcb_topogym`:

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_bacon (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

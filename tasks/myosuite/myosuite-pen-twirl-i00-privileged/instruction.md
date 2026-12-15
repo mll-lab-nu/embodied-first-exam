@@ -1,4 +1,4 @@
-# MyoSuite · pen_twirl (privileged)
+# A robot task (privileged)
 
 ## Task
 Turn the pen in your hand until it points the same way as the see-through target pen, and hold it there for a second
@@ -17,9 +17,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-The MyoHand, a musculoskeletal model of a human forearm and hand (MyoSuite), driven only through its actuators (39
-muscles): there is no joint-level controller. The scene is one fixed instance. You have the full simulator to develop
-with; you hand in a trajectory of actuator commands.
+The MyoHand, a musculoskeletal model of a human forearm and hand, driven only through its actuators (39 muscles): there
+is no joint-level controller. The scene is one fixed instance. You have the full simulator to develop with; you hand in
+a trajectory of actuator commands.
 
 ### Session
 `rcb_myosuite` (installed; run `python` from any directory):

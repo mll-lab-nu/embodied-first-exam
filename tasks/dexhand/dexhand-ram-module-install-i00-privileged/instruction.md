@@ -1,4 +1,4 @@
-# DexHand · Install a desktop DDR4 RAM module (privileged)
+# Install a desktop DDR4 RAM module (privileged)
 
 ## Task
 Take the memory module out of its foam holder and install it in the motherboard's outer memory slot, the one nearest the
@@ -31,7 +31,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a bench (DexHand). The scene is one
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a bench in a sandbox. The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

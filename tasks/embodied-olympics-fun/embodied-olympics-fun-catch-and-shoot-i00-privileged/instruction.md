@@ -1,4 +1,4 @@
-# Embodied Olympics · catch and shoot (privileged)
+# Catch and shoot (privileged)
 
 ## Task
 Catch the pass with both hands, then shoot it into the basket from where you stand, without travelling.
@@ -36,11 +36,11 @@ The attempt fails at once if:
 - you fall before the ball is through
 
 ## Robot Interface
-You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg; the Embodied Olympics simulator).
-You have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the
-same venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. The origin is on the floor under your pelvis at the start. +x is
-the way you face at the start, +y is to your left and +z is up. The floor is at z = 0.
+You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. The origin is on the floor under your pelvis at the start. +x is the way you face at
+the start, +y is to your left and +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

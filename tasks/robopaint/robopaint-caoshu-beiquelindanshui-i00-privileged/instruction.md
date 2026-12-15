@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 北闕臨丹水 (privileged)
+# 草书 臨帖 · 北闕臨丹水 (privileged)
 
 ## Task
 Copy the characters 北闕臨丹水 (cursive script, 草书) in `/app/target.png` onto the main sheet with brush and ink, in at most

@@ -555,7 +555,7 @@ class Session:
             tcp[TCP_FRAMES[a]] = {"parent_link": link, "link_T_frame": off.tolist(),
                                   "definition": f"the {a} fingertip centre: {off[2, 3] * 100:.2f} cm along +z of {eef}"}
         from ispatialgym.robot import r1pro as M
-        return {"name": "R1Pro", "description": "Galaxea R1 Pro as iSpatialGym models it (BEHAVIOR-1K's R1Pro, JoyLo controllers): a holonomic "
+        return {"name": "R1Pro", "description": "Galaxea R1 Pro (JoyLo controllers): a holonomic "
                                                 "wheeled base, a 4-joint trunk, two 7-joint arms with parallel-jaw grippers, a head camera, a wrist camera per arm",
                 "base": {"type": "mobile", "root_link": r.base_footprint_link_name,
                          "command": f"base: 3 numbers in [-1, 1], a velocity command in the robot's own frame: forward, left, yaw rate, scaled to "

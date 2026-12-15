@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Diligence in youth is commendable. (privileged)
+# Lettering · Diligence in youth is commendable. (privileged)
 
 ## Task
 Copy the line "Diligence in youth is commendable." (English round hand) in `/app/target.png` onto the main sheet with

@@ -1,4 +1,4 @@
-# HumanoidBench · sit_simple (privileged)
+# A robot task (privileged)
 
 ## Task
 Sit down on the chair right behind you and stay seated, upright and still.
@@ -28,7 +28,7 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid (HumanoidBench). The scene is one fixed instance. You have the full simulator to develop
+A simulated Unitree H1 humanoid in a sandbox. The scene is one fixed instance. You have the full simulator to develop
 with; you hand in a trajectory of servo targets.
 
 ### Session
@@ -41,7 +41,7 @@ obs = s.obs()                      # (51,) = qpos(26) + qvel(25), robot state on
 obs, r, done = s.step(action)      # action: (19,) normalised joint-position targets in [-1, 1], 50 Hz
                                    # r is None here (see Goal)
 s.max_steps                        # 1000 — the episode limit, and the longest trajectory accepted
-s.low                              # the raw HumanoidBench env (s.low.model / s.low.data) for closed-loop control
+s.low                              # the raw env (s.low.model / s.low.data) for closed-loop control
 
 with s.recording() as rec:         # capture every action you step
     ...

@@ -1,4 +1,4 @@
-# RoboCasa365 · ScrubBowl (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

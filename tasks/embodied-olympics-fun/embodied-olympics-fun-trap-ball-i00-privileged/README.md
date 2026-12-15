@@ -1,4 +1,4 @@
-# Embodied Olympics · trapping the ball (privileged)
+# Trapping the ball (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# DexHand · Serve a pancake from a frying pan with a spatula (privileged)
+# Serve a pancake from a frying pan with a spatula (privileged)
 
 ## Task
 Serve the pancake from the frying pan onto the plate with the kitchen turner (a spatula).
@@ -32,8 +32,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm (the right arm and hand do the task; the
-left arm stays parked), at a counter (DexHand). The scene is one fixed instance. You have the full simulator to develop
-with; you hand in a trajectory of motor targets.
+left arm stays parked), at a counter in a sandbox. The scene is one fixed instance. You have the full simulator to
+develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

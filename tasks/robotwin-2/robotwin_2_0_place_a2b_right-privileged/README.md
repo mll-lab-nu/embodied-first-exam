@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_a2b_right (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

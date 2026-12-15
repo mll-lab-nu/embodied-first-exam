@@ -1,4 +1,4 @@
-# MyoSuite · baoding (privileged)
+# A robot task (privileged)
 
 ## Task
 Roll the two balls around each other in your palm so that each one follows its moving marker, for one full circle of the
@@ -17,9 +17,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-The MyoHand, a musculoskeletal model of a human forearm and hand (MyoSuite), driven only through its actuators (39
-muscles): there is no joint-level controller. The scene is one fixed instance. You have the full simulator to develop
-with; you hand in a trajectory of actuator commands.
+The MyoHand, a musculoskeletal model of a human forearm and hand, driven only through its actuators (39 muscles): there
+is no joint-level controller. The scene is one fixed instance. You have the full simulator to develop with; you hand in
+a trajectory of actuator commands.
 
 ### Session
 `rcb_myosuite` (installed; run `python` from any directory):

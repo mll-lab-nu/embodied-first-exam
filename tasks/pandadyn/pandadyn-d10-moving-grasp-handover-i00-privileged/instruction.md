@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Moving grasp handover (D10) (privileged)
+# Moving grasp handover (D10) (privileged)
 
 ## Task
 Grasp the part with the left gripper while it rides the conveyor, lift it about a hand's length and carry it, still
@@ -58,7 +58,7 @@ s.robot_spec()                     # arm bases, tools and mounts, joint limits, 
 s.render_frame("overview")         # RGB uint8 (480, 640, 3) of "overview" (the whole workspace) or "closeup" (the working area)
 s.camera_info()                    # per camera: intrinsic_cv, extrinsic_cv (world -> camera, OpenCV axes), cam2world_gl
 s.render_video(actions, "/app/output/check.mp4")   # replays from the frozen state while filming the overview camera
-s.u                                # the underlying environment itself (`panda_dynamics` in /opt/pandadyn: read-only reference)
+s.u                                # the underlying environment itself
 ```
 
 The tooling is deliberately thin: joint targets, kinematics and state. Catching, striking, carrying and timing are yours

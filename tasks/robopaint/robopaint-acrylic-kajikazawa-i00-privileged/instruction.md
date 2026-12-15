@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Kajikazawa in Kai Province (after Hokusai) (privileged)
+# Acrylic stroke copy · Kajikazawa in Kai Province (after Hokusai) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Katsushika Hokusai's Kajikazawa in Kai Province) onto the main sheet in at

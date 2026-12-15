@@ -1,4 +1,4 @@
-# MetaWorld+ · pick-place (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

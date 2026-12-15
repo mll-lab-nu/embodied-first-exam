@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · bringing_paper_to_recycling (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

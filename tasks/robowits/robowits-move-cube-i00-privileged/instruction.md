@@ -1,4 +1,4 @@
-# RoboWits · move_cube (privileged)
+# A robot task (privileged)
 
 ## Task
 Move one of the three cubes across the goal line, to the side away from the robot, and leave it on the table there.
@@ -30,7 +30,7 @@ s = Session("move_cube", instance="/app/instance.json")   # ~60 s: builds the fr
 s.reset()                          # back to the frozen initial state (unlimited; an exact snapshot restore)
 p = s.primitives()                 # thin wrappers of the low-level action; each has a docstring: help(p["move_ee"])
 s.objects()                        # objects: name -> position, orientation_wxyz, euler_xyz, bounds, size, velocity
-p["move_ee"]("left", pos, quat_wxyz, linear=3)   # IK (RoboWits' own) to a gripper-tip pose, then joint interpolation
+p["move_ee"]("left", pos, quat_wxyz, linear=3)   # IK (the environment's own) to a gripper-tip pose, then joint interpolation
 p["move_joints"]("left", q7); p["set_gripper"]("left", 0.0); p["open_gripper"]("left"); p["hold"](10)
 s.ee_pose("left"); s.joint_positions(); s.ik("left", pos, quat_wxyz)    # kinematics helpers
 s.render_frame("ego")              # RGB uint8 (480, 848, 3) from one camera (s.VIDEO_CAMERAS)
@@ -69,7 +69,7 @@ output. The grader replays with this command; run it to self-check:
 
 ## Others
 - Labels in `s.objects()`: `cube 1`, `cube 2`, `cube 3` (the cubes), `goal line`, `smooth slope`, `rough slope`.
-- RoboWits' own wording of this task says "to the left of the goal line": it means the side away from the robot.
+- The task's original wording says "to the left of the goal line": it means the side away from the robot.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

@@ -1,4 +1,4 @@
-# MyoSuite · dex_cup_pour (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

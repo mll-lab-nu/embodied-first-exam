@@ -1,4 +1,4 @@
-# DexHand · Brush the debris off a boot sole (privileged)
+# Brush the debris off a boot sole (privileged)
 
 ## Task
 Brush all six soil clods off the upward-facing sole of the boot into the collection tray.
@@ -32,7 +32,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a counter (DexHand). The scene is one
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a counter in a sandbox. The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

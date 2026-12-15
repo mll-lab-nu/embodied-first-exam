@@ -1,4 +1,4 @@
-# DexHand · Replace the battery of a TV remote (privileged)
+# Replace the battery of a TV remote (privileged)
 
 ## Task
 Replace the battery of a TV remote that lies on the table.
@@ -31,7 +31,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a table (DexHand). The scene is one
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a table in a sandbox. The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

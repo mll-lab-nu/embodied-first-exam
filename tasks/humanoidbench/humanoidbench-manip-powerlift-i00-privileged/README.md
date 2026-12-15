@@ -1,4 +1,4 @@
-# HumanoidBench · powerlift (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

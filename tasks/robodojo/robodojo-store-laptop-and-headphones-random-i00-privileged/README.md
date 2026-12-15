@@ -1,4 +1,4 @@
-# RoboDojo · store_laptop_and_headphones_random (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

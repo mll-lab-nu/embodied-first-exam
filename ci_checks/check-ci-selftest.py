@@ -253,6 +253,8 @@ MUTATIONS = [
      STD, "instruction.md", sub(r"^## Robot Interface\n", "## Robot Interface\nThe scene runs in Isaac Sim.\n"), BLIND, "R7 "),
     ("... the privileged instruction names the physics engine (R7: every mode, owner 12-15)",
      PRIV, "instruction.md", sub(r"^## Robot Interface\n", "## Robot Interface\nPhysics is PhysX on the CPU.\n"), BLIND, "R7 "),
+    ("... the privileged instruction names the source benchmark (R7: every mode, owner 12-15)",
+     PRIV, "instruction.md", sub(r"^## Robot Interface\n", "## Robot Interface\nThe scene comes from BEHAVIOR-1K.\n"), BLIND, "R7 "),
     ("a standard task's instruction names a 2.x protocol id again (one protocol, eai-standard/3.0: H.3)",
      STD, "instruction.md", sub(r"eai-standard/3\.0", "eai-standard/" + "2.4"), PROTO_STR, "a 2.x protocol id"),
     ("... a protocol that only looks like its mode's (a trailing space) with RCB_AGENT_END removed (H.3 bypass)",

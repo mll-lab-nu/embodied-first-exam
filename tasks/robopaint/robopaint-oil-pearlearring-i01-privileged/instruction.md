@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Girl with a Pearl Earring (after Vermeer) (privileged)
+# Oil painting from a reference · Girl with a Pearl Earring (after Vermeer) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Johannes Vermeer's Girl with a Pearl Earring) onto the main

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · boxing_food_after_dinner (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

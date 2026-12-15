@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · hiding_Easter_eggs (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

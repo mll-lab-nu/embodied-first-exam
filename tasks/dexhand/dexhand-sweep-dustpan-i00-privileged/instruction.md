@@ -1,4 +1,4 @@
-# DexHand · Sweep debris into a held dustpan (privileged)
+# Sweep debris into a held dustpan (privileged)
 
 ## Task
 Sweep all six pieces of debris on the floor into the dustpan and lift the loaded pan.
@@ -30,7 +30,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, over a floor (DexHand).
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, over a floor in a sandbox.
 The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

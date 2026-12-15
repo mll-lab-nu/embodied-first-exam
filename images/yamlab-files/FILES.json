@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:yamlab-files-0.10.0@sha256:d7a4dc510ac159cf0dc2e36549cf3cbe6b07c0e05d2311f158c808d30e4fb092",
+ "image": "ghcr.io/mll-lab-nu/efe:yamlab-files-0.11.0@sha256:20d7908476a2bff7232e44beafc2f0debbdbec21fd01330b0030fdfb5aa42a00",
  "source": "embodied_first_exam/benchmarks/yamlab",
  "files": {
-  "privileged/environment/rcb_yamlab.py": "ed08278c0d04f7f4b092e13892d70db5e4796331cfe118d8b81a29d2f11d9a10",
+  "privileged/environment/rcb_yamlab.py": "36673a3450503b4d43ba47f305c97ccf32011330d367e17eb8ca88684ea5b638",
   "privileged/tests/grade.py": "d2bf6d1393a68edc62832caae437ecdf1dca177d3710744266c54405d29fd785",
   "sim/finalize.sh": "9bd3d518e8be55228d0a9a605e442861c05134abd2f72ddf52ab92356ad86c83",
   "sim/server.py": "e95e9da10ff0f5fe2864cbba22044e6afe5bf7baafcac4f12f3a435f64a81032",

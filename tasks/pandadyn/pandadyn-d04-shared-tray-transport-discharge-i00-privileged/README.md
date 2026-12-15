@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Shared tray transport and discharge (D04) (privileged)
+# Shared tray transport and discharge (D04) (privileged)
 
 | | |
 |---|---|

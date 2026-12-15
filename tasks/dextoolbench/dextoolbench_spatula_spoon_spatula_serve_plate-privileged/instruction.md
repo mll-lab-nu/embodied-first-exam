@@ -1,4 +1,4 @@
-# DexToolBench · spoon spatula · serve_plate (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the spatula and make a serving motion onto the plate, following the green ghost spatula through its poses in
@@ -18,9 +18,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a spoon spatula on it
-(DexToolBench). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory
-of joint targets.
+A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a spoon spatula on it in a
+sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of joint
+targets.
 
 ### Session
 `/opt/tools/rcb_dtb.py`, importable as `rcb_dtb`:

@@ -1,4 +1,4 @@
-# Embodied Olympics · bowling (privileged)
+# A robot task (privileged)
 
 ## Task
 Bowl a strike: roll the ball down the lane from behind the foul line and knock down all ten pins.
@@ -33,11 +33,11 @@ The attempt fails at once if:
 - you fall before the pins are counted
 
 ## Robot Interface
-You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg; the Embodied Olympics simulator).
-You have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the
-same venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is
-above the point x = -0.6, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
+You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is above the point x =
+-0.6, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

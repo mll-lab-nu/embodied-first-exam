@@ -281,8 +281,8 @@ ARMS = ("left", "right")
 ARM_SLICE = {"left": slice(0, 6), "right": slice(7, 13)}
 GRIP_INDEX = {"left": 6, "right": 13}
 CAMERAS = ("cam_head", "cam_left_wrist", "cam_right_wrist")
-ACTION_LAYOUT = ("14 entries per control step (25 Hz), RoboDojo's joint action: left joint1..6, left gripper, right joint1..6, "
-                 "right gripper; joints are absolute position targets (rad), grippers RoboDojo's normalised command (0..1)")
+ACTION_LAYOUT = ("14 entries per control step (25 Hz), the joint action: left joint1..6, left gripper, right joint1..6, "
+                 "right gripper; joints are absolute position targets (rad), grippers a normalised command (0..1)")
 _APP = None
 
 
@@ -470,7 +470,7 @@ class Session:
         # recorded in instance.json, so the agent's sessions, the standard service and the grader all run the same physics
         self.physx = dict((inst or {}).get("physics") or {}) if physx is None else dict(physx)
         t0 = time.time()
-        _log(f"launching the simulator (headless, cameras on) for RoboDojo task {task}; a few minutes (the first start in a container "
+        _log(f"launching the simulator (headless, cameras on) for task {task}; a few minutes (the first start in a container "
              f"also compiles shaders) ...")
         self.app = _launch_app()
         cwd = os.getcwd()
@@ -558,7 +558,7 @@ class Session:
         # With RCB_STEP_LIMIT (an agent-ended episode, above) RoboDojo's own step_lim is the episode's limit.
         self.robodojo_step_lim = int(env.step_lim)
         if STEP_LIMIT is not None and STEP_LIMIT != self.robodojo_step_lim:
-            raise RuntimeError(f"RCB_STEP_LIMIT={STEP_LIMIT} is not {self.task}'s RoboDojo step_lim ({self.robodojo_step_lim})")
+            raise RuntimeError(f"RCB_STEP_LIMIT={STEP_LIMIT} is not {self.task}'s step_lim ({self.robodojo_step_lim})")
         cap = self.robodojo_step_lim if STEP_LIMIT is not None else MAX_ACTIONS
         env.step_lim = cap
         self.step_lim = cap
@@ -594,7 +594,7 @@ class Session:
         # registered no check would succeed at the first action. Every task registers one; refuse to run otherwise.
         rm = getattr(env, "reward_manager", None)
         if rm is None or not any(len(getattr(rm, k)[0]) for k in ("check_list", "final_check_list", "trigger_check_list")):
-            raise RuntimeError(f"RoboDojo registered no success check for task {self.task}: the episode would read as a success at once")
+            raise RuntimeError(f"the environment registered no success check for task {self.task}: the episode would read as a success at once")
         if AGENT_END and END_JUDGEMENT[self.task][0] == "end":
             # the task's last check stage, re-checked on the state after every action once RoboDojo has popped it (popping
             # takes the stage out of check_list, never changes it: the list kept here is the registered one)
@@ -790,7 +790,7 @@ class Session:
 
     def robot_spec(self) -> dict:
         spec = {"arms": {}, "control": {"hz": CONTROL_HZ, "physics_dt_s": 0.004, "physics_steps_per_action": 10,
-                                        "interpolation": "RoboDojo's: linear from the measured joints to the targets over 8 physics "
+                                        "interpolation": "linear from the measured joints to the targets over 8 physics "
                                                          "steps, then 2 holding"}}
         for arm in ARMS:
             robot, key = self._arm(arm)
@@ -1120,7 +1120,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("make-instance"); q.add_argument("--task", required=True); q.add_argument("--seed", type=int, default=0)
     q.add_argument("--layout", type=int, default=0); q.add_argument("--out", required=True)
-    q.add_argument("--physx", action="append", help="key=json-value on top of RoboDojo's physics settings, recorded in the instance "
+    q.add_argument("--physx", action="append", help="key=json-value on top of the task's physics settings, recorded in the instance "
                                                     "(e.g. enable_enhanced_determinism=true)")
     q.set_defaults(fn=cmd_make_instance)
     q = sub.add_parser("run-actions"); q.add_argument("--task", required=True); q.add_argument("--instance", required=True)

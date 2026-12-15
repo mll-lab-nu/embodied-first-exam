@@ -1,4 +1,4 @@
-# Embodied Olympics · high bar giant swing (privileged)
+# High bar giant swing (privileged)
 
 ## Task
 Jump from the block, catch the high bar with both hands and swing one full circle round it with your body straight,
@@ -35,11 +35,11 @@ The attempt fails at once if:
   block, the uprights, the mats or the floor
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg; the Embodied Olympics simulator). You
-have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same
-venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is
-roughly above the point x = -0.2, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is roughly above the
+point x = -0.2, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

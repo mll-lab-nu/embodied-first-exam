@@ -80,16 +80,16 @@ ENV OMNI_KIT_ACCEPT_EULA=YES HDF5_USE_FILE_LOCKING=FALSE HF_HUB_OFFLINE=1 \
 # server.py comes from this directory: the task's copy of the shared sim/server.py, in which the episode ends on the
 # main thread when the session ends without /finish. It is therefore not taken from the files image below.
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.9.0@sha256:8519d50e62629f459f09c8ad8e58240f02af6c30d4b4c806a9adc0b796381da6 \
+COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.10.0@sha256:ae7f9eaa28cd10f0c08152a1d84512534467f7bb63730ba1eb5b2736f8c6ed05 \
      /sim/finalize.sh \
      /privileged/environment/rcb_ispatialgym.py \
      /sim/task_text.txt \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.11.0@sha256:eefbc79c202b8daa989fd54b4f99227b00b0f34e09804ac0af29ef6a1658671c \
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f \
      /rcb1.py \
      /blind.py \
      /blind_names.json \
      /rcb_limited.py \
      /run.sh \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.11.0@sha256:eefbc79c202b8daa989fd54b4f99227b00b0f34e09804ac0af29ef6a1658671c /agent_end/rcb_agent_end.py /srv/rcb_agent_end.py
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /agent_end/rcb_agent_end.py /srv/rcb_agent_end.py

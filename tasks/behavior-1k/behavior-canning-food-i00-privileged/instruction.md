@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · canning_food (privileged)
+# A robot task (privileged)
 
 ## Task
 Dice the steak and the pineapple, fill one bowl with the steak and the other with the pineapple, put both bowls back in
@@ -24,9 +24,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-An R1Pro mobile bimanual robot in a simulated house (BEHAVIOR-1K). The scene is one fixed instance: the objects and the
-robot start the same way after every reset. You have the full simulator to develop with; you hand in one replayable
-trajectory of robot actions, not a general policy.
+An R1Pro mobile bimanual robot in a simulated house. The scene is one fixed instance: the objects and the robot start
+the same way after every reset. You have the full simulator to develop with; you hand in one replayable trajectory of
+robot actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_behavior.py`, importable as `rcb_behavior` (run `python` from any directory):

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · set_up_a_coffee_station_in_your_kitchen (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

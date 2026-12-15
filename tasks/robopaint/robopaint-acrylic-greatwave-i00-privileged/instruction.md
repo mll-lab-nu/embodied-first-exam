@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Great Wave off Kanagawa (after Hokusai) (privileged)
+# Acrylic stroke copy · The Great Wave off Kanagawa (after Hokusai) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Katsushika Hokusai's The Great Wave off Kanagawa) onto the main sheet in

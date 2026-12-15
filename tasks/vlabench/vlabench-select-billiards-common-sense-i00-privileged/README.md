@@ -1,4 +1,4 @@
-# VLABench · select_billiards_common_sense (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

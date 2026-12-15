@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_hanoi (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

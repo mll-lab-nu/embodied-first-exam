@@ -1,4 +1,4 @@
-# DexHand · Turn one page of a board book (privileged)
+# Turn one page of a board book (privileged)
 
 ## Task
 Turn one page of the board book lying open on the desk in front of the robot.
@@ -29,8 +29,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm (both arms may be used), at
-a desk (DexHand). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory
-of motor targets.
+a desk in a sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

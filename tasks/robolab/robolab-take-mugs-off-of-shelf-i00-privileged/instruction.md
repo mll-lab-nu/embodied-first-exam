@@ -1,4 +1,4 @@
-# RoboLab · take_mugs_off_of_shelf (privileged)
+# A robot task (privileged)
 
 ## Task
 Take both mugs off the shelf and put them on the table.
@@ -18,9 +18,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm with a Robotiq 2F-85 gripper at a table (NVIDIA RoboLab's DROID setup). The scene is one fixed
-instance: the objects and the robot start the same way after every reset. You have the full simulator to develop with;
-you hand in one replayable trajectory of robot actions, not a general policy.
+A Franka Panda arm with a Robotiq 2F-85 gripper at a table. The scene is one fixed instance: the objects and the robot
+start the same way after every reset. You have the full simulator to develop with; you hand in one replayable trajectory
+of robot actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_robolab.py`, importable as `rcb_robolab` (run `python` from any directory):
@@ -62,7 +62,7 @@ s.start_video("/app/output/try.mp4"); ...; s.stop_video()          # film the st
 - An action has 8 entries: panda_joint1..7 absolute joint-position targets (rad, PD-tracked) and the gripper command (0
   = open, 1 = close; the Robotiq action is binary). `s.hold_action()` is the no-op. Control runs at 15 Hz (sim dt 1/120
   s, decimation 8). An episode ends after at most 100,000 control steps, which is also the most a trajectory may hold.
-- `s.ee_pose()` and every primitive use the fingertip-centre tool frame. It is RoboLab's `eef_frame` (the gripper
+- `s.ee_pose()` and every primitive use the fingertip-centre tool frame. It is the robot's `eef_frame` (the gripper
   flange, `s.eef_frame_pose()`) moved 0.162 m along the approach axis, to the ends of the closed fingertips. The pads
   extend ~5.7 cm back from there, so for a low object the frame goes almost down to the table. `p["top_down_quat"](yaw)`
   gives its orientation for a vertical approach, with the finger-closing direction rotated by `yaw` (rad, about z) from

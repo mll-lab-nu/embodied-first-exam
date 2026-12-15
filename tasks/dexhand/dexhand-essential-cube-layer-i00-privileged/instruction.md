@@ -1,4 +1,4 @@
-# DexHand · Free-held cube layer reversal (privileged)
+# Free-held cube layer reversal (privileged)
 
 ## Task
 Keep the wrist locked and hold the cube body steady with your other fingers. Turn only the top layer a quarter turn
@@ -34,8 +34,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each), locked in place at a bench, its right hand holding a
-free cube with a turnable top layer (DexHand). The scene is one fixed instance. You have the full simulator to develop
-with; you hand in a trajectory of motor targets.
+free cube with a turnable top layer in a sandbox. The scene is one fixed instance. You have the full simulator to
+develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

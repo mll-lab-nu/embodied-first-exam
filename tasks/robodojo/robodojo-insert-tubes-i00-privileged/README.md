@@ -1,4 +1,4 @@
-# RoboDojo · insert_tubes (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

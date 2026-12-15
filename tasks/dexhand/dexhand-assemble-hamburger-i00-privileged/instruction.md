@@ -1,4 +1,4 @@
-# DexHand · Assemble a neatly aligned hamburger (privileged)
+# Assemble a neatly aligned hamburger (privileged)
 
 ## Task
 Build a hamburger on the serving plate, every layer upright and centred over the plate.
@@ -28,8 +28,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table with a serving plate (DexHand). The
-scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table with a serving plate in a sandbox.
+The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

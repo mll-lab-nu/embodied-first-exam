@@ -446,10 +446,10 @@ class Session:
             raise ValueError(f"instance task {self.meta.get('task')!r} != session task {task!r}")
         self.task, self.family = task, self.meta["family"]
         if self.family not in FAMILIES:
-            raise KeyError(f"unknown ManiGuard family {self.family!r}; known: {sorted(FAMILIES)}")
+            raise KeyError(f"unknown task family {self.family!r}; known: {sorted(FAMILIES)}")
         for f, want in (("scene_ep1.json", self.meta.get("scene_sha256")), ("diagnostics.jsonl", self.meta.get("diagnostics_sha256"))):
             if want and file_sha256(self.inst_dir / f) != want:
-                raise RuntimeError(f"{f} differs from the frozen ManiGuard-Bench file (sha256 in instance.json)")
+                raise RuntimeError(f"{f} differs from the frozen task file (sha256 in instance.json)")
         F = FAMILIES[self.family]
 
         # ---- upstream's evaluator, step by step (maniguard/eval/benchmark.py main(), up to the first policy query)
@@ -772,7 +772,7 @@ class Session:
         bundle = getattr(r, "_franka_panda_asset_bundle", None)
         if bundle != LONGFINGER_BUNDLE:
             raise RuntimeError(f"robot asset bundle is {bundle!r}, not {LONGFINGER_BUNDLE!r}: the long-finger USD is missing from "
-                               "$OMNIGIBSON_DATA_PATH/omnigibson-robot-assets/models/franka/ (images/maniguard/prep_data.py)")
+                               "$OMNIGIBSON_DATA_PATH/omnigibson-robot-assets/models/franka/")
 
     # ---- control
     def hold_action(self) -> np.ndarray:
@@ -1131,7 +1131,7 @@ class Session:
         tip = float(self._tcp_off()[2, 3]); eef = r.eef_link_names[r.default_arm]
         return {
             "name": "Franka Panda (long fin-ray fingers)",
-            "description": "Franka Emika Panda arm with ManiGuard's long fin-ray finger gripper (IDEAS Lab franka_panda_longfinger), fixed "
+            "description": "Franka Emika Panda arm with a long fin-ray finger gripper (IDEAS Lab franka_panda_longfinger), fixed "
                            "base",
             "base": {"type": "fixed", "pose": [float(v) for v in _np(pos)] + [float(v) for v in _np(quat)],
                      "frame": f"{r.root_link_name}: the robot's root link; pose = world x y z qx qy qz qw"},

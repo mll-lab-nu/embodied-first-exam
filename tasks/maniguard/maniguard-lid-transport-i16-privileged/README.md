@@ -1,4 +1,4 @@
-# ManiGuard · lid_transport task 16 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

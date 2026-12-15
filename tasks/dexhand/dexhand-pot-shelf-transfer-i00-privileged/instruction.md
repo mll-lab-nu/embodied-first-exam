@@ -1,4 +1,4 @@
-# DexHand · Place a two-handle pot into a shelf (privileged)
+# Place a two-handle pot into a shelf (privileged)
 
 ## Task
 Lift the pot by its two handles with both hands, carry it into the shelf on the left and set it down upright on the
@@ -33,9 +33,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a kitchen worktop
-(DexHand). The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of
-motor targets.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a kitchen worktop in a
+sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor
+targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

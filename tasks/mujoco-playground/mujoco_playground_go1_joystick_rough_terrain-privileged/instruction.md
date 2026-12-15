@@ -58,8 +58,8 @@ The world frame is z up, in metres; quaternions wxyz. The IMU frame is the trunk
 
 ### Episode
 The robot starts at its `home` pose, its base moved to (-0.096, 0.049) m and turned to a yaw of 118.2 deg, with a random
-base velocity. The ground is Playground's rough terrain: a 20 x 20 m heightfield (`hfield.png`, up to 5 cm high) centred
-on the world origin, with nothing beyond its edge.
+base velocity. The ground is rough terrain: a 20 x 20 m heightfield (`hfield.png`, up to 5 cm high) centred on the world
+origin, with nothing beyond its edge.
 
 ## Others
 - To check a trajectory the way it is graded, replay it from the command line:

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · carrying_in_groceries (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

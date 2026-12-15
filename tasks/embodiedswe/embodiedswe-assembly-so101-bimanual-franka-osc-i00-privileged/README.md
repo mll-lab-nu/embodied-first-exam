@@ -1,4 +1,4 @@
-# EmbodiedSWE · assemble the SO101 arm's elbow: servo, four tab screws, forearm, eight horn screws, two Frankas (privileged)
+# Assemble the SO101 arm's elbow: servo, four tab screws, forearm, eight horn screws, two Frankas (privileged)
 
 | | |
 |---|---|

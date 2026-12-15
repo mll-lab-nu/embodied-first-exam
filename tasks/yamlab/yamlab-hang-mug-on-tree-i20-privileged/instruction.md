@@ -1,4 +1,4 @@
-# YAMLab · HangMugOnTree-v0 (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the mug with the left arm, pass it to the right arm in the air, and hang it on the mug tree.
@@ -18,8 +18,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two simulated I2RT YAM arms with parallel two-finger grippers on a workstation table (YAMLab's bimanual setup). The
-scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+Two simulated I2RT YAM arms with parallel two-finger grippers on a workstation table. The scene is one fixed instance.
+You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_yamlab.py`, importable as `rcb_yamlab`:
@@ -51,15 +51,15 @@ The primitives are deliberately thin (IK moves, joint moves, grippers, hold): gr
 placing are yours to build from them. One `Session` per process. The simulator launches once, then the scene builds
 (~1.5-3 min). The very first start in this container also compiles its shaders (~10 min on a busy host). Physics runs on
 the **CPU**; rendering (on the GPU) happens only when a frame is asked for and never moves anything. Stepping runs at
-about 60-120 control steps/s. Do not call `s.close()` before writing every output. YAMLab's source is in `/opt/yamlab`
-(read-only). The grader replays with this command; run it to self-check (it stops at the first success):
+about 60-120 control steps/s. Do not call `s.close()` before writing every output. The grader replays with this command;
+run it to self-check (it stops at the first success):
 `python /opt/tools/rcb_yamlab.py replay --task hang_mug_on_tree --instance /app/instance.json --traj /app/output/trajectory.npz`
 
 ### Actions
-- Action (14): `[left joint1..6, left gripper, right joint1..6, right gripper]`, YAMLab's own action. Joints: absolute
-  position targets (rad) tracked by PD drives. Gripper: the position target of that arm's `left_finger` joint in metres,
-  **-0.0475 = fully open .. 0.0 = closed** (YAMLab mirrors it onto `right_finger`); a closing gripper stops at whatever
-  is between its fingers. `s.hold_action()` is the no-op.
+- Action (14): `[left joint1..6, left gripper, right joint1..6, right gripper]`, the environment's own action. Joints:
+  absolute position targets (rad) tracked by PD drives. Gripper: the position target of that arm's `left_finger` joint
+  in metres, **-0.0475 = fully open .. 0.0 = closed** (the environment mirrors it onto `right_finger`); a closing
+  gripper stops at whatever is between its fingers. `s.hold_action()` is the no-op.
 - Tool frame `left_tcp` / `right_tcp` (`s.ee_pose(arm)`, `move_ee`, `ik_step`): the midpoint of the gripper's two
   fingertips, 0.1426 m from `link_6` along `link_6`'s +z axis (the approach direction), with `link_6`'s orientation. At
   the home pose (all joints 0, grippers open) both tool frames point forward (+x) at z = 0.924.

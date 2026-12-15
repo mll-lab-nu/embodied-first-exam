@@ -1,4 +1,4 @@
-# RoboDojo · play_stacking_toy (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

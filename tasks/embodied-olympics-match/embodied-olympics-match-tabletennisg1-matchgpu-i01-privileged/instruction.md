@@ -1,4 +1,4 @@
-# Embodied Olympics · table tennis on Unitree G1s (GPU tier), match against level 4 (privileged)
+# Table tennis on Unitree G1s (GPU tier), match against level 4 (privileged)
 
 ## Task
 Win a game of table tennis to 5 points against a scripted Unitree G1 opponent at level 4 of 4.
@@ -33,10 +33,9 @@ files as `/opt/fullsim`), never the trusted simulator or the referee.
 ## Robot Interface
 Table tennis between two Unitree G1 humanoids (29 joints within Unitree's URDF limits and motor torque-speed curves,
 joint sensors' noise, self-collision, falls), each holding a real racket. You are seat `A` against the platform's G1 at
-level 4 of four (the BOSS), seed 4: the same fixed match as the realtime twin
-(`embodied-olympics-match-tabletennisg1-matchgpu-i01-realtime`, where you see only camera images and the world runs in
-real time), with the same rules, referee, opponent and joint-level interface. The BOSS reads the ball's true state; here
-you do too. You have the full simulator to develop with; you hand in a program that plays the match.
+level 4 of four (the BOSS), seed 4: the same fixed match as the realtime twin (where you see only camera images and the
+world runs in real time), with the same rules, referee, opponent and joint-level interface. The BOSS reads the ball's
+true state; here you do too. You have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Tooling
 ```

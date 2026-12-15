@@ -1,4 +1,4 @@
-# HumanoidBench · powerlift (privileged)
+# A robot task (privileged)
 
 ## Task
 Lift the dumbbell off the floor to overhead and hold it there.
@@ -26,8 +26,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid with two Shadow dexterous hands (HumanoidBench). The scene is one fixed instance. You
-have the full simulator to develop with; you hand in a trajectory of servo targets.
+A simulated Unitree H1 humanoid with two Shadow dexterous hands in a sandbox. The scene is one fixed instance. You have
+the full simulator to develop with; you hand in a trajectory of servo targets.
 
 ### Session
 `/opt/tools/rcb_hb.py`, importable as `rcb_hb` (installed; run `python` from any directory):
@@ -39,7 +39,7 @@ obs = s.obs()                      # (164,) = qpos(83) + qvel(81), robot + dumbb
 obs, r, done = s.step(action)      # action: (61,) normalised joint-position targets in [-1, 1], 50 Hz
                                    # r is None here (see Goal)
 s.max_steps                        # 1000 — the episode limit, and the longest trajectory accepted
-s.low                              # the raw HumanoidBench env (s.low.model / s.low.data) for closed-loop control
+s.low                              # the raw env (s.low.model / s.low.data) for closed-loop control
 
 with s.recording() as rec:         # capture every action you step
     ...

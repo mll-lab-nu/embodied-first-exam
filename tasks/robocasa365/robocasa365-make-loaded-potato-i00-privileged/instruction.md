@@ -1,4 +1,4 @@
-# RoboCasa365 · MakeLoadedPotato (privileged)
+# A robot task (privileged)
 
 ## Task
 Take the potato out of the microwave and put it, the cheese and the condiment on the cutting board, and move your hand
@@ -17,8 +17,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen (RoboCasa365). The scene is one
-fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen. The scene is one fixed instance.
+You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/casa_tool.py`, importable as `casa_tool`:

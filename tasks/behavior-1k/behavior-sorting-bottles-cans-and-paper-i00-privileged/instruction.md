@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sorting_bottles_cans_and_paper (privileged)
+# A robot task (privileged)
 
 ## Task
 Sort the wine bottles, the cans and the paper into the three buckets, one kind per bucket.
@@ -22,9 +22,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-An R1Pro mobile bimanual robot in a simulated house (BEHAVIOR-1K). The scene is one fixed instance: the objects and the
-robot start the same way after every reset. You have the full simulator to develop with; you hand in one replayable
-trajectory of robot actions, not a general policy.
+An R1Pro mobile bimanual robot in a simulated house. The scene is one fixed instance: the objects and the robot start
+the same way after every reset. You have the full simulator to develop with; you hand in one replayable trajectory of
+robot actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_behavior.py`, importable as `rcb_behavior` (run `python` from any directory):

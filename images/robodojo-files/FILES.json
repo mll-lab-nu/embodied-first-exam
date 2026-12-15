@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:robodojo-files-0.13.0@sha256:ee6fe6d643d19546bcfa6edd907a46631bae67af2c02185ebaca4784710b9b1b",
+ "image": "ghcr.io/mll-lab-nu/efe:robodojo-files-0.14.0@sha256:a118a0ee3e22b99fb30a3b9c9d5996bd767451a585fac1b78c75309c7852f833",
  "source": "embodied_first_exam/benchmarks/robodojo",
  "files": {
-  "privileged/environment/rcb_robodojo.py": "a13ab78716e2491047df951131520296132362ec706cb45c29f5d4b5461e0210",
+  "privileged/environment/rcb_robodojo.py": "435c91aea1eb8de1e094cd77879b744e8275e034614bebe2c43e23bc7da335df",
   "privileged/tests/grade.py": "4712028109f54bbac22c4724368480884ce2ce7cbfb0aa814446cdbe8a75a2c6",
   "sim/finalize.sh": "b7ce8669b7b1be0c17a3a6a9b6b84cb8b3ff64cd59e7d39668d9e1e66700820f",
   "sim/server.py": "effcc44a0af135b2b0308e81aea55e1c293cd50b0934faa073ae1e01aef3bb5b",

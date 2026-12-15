@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · spraying_for_bugs (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

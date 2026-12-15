@@ -1,4 +1,4 @@
-# Embodied Olympics · long rope (privileged)
+# Long rope (privileged)
 
 ## Task
 Jump the long rope 10 times in a row without the rope touching you, then land on your feet and stand still.
@@ -35,11 +35,11 @@ The attempt fails at once if:
   is not on your feet
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg; the Embodied Olympics simulator). You
-have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same
-venue and start every time. You may reset and retry as many times as you want. Your deliverable is **one replayable
-trajectory**, not a general policy. Units are metres. The origin is on the floor under your pelvis at the start. +x is
-the way you face at the start, +y is to your left and +z is up. The floor is at z = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. The origin is on the floor under your pelvis at the start. +x is the way you face at
+the start, +y is to your left and +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:

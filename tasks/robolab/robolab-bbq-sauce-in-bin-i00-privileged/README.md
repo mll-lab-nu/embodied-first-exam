@@ -1,4 +1,4 @@
-# RoboLab · bbq_sauce_in_bin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · make_toast (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

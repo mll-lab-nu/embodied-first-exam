@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Mont Sainte-Victoire (after Cézanne) (privileged)
+# Oil painting from a reference · Mont Sainte-Victoire (after Cézanne) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Paul Cézanne's Mont Sainte-Victoire) onto the main sheet with

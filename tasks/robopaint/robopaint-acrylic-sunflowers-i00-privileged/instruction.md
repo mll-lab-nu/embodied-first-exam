@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Sunflowers (after van Gogh) (privileged)
+# Acrylic stroke copy · Sunflowers (after van Gogh) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Vincent van Gogh's Sunflowers) onto the main sheet in at most 380 strokes.

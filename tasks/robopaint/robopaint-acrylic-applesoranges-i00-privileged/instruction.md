@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Apples and Oranges (after Cézanne) (privileged)
+# Acrylic stroke copy · Apples and Oranges (after Cézanne) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Paul Cezanne's Still Life with Apples and Oranges) onto the main sheet in

@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the couch, i199 (privileged)
+# Sit on the couch, i199 (privileged)
 
 | | |
 |---|---|

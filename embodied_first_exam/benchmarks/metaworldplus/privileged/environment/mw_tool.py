@@ -41,7 +41,7 @@ ACTION_TYPE = {
     "dtype": "float64",
     "units": "dx, dy, dz: 1.0 = 1 cm of hand-target motion per control step (world frame); grip: -1 open .. +1 close",
     "semantics": (
-        "Meta-World's native action, applied once per control step: the hand's mocap target moves by "
+        "The native action, applied once per control step: the hand's mocap target moves by "
         "[dx, dy, dz] x 0.01 m (kept inside the workspace box), the arm follows it through a weld constraint, and grip "
         "is the finger actuators' command (+1 closes, -1 opens). The wrist orientation is fixed."
     ),

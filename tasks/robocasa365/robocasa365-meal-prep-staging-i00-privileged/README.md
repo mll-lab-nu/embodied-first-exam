@@ -1,4 +1,4 @@
-# RoboCasa365 · MealPrepStaging (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

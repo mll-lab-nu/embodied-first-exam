@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · store_honey (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

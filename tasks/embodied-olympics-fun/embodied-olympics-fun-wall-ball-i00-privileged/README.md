@@ -1,4 +1,4 @@
-# Embodied Olympics · wall ball (privileged)
+# Wall ball (privileged)
 
 | | |
 |---|---|

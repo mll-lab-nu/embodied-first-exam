@@ -1,4 +1,4 @@
-# RoboPaint · 行书 臨帖 · 和 (privileged)
+# 行书 臨帖 · 和 (privileged)
 
 ## Task
 Copy the character 和 (running script, 行书) in `/app/target.png` onto the main sheet with brush and ink, in at most 6

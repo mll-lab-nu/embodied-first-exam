@@ -1,4 +1,4 @@
-# RoboWits · dominos (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

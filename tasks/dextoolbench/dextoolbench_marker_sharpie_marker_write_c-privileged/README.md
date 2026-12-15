@@ -1,4 +1,4 @@
-# DexToolBench · sharpie marker · write_c (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

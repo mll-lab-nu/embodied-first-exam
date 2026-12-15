@@ -1,4 +1,4 @@
-# DexHand · Paper Mate palm-to-tripod pen regrasp (privileged)
+# Paper Mate palm-to-tripod pen regrasp (privileged)
 
 ## Task
 Keep the wrist fixed and never let go of the pen. Slide it a short way (about two finger-widths) along its length toward
@@ -34,8 +34,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each), locked in place at a bench, its right hand holding a
-Paper Mate pen against its palm (DexHand). The scene is one fixed instance. You have the full simulator to develop with;
-you hand in a trajectory of motor targets.
+Paper Mate pen against its palm in a sandbox. The scene is one fixed instance. You have the full simulator to develop
+with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

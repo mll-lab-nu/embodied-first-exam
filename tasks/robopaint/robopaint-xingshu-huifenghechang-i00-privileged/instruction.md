@@ -1,4 +1,4 @@
-# RoboPaint · 行书 臨帖 · 惠風和暢 (privileged)
+# 行书 臨帖 · 惠風和暢 (privileged)
 
 ## Task
 Copy the characters 惠風和暢 (running script, 行书) in `/app/target.png` onto the main sheet with brush and ink, in at most 28

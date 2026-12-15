@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Plum Park in Kameido (after Hiroshige) (privileged)
+# Acrylic stroke copy · Plum Park in Kameido (after Hiroshige) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Utagawa Hiroshige's Plum Park in Kameido) onto the main sheet in at most

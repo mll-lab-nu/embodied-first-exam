@@ -925,15 +925,15 @@ class Session:
         open_m = [r6(sum(lim[i, 0] for i in grip)), r6(sum(lim[i, 1] for i in grip))]
         self._robot_spec = {
             "name": "ambench-fahexa",
-            "description": "AM-Bench's FA-Hexa: a fully actuated hexarotor (six tilted rotors: it can hold any attitude while hovering) "
-                           "carrying a 4-joint arm (three pitch joints and a roll joint) with a two-finger gripper; AM-Bench @ 60bf5b7",
+            "description": "a fully actuated hexarotor (six tilted rotors: it can hold any attitude while hovering) "
+                           "carrying a 4-joint arm (three pitch joints and a roll joint) with a two-finger gripper",
             "base": {"type": "mobile", "link": base_link,
                      "note": "a free-flying airframe: no fixed base; its measured pose is the proprio group base_pose (world frame, "
                              "relative to the environment's origin) and /kinematics takes it as base_pose"},
             "joints": joints,
             "grippers": {"gripper": {"joints": [names[i] for i in grip], "opening_m": open_m,
                                      "command": {"index": 7, "range": [-1.0, 1.0], "unit": "1",
-                                                 "rule": "the action row's 8th value: -1 = closed .. +1 = open (AM-Bench's gripper command)"},
+                                                 "rule": "the action row's 8th value: -1 = closed .. +1 = open"},
                                      "tcp_frame": "tcp"}},
             "controller": {
                 "type": "the robot's whole-body controller (FA-Hexa, Abs-PID profile): every control step the end-effector target goes "
@@ -956,7 +956,7 @@ class Session:
             "stateless": True,
             "note": "a numpy model of the arm chain read from the robot's USD joint frames at startup and checked against the "
                     f"simulator's link poses (max error {ep:.1e} m). Poses are relative to {base_link} (frame 'base'), or world "
-                    "poses (relative to the environment's origin) when the request gives base_pose. AM-Bench's own controller "
+                    "poses (relative to the environment's origin) when the request gives base_pose. The robot's own controller "
                     "moves the airframe too (its floating-base IK): this model is the arm alone"}
 
     def robot_spec(self) -> dict:

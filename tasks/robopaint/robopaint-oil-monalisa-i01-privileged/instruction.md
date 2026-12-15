@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Mona Lisa (after Leonardo) (privileged)
+# Oil painting from a reference · Mona Lisa (after Leonardo) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Leonardo da Vinci's Mona Lisa) onto the main sheet with the oil

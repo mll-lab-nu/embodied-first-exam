@@ -1,4 +1,4 @@
-# DexHand · Hang a large picture on two wall hooks (privileged)
+# Hang a large picture on two wall hooks (privileged)
 
 ## Task
 Hang the framed picture on the two wall hooks.
@@ -33,8 +33,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm (both arms and both hands
-do the task), facing a wall (DexHand). The scene is one fixed instance. You have the full simulator to develop with; you
-hand in a trajectory of motor targets.
+do the task), facing a wall in a sandbox. The scene is one fixed instance. You have the full simulator to develop with;
+you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

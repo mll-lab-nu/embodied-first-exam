@@ -164,6 +164,20 @@ def engine_in(s: str) -> str | None:
     return m.group("name") if m else None
 
 
+_BENCH_ANY_RE = re.compile(_EDGE_L + "(?P<name>(?i:" + _alt(_BENCH) + "))" + _EDGE_R)
+_BENCH_EXACT_RE = re.compile(_EDGE_L + "(?P<name>" + _alt(_BENCH_EXACT) + ")" + _EDGE_R)
+
+
+def source_in(s: str) -> str | None:
+    """The first simulator, engine, renderer or source-benchmark name in `s` (planner names aside), or None: what no
+    mode's instruction.md names, privileged included (owner, 12-15)."""
+    hit = engine_in(s)
+    if hit:
+        return hit
+    m = _BENCH_ANY_RE.search(s) or _BENCH_EXACT_RE.search(s)
+    return m.group("name") if m else None
+
+
 def text(s: str) -> str:
     """A free text with no simulator or benchmark name and no file path in it."""
     s = _PATH_RE.sub(lambda m: m.group(0).rstrip("/").rsplit("/", 1)[-1] if "/" in m.group(0) else m.group(0), s)

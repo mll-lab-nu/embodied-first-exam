@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Fine Wind, Clear Morning (after Hokusai) (privileged)
+# Acrylic stroke copy · Fine Wind, Clear Morning (after Hokusai) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Katsushika Hokusai's Fine Wind, Clear Morning (Red Fuji)) onto the main

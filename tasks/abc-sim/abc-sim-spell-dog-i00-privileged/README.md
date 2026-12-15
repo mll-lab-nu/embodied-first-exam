@@ -1,4 +1,4 @@
-# ABC Sim · spell dog (privileged)
+# Spell dog (privileged)
 
 | | |
 |---|---|

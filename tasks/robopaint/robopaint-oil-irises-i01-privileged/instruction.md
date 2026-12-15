@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Irises (after van Gogh) (privileged)
+# Oil painting from a reference · Irises (after van Gogh) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Vincent van Gogh's Irises) onto the main sheet with the oil

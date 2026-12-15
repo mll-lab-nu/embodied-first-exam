@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clearing_food_from_table_into_fridge (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

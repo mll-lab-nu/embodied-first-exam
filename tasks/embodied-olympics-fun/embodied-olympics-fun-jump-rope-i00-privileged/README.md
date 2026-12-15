@@ -1,4 +1,4 @@
-# Embodied Olympics · jump rope (privileged)
+# Jump rope (privileged)
 
 | | |
 |---|---|

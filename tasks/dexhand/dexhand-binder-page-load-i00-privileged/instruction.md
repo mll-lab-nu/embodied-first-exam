@@ -1,4 +1,4 @@
-# DexHand · Load two punched pages into a ring binder (privileged)
+# Load two punched pages into a ring binder (privileged)
 
 ## Task
 Open the rings of the ring binder on the desk, thread both punched pages onto them through their holes, close the rings
@@ -31,8 +31,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk (DexHand). The scene is one fixed
-instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk in a sandbox. The scene is one
+fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

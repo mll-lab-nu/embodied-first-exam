@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Vision after the Sermon (after Gauguin) (privileged)
+# Acrylic stroke copy · Vision after the Sermon (after Gauguin) (privileged)
 
 ## Task
 Copy the painting in `/app/target.png` (after Paul Gauguin's Vision after the Sermon) onto the main sheet in at most 390

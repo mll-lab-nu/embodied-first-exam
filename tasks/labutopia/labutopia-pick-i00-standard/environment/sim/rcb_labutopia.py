@@ -1089,7 +1089,7 @@ class Session:
                 "note": "stiffness per rad (N m / rad) for the arm, per m (N / m) for the fingers",
             },
             "tcp": {"tcp": {"parent_link": "panda_hand", "link_T_frame": hand_T_tcp.tolist(),
-                            "definition": "the point between the fingertips (LabUtopia's gripper position)"}},
+                            "definition": "the point between the fingertips (the gripper position)"}},
         }
 
     # ------------------------------------------------------------------------------------------- cameras

@@ -1,4 +1,4 @@
-# DexHand · Inflate a tire with a portable bicycle pump (privileged)
+# Inflate a tire with a portable bicycle pump (privileged)
 
 ## Task
 Pump up the bicycle tire: push the pump's hose head onto the valve and close its lock, pump the handle 28 full strokes,
@@ -32,7 +32,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a bench (DexHand). The scene is one
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a bench in a sandbox. The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

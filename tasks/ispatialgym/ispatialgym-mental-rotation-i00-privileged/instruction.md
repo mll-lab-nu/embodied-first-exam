@@ -1,4 +1,4 @@
-# iSpatialGym · make the scene look like a picture (privileged)
+# Make the scene look like a picture (privileged)
 
 ## Task
 Make the scene look like the goal image /app/goal.png, the head camera's view once the task is done, and keep holding
@@ -23,8 +23,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-An R1Pro mobile robot with two arms, in a simulated house (iSpatialGym). You have the full simulator to develop with;
-you hand in a trajectory of robot actions.
+An R1Pro mobile robot with two arms, in a simulated house. You have the full simulator to develop with; you hand in a
+trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_ispatialgym.py`, on `PYTHONPATH`:
@@ -67,8 +67,8 @@ gripper (1).
   goal image's camera) and the two wrists. `s.frames(cams)` gives their images after the last step, and
   `s.extrinsics(cams)` gives their poses (odometry frame to camera, OpenCV axes). While the robot moves, a camera frame
   shows the scene 2 control steps earlier.
-- `s.env` and `s.robot` are the simulator's environment and robot: every object's pose and state. The simulator and
-  iSpatialGym's code are installed. This tooling gives you no motion primitives or planners beyond what those installed
+- `s.env` and `s.robot` are the simulator's environment and robot: every object's pose and state. The simulator and the
+  task's code are installed. This tooling gives you no motion primitives or planners beyond what those installed
   packages ship themselves: moving the robot is up to you.
 
 ### Goal image

@@ -1,4 +1,4 @@
-# DexHand · Open a jam jar and set the lid aside (privileged)
+# Open a jam jar and set the lid aside (privileged)
 
 ## Task
 Open the jam jar with the robot's right hand, then set the lid upright on the worktop, clear of the jar, and let go.
@@ -31,7 +31,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a worktop (DexHand). The scene is one
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a worktop in a sandbox. The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_a_brisket (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

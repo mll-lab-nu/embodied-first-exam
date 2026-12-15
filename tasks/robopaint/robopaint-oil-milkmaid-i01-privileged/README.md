@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · The Milkmaid (after Vermeer) (privileged)
+# Oil painting from a reference · The Milkmaid (after Vermeer) (privileged)
 
 | | |
 |---|---|

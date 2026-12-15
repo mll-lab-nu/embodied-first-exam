@@ -1,4 +1,4 @@
-# VLABench · friction_qa (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
