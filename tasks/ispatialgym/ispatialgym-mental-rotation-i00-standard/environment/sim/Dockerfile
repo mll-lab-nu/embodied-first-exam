@@ -77,11 +77,12 @@ ENV OMNI_KIT_ACCEPT_EULA=YES HDF5_USE_FILE_LOCKING=FALSE HF_HUB_OFFLINE=1 \
 # The rest of the `sim` sidecar's image (environment/docker-compose.yaml builds it): the image above, this directory at /srv, and at
 # their paths under /srv the files it shares with other tasks, from pinned files-only images (images/<name>/
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
+# server.py comes from this directory: the task's copy of the shared sim/server.py, in which the episode ends on the
+# main thread when the session ends without /finish. It is therefore not taken from the files image below.
 COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.8.1@sha256:12d900e86b609b04571456b3135c7da23b402662cd5b35859fa5527723160677 \
      /sim/finalize.sh \
      /privileged/environment/rcb_ispatialgym.py \
-     /sim/server.py \
      /sim/task_text.txt \
      /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 \
