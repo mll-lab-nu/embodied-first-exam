@@ -101,7 +101,8 @@ jobs:
             labels=$(python3 -c 'import json,sys; print(json.dumps({"labels": open(sys.argv[1]).read().split()}))' "$RUNNER_TEMP/labels.txt")
             curl -fsS -X POST "${auth[@]}" "$api/issues/$PR/labels" -d "$labels" > /dev/null; echo "labels: $(tr '\n' ' ' < "$RUNNER_TEMP/labels.txt")"
           fi
-  # The shared service layers and the benchmarks' service / grader tests on stub simulators (numpy + requests; no
+  # The shared service layers and the benchmarks' service / grader tests on stub simulators (numpy + requests, pillow for the
+  # MCP tools' image files as in the agent images' client-requirements.txt; no
   # simulator, no image, no GPU): ci_checks/check-unit-tests.sh, both tiers, and in the full suite the OpenAPI contract
   # of the reference services (ci_checks/check-openapi-contract.py; numpy, requests, pyyaml, jsonschema: its exit 2, a
   # missing module, fails the job), and that every tracked .py file compiles (ci_checks/check-py-compile.py). A job of its own, so that the static checks above do not wait for it. On a pull
@@ -114,8 +115,8 @@ jobs:
         with: { fetch-depth: 2, persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: numpy, requests, pyyaml, jsonschema
-        run: python3 -m pip install --quiet numpy requests pyyaml "jsonschema>=4.18"
+      - name: numpy, requests, pyyaml, jsonschema, pillow
+        run: python3 -m pip install --quiet numpy requests pyyaml "jsonschema>=4.18" pillow
       - name: Unit tests (both tiers)
         run: |
           scope=full
