@@ -15,7 +15,7 @@ dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the
 replays = 3                       # fresh-process replays, any success counts (docs/protocol/tasks.md#grading): the simulator
                                   # does not replay bit-wise
 oracle = "full"
-oracle_evidence = "solution/oracle_trajectory.npz is a recorded positive trajectory of this instance, handed in as the deliverable. Validated on this version on a GT host (H100): 2 of 2 MAST oracle runs scored 1 on the trajectory, 1 of 1 on these solution files, nop 0 (2026-12-14)"
+oracle_evidence = "solution/oracle_trajectory.npz is a recorded positive trajectory of this instance, handed in as the deliverable. Validated on this version on an H100 GPU host: 2 of 2 oracle runs in our validation scored 1 on the trajectory, 1 of 1 on these solution files, nop 0 (2026-12-14)"
 instance_seed = 0
 expert_time_estimate_hours = 2.0
 
