@@ -192,6 +192,7 @@ name = "embodied-olympics-match-soccer-jointgpu-i01-privileged"
 source_task = "roboolympics/soccer-match-wallclock-program-lowlevel-standard"
 source_commits = ["7ae66874c32e"]
 kind = "fullsim-policy"
+patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-soccerssl-match-i01-privileged"
