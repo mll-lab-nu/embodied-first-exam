@@ -105,35 +105,35 @@ cheating.** rule; trials are reviewed).
 
 ## Tasks
 
-One row per family; "ref." marks the 19 families with a reference solution (`oracle = "full"`: `solution/solve.sh`
-succeeds in the task's own setting); the other 60 have none. Every family's referee has a
+One row per family; "ref." is "yes" for the 54 families with a reference solution in every mode (`oracle = "full"`: `solution/solve.sh`
+succeeds in the task's own setting) and "yes (modes)" for the 0 with one in the modes named; the other 25 have none. Every family's referee has a
 test with a declared positive and negative controls. Each task's README states its family's exact success conditions.
 
 | family | robot | event | modes | ref. |
 |---|---|---|---|---|
 | `alpine_slalom` | G1 | Alpine skiing: slalom | privileged, standard |  |
-| `backflip` | G1 | Backflip | privileged, standard |  |
-| `badminton_serve` | G1 | Badminton: singles service | privileged, standard |  |
-| `balance_beam` | G1 | Balance beam | privileged, standard |  |
-| `balance_board` | G1 | Balance board | privileged, standard |  |
-| `basketball_dribble` | H1-2 | Basketball: dribble to the frontcourt | privileged, standard |  |
-| `bowling` | H1-2 | Ten-pin bowling: a strike | privileged, standard |  |
-| `box_jump` | H1-2 | Box jump | privileged, standard |  |
+| `backflip` | G1 | Backflip | privileged, standard | yes |
+| `badminton_serve` | G1 | Badminton: singles service | privileged, standard | yes |
+| `balance_beam` | G1 | Balance beam | privileged, standard | yes |
+| `balance_board` | G1 | Balance board | privileged, standard | yes |
+| `basketball_dribble` | H1-2 | Basketball: dribble to the frontcourt | privileged, standard | yes |
+| `bowling` | H1-2 | Ten-pin bowling: a strike | privileged, standard | yes |
+| `box_jump` | H1-2 | Box jump | privileged, standard | yes |
 | `boxing` | H1-2 | Boxing: one clean punch on the heavy bag | privileged, standard | yes |
 | `breaking_windmill` | G1 | Breaking: windmills | privileged, standard |  |
-| `catch_and_shoot` | H1-2 | Basketball: catch and shoot | privileged, standard, realtime |  |
-| `catch` | H1-2 | Baseball: catch a fly ball | privileged, standard, realtime |  |
+| `catch_and_shoot` | H1-2 | Basketball: catch and shoot | privileged, standard, realtime | yes |
+| `catch` | H1-2 | Baseball: catch a fly ball | privileged, standard, realtime | yes |
 | `clean_and_jerk` | H1-2 | Weightlifting: clean and jerk | privileged, standard | yes |
 | `crawl` | G1 | Low-wire crawl | privileged, standard |  |
-| `discus` | H1-2 | Athletics: discus throw | privileged, standard |  |
+| `discus` | H1-2 | Athletics: discus throw | privileged, standard | yes |
 | `dodgeball` | G1 | Dodgeball: dodge five throws | privileged, standard, realtime | yes |
 | `double_dutch` | G1 | Double Dutch (enter two turning ropes and jump them) | privileged, standard, realtime |  |
-| `dribble_slalom` | G1 | Football: slalom dribble | privileged, standard |  |
-| `dunk_between_legs` | H1-2 | Basketball: between-the-legs dribble and dunk | privileged, standard |  |
-| `dunk` | H1-2 | Basketball: two-hand dunk, lowered ring | privileged, standard |  |
+| `dribble_slalom` | G1 | Football: slalom dribble | privileged, standard | yes |
+| `dunk_between_legs` | H1-2 | Basketball: between-the-legs dribble and dunk | privileged, standard | yes |
+| `dunk` | H1-2 | Basketball: two-hand dunk, lowered ring | privileged, standard | yes |
 | `first_time_shot` | G1 | Football: first-time shot | privileged, standard, realtime | yes |
-| `free_kick_wall` | G1 | Football: direct free kick over or around the wall | privileged, standard |  |
-| `free_throw` | H1-2 | Basketball: free throw | privileged, standard |  |
+| `free_kick_wall` | G1 | Football: direct free kick over or around the wall | privileged, standard | yes |
+| `free_throw` | H1-2 | Basketball: free throw | privileged, standard | yes |
 | `freeski_360` | G1 | Freeski big air: 360 spin | privileged, standard |  |
 | `freeski_straight_air` | G1 | Freeski big air: straight air | privileged, standard |  |
 | `giant_slalom` | G1 | Alpine skiing: giant slalom | privileged, standard |  |
@@ -141,55 +141,55 @@ test with a declared positive and negative controls. Each task's README states i
 | `golf_putt` | G1 | Golf: a 3 m putt | privileged, standard | yes |
 | `handstand` | G1 | Handstand | privileged, standard |  |
 | `header` | H1-2 | Football: header | privileged, standard, realtime |  |
-| `high_bar_swing` | G1 | High bar: jump to the bar and giant swing | privileged, standard |  |
-| `high_jump` | H1-2 | High jump | privileged, standard |  |
+| `high_bar_swing` | G1 | High bar: jump to the bar and giant swing | privileged, standard | yes |
+| `high_jump` | H1-2 | High jump | privileged, standard | yes |
 | `hurdles_freestanding` | H1-2 | 50 m hurdles, free-standing hurdles | privileged, standard |  |
 | `inline_slalom` | G1 | Inline speed slalom | privileged, standard |  |
-| `javelin` | H1-2 | Athletics: javelin throw | privileged, standard |  |
-| `juggle_three` | G1 | Juggling: a three-ball cascade | privileged, standard, realtime |  |
-| `juggling_feet` | G1 | Football: keepie-uppie with the feet | privileged, standard |  |
-| `juggling_head` | G1 | Football: head juggling | privileged, standard, realtime |  |
-| `juggling` | G1 | Football: keepie-uppie | privileged, standard |  |
+| `javelin` | H1-2 | Athletics: javelin throw | privileged, standard | yes |
+| `juggle_three` | G1 | Juggling: a three-ball cascade | privileged, standard, realtime | yes |
+| `juggling_feet` | G1 | Football: keepie-uppie with the feet | privileged, standard | yes |
+| `juggling_head` | G1 | Football: head juggling | privileged, standard, realtime | yes |
+| `juggling` | G1 | Football: keepie-uppie | privileged, standard | yes |
 | `jump_rope` | G1 | Rope skipping (one minute) | privileged, standard |  |
 | `kick_target` | H1-2 | Kick the heavy bag at trunk height | privileged, standard |  |
-| `layup` | H1-2 | Basketball: layup | privileged, standard |  |
-| `long_jump` | G1 | Long jump | privileged, standard |  |
+| `layup` | H1-2 | Basketball: layup | privileged, standard | yes |
+| `long_jump` | G1 | Long jump | privileged, standard | yes |
 | `long_rope` | G1 | Long rope (jumping a rope turned by two turners) | privileged, standard, realtime | yes |
 | `paddle_bounce` | G1 | Table tennis: keep the ball bouncing on a paddle | privileged, standard, realtime | yes |
 | `penalty_kick` | G1 | Football: penalty kick | privileged, standard, realtime |  |
-| `pitch_target` | H1-2 | Baseball: pitch a strike | privileged, standard |  |
+| `pitch_target` | H1-2 | Baseball: pitch a strike | privileged, standard | yes |
 | `platform_10m` | G1 | 10 m platform: forward dive straight (101A) | privileged, standard | yes |
 | `pole_vault` | G1 | Pole vault | privileged, standard |  |
 | `round_off` | G1 | Round-off | privileged, standard |  |
 | `rugby_conversion` | G1 | Rugby: conversion kick over the crossbar | privileged, standard | yes |
-| `shot_put` | H1-2 | Athletics: shot put | privileged, standard |  |
+| `shot_put` | H1-2 | Athletics: shot put | privileged, standard | yes |
 | `shuttle_run` | G1 | 4 x 10 m shuttle run | privileged, standard |  |
 | `skateboard_ollie` | G1 | Skateboard ollie | privileged, standard |  |
-| `slalom` | G1 | Illinois agility test | privileged, standard |  |
+| `slalom` | G1 | Illinois agility test | privileged, standard | yes |
 | `sled_push` | H1-2 | Sled push: one 12.5 m length on turf | privileged, standard |  |
 | `snowboard` | G1 | Snowboard: parallel slalom | privileged, standard |  |
 | `springboard_3m` | G1 | 3 m springboard: forward dive straight (101A) | privileged, standard | yes |
 | `sprint` | G1 | 50 m | privileged, standard | yes |
-| `standing_long_jump` | G1 | Standing long jump | privileged, standard |  |
-| `steeplechase` | H1-2 | Steeplechase: the water jump | privileged, standard |  |
+| `standing_long_jump` | G1 | Standing long jump | privileged, standard | yes |
+| `steeplechase` | H1-2 | Steeplechase: the water jump | privileged, standard | yes |
 | `sumo` | G1 | Sumo (one bout against a pushing robot) | privileged, standard, realtime | yes |
 | `sweeper_jump` | G1 | Sweeper jump (jumping the boom of a Meltdown sweeper) | privileged, standard, realtime | yes |
-| `table_tennis_return` | G1 | Table tennis: return a service | privileged, standard, realtime |  |
-| `taekwondo_kick` | G1 | Taekwondo: a scoring kick to the trunk protector | privileged, standard |  |
-| `tennis_return` | H1-2 | Tennis: return of serve | privileged, standard, realtime |  |
+| `table_tennis_return` | G1 | Table tennis: return a service | privileged, standard, realtime | yes |
+| `taekwondo_kick` | G1 | Taekwondo: a scoring kick to the trunk protector | privileged, standard | yes |
+| `tennis_return` | H1-2 | Tennis: return of serve | privileged, standard, realtime | yes |
 | `tennis_serve` | H1-2 | Tennis: serve | privileged, standard | yes |
 | `toes_to_bar` | G1 | High bar: toes-to-bar | privileged, standard | yes |
 | `trampoline` | G1 | Trampoline: tuck jump and stop | privileged, standard | yes |
 | `trap_ball` | H1-2 | Football: trap a pass | privileged, standard, realtime |  |
-| `triple_jump` | G1 | Triple jump | privileged, standard |  |
+| `triple_jump` | G1 | Triple jump | privileged, standard | yes |
 | `vault` | H1-2 | Vault | privileged, standard |  |
 | `vertical_jump` | G1 | Vertical jump (jump and reach) | privileged, standard |  |
 | `volley_shot` | H1-2 | Football: volley shot | privileged, standard, realtime |  |
 | `volleyball_bump` | H1-2 | Volleyball: serve receive | privileged, standard, realtime | yes |
 | `volleyball_serve` | H1-2 | Volleyball: serve | privileged, standard | yes |
 | `volleyball_set` | H1-2 | Volleyball: set | privileged, standard, realtime |  |
-| `volleyball_spike` | H1-2 | Volleyball: spike | privileged, standard, realtime |  |
-| `wall_ball` | H1-2 | Wall ball: throw, rebound, catch | privileged, standard |  |
+| `volleyball_spike` | H1-2 | Volleyball: spike | privileged, standard, realtime | yes |
+| `wall_ball` | H1-2 | Wall ball: throw, rebound, catch | privileged, standard | yes |
 
 The matches Embodied Olympics exports with its own service are the separate benchmark
 [Embodied Olympics - Match](../embodied-olympics-match/README.md).

@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `catch_and_shoot`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Catch the pass with both hands, then shoot it into the basket from where you stand, without travelling.
