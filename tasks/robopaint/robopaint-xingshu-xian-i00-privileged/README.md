@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_xingshu_xian`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the character 賢 (running script, 行书) in `/app/target.png` onto the main sheet with brush and ink, in at most 7

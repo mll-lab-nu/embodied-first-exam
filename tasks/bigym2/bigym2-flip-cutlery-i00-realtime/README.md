@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `flip-cutlery`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take the spoon out of the mug, put it back in the other way round, and let go of the spoon and the mug.

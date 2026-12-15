@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `constrained-cupboard`, seed 0 |
 | Time limit | 30 min |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the six brown rods lying on the floor into the row of narrow cupboards ahead of you, one rod in the tall compartment

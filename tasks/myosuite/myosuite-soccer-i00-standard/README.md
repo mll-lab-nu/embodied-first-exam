@@ -9,7 +9,7 @@
 | Opponent | Goalkeeper on the goal line (scripted, MyoChallenge 2025's P1 policy `stationary`): it stays where the frozen start placed it |
 | Instance | `soccer`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Score a goal: kick the ball past the goalkeeper into the goal.

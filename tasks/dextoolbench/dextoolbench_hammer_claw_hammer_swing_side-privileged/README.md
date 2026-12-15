@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dextoolbench/hammer/claw_hammer/swing_side`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the hammer and swing it sideways, following the green ghost hammer through its poses in order.
