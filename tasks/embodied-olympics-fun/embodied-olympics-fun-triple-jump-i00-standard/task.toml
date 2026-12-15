@@ -31,8 +31,8 @@ dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the
 protocol = "eai-standard/3.0"
 instance_seed = 0
 expert_time_estimate_hours = 10.0
-oracle = "none"
-oracle_evidence = "no reference solution; the referee is tested: positive by injection (three take-offs, the legs swapped by the robot's own motors: hop 2.64 m, step 5.87 m, a mark of 8.65 m), in the same sand as long-jump; negatives: a foot over the line, a two-foot hop, the wrong feet, another part on the ground, travelling between phases, not into the sand. No single-leg take-off exists for this robot; human review in the pull request that adds the benchmark (docs/protocol/tasks.md#grading)"
+oracle = "full"
+oracle_evidence = "Reference (model-recorded): the sim rows of a successful model trial's episode (in the privileged twin) as the client's typed rows (one row per control step, interpolate = hold), streamed through the client, as in the suite's other standard references; on this task's files the reference scored 1 in 2 of 2 oracle trials and nop scored 0. Before it: the referee is tested: positive by injection (three take-offs, the legs swapped by the robot's own motors: hop 2.64 m, step 5.87 m, a mark of 8.65 m), in the same sand as long-jump; negatives: a foot over the line, a two-foot hop, the wrong feet, another part on the ground, travelling between phases, not into the sand. No single-leg take-off exists for this robot"
 
 [verifier]
 timeout_sec = 900.0

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `badminton_serve`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Serve from your right service court into the one diagonally opposite: let the shuttle go from your left hand and hit it

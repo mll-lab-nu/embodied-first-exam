@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `balance_beam`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Walk along the balance beam to its far, yellow end and stand there, touching the beam only with your feet.

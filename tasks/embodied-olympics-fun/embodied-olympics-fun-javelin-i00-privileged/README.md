@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `javelin`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Throw the javelin over your shoulder from behind the arc so that it lands point first inside the sector at least 20 m
