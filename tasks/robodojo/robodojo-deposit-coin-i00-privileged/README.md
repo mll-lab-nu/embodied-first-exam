@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `deposit_coin`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take the coin from the coin holder and drop it into the piggy bank through the slot. Then move both arms back to where

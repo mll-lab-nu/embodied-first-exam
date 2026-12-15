@@ -9,7 +9,7 @@
 | Opponent | A scripted arm across the table that replays one recorded motion and does not react to the robot: it discards one tile |
 | Instance | `make_kong`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 After the opponent's arm discards a tile, flip face up the three tiles in your row that match it. Then stand the top
