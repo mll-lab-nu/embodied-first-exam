@@ -119,13 +119,15 @@ condition, with the upstream source it was read from), its `instruction.md` and 
   a crash inside the agent's calls is the agent's 0.
 - **Simulator divergence.** PhysX can blow up on a command that is inside the action space: the arm joints run far past
   their limits, the state turns NaN, objects are thrown or vanish. The tooling checks the state after every control
-  step (`rcb_robolab.DivergenceGuard`): a non-finite robot or object state, an arm joint more than 0.05 rad past its
+  step (`rcb_robolab.DivergenceGuard`): a non-finite robot or object state, an arm joint more than 1 rad past its
   limit, an object that jumps more than 0.5 m in one control step or leaves the workspace, or the table or robot base
-  moving. The first divergence ends the episode (standard: reason `sim_diverged`, the evidence and the command row
-  that was running in `final.json` and `episode.jsonl`) or the replay (privileged). It is a simulator failure:
-  `infra_error = 1`, `sim_error = 1`, `sim_diverged = 1`, never the agent's 0 or a success. The standard grader also
-  checks every checkpoint's proprio row in `episode.jsonl` with the same joint rule. A privileged replay that diverges
-  is never a success, and each replay logs its arm joints per control step (`replay_joints_<n>.npz`).
+  moving. The first divergence ends the episode (standard: reason `simulation_error`, all the agent is told; the
+  evidence and the command row that was running in `final.json` and `episode.jsonl`) or the replay (privileged). It
+  is a simulator failure: `infra_error = 1`, `sim_error = 1`, `sim_diverged = 1` and `divergence_count` in
+  `reward.json`, never the agent's 0 or a success. The standard grader also checks every checkpoint's proprio row in
+  `episode.jsonl` with the same joint rule. A privileged replay that diverges is never a success, and each replay logs
+  its arm joints per control step (`replay_joints_<n>.npz`). A joint 0.05-1 rad past its limit is an excursion: a
+  warning (`sim_excursion`, `excursion_count`, a `sim_excursion` event), the result stands.
 - **Video.** Privileged: the deciding replay, filmed by the tooling. Standard: filmed during the live episode (a frame
   of the viewport and wrist cameras every 3 control steps) and encoded after the verdict. A failed video never changes
   a verdict.

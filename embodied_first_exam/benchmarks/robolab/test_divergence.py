@@ -1,13 +1,15 @@
 """Offline tests of the RoboLab simulator divergence guard (issue #624; no Isaac Sim, no torch: the physics is stubbed).
 
-- rcb_robolab.DivergenceGuard: non-finite state, an arm joint past ARM_ABS_LIMITS + JOINT_EXCESS_TOL, the robot base or
+- rcb_robolab.DivergenceGuard: non-finite state, an arm joint past ARM_ABS_LIMITS + JOINT_EXCESS_TOL (1 rad; 0.05-1 rad
+  is an excursion only), the robot base or
   the table moving, an object teleporting or leaving the workspace box; objects parked outside the box are not tracked;
   only the first divergence is reported.
 - rcb_robolab.Session.step on a stubbed scene: a divergence ends the episode (Session.divergence, status fields), the
   joint trace keeps the arm joints per step, reset() starts a new guard.
 - the standard grader (tests/grade.py of a robolab standard task): final.json sim_diverged, or a checkpoint proprio row of
-  episode.jsonl that is NaN or past a limit, makes the trial infra_error 1 / sim_error 1 / sim_diverged 1, success 0
-  even when the live term held; a joint within the tolerance keeps the verdict.
+  episode.jsonl that is NaN or more than 1 rad past a limit, makes the trial infra_error 1 / sim_error 1 / sim_diverged 1,
+  success 0 even when the live term held, with divergence_count; an excursion (0.05-1 rad) keeps the verdict and is
+  reported (sim_excursion, excursion_count).
 - the privileged grader (tests/grade.py of a robolab privileged task, its replay CLI stubbed): a diverged replay is never
   a success, a later clean success still counts, no clean success with a divergence is an infrastructure error.
 
@@ -59,6 +61,18 @@ class GuardTest(unittest.TestCase):
         g = guard()
         self.assertIsNone(g.update(1, q, OBJS, [0, 0, 0]))
         self.assertAlmostEqual(g.max_joint_excess, 0.049, places=6)
+        self.assertIsNone(g.excursion)
+
+    def test_excursion_is_a_warning(self):
+        g = guard()
+        for i, ex in enumerate((0.3, 0.99, 0.5), 1):
+            q = list(HOME_Q); q[5] = -(3.76 + ex)
+            self.assertIsNone(g.update(i, q, OBJS, [0, 0, 0]))
+        self.assertIsNone(g.event)
+        self.assertEqual((g.excursion["joint"], g.excursion["control_step"]), (6, 1))
+        self.assertTrue(g.summary()["sim_excursion"])
+        q = list(HOME_Q); q[5] = -(3.76 + 1.01)
+        self.assertEqual(g.update(4, q, OBJS, [0, 0, 0])["kind"], "joint_limit")
 
     def test_joint_past_limit(self):
         q = list(HOME_Q); q[4] = -71.645
@@ -185,18 +199,26 @@ class StandardGradeTest(unittest.TestCase):
 
     def test_clean_success(self):
         r, txt = self.grade({}, [ckpt(1, HOME_Q), ckpt(2, HOME_Q[:5] + [3.76 + 0.04, 0.8])])
-        self.assertEqual((txt, r["success"], r["infra_error"], r["sim_diverged"], r["sim_error"]), ("1", 1, 0, 0, 0))
+        self.assertEqual((txt, r["success"], r["infra_error"], r["sim_diverged"], r["sim_error"], r["sim_excursion"]), ("1", 1, 0, 0, 0, 0))
+
+    def test_excursion_keeps_success(self):
+        q = list(HOME_Q); q[5] = 4.30                         # 0.54 rad past: an excursion
+        r, txt = self.grade({}, [ckpt(1, HOME_Q), ckpt(2, q), ckpt(3, q)])
+        self.assertEqual((txt, r["success"], r["infra_error"], r["sim_diverged"], r["sim_excursion"], r["excursion_count"],
+                          r["divergence_count"]), ("1", 1, 0, 0, 1, 2, 0))
 
     def test_service_flag(self):
-        r, txt = self.grade({"success": False, "reason": "sim_diverged", "sim_diverged": True, "infra_error": 1,
+        r, txt = self.grade({"success": False, "reason": "simulation_error", "sim_diverged": True, "infra_error": 1,
                              "divergence": {"kind": "non_finite", "control_step": 941}})
         self.assertEqual((txt, r["infra_error"], r["sim_error"], r["sim_diverged"], r["divergence_step"]), ("0", 1, 1, 1, 941))
+        self.assertEqual(r["divergence_count"], 1)
 
     def test_checkpoint_over_limit_success(self):
         q = list(HOME_Q); q[5] = -44.912
-        r, txt = self.grade({}, [ckpt(1, HOME_Q), ckpt(11, q), "not json"])
+        r, txt = self.grade({}, [ckpt(1, HOME_Q), ckpt(11, q), "not json", ckpt(12, q)])
         self.assertEqual((txt, r["success"], r["live_success"], r["infra_error"], r["ckpt_diverged"], r["ckpt_first_step"]),
                          ("0", 0, 1, 1, 1, 11))
+        self.assertEqual(r["divergence_count"], 2)
         self.assertGreater(r["max_joint_excess_rad"], 41)
 
     def test_checkpoint_nan(self):
@@ -246,6 +268,7 @@ class PrivilegedGradeTest(unittest.TestCase):
         r, txt = self.grade([self.DIV, clean_fail, clean_fail])
         self.assertEqual((txt, r["success"], r["infra_error"], r["sim_error"], r["sim_diverged"], r["divergence_step"]),
                          ("0", 0, 1, 1, 1, 138))
+        self.assertEqual(r["divergence_count"], 1)
         self.assertEqual(r["max_joint_excess_rad"], 57.1)
 
     def test_clean_fail(self):

@@ -23,8 +23,9 @@ Whose failure a 0 is (every path writes a reward; `deterministic`, `grader_error
   of the agent's file is ever unpacked;
 - the simulator's (`infra_error` = 1, `sim_error` = 1, `sim_diverged` = 1: no verdict on the agent; issue #624): no replay
   completed the task without a simulator divergence and at least one replay diverged (rcb_robolab.DivergenceGuard: a
-  non-finite robot or object state, an arm joint past its limit, an object teleported or out of the workspace, the table
-  or the robot base moved; the replay stops there). A diverged replay is never a success, whatever the task's term
+  non-finite robot or object state, an arm joint more than 1 rad past its limit, an object teleported or out of the
+  workspace, the table or the robot base moved; the replay stops there; `divergence_count` = the replays that
+  diverged). A joint 0.05-1 rad past its limit is an excursion, a warning only (`sim_excursion`, `excursion_count`). A diverged replay is never a success, whatever the task's term
   said; a later replay can still succeed. Each replay also writes its arm joints after every control step to
   replay_joints_<n>.npz in the log directory (`rcb_robolab.py replay --joint-log`: evidence, never the verdict);
 - the verifier's (`grader_error` = 1, with `infra_error` = 1: no verdict on the agent): a replay process that ends
@@ -175,6 +176,8 @@ def main() -> int:
                # the rebuilt frozen scene is not the recorded one: this host, not the trajectory (no verdict on the agent)
                "grader_error": int(not instance_ok), "infra_error": int(not instance_ok or sim_diverged),
                "sim_error": int(sim_diverged), "sim_diverged": int(sim_diverged), "replays_diverged": diverged,
+               "divergence_count": diverged, "excursion_count": sum(1 for o in outs if o.get("sim_excursion")),
+               "sim_excursion": int(any(o.get("sim_excursion") for o in outs)),
                "divergence_step": int(div.get("control_step") or 0) if isinstance(div.get("control_step"), int) else 0,
                "max_joint_excess_rad": round(max([float(o.get("max_joint_excess_rad") or 0.0) for o in outs] + [0.0]), 4),
                "video_rendered": int(os.path.isfile(os.path.join(LOG_DIR, "replay.mp4"))), **cost}

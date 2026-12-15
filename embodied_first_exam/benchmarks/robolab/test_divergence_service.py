@@ -3,10 +3,12 @@
 sim/server.py runs as the sidecar image lays it out (/srv: server.py, the shared layer's files, rcb_robolab.py), with
 rcb_robolab.Session stubbed: the real Session.step and divergence guard on a fake scene whose wrist joint blows up at a
 chosen control step. The module is executed up to its serve() call and its handlers are called directly:
-- an ee_pose submit that diverges ends the episode (reason "sim_diverged", done), its submit event carries the submitted
+- an ee_pose submit that diverges ends the episode (reason "simulation_error", done: all the agent is told), its submit event carries the submitted
   rows, a "divergence" event names the call, the row and the command, episode.json / final.json carry infra_error 1,
   sim_diverged and the evidence, success false although the task's term held;
-- a clean episode ends "finished" with sim_diverged false and no infra_error.
+- a clean episode ends "finished" with sim_diverged false and no infra_error;
+- a wrist joint 0.6 rad past its limit is an excursion only: a "sim_excursion" event, episode.json sim_excursion, the
+  episode ends "finished" and its success stands.
 
   python3 embodied_first_exam/benchmarks/robolab/test_divergence_service.py
 """
@@ -48,7 +50,7 @@ STUB = textwrap.dedent('''
         def __init__(self, s): self.s = s
         def step(self, a):
             s = self.s; s.k += 1
-            s.q = HOME.copy() + (np.array([0, 0, 0, 0, 0, -40.0, 0]) if s.k >= s.blow_at else 0)
+            s.q = HOME.copy() + (np.array([0, 0, 0, 0, 0, -float(os.environ.get("BLOW_DQ", "40")), 0]) if s.k >= s.blow_at else 0)
             return None, None, None, None, None
 
     class Session(_R.Session):
@@ -108,7 +110,7 @@ DRIVER = textwrap.dedent('''
 ''')
 
 
-def run(blow_at):
+def run(blow_at, blow_dq=40.0):
     tmp = Path(tempfile.mkdtemp(prefix="rl_div_srv_"))
     try:
         srv, data = tmp / "srv", tmp / "data"
@@ -123,7 +125,7 @@ def run(blow_at):
         (obs / "observation_utils.py").write_text(ROBOLAB_STUB)
         (srv / "instance.json").write_text(json.dumps({"task": "bbq_sauce_in_bin", "seed": 0}))
         env = {**os.environ, "RCB_DATA": str(data), "RCB_TASK": "bbq_sauce_in_bin", "RCB_INSTANCE": str(srv / "instance.json"),
-               "RCB_AGENT_END": "1", "RCB_SESSION_LOG": "", "REAL_RCB_ROBOLAB": str(HERE / "rcb_robolab.py"), "BLOW_AT": str(blow_at),
+               "RCB_AGENT_END": "1", "RCB_SESSION_LOG": "", "REAL_RCB_ROBOLAB": str(HERE / "rcb_robolab.py"), "BLOW_AT": str(blow_at), "BLOW_DQ": str(blow_dq),
                "PYTHONPATH": str(srv)}
         p = subprocess.run([sys.executable, "-c", DRIVER.replace("/SRV", str(srv))], env=env, capture_output=True, text=True,
                            timeout=300, cwd=str(srv))
@@ -145,7 +147,7 @@ def main() -> int:
             fails.append(what)
 
     r, ep, fin, ev = run(blow_at=5)
-    check(r["done"] and r["reason"] == "sim_diverged", f"diverged submit: {r}")
+    check(r["done"] and r["reason"] == "simulation_error", f"diverged submit: {r}")
     check(ep.get("sim_diverged") is True and ep.get("infra_error") == 1 and ep.get("success") is False, f"episode.json: {ep}")
     div = ep.get("divergence") or {}
     check(div.get("kind") == "joint_limit" and div.get("control_step") == 5 and div.get("type") == "ee_pose"
@@ -160,6 +162,11 @@ def main() -> int:
     check(r["E_reason"] == "finished" and ep.get("sim_diverged") is False and not ep.get("infra_error")
           and "divergence" not in ep and ep.get("success") is True, f"clean episode: {r} {ep}")
     check(not [e for e in ev if e.get("ev") == "divergence"], "clean episode logged a divergence")
+    r, ep, fin, ev = run(blow_at=5, blow_dq=1.6 + 3.76 + 0.6)   # q6 = -(3.76 + 0.6): 0.6 rad past its limit
+    check(r["E_reason"] == "finished" and ep.get("sim_diverged") is False and ep.get("sim_excursion") is True
+          and not ep.get("infra_error") and ep.get("success") is True, f"excursion episode: {r} {ep}")
+    exc = [e for e in ev if e.get("ev") == "sim_excursion"]
+    check(len(exc) == 1 and exc[0].get("joint") == 6 and exc[0].get("call") == 1, f"excursion event: {exc}")
     for f in fails:
         print("FAIL", f)
     print("OK" if not fails else f"{len(fails)} failure(s)")

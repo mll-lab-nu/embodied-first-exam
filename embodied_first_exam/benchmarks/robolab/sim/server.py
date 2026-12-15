@@ -26,9 +26,11 @@ Differences from the RoboTwin service, all from the simulator:
   neither ends the trial as an infrastructure failure (`instance_mismatch`, a give-up: nothing is served);
 - a simulator divergence (rcb_robolab.DivergenceGuard, checked after every control step: non-finite robot / object state,
   an arm joint past its limit, an object teleported or out of the workspace, the table or the robot base moved) ends the
-  episode with reason "sim_diverged": episode.json / final.json carry infra_error 1, sim_diverged and the evidence
-  (`divergence`, with the call and the command row that was running), and episode.jsonl a "divergence" event. A
-  simulator failure, never the agent's result;
+  episode with reason "simulation_error" (all the agent sees): episode.json / final.json carry infra_error 1,
+  sim_diverged and the evidence (`divergence`, with the call and the command row that was running), and episode.jsonl
+  a "divergence" event. A simulator failure, never the agent's result. An arm joint 0.05-1 rad past its limit is an
+  excursion only: a "sim_excursion" event and episode.json sim_excursion / excursion, the episode goes on and the
+  result stands;
 - the video is filmed live (live_video.py): Isaac Lab renders every camera with each control step anyway, so a frame (the
   viewport cameras + the wrist camera, the tooling's own video frame) is kept every 3 control steps (5 per simulated
   second) as a JPEG file; the collect hook encodes live.mp4 after the verdict."""
@@ -48,7 +50,7 @@ TASK = os.environ.get("RCB_TASK", "banana_in_bowl"); INSTANCE = os.environ.get("
 OBS_CALIBRATION = os.environ.get("RCB_OBS_CALIBRATION", "1") == "1"
 CTRL_HZ = 15; SUBSTEPS = 8; ACTION_DIM = 8
 MAX_CHUNK_S = float(os.environ.get("RCB_MAX_CHUNK_S", "10"))
-DIVERGED = "sim_diverged"   # the end reason of a simulator divergence (rcb_robolab.DivergenceGuard): an infrastructure failure
+DIVERGED = "simulation_error"   # the end reason of a simulator divergence (rcb_robolab.DivergenceGuard): an infrastructure failure
 LOCK = threading.Lock(); PID_FILE = os.path.join(DATA, "server.pid")
 E = {"ready": False, "step": 0, "calls": 0, "done": False, "reason": None, "success": False, "t0": time.time(), "error": None}
 EP = L.Episode(DATA, dim=ACTION_DIM, resume="exact", persist=AE.persist())
@@ -63,7 +65,8 @@ def ctrl_steps() -> int:
 def divergence_fields() -> dict:
     """episode.json / final.json: the divergence guard's record; a diverged episode is an infrastructure error."""
     g = S.guard_summary() if "S" in globals() else {}
-    out = {"sim_diverged": bool(g.get("diverged")), "max_joint_excess_rad": g.get("max_joint_excess_rad")}
+    out = {"sim_diverged": bool(g.get("diverged")), "max_joint_excess_rad": g.get("max_joint_excess_rad"),
+           "sim_excursion": bool(g.get("sim_excursion")), **({"excursion": g["excursion"]} if g.get("excursion") else {})}
     if g.get("diverged"):
         out.update({"divergence": {**(g.get("divergence") or {}), **(E.get("divergence_at") or {})}, "infra_error": 1})
     return out
@@ -217,7 +220,7 @@ SPEC = {
     "episode": (f"one episode, no reset: it ends when you call POST /finish or when your time is up (the service never tells you "
                 f"whether you have succeeded); from that state your last command is held for {M.SETTLE_STEPS} more control steps and "
                 "RoboLab's success term (\"the gripper\" is both Robotiq fingers) is judged at their end. It also ends on a simulator "
-                f"error or a simulator divergence (reason \"{DIVERGED}\": not judged), or after {int(M.MAX_STEPS):,} control steps (a technical cap, reason \"step_limit\", spec.max_control_steps; "
+                f"error, or after {int(M.MAX_STEPS):,} control steps (a technical cap, reason \"step_limit\", spec.max_control_steps; "
                 "judged as it stands)"),
     "robot_spec": S.robot_spec(),
     "kinematics": S.kinematics_spec(),
@@ -361,11 +364,14 @@ def note_divergence(at: dict) -> None:
 
 def ctrl_step(a: np.ndarray, rec: L.Recorder) -> bool:
     """One recorded control step, journaled for crash recovery. True when the call must stop here: the episode is over
-    (RoboLab's success term also terminates it; a simulator divergence ends it, reason "sim_diverged"), or the service
+    (RoboLab's success term also terminates it; a simulator divergence ends it, reason "simulation_error"), or the service
     stops the call (max_call_wall_s, the client hung up)."""
     a = np.asarray(a, dtype=np.float32)                    # the exact row Session.step executes (and records)
     over = S.step(a); stop = EP.journal(a); rec.tick(); VIDEO.offer(ctrl_steps())
     AE.hidden_success(E, S.term_now, log, ctrl_steps())   # the term only records the state's success (never shown)
+    if not E.get("excursion_logged") and S.guard_summary().get("sim_excursion"):
+        E["excursion_logged"] = True                       # a warning: logged once, the episode goes on
+        log({"ev": "sim_excursion", "call": E["calls"], **(S.guard_summary().get("excursion") or {}), "at": E.get("cur_row")})
     if S.divergence is not None:
         note_divergence(dict(E.get("cur_row") or {}, command=[round(float(v), 5) for v in a])); finish(DIVERGED)
     elif over: finish("step_limit" if S.n_steps >= S.max_steps else "failed")   # the runaway guard is the step limit

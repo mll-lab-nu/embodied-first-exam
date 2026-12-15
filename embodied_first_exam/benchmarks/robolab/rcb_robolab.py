@@ -30,7 +30,8 @@ budget     : there is no step budget: the agent's wall clock is the limit. MAX_S
 divergence : PhysX can blow up on an in-spec command (joints far past their limits, NaN state, objects thrown). The
              divergence guard (DivergenceGuard) checks the state after every control step and ends the episode at the first
              divergence (Session.divergence, status()["diverged"]): a simulator failure, which the standard service and the
-             graders report as an infrastructure error. `replay --joint-log F` also keeps the replay's arm joints per step.
+             graders report as an infrastructure error. A joint 0.05-1 rad past its limit is only an excursion (a warning,
+             status()["sim_excursion"]). `replay --joint-log F` also keeps the replay's arm joints per step.
 
 CLI
 ---
@@ -714,8 +715,10 @@ PANDA_RATED = {f"panda_joint{i}": (2.175, 87.0) if i <= 4 else (2.61, 12.0) for 
 # divergence; the standard service and the graders report it as a simulator failure (an infrastructure error, never the
 # agent's result). A divergence is any of:
 #   - a non-finite value in the robot's joint positions / velocities / root pose or in a rigid object's pose;
-#   - an arm joint more than JOINT_EXCESS_TOL past ARM_ABS_LIMITS (|q|; the Panda's position limits, rounded up: the
-#     drives' targets are clamped inside them, so only a broken articulation goes that far past);
+#   - an arm joint more than JOINT_EXCESS_TOL (1 rad) past ARM_ABS_LIMITS (|q|; the Panda's position limits, rounded up:
+#     the drives' targets are clamped inside them, so only a broken articulation goes that far past). A smaller excess
+#     beyond JOINT_EXCURSION_TOL (0.05 rad) is an excursion: recorded as a warning (DivergenceGuard.excursion), it
+#     ends nothing and the result stands;
 #   - the robot base (a fixed base) moving more than ROBOT_BASE_SHIFT_MAX_M, or a FIXTURES body (the table) more than
 #     FIXTURE_SHIFT_MAX_M from where the episode started;
 #   - a rigid object that started inside WORKSPACE_BOX jumping more than OBJECT_STEP_MAX_M in one control step (a
@@ -724,7 +727,8 @@ PANDA_RATED = {f"panda_joint{i}": (2.175, 87.0) if i <= 4 else (2.61, 12.0) for 
 # RCB_DIVERGENCE_GUARD=0 turns the guard off (the state is still read; nothing ends the episode).
 DIVERGENCE_GUARD = os.environ.get("RCB_DIVERGENCE_GUARD", "1") != "0"
 ARM_ABS_LIMITS = (2.9, 1.77, 2.9, 3.08, 2.9, 3.76, 2.9)
-JOINT_EXCESS_TOL = 0.05
+JOINT_EXCESS_TOL = 1.0
+JOINT_EXCURSION_TOL = 0.05
 ROBOT_BASE_SHIFT_MAX_M = 0.01
 FIXTURES = ("table",)
 FIXTURE_SHIFT_MAX_M = 0.10
@@ -757,9 +761,11 @@ class DivergenceGuard:
         self.limits = np.asarray(ARM_ABS_LIMITS, dtype=np.float64)
         self.max_joint_excess = 0.0
         self.event: dict | None = None
+        self.excursion: dict | None = None      # the first joint excess past JOINT_EXCURSION_TOL (a warning only)
 
     def summary(self) -> dict:
-        return {"diverged": self.event is not None, "max_joint_excess_rad": _num(self.max_joint_excess), "divergence": self.event}
+        return {"diverged": self.event is not None, "max_joint_excess_rad": _num(self.max_joint_excess), "divergence": self.event,
+                "sim_excursion": self.excursion is not None, "excursion": self.excursion}
 
     def update(self, step: int, q_arm, objects: dict, base_pos, finite: dict | None = None) -> dict | None:
         """step: control steps run; q_arm: the 7 arm joint positions; objects: name -> position (3; more is ignored);
@@ -780,6 +786,9 @@ class DivergenceGuard:
             ex = np.abs(q) - self.limits
             j = int(np.argmax(ex))
             self.max_joint_excess = max(self.max_joint_excess, float(ex[j]))
+            if ex[j] > JOINT_EXCURSION_TOL and self.excursion is None:
+                self.excursion = {"kind": "joint_excursion", "joint": j + 1, "value_rad": _num(q[j]), "excess_rad": _num(ex[j]),
+                                  "control_step": int(step)}
             if ex[j] > JOINT_EXCESS_TOL:
                 ev = {"kind": "joint_limit", "joint": j + 1, "value_rad": _num(q[j]), "limit_rad": float(self.limits[j]),
                       "excess_rad": _num(ex[j]), "detail": f"panda_joint{j + 1} = {q[j]:.3f} rad, {ex[j]:.3f} rad past its limit "
@@ -1263,8 +1272,8 @@ class Session:
         if not np.all(np.isfinite(a)):
             raise ValueError("action contains nan/inf")
         if self.episode_done:
-            raise PrimitiveError("episode is over (task terminated, the runaway guard, or a simulator divergence: "
-                                 "Session.divergence); call reset() before stepping again")
+            raise PrimitiveError("episode is over (task terminated, the runaway guard, or a simulation error); "
+                                 "call reset() before stepping again")
         if self._recording is not None:
             self._recording.append(a.copy())
         self._obs, _, term, trunc, _ = self.env.step(self.th.as_tensor(a, device=self.device).unsqueeze(0))
@@ -1314,13 +1323,14 @@ class Session:
         ev = self._guard.update(self.n_steps, q[self.arm_ids], objs, base, finite)
         if ev is not None and DIVERGENCE_GUARD:
             self.divergence = ev
-            _log(f"SIMULATOR DIVERGENCE at control step {self.n_steps}: {ev['detail']}")
+            _log(f"episode ended: simulation error at control step {self.n_steps}")
             _slog("divergence", task=self.task, control_step=self.n_steps, kind=ev["kind"])
 
     def guard_summary(self) -> dict:
         """The divergence guard's record of this episode: diverged, the first divergence's evidence, the largest joint excess."""
         if self._guard is None:
-            return {"diverged": False, "max_joint_excess_rad": None, "divergence": None, "guard": False}
+            return {"diverged": False, "max_joint_excess_rad": None, "divergence": None, "sim_excursion": False, "excursion": None,
+                    "guard": False}
         return {**self._guard.summary(), "diverged": self.divergence is not None, "divergence": self.divergence}
 
     def trace_joints(self, on: bool = True) -> None:

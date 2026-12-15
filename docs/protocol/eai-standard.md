@@ -247,7 +247,8 @@ No physics runs on an error.
 | 500 | a simulator error; the episode ends with `reason = "error"`; the client raises `EpisodeOver`; the grader reports `sim_error = 1` |
 
 A simulator divergence (an adapter that checks for one, e.g. RoboLab) is not an HTTP error. The call that diverged
-answers 200 with `done = true` and `reason = "sim_diverged"`; later calls are refused as after any other end (409). The grader reports
+answers 200 with `done = true` and `reason = "simulation_error"` (nothing more is said); later calls are refused as
+after any other end (409). The grader reports
 `sim_diverged = 1`, `sim_error = 1` and `infra_error = 1`: infrastructure, not the agent's result
 ([tasks.md](tasks.md#grading)).
 
