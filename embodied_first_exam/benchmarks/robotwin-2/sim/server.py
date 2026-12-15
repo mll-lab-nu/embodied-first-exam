@@ -350,6 +350,265 @@ def _arm_io(side: str):
 ARM_IO = {s_: _arm_io(s_) for s_ in ("left", "right")}
 
 
+# ---- stateless kinematics (PinocchioModel per arm: never reads or mutates live SAPIEN physics)
+def _quat_to_mat(q) -> np.ndarray:
+    w, x, y, z = (float(v) for v in q)
+    n = math.sqrt(w * w + x * x + y * y + z * z)
+    if n < 1e-12:
+        return np.eye(3, dtype=np.float64)
+    w, x, y, z = w / n, x / n, y / n, z / n
+    return np.array([
+        [1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y - w * z), 2.0 * (x * z + w * y)],
+        [2.0 * (x * y + w * z), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z - w * x)],
+        [2.0 * (x * z - w * y), 2.0 * (y * z + w * x), 1.0 - 2.0 * (x * x + y * y)],
+    ], dtype=np.float64)
+
+
+def _mat_to_quat(m: np.ndarray) -> np.ndarray:
+    r = np.asarray(m, dtype=np.float64)
+    tr = float(np.trace(r))
+    if tr > 0.0:
+        s = math.sqrt(tr + 1.0) * 2.0
+        return np.array([0.25 * s, (r[2, 1] - r[1, 2]) / s, (r[0, 2] - r[2, 0]) / s, (r[1, 0] - r[0, 1]) / s])
+    if r[0, 0] > r[1, 1] and r[0, 0] > r[2, 2]:
+        s = math.sqrt(1.0 + r[0, 0] - r[1, 1] - r[2, 2]) * 2.0
+        return np.array([(r[2, 1] - r[1, 2]) / s, 0.25 * s, (r[0, 1] + r[1, 0]) / s, (r[0, 2] + r[2, 0]) / s])
+    if r[1, 1] > r[2, 2]:
+        s = math.sqrt(1.0 + r[1, 1] - r[0, 0] - r[2, 2]) * 2.0
+        return np.array([(r[0, 2] - r[2, 0]) / s, (r[0, 1] + r[1, 0]) / s, 0.25 * s, (r[1, 2] + r[2, 1]) / s])
+    s = math.sqrt(1.0 + r[2, 2] - r[0, 0] - r[1, 1]) * 2.0
+    return np.array([(r[1, 0] - r[0, 1]) / s, (r[0, 2] + r[2, 0]) / s, (r[1, 2] + r[2, 1]) / s, 0.25 * s])
+
+
+def _mat_to_rotvec(m: np.ndarray) -> np.ndarray:
+    r = np.asarray(m, dtype=np.float64)
+    tr = float(np.clip(0.5 * (np.trace(r) - 1.0), -1.0, 1.0))
+    theta = math.acos(tr)
+    if theta < 1e-8:
+        return 0.5 * np.array([r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1]], dtype=np.float64)
+    if theta > math.pi - 1e-4:
+        vals, vecs = np.linalg.eigh(0.5 * (r + r.T))
+        axis = np.real(vecs[:, int(np.argmax(vals))])
+        axis = axis / max(float(np.linalg.norm(axis)), 1e-12)
+        if np.dot(axis, [r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1]]) < 0.0:
+            axis = -axis
+        return theta * axis
+    scale = 0.5 * theta / math.sin(theta)
+    return scale * np.array([r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1]], dtype=np.float64)
+
+
+def _pose7_to_mat(pose7) -> np.ndarray:
+    t = np.eye(4, dtype=np.float64)
+    t[:3, 3] = [float(v) for v in pose7[:3]]
+    t[:3, :3] = _quat_to_mat(pose7[3:7])
+    return t
+
+
+def _sapien_pose_to_mat(pose) -> np.ndarray:
+    t = np.eye(4, dtype=np.float64)
+    t[:3, 3] = [float(v) for v in pose.p]
+    t[:3, :3] = _quat_to_mat(pose.q)
+    return t
+
+
+def _mat_to_pose7(t: np.ndarray) -> list[float]:
+    q = _mat_to_quat(t[:3, :3])
+    return [*t[:3, 3].tolist(), *q.tolist()]
+
+
+def _kin_vec(x, n: int, what: str) -> list:
+    a = np.asarray(x, dtype=np.float64).reshape(-1) if x is not None else None
+    if a is None or a.size != n or not np.all(np.isfinite(a)):
+        raise ValueError(f"{what} must be {n} finite numbers")
+    return a.tolist()
+
+
+def _kin_pose(x, what: str) -> list:
+    p = _kin_vec(x, 7, what)
+    nq = math.sqrt(sum(v * v for v in p[3:]))
+    if nq < 1e-6:
+        raise ValueError(f"{what}: quaternion has zero norm")
+    return p[:3] + [v / nq for v in p[3:]]
+
+
+def _parse_kinematics(body: dict, kin: dict) -> dict:
+    if not isinstance(body, dict):
+        raise ValueError("body must be a JSON object")
+    op = body.get("op")
+    n = len(kin["joint_names"])
+    base = None
+    if body.get("base_pose") is not None:
+        if kin.get("frame") != "base":
+            raise ValueError("base_pose is only accepted by a mobile robot (spec kinematics.frame == 'base')")
+        base = _kin_pose(body["base_pose"], "base_pose")
+    if op == "fk":
+        links = body.get("links") or list(kin["links"])
+        if not isinstance(links, list) or any(link not in kin["links"] for link in links):
+            raise ValueError(f"links must be a list of names from spec kinematics.links: {kin['links']}")
+        return {"op": "fk", "q": _kin_vec(body.get("q"), n, "q"), "links": links, "base_pose": base}
+    if op == "ik":
+        tg = body.get("targets")
+        if not isinstance(tg, dict) or not tg or any(k not in kin["ik_targets"] for k in tg):
+            raise ValueError(f"targets must map frames from spec kinematics.ik_targets {kin['ik_targets']} to poses")
+        ik = kin.get("ik", {})
+        seed = None if body.get("seed") is None else _kin_vec(body["seed"], n, "seed")
+        tol_p = float(body.get("tol_pos_m", ik.get("tol_pos_m", 0.005)))
+        tol_r = float(body.get("tol_rot_rad", ik.get("tol_rot_rad", 0.05)))
+        it = int(body.get("max_iters", ik.get("max_iters", 300)))
+        if not (1e-5 <= tol_p <= 0.5 and 1e-4 <= tol_r <= 3.2 and 1 <= it <= 5000):
+            raise ValueError("tol_pos_m in [1e-5, 0.5], tol_rot_rad in [1e-4, 3.2], max_iters in [1, 5000]")
+        return {
+            "op": "ik",
+            "targets": {k: _kin_pose(v, f"targets[{k}]") for k, v in tg.items()},
+            "seed": seed,
+            "base_pose": base,
+            "tol_pos_m": tol_p,
+            "tol_rot_rad": tol_r,
+            "max_iters": it,
+        }
+    raise ValueError("op must be 'fk' or 'ik'")
+
+
+class _BimanualKinematics:
+    """Stateless dual-arm FK / damped-LS IK over SAPIEN PinocchioModel (never modifies live physics state)."""
+
+    def __init__(self, arms: dict[str, dict], lim_arr: np.ndarray, joint_names: list[str]) -> None:
+        self.arms = arms
+        self.lim_arr = np.asarray(lim_arr, dtype=np.float64)
+        self.joint_names = list(joint_names)
+
+    @classmethod
+    def from_robot(cls, robot, env, arm_io: dict, lim_arr: np.ndarray, joint_names: list[str]) -> _BimanualKinematics:
+        arms: dict[str, dict] = {}
+        for side, pref in (("left", "fl"), ("right", "fr")):
+            ent, idx, _, _, _ = arm_io[side]
+            pm = ent.create_pinocchio_model()
+            links = list(ent.get_links())
+            ee_link = getattr(robot, f"{side}_ee", None)
+            ee_name = ee_link.get_name() if ee_link is not None and hasattr(ee_link, "get_name") else f"{pref}_link6"
+            link_names = [lk.get_name() for lk in links]
+            if ee_name in link_names:
+                link_idx = link_names.index(ee_name)
+            elif f"{pref}_link6" in link_names:
+                link_idx = link_names.index(f"{pref}_link6")
+            else:
+                j_last = (robot.left_arm_joints if side == "left" else robot.right_arm_joints)[-1]
+                child = j_last.get_child_link()
+                link_idx = link_names.index(child.get_name())
+            q_full = np.asarray(ent.get_qpos(), dtype=np.float64).copy()
+            root_w = _sapien_pose_to_mat(ent.get_pose())
+            pm.compute_forward_kinematics(q_full)
+            l6_w = root_w @ _sapien_pose_to_mat(pm.get_link_pose(link_idx))
+            inv_l6 = np.linalg.inv(l6_w)
+            ee_w = _pose7_to_mat(env.get_arm_pose(side))
+            tcp_fn = robot.get_left_tcp_pose if side == "left" else robot.get_right_tcp_pose
+            tcp_w = _pose7_to_mat(tcp_fn())
+            arms[side] = {
+                "ent": ent,
+                "pm": pm,
+                "idx": list(idx),
+                "link_idx": int(link_idx),
+                "q_template": q_full,
+                "root_w": root_w,
+                "ee_offset": inv_l6 @ ee_w,
+                "tcp_offset": inv_l6 @ tcp_w,
+            }
+        return cls(arms, lim_arr, joint_names)
+
+    def spec(self) -> dict:
+        return {
+            "endpoint": "/kinematics",
+            "joint_names": list(self.joint_names),
+            "frame": "world",
+            "quaternion_order": "wxyz",
+            "links": ["left_link6", "right_link6", "left_tcp", "right_tcp"],
+            "tcp_frames": ["left_link6", "right_link6"],
+            "ee_frames": ["left_link6", "right_link6"],
+            "ik_targets": ["left_link6", "right_link6", "left_tcp", "right_tcp"],
+            "ik": {
+                "solver": "damped least squares on SAPIEN PinocchioModel (compute_forward_kinematics + get_link_jacobian)",
+                "seed": "the robot's current arm joint positions (or the request's `seed`)",
+                "tol_pos_m": 0.005,
+                "tol_rot_rad": 0.05,
+                "max_iters": 300,
+            },
+        }
+
+    def _arm_fk(self, side: str, q6: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        a = self.arms[side]
+        qf = a["q_template"].copy()
+        qf[a["idx"]] = np.asarray(q6, dtype=np.float64)
+        a["pm"].compute_forward_kinematics(qf)
+        l6_w = a["root_w"] @ _sapien_pose_to_mat(a["pm"].get_link_pose(a["link_idx"]))
+        return l6_w @ a["ee_offset"], l6_w @ a["tcp_offset"]
+
+    def _current_q12(self) -> np.ndarray:
+        vals = []
+        for side in ("left", "right"):
+            a = self.arms[side]
+            q_live = np.asarray(a["ent"].get_qpos(), dtype=np.float64)
+            vals.extend(q_live[a["idx"]].tolist())
+        return np.asarray(vals, dtype=np.float64)
+
+    def run(self, req: dict) -> dict:
+        if req["op"] == "fk":
+            q12 = np.asarray(req["q"], dtype=np.float64)
+            le, lt = self._arm_fk("left", q12[0:6])
+            re_, rt = self._arm_fk("right", q12[6:12])
+            all_poses = {
+                "left_link6": _mat_to_pose7(le),
+                "right_link6": _mat_to_pose7(re_),
+                "left_tcp": _mat_to_pose7(lt),
+                "right_tcp": _mat_to_pose7(rt),
+            }
+            return {"ok": True, "op": "fk", "frame": "world", "poses": {k: all_poses[k] for k in req["links"]}}
+
+        q12 = np.array(req["seed"], dtype=np.float64) if req["seed"] is not None else self._current_q12()
+        tol_p, tol_r, max_iters = float(req["tol_pos_m"]), float(req["tol_rot_rad"]), int(req["max_iters"])
+        errors: dict[str, dict[str, float]] = {}
+        all_ok = True
+        for name, pose7 in req["targets"].items():
+            side = "left" if name.startswith("left_") else "right"
+            off_k = "tcp_offset" if name.endswith("_tcp") else "ee_offset"
+            sl = slice(0, 6) if side == "left" else slice(6, 12)
+            a = self.arms[side]
+            lo, hi = self.lim_arr[sl, 0], self.lim_arr[sl, 1]
+            tgt_w = _pose7_to_mat(pose7)
+            tgt_l6_w = tgt_w @ np.linalg.inv(a[off_k])
+            rot_root = a["root_w"][:3, :3]
+            q = np.clip(q12[sl].copy(), lo, hi)
+            qf = a["q_template"].copy()
+            for _ in range(max_iters):
+                qf[a["idx"]] = q
+                a["pm"].compute_forward_kinematics(qf)
+                l6_w = a["root_w"] @ _sapien_pose_to_mat(a["pm"].get_link_pose(a["link_idx"]))
+                ep = tgt_l6_w[:3, 3] - l6_w[:3, 3]
+                er = _mat_to_rotvec(tgt_l6_w[:3, :3] @ l6_w[:3, :3].T)
+                if float(np.linalg.norm(ep)) < tol_p and float(np.linalg.norm(er)) < tol_r:
+                    break
+                a["pm"].compute_full_jacobian(qf)
+                jac_root = np.asarray(a["pm"].get_link_jacobian(a["link_idx"], local=False), dtype=np.float64)[:, a["idx"]]
+                jac_w = np.vstack([rot_root @ jac_root[:3], rot_root @ jac_root[3:]])
+                dq = jac_w.T @ np.linalg.solve(jac_w @ jac_w.T + 1e-4 * np.eye(6), np.concatenate([ep, er]))
+                nrm = float(np.linalg.norm(dq))
+                if nrm > 0.25:
+                    dq = dq * (0.25 / nrm)
+                q = np.clip(q + dq, lo, hi)
+            q12[sl] = q
+            ee_f, tcp_f = self._arm_fk(side, q)
+            cur_f = tcp_f if off_k == "tcp_offset" else ee_f
+            ep_f = float(np.linalg.norm(tgt_w[:3, 3] - cur_f[:3, 3]))
+            rot_f = float(np.linalg.norm(_mat_to_rotvec(tgt_w[:3, :3] @ cur_f[:3, :3].T)))
+            errors[name] = {"pos_m": ep_f, "rot_rad": rot_f}
+            all_ok = all_ok and ep_f <= tol_p and rot_f <= tol_r
+        return {"ok": bool(all_ok), "op": "ik", "frame": "world", "q": q12.tolist(), "error": errors}
+
+
+KIN = _BimanualKinematics.from_robot(ROBOT, ENV, ARM_IO, LIM_ARR, L_ARM + R_ARM) if hasattr(ROBOT.left_entity, "create_pinocchio_model") else None
+if KIN is not None:
+    SPEC["kinematics"] = KIN.spec()
+
+
 def _drive_gain(j, name):
     for a in (name, f"get_{name}"):
         v = getattr(j, a, None)
@@ -934,7 +1193,8 @@ class H(BaseHTTPRequestHandler):
         if not E["done"]: return False
         return self.path != "/observe" or E["reason"] == "finished" or bool(E.get("finalizing"))
     def do_POST(self):
-        if self.path not in ("/submit", "/observe") + ("/finish",): return self._json(404, {"error": "no such endpoint"})
+        if self.path not in ("/submit", "/observe", "/finish", "/kinematics"): return self._json(404, {"error": "no such endpoint"})
+        if self.path == "/kinematics" and KIN is None: return self._json(404, {"error": "no such endpoint"})
         try:
             if self.path == "/finish":   # its body is ignored (never parsed); only its size is checked
                 n = self._length()
@@ -953,6 +1213,20 @@ class H(BaseHTTPRequestHandler):
         if self._over(): return self._json(409, {"error": "episode finished", "reason": E["reason"]})
         if self.path == "/finish":   # agent-ended episodes: the agent ends the episode; the state it leaves is graded
             finish("finished"); return self._json(200, {"ok": True, **_status()})
+        if self.path == "/kinematics":
+            try:
+                req = _parse_kinematics(meta, SPEC["kinematics"])
+            except ValueError as exc:
+                return self._json(400, {"error": str(exc)[:300]})
+            except Exception as exc:  # noqa: BLE001
+                return self._json(400, {"error": f"malformed request: {exc!r}"[:200]})
+            try:
+                return self._json(200, KIN.run(req))
+            except ValueError as exc:
+                return self._json(400, {"error": str(exc)[:300]})
+            except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
+                traceback.print_exc()
+                return self._json(500, {"error": "kinematics error", "detail": repr(exc)[:200]})
         try:   # the whole request is checked before any physics: whatever is wrong with it is a 400 and changes nothing
             q = parse_submit(meta, parts) if self.path == "/submit" else parse_observe(meta)
         except ValueError as exc:
