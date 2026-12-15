@@ -13,7 +13,7 @@ robot = "marvin-bimanual"
 family = "cover_with_lid"
 dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): the task's own declaration
 oracle = "full"
-oracle_evidence = "Reference solution in solution/: a model-recorded positive: its trajectory.npz, unchanged. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in 2 trials (oh_cpu_b1g_oracle), nop 0 (oh_cpu_b1g_nop)."
+oracle_evidence = "Reference solution in solution/: a model-recorded positive: its trajectory.npz, unchanged. Validated on EFE main 4a9883d512 (task bytes as at d069b7e1cf) on MAST: oracle 1 in each of 2 trials (oh_cpu_b1g_oracle), nop 0 (oh_cpu_b1g_nop)."
 instance_seed = 0                 # scene = environment/instance.json (entry 0 of RoboWits' eval_dataset_50/13.json + expected state hash); identity = dataset.toml digest
 expert_time_estimate_hours = 1.0
 
