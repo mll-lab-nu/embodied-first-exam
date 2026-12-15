@@ -64,7 +64,10 @@ RoboLab's recipe inside it needs about 60 GB of free disk and 20-60 min. The tas
   and are left as shipped.
 - **Grading, on purpose different from EmbodiedSWE's own:**
   - `solve` runs in a sandbox (a separate process as an unprivileged user, no network, no GPU) behind a proxy env
-    (`embodied_first_exam/benchmarks/embodiedswe/esw_proxy.py`), not in the simulator's process.
+    (`embodied_first_exam/benchmarks/embodiedswe/esw_proxy.py`), not in the simulator's process. Where the container
+    maps no uid 65534 (rootless, one uid), the process runs as the verifier's uid without capabilities, in a Landlock
+    domain and a seccomp filter (`esw_isolation.py`); `reward.json` `isolation_fallback` and `rollout.json`
+    `isolation` say which ran.
   - The spatula scene's tool-only rule (the hand or a finger touching the bread disqualifies the episode) is checked.
     EmbodiedSWE states it in the scene's description and leaves it to the harness, whose grading does not check it.
   - The cutting scenes and SO101 have no `success()`; their graders' end predicates are also the tooling's

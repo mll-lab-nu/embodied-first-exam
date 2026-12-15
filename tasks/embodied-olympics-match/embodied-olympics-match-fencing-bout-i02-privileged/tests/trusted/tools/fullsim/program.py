@@ -31,21 +31,51 @@ def child_env():
 
 
 class Program:
-    def __init__(self, path, output, initial, *, worker_root=None, identity=None, workdir=None, cpu_s=1800):
+    def __init__(self, path, output, initial, *, worker_root=None, identity=None, workdir=None, cpu_s=1800,
+                 sandbox=None):
+        """`sandbox`: a tools.fullsim.isolation.Fallback where the runtime maps no uid 65534 (issue #619): the program
+        then runs as the verifier's uid in its Landlock domain and seccomp filter (identity None); a failure to set
+        it up is an OSError (the verifier's)."""
         self.stderr = (output / "policy.stderr").open("wb")
-        self.p = subprocess.Popen(
-            [sys.executable, "-I", str((worker_root or ROOT) / "tools/fullsim/worker.py"), str(path), str(int(cpu_s))],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=self.stderr,
-            cwd=workdir or output,
-            user=identity,
-            group=identity,
-            extra_groups=[] if identity is not None else None,
-            start_new_session=True,
-            env=child_env(),
-            bufsize=0,
-        )
+        if sandbox is None:
+            self.p = subprocess.Popen(
+                [sys.executable, "-I", str((worker_root or ROOT) / "tools/fullsim/worker.py"), str(path), str(int(cpu_s))],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=self.stderr,
+                cwd=workdir or output,
+                user=identity,
+                group=identity,
+                extra_groups=[] if identity is not None else None,
+                start_new_session=True,
+                env=child_env(),
+                bufsize=0,
+            )
+        else:
+            sandbox.start()
+            try:
+                self.p = subprocess.Popen(
+                    [sys.executable, "-I", str((worker_root or ROOT) / "tools/fullsim/worker.py"), str(path),
+                     str(int(cpu_s))],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=self.stderr,
+                    cwd=workdir or output,
+                    start_new_session=True,
+                    env={**child_env(), **sandbox.env("FULLSIM_NPROC_SHARED"), "TMPDIR": str(workdir or output)},
+                    bufsize=0,
+                    preexec_fn=sandbox.preexec(),
+                )
+            except subprocess.SubprocessError as exc:
+                self.stderr.close()
+                raise sandbox.spawn_failed(exc) from None
+            try:
+                sandbox.spawned()
+            except BaseException:
+                self.p.kill()
+                self.p.wait()
+                self.stderr.close()
+                raise
         self.buf = b""
         try:
             deadline = time.monotonic() + 30

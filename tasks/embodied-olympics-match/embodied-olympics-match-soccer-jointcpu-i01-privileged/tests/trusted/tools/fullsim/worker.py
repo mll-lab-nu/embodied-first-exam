@@ -6,11 +6,15 @@ This is an API/process boundary, NOT a security boundary against hostile same-ui
 import contextlib
 import importlib.util
 import json
+import os
 import resource
 import sys
 from pathlib import Path
 
 NPROC = 256  # processes + threads of uid nobody (RLIMIT_NPROC counts the whole host's, so not tighter); end_uid_processes ends them
+# issue #619: where uid 65534 is not mapped the program runs as the verifier's uid (tools/fullsim/isolation.py), whose
+# tasks RLIMIT_NPROC counts too; the verifier passes their number, so the program's own limit stays NPROC
+NPROC += int(os.environ.get("FULLSIM_NPROC_SHARED", "0") or 0)
 
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root))

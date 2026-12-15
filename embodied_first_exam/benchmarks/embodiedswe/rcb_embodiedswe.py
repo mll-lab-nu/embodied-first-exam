@@ -41,6 +41,7 @@ those recorded states on the bodies and draws them (no physics); it never change
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -711,6 +712,25 @@ def kill_uid(uid: int = NOBODY) -> None:
     os.waitpid(pid, 0)
 
 
+def _preexec_fallback_head():
+    """The start of the fallback's preexec (issue #619: no uid 65534 here): what _preexec_nobody does before the uid
+    change; esw_isolation.Fallback then drops every capability, sets no_new_privs and installs its seccomp filter."""
+    os.setsid()
+    try:
+        _hide_other_procs()
+    except Exception:  # noqa: BLE001 — best effort; Landlock + _verify_sandbox are the guarantee
+        pass
+
+
+def _end_solution(proc, fallback) -> bool:
+    """End every process the solution started: as `nobody`, kill(-1) from that uid (kill_uid); in the fallback, every
+    process with the fallback's mark below this one. True when none is left."""
+    if fallback is None:
+        kill_uid()
+        return True
+    return fallback.end_processes(keep=(proc.pid,))
+
+
 def prepare_solution(src: Path, dst: Path) -> None:
     """Copy the solution's regular files (no links, no special files) to a root-owned tree `nobody` can only read."""
     import shutil
@@ -740,6 +760,22 @@ def prepare_solution(src: Path, dst: Path) -> None:
 
 
 TERM = threading.Event()             # SIGTERM from the verifier at the candidate's time limit (cmd_rollout)
+UID_DROP, FALLBACK = "uid-drop", "landlock-fallback"   # the solution's isolation (esw_isolation.py)
+
+
+def uid_mapped(uid: int, uid_map: str = "/proc/self/uid_map") -> bool:
+    """Whether `uid` exists in this process's user namespace (esw_isolation.uid_mapped; here too, so that a host where
+    the uid is mapped imports nothing new)."""
+    try:
+        with open(uid_map) as f:
+            text = f.read()
+    except FileNotFoundError:
+        return True
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) == 3 and int(parts[0]) <= uid < int(parts[0]) + int(parts[2]):
+            return True
+    return False
 
 
 def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_path: Path) -> dict:
@@ -753,9 +789,23 @@ def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_
     scratch = work / "scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     root = os.geteuid() == 0
+    isolation = "unprivileged"                       # not root (development): no uid change, Landlock only
+    fallback = None
     if root:
-        os.chown(scratch, NOBODY, NOBODY)
+        # issue #619: uid 65534 may not exist (rootless, one uid mapped). Decided here, by this trusted process, from
+        # its own uid_map and its own chown, before the solution starts; mapped: exactly the uid drop as before
+        isolation = UID_DROP if uid_mapped(NOBODY) else FALLBACK
+        if isolation == UID_DROP:
+            try:
+                os.chown(scratch, NOBODY, NOBODY)
+            except OSError as exc:
+                if exc.errno != errno.EINVAL:
+                    raise
+                isolation = FALLBACK
         os.chmod(work, 0o711)                         # `nobody` may pass through to solution/ and scratch/, not list
+        if isolation == FALLBACK:                     # no Landlock / seccomp notification: SandboxUnavailable (infra)
+            from esw_isolation import Fallback
+            fallback = Fallback(head=_preexec_fallback_head)
     # the solution's two pipes: it reads requests' answers on c_in, writes requests on c_out
     p_r, c_w = os.pipe()        # child -> parent
     c_r, p_w = os.pipe()        # parent -> child
@@ -766,13 +816,34 @@ def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_
     logf = open(log_path, "ab")
     os.chmod(log_path, 0o600)
     cmd = [sys.executable, "-I", "-B", str(HERE / "esw_proxy.py"), str(c_r), str(c_w), str(sol), BENCH_ROOT]
-    proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=logf, stderr=logf, env=envv, cwd=str(scratch),
-                            pass_fds=(c_r, c_w), preexec_fn=_preexec_nobody if root else os.setsid)
+    if fallback is None:
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=logf, stderr=logf, env=envv, cwd=str(scratch),
+                                pass_fds=(c_r, c_w), preexec_fn=_preexec_nobody if root else os.setsid)
+    else:
+        envv.update(fallback.env("ESW_NPROC_SHARED"))
+        fallback.start()
+        try:
+            proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=logf, stderr=logf, env=envv,
+                                    cwd=str(scratch), pass_fds=(c_r, c_w), preexec_fn=fallback.preexec())
+        except subprocess.SubprocessError as exc:
+            for fd in (p_r, c_w, c_r, p_w):
+                os.close(fd)
+            logf.close()
+            raise fallback.spawn_failed(exc) from None
+        try:
+            fallback.spawned()
+        except BaseException:
+            for fd in (p_r, c_w, c_r, p_w):
+                os.close(fd)
+            logf.close()
+            _end_solution(proc, fallback)
+            fallback.close()
+            raise
     os.close(c_r)
     os.close(c_w)
     wire = Wire(p_r, p_w)
     srv = Server(env, on_step)
-    out = {"solve_status": "running", "requests": 0, "refused": 0}
+    out = {"solve_status": "running", "requests": 0, "refused": 0, "isolation": isolation}
     t_start = time.monotonic()
     timer_fired = threading.Event()
 
@@ -784,7 +855,7 @@ def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_
                     os.killpg(proc.pid, signal.SIGKILL)
                 except (ProcessLookupError, PermissionError):
                     pass
-                kill_uid()
+                _end_solution(proc, fallback)
                 return
             time.sleep(0.2)
     threading.Thread(target=watchdog, daemon=True).start()
@@ -808,7 +879,10 @@ def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_
             return False
 
     try:
-        ok = reply({"op": "hello", "root": srv.handle_of(env), "protocol": "esw-proxy/1", "scratch": str(scratch)})
+        hello = {"op": "hello", "root": srv.handle_of(env), "protocol": "esw-proxy/1", "scratch": str(scratch)}
+        if fallback is not None:
+            hello["isolation"] = FALLBACK             # the proxy's Landlock domain without /root (esw_proxy.sandbox)
+        ok = reply(hello)
         while ok:
             try:
                 req = wire.recv()
@@ -860,12 +934,15 @@ def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_
             os.killpg(proc.pid, signal.SIGKILL)
         except (ProcessLookupError, PermissionError):
             pass
-        kill_uid()                                    # every process the solution started ends before the verdict
+        left = not _end_solution(proc, fallback)      # every process the solution started ends before the verdict
         try:
             proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
             pass
         logf.close()
+        if fallback is not None:
+            out["isolation_detail"] = {**fallback.describe(), "processes_left": int(left)}
+            fallback.close()
     out.update(requests=srv.n_requests, refused=srv.n_refused, refusals=srv.refusals,
                solve_wall_s=round(time.monotonic() - t0, 3) if t0 else 0.0)
     if out["solve_status"] == "running":

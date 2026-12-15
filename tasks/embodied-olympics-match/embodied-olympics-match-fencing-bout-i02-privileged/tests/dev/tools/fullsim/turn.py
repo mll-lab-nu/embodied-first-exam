@@ -16,9 +16,11 @@ tools/fullsim/formal.py, session.py or the sport changes.
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -28,6 +30,7 @@ from core.sport import Refused
 from core.turn import TurnService
 from tools.fullsim.adapter import load
 from tools.fullsim.formal import NoRenderSport, _ProgramSimError, agent_sim_error, brief, commands_of
+from tools.fullsim.isolation import FALLBACK, UID_DROP, Fallback, uid_mapped
 from tools.fullsim.program import Program, end_uid_processes, sanitize
 from tools.fullsim.session import FROZEN, ROOT, Session, match_config, plain, plugin, plugin_path
 
@@ -97,6 +100,8 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
     scratch_ready = False
     stage = "program"
     refusals = calls = 0
+    isolation = "unsafe-local" if unsafe_local else None
+    fallback = None
     public = Path(tempfile.mkdtemp(prefix="turn-policy-"))
     public.chmod(0o755)
     try:
@@ -104,8 +109,20 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
         scratch = public / "scratch"
         scratch.mkdir(mode=0o700)
         scratch_ready = True
-        if not unsafe_local:
-            os.chown(scratch, 65534, 65534)
+        if not unsafe_local:   # issue #619: as tools/fullsim/formal.py (the uid drop where 65534 is mapped)
+            isolation = UID_DROP if uid_mapped(65534) else FALLBACK
+            if isolation == UID_DROP:
+                try:
+                    os.chown(scratch, 65534, 65534)
+                except OSError as exc:
+                    if exc.errno != errno.EINVAL:
+                        raise
+                    isolation = FALLBACK
+            if isolation == FALLBACK:
+                fallback = Fallback(landlock=dict(
+                    read_exec=[sys.base_prefix, sys.prefix, sys.base_exec_prefix, sys.exec_prefix,
+                               os.path.dirname(os.path.realpath(sys.executable)), dev_root],
+                    read=[public / "policy"], write=[scratch], protect=[ROOT, out, "/tests", "/logs"]))
         stage = "trusted"
         cfg = match_config(ad, level, seed)
         service = FullSimTurnService(NoRenderSport(plugin(ad.SPORT).SPORT), str(plugin_path(ad.SPORT)), cfg,
@@ -121,9 +138,10 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
             out,
             {"spec": plain(spec), "setting": "fullsim-program/1", "max_commands": ad.MAX_COMMANDS},
             worker_root=dev_root,
-            identity=None if unsafe_local else 65534,
+            identity=None if unsafe_local or fallback is not None else 65534,
             workdir=scratch,
             cpu_s=int(wall_limit) + 30,
+            sandbox=fallback,
         )
         stage = "trusted"
         code, reply = call(service, "start", {})
@@ -191,7 +209,10 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
                 program.close()
             except Exception:  # noqa: BLE001
                 pass
-        if not unsafe_local:
+        if fallback is not None:
+            leftover = not fallback.end_processes(rounds=50, min_s=30.0, keep=(program.p.pid,) if program else ())
+            fallback.close()
+        elif not unsafe_local:
             leftover = not end_uid_processes(65534)
         if service is not None and service.phase != "over":
             service.collect()
@@ -207,12 +228,14 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
     result = {
         "success": 0, "valid": 0, "deterministic": 0, "infra_error": 0, "policy_error": int(error is not None),
         "calls": calls, "refused": refusals, "level": level, "seed": seed, "replays": 0,
-        "isolation_checked": int(not unsafe_local), "processes_left": int(leftover),
+        "isolation_checked": int(not unsafe_local), "isolation_fallback": int(isolation == FALLBACK),
+        "processes_left": int(leftover),
     }
     diagnostics = {
         "sport": ad.SPORT, "reason": reason, "error": error, "frozen_commit": FROZEN,
         "timing": "original core.turn.TurnService (chess clock CLOCK_S); full-state/no-render adapter",
         "wall_s": time.monotonic() - started, "unsafe_local": unsafe_local,
+        "isolation": fallback.describe() if fallback is not None else isolation,
     }
     final = {}
     try:
