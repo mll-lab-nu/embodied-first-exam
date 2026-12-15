@@ -1,4 +1,4 @@
-# RoboCasa365 · SetUpCuttingStation (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

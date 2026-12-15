@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Vision after the Sermon (after Gauguin) (standard)
+# Acrylic stroke copy · Vision after the Sermon (after Gauguin) (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PosttrainPnPNovelFromPlacematToTieredshelfSplitA (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

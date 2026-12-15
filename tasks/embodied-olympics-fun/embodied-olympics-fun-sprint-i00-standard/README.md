@@ -1,4 +1,4 @@
-# Embodied Olympics · 50 m sprint (standard)
+# 50 m sprint (standard)
 
 | | |
 |---|---|

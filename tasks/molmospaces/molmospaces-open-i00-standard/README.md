@@ -1,4 +1,4 @@
-# MolmoSpaces · open (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

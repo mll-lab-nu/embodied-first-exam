@@ -1,4 +1,4 @@
-# VLABench · select_billiards_common_sense (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

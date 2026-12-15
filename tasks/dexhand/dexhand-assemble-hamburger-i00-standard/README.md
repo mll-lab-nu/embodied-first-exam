@@ -1,4 +1,4 @@
-# DexHand · Assemble a neatly aligned hamburger (standard)
+# Assemble a neatly aligned hamburger (standard)
 
 | | |
 |---|---|

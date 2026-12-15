@@ -1,4 +1,4 @@
-# Embodied Olympics · robot badminton at the low level, match against level 2 (realtime)
+# Robot badminton at the low level, match against level 2 (realtime)
 
 ## Task
 Win a game of singles badminton to 11 points against the scripted opponent, with a stroke skill you write yourself
@@ -236,7 +236,7 @@ decides when and where, your skill turns each decision into the robot's commands
   call into a long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 5 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1,4 +1,4 @@
-# RoboLab · clutter_plastic (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

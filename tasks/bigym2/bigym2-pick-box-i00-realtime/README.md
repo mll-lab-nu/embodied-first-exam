@@ -1,4 +1,4 @@
-# BiGym 2.0 · pick-box (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

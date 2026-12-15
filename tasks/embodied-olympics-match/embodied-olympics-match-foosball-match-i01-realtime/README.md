@@ -1,4 +1,4 @@
-# Embodied Olympics · foosball, game against level 3 (realtime)
+# Foosball, game against level 3 (realtime)
 
 | | |
 |---|---|

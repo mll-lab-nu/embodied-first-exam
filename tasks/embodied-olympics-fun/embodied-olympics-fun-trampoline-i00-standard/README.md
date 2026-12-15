@@ -1,4 +1,4 @@
-# Embodied Olympics · trampoline (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

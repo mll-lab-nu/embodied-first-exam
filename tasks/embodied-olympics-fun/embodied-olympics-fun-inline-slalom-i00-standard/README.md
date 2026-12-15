@@ -1,4 +1,4 @@
-# Embodied Olympics · inline slalom (standard)
+# Inline slalom (standard)
 
 | | |
 |---|---|

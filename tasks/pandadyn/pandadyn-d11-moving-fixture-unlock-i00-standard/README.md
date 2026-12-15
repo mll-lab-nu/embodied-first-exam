@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Moving fixture unlock (D11) (standard)
+# Moving fixture unlock (D11) (standard)
 
 | | |
 |---|---|

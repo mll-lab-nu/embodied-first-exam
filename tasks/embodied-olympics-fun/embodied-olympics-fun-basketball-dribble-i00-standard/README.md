@@ -1,4 +1,4 @@
-# Embodied Olympics · basketball dribble (standard)
+# Basketball dribble (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MyoSuite · table_tennis (realtime)
+# A robot task (realtime)
 
 ## Task
 Return the served ball: hit it once with the paddle so that it lands on the opponent's half, with no second paddle
@@ -21,10 +21,10 @@ Rules:
   activations and lengths): no object, ball, opponent or goal poses, no success signal.
 
 ## Robot Interface
-The MyoArm with torso, a musculoskeletal model of a human torso, right arm and hand on a pelvis that slides on the floor
-(MyoSuite, MuJoCo), driven only through its actuators (273 muscles and 2 other actuators): there is no joint-level
-controller. The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware, on a
-clock that does not stop while you think.
+The MyoArm with torso, a musculoskeletal model of a human torso, right arm and hand on a pelvis that slides on the
+floor, driven only through its actuators (273 muscles and 2 other actuators): there is no joint-level controller. The
+robot runs as a service you reach through its client or its MCP tools, as if it were real hardware, on a clock that does
+not stop while you think.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -80,7 +80,7 @@ as float64. The control rate is 100 Hz (5 physics substeps).
 
 ### Observations
 Your whole interface to the body. Cameras: `topview`, `default`, `close_up`, `hand_top`, `hand_bottom`,
-`hand_side_inter`, `hand_side_exter`, `plam_lookat` (640x480, default `default`), rendered on the service's GPU in a few
+`hand_side_inner`, `hand_side_outer`, `palm_camera` (640x480, default `default`), rendered on the service's GPU in a few
 milliseconds each; `cameras=None` means every camera, so name the ones you need. Each proprioception row
 (`meta["proprio"]["now"]`, `res.proprio`) has, in `spec()["proprio_layout"]` order: `q_<joint>`, `qd_<joint>`,
 `act_<muscle>`, `len_<muscle>` (m), `effort_<joint>` (the actuators' generalized force on the joint).
@@ -127,7 +127,7 @@ milliseconds each; `cameras=None` means every camera, so name the ones you need.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 8192 processes and threads, 20 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

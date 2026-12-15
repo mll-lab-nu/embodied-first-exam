@@ -1,4 +1,4 @@
-# RoboCasa365 · CloseStandMixerHead (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

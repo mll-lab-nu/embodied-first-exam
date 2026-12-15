@@ -1,4 +1,4 @@
-# RoboCasa365 · PackDessert (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

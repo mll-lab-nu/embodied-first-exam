@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_dirty_dishes_in_sink (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

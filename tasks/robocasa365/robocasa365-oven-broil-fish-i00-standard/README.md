@@ -1,4 +1,4 @@
-# RoboCasa365 · OvenBroilFish (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

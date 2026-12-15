@@ -1,4 +1,4 @@
-# BiGym 2.0 · stack-blocks (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

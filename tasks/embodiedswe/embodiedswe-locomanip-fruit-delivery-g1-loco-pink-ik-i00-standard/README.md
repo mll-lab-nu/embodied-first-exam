@@ -1,4 +1,4 @@
-# EmbodiedSWE · deliver the fruit to the plate, Unitree G1 (standard)
+# Deliver the fruit to the plate, Unitree G1 (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MyoSuite · dex_hammer_use (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

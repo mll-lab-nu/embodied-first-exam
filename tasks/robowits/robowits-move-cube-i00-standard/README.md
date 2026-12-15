@@ -1,4 +1,4 @@
-# RoboWits · move_cube (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

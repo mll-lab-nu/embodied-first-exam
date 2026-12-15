@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · stamp_seal (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

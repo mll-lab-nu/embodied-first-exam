@@ -1,4 +1,4 @@
-# RoboDojo · store_tools_in_toolbox (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

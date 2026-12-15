@@ -1,4 +1,4 @@
-# RoboDojo · stack_bowls (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

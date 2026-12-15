@@ -1,4 +1,4 @@
-# LabUtopia · open_close (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

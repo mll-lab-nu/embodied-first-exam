@@ -1,4 +1,4 @@
-# RoboDojo · pack_objects_into_box (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · The Fighting Temeraire (after Turner) (standard)
+# Oil painting from a reference · The Fighting Temeraire (after Turner) (standard)
 
 | | |
 |---|---|

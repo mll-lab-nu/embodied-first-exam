@@ -1,4 +1,4 @@
-# BiGym 2.0 · dishwasher-close (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

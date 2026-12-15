@@ -1,4 +1,4 @@
-# HumanoidBench · walk (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboARC · IKEA 365+ serving stand (standard)
+# IKEA 365+ serving stand (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · can_meat (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

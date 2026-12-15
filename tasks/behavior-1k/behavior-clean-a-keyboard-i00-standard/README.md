@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_a_keyboard (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

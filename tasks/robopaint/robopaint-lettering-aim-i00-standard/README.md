@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Aim at improvement in every line. (standard)
+# Lettering · Aim at improvement in every line. (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · arrange_largest_number_random (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

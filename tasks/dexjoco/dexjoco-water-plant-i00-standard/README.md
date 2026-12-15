@@ -1,4 +1,4 @@
-# DexJoCo · water_plant (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

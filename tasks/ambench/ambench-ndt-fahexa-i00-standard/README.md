@@ -1,4 +1,4 @@
-# AM-Bench · ambench-ndt-fahexa-i00 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

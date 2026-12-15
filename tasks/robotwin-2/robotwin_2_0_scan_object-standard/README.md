@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · scan_object (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

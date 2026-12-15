@@ -1,4 +1,4 @@
-# ManiGuard · lid_transport task 7 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

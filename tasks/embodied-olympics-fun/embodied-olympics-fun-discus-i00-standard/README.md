@@ -1,4 +1,4 @@
-# Embodied Olympics · discus (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-a27-i06 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

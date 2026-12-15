@@ -1,4 +1,4 @@
-# ABC Sim · spell cat (standard)
+# Spell cat (standard)
 
 | | |
 |---|---|

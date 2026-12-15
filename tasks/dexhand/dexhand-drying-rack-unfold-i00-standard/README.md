@@ -1,4 +1,4 @@
-# DexHand · Unfold a folding sweater dryer and stand it on its legs (standard)
+# Unfold a folding sweater dryer and stand it on its legs (standard)
 
 | | |
 |---|---|

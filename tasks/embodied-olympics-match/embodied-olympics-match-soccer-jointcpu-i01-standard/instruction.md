@@ -1,4 +1,4 @@
-# Embodied Olympics · robot soccer 2 v 2 at the joint level (CPU tier), match against level 5 (standard)
+# Robot soccer 2 v 2 at the joint level (CPU tier), match against level 5 (standard)
 
 ## Task
 Win a 2 v 2 robot soccer match against the other team, controlling your robots through their leg joint targets alone.
@@ -209,7 +209,7 @@ the match service.
   call into a long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 6 CPUs, 16 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator (`sim`) and `practice` run in containers of their own and do not count. Going over a cap can get
   a process killed (the CPU cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

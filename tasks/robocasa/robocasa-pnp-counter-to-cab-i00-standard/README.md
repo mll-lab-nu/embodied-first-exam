@@ -1,4 +1,4 @@
-# RoboCasa · PnPCounterToCab (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

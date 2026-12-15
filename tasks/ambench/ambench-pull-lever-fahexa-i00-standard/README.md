@@ -1,4 +1,4 @@
-# AM-Bench · ambench-pull-lever-fahexa-i00 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

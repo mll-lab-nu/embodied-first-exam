@@ -1,4 +1,4 @@
-# Embodied Olympics · layup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

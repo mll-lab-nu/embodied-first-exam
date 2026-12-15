@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball serve (standard)
+# Volleyball serve (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · attach_a_camera_to_a_tripod (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

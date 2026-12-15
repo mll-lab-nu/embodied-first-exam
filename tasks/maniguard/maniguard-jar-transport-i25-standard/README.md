@@ -1,4 +1,4 @@
-# ManiGuard · jar_transport task 25 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

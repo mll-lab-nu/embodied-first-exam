@@ -1,4 +1,4 @@
-# RoboLab · blocks_in_bin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

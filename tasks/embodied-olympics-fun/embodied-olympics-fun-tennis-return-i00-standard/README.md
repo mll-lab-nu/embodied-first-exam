@@ -1,4 +1,4 @@
-# Embodied Olympics · tennis return (standard)
+# Tennis return (standard)
 
 | | |
 |---|---|

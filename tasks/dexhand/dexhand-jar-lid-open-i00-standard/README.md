@@ -1,4 +1,4 @@
-# DexHand · Open a jam jar and set the lid aside (standard)
+# Open a jam jar and set the lid aside (standard)
 
 | | |
 |---|---|

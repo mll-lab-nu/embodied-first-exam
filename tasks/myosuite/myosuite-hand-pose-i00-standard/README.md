@@ -1,4 +1,4 @@
-# MyoSuite · hand_pose (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa365 · TurnOnToasterOven (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

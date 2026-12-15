@@ -1,4 +1,4 @@
-# VLABench · select_painting (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

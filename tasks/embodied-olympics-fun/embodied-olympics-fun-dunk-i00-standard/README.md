@@ -1,4 +1,4 @@
-# Embodied Olympics · dunk (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

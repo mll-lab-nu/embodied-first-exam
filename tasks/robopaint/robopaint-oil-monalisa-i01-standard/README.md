@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Mona Lisa (after Leonardo) (standard)
+# Oil painting from a reference · Mona Lisa (after Leonardo) (standard)
 
 | | |
 |---|---|

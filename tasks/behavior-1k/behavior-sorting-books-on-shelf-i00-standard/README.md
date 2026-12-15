@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sorting_books_on_shelf (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa · TurnOnSinkFaucet (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa · OpenSingleDoor (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

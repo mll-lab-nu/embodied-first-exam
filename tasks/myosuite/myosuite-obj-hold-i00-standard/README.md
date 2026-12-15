@@ -1,4 +1,4 @@
-# MyoSuite · obj_hold (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

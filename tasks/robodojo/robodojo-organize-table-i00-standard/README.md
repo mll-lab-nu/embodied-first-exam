@@ -1,4 +1,4 @@
-# RoboDojo · organize_table (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

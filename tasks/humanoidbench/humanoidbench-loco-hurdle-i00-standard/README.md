@@ -1,4 +1,4 @@
-# HumanoidBench · hurdle (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

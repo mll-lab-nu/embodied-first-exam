@@ -1,4 +1,4 @@
-# KinDER · sweep-into-drawer (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MetaWorld+ · box-close (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

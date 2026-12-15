@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · vacuuming_floors (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

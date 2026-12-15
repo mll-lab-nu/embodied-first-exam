@@ -1,4 +1,4 @@
-# RoboLab · pick_orange_object (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

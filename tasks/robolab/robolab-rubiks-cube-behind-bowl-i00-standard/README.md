@@ -1,4 +1,4 @@
-# RoboLab · rubiks_cube_behind_bowl (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

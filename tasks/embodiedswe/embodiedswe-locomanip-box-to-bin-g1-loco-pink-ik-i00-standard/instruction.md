@@ -1,4 +1,4 @@
-# EmbodiedSWE · carry the box from the shelf to the bin, Unitree G1 (standard)
+# Carry the box from the shelf to the bin, Unitree G1 (standard)
 
 ## Task
 Take the box off the shelf in front of you, carry it to the blue bin on the table to your right, and leave it in the
@@ -20,9 +20,9 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Unitree G1 humanoid with three-finger hands, walking under EmbodiedSWE's frozen locomotion policy, its arms and waist
-under its Pink IK. The robot runs as a service you reach through its client or its MCP tools, as if it were real
-hardware: one live episode.
+A Unitree G1 humanoid with three-finger hands, walking under a frozen locomotion policy, its arms and waist under its
+Pink IK. The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one
+live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -64,7 +64,7 @@ the real G1 carries its depth camera).
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 8 CPUs, 24 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1,4 +1,4 @@
-# ABC Sim · turn a mug right side up (standard)
+# Turn a mug right side up (standard)
 
 | | |
 |---|---|

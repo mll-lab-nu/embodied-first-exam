@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · thawing_frozen_food (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

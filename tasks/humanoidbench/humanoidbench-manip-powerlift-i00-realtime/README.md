@@ -1,4 +1,4 @@
-# HumanoidBench · powerlift (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

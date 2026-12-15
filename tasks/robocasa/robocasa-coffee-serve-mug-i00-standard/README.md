@@ -1,4 +1,4 @@
-# RoboCasa · CoffeeServeMug (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

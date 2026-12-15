@@ -1,4 +1,4 @@
-# RoboWits · hold_cup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

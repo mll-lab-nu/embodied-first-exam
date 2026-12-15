@@ -1,4 +1,4 @@
-# RoboDojo · match_and_pick_from_conveyor (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

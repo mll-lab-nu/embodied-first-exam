@@ -1,4 +1,4 @@
-# MolmoSpaces · open-door (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

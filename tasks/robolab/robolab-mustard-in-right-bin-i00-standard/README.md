@@ -1,4 +1,4 @@
-# RoboLab · mustard_in_right_bin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

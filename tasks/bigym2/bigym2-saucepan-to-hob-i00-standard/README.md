@@ -1,4 +1,4 @@
-# BiGym 2.0 · saucepan-to-hob (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

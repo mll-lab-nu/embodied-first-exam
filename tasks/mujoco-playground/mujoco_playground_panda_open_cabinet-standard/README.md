@@ -1,4 +1,4 @@
-# MuJoCo Playground · Panda open cabinet (standard)
+# Panda open cabinet (standard)
 
 | | |
 |---|---|

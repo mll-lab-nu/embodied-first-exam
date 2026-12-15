@@ -1,4 +1,4 @@
-# RoboCasa365 · CookieDoughPrep (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
