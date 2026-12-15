@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `stack-blocks`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move all three blocks to the other table, stack them into one tower on the green pad and let go.
