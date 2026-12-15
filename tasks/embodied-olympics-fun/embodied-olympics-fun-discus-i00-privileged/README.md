@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `discus`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Throw the discus from the circle so that it lands inside the sector at least 15 m out, then leave the circle from its

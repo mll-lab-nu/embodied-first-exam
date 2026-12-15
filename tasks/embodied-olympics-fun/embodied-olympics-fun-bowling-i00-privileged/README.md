@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `bowling`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Bowl a strike: roll the ball down the lane from behind the foul line and knock down all ten pins.
