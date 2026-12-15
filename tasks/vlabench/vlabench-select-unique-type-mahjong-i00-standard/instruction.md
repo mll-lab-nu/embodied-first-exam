@@ -4,8 +4,10 @@
 One mahjong tile is the only one of its suit: put it on the placemat.
 
 ## Goal
-Success: the tile that is the only one of its suit is over the placemat, at most a hand's width above it (lying on it,
-or still held just above it).
+Success: the tile that is the only one of its suit is over the placemat, at most a hand's width above it, let go and at
+rest: at the end of each of the last 5 control steps (half a second) that held, no part of the robot touched it, it
+rested on something the robot does not touch, and it moved slower than 5 cm/s and turned slower than 0.5 rad/s. A tile
+still held, propped up, falling or still moving does not count.
 
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 
