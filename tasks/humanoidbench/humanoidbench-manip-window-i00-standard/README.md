@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `window`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take hold of the wiping tool and wipe the window with it, moving it up and down.
