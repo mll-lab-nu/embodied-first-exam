@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `sweep-into-drawer`, seed 0 |
 | Time limit | 30 min |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Get the five small cubes on top of the kitchen island into the middle drawer of the island's top row. There is a wiper
