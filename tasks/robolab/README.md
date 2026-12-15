@@ -170,8 +170,13 @@ One privileged and one standard task per family; each family is the RoboLab benc
   tilted container can count objects as outside or inside; `object_upright` has no support term; the stacking terms do
   not require the gripper to let go; `tools_picking_drill`'s term names the left bin while the drill starts in the right
   bin. Each task's README states its condition as the code checks it.
-- **Physics.** Contact can make the physics diverge after an ordinary-looking grasp (rare: about once in 350 trials); in
-  standard mode that episode is lost. A privileged `s.reset()` does not restore the start bit for bit, so the verifier
-  replays in a fresh process.
+- **Physics.** Contact can make the physics diverge after an ordinary-looking grasp (rare: about once in 350 trials); the
+  episode then ends as a simulator divergence (above). The divergences seen so far all happened with the gripper
+  closed: a contact impulse whips the light wrist joints several rad in one control step, or throws the held object,
+  while every command was smooth and inside the joint limits. One scene also leaves the table a dynamic body that the
+  arm can push. A frozen instance's `"physics": {"stabilize": true}` (or `RCB_ROBOLAB_STABILIZE=1`) applies
+  `rcb_robolab.STABILIZE`: 4 velocity iterations, the Franka joint velocity limits in PhysX, a kinematic table, and a
+  1 m/s depenetration cap on the other rigid bodies. It is off by default, so every current instance keeps its
+  physics. A privileged `s.reset()` does not restore the start bit for bit, so the verifier replays in a fresh process.
 - **Crash recovery (standard).** Resume class `exact`: the resumed service, a fresh process, replays the journal, and
   the state hash at the last checkpoint must match exactly, else the episode ends as an infrastructure failure.

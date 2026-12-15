@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:robolab-files-0.10.1@sha256:0d45dead0ce032f82c1fbac871b69d4e3d42a8ba94803e07de9c95a06aab7a30",
+ "image": "ghcr.io/mll-lab-nu/efe:robolab-files-0.10.2@sha256:4e3cf0a06582b3ac8e52a04c1425e20b95ef05f5a0036bc9bad14b16efd39150",
  "source": "embodied_first_exam/benchmarks/robolab",
  "files": {
-  "rcb_robolab.py": "57b687122353ca66e23ce850c756f4e7056addb555457b246a9b3ba15f6dcfc9",
+  "rcb_robolab.py": "53cfb3d48a5b20793849e36917d34e787d82c4210662331556ad50ee0c73bb9f",
   "sim/finalize.sh": "9042db23591a5d9b058b17c3a13e8e06d9b141a448358727ebbbdc733f28251d",
   "sim/server.py": "9fa90952e306e4f38d325e66491a58f1473d6b1bc6da50a9b830448f2b2da6ca"
  }

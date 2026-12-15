@@ -61,7 +61,7 @@ WORKDIR /app
 # their paths under /srv the files it shares with other tasks, from pinned files-only images (images/<name>/
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:robolab-files-0.10.1@sha256:0d45dead0ce032f82c1fbac871b69d4e3d42a8ba94803e07de9c95a06aab7a30 \
+COPY --from=ghcr.io/mll-lab-nu/efe:robolab-files-0.10.2@sha256:4e3cf0a06582b3ac8e52a04c1425e20b95ef05f5a0036bc9bad14b16efd39150 \
      /sim/finalize.sh \
      /rcb_robolab.py \
      /sim/server.py \

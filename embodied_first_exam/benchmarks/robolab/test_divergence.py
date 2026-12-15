@@ -277,6 +277,30 @@ class PrivilegedGradeTest(unittest.TestCase):
         self.assertEqual((txt, r["infra_error"], r["sim_diverged"], r["replays"]), ("0", 0, 0, 3))
 
 
+class StabilizeCfgTest(unittest.TestCase):
+    """physics "stabilize": the cfg changes, applied before the env is built; off by default."""
+
+    def test_default_off(self):
+        self.assertEqual(R.DEFAULT_PHYSICS["stabilize"], os.environ.get("RCB_ROBOLAB_STABILIZE", "0") == "1")
+
+    def test_cfg(self):
+        from types import SimpleNamespace as N
+
+        class Spawn(N):
+            def replace(self, **k):
+                return Spawn(**{**vars(self), **k})
+        acts = {n: N(velocity_limit_sim=None) for n in ("panda_shoulder", "panda_forearm", "gripper")}
+        orig = lambda *a, **k: "prim"  # noqa: E731
+        cfg = N(scene=N(robot=N(spawn=N(articulation_props=N(solver_velocity_iteration_count=0)), actuators=acts),
+                        scene=N(spawn=Spawn(func=orig))),
+                sim=N(physx=N(max_velocity_iteration_count=1)))
+        R._stabilize_cfg(cfg)
+        self.assertEqual(cfg.scene.robot.spawn.articulation_props.solver_velocity_iteration_count, 4)
+        self.assertEqual(cfg.sim.physx.max_velocity_iteration_count, 4)
+        self.assertEqual([acts[n].velocity_limit_sim for n in ("panda_shoulder", "panda_forearm", "gripper")],
+                         [2.175, 2.61, 5.0])
+        self.assertIsNot(cfg.scene.scene.spawn.func, orig)
+
 if __name__ == "__main__":
     try:
         ok = unittest.main(verbosity=1, exit=False).result.wasSuccessful()

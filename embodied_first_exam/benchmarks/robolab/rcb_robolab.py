@@ -118,8 +118,54 @@ def _slog(ev: str, **kw) -> None:
 # the 10-14 results), so the graders replay in fresh processes and the instruction says to record from a fresh process.
 # GPU PhysX reproduces a live run in a fresh process too, but in-process replays after reset_to drift by ~1 mm on the
 # manipulated object. Rendering always uses the GPU.
+#
+# "stabilize" (off by default, so every existing instance keeps its physics) applies STABILIZE below. Replays of the
+# sequences that diverged (#624) blew up while the gripper was closed on an object: a contact impulse whips the light
+# wrist (joints 5-7, 12 N m) several rad in one control step, or throws the held object, though every command was smooth
+# and inside the joint limits. RoboLab runs the robot with 0 velocity iterations, sets no PhysX joint velocity limit
+# (its implicit actuators set velocity_limit only, which PhysX never sees), leaves object depenetration unbounded, and
+# one scene USD leaves the table a dynamic body the arm can push away.
 DEFAULT_PHYSICS = {"device": os.environ.get("RCB_ROBOLAB_DEVICE", "cpu"),                          # PhysX on "cpu" or "cuda:0"
-                   "enhanced_determinism": os.environ.get("RCB_ROBOLAB_ENHANCED_DETERMINISM", "0") == "1"}
+                   "enhanced_determinism": os.environ.get("RCB_ROBOLAB_ENHANCED_DETERMINISM", "0") == "1",
+                   "stabilize": os.environ.get("RCB_ROBOLAB_STABILIZE", "0") == "1"}
+STABILIZE = {"velocity_iterations": 4,                                         # robot articulation + scene PhysX cap
+             "joint_velocity_limit": {"panda_shoulder": 2.175, "panda_forearm": 2.61, "gripper": 5.0},   # rad/s, Franka spec
+             "kinematic_fixtures": ("table",),
+             "object_max_depenetration_velocity": 1.0}                         # m/s, every other rigid body in the scene
+
+
+def _stabilize_cfg(cfg) -> None:
+    """Apply STABILIZE to a parsed RoboLab env cfg before the env is built."""
+    rob = cfg.scene.robot
+    n = int(STABILIZE["velocity_iterations"])
+    rob.spawn.articulation_props.solver_velocity_iteration_count = n
+    if hasattr(cfg.sim.physx, "max_velocity_iteration_count"):
+        cfg.sim.physx.max_velocity_iteration_count = max(n, int(cfg.sim.physx.max_velocity_iteration_count or 0))
+    for name, act in rob.actuators.items():
+        lim = STABILIZE["joint_velocity_limit"].get(name)
+        if lim is not None and hasattr(act, "velocity_limit_sim"):
+            act.velocity_limit_sim = lim
+    # RoboLab spawns the whole scene USD once (cfg.scene.scene; each object cfg has spawn=None), so object physics come
+    # from the USD: edit the prims right after that spawn, before the simulation starts.
+    sc = cfg.scene.scene
+    orig = sc.spawn.func
+    fixtures, dep = tuple(STABILIZE["kinematic_fixtures"]), float(STABILIZE["object_max_depenetration_velocity"])
+
+    def spawn(prim_path, c, *a, **k):
+        prim = orig(prim_path, c, *a, **k)
+        from pxr import PhysxSchema, Usd, UsdPhysics
+        import omni.usd
+        stage = omni.usd.get_context().get_stage()
+        for root in [p for p in stage.Traverse() if p.GetPath().pathString.endswith("/scene")]:
+            for p in Usd.PrimRange(root):
+                if not p.HasAPI(UsdPhysics.RigidBodyAPI):
+                    continue
+                if p.GetName() in fixtures:
+                    UsdPhysics.RigidBodyAPI(p).CreateKinematicEnabledAttr(True)
+                else:
+                    PhysxSchema.PhysxRigidBodyAPI.Apply(p).CreateMaxDepenetrationVelocityAttr(dep)
+        return prim
+    sc.spawn = sc.spawn.replace(func=spawn)
 
 # --------------------------------------------------------------------------- task family registry
 TASKS: dict[str, dict] = {
@@ -1077,6 +1123,8 @@ class Session:
             _log(f"episode_length_s raised to {cfg.episode_length_s:.1f} s so the {int(max_steps)}-step budget ends first")
         if self.physics.get("enhanced_determinism") and hasattr(cfg.sim.physx, "enable_enhanced_determinism"):
             cfg.sim.physx.enable_enhanced_determinism = True
+        if self.physics.get("stabilize"):
+            _stabilize_cfg(cfg)
         # RoboLab's own success term as upstream declares it (func, params), before the changes above: regrade.py evaluates it
         # with the one-finger contact ("gripper_left" = upstream's "gripper") to tell what the earlier verdict was
         self.upstream_term = (cfg.terminations.success.func, dict(cfg.terminations.success.params))
