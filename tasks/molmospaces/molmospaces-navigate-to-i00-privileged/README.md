@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `navigate-to`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Go to one of the two table lamps and stop close by, with the lamp in view of the head camera.

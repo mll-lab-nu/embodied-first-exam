@@ -150,24 +150,28 @@ name = "embodied-olympics-match-soccer-match-i00-privileged"
 source_task = "roboolympics/soccer-match-wallclock-program-standard"
 source_commits = ["0d7f680cc049"]
 kind = "fullsim-policy"
+patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-badminton-duelrl-i01-privileged"
 source_task = "roboolympics/badminton-duel-wallclock-program-standard"
 source_commits = ["b12667a02300"]
 kind = "fullsim-policy"
+patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-badminton-match-i04-privileged"
 source_task = "roboolympics/badminton-match-wallclock-program-standard"
 source_commits = ["62333496959f"]
 kind = "fullsim-policy"
+patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-badminton-matchlow-i01-privileged"
 source_task = "roboolympics/badminton-match-wallclock-program-lowlevel-standard"
 source_commits = ["02c93822a35e"]
 kind = "fullsim-policy"
+patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-fencing-bout-i02-privileged"
@@ -217,6 +221,7 @@ name = "embodied-olympics-match-tabletennis-matchlow-i01-privileged"
 source_task = "roboolympics/tabletennis-match-wallclock-program-lowlevel-standard"
 source_commits = ["02c93822a35e"]
 kind = "fullsim-policy"
+patched = ["solution/", "task.toml"]   # a model-recorded reference program replaced the exported one (oracle full)
 
 [[tasks]]
 name = "embodied-olympics-match-tabletennis-matchlow-i01-realtime"

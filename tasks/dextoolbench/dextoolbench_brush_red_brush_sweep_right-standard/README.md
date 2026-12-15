@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `dextoolbench/brush/red_brush/sweep_right`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the brush and sweep it, following the green ghost brush through its poses in order.

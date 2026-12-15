@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `baoding`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Roll the two balls around each other in your palm so that each one follows its moving marker, for one full circle of the

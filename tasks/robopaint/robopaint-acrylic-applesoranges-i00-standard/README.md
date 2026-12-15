@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `robopaint_acrylic_applesoranges`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Paul Cezanne's Still Life with Apples and Oranges) onto the main sheet in

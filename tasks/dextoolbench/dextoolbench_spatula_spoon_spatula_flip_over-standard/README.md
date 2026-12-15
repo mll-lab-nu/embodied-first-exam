@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `dextoolbench/spatula/spoon_spatula/flip_over`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the spatula and make a flipping motion, following the green ghost spatula through its poses in order.

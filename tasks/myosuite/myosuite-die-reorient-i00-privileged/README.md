@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `die_reorient`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Turn the die in your palm until it matches the see-through target die, and hold it there for a second.

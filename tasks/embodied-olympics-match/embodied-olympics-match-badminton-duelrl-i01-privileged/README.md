@@ -9,7 +9,7 @@
 | Opponent | Built-in player (seat B) with the same robot, limits, rules and stroke controller as yours: it reads the true shuttle state and your base position instead of the cameras, and a policy trained by the cross-entropy method picks its contact, its shot and where its base waits |
 | Instance | `badminton_duel`, seed 1001 |
 | Time limit | 4 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Win a game of singles badminton to 11 points against the built-in RL player, the same robot as yours with a learned shot

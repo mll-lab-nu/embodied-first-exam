@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_xingshu_maolinxiuzhu`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the characters 茂林脩竹 (running script, 行书) in `/app/target.png` onto the main sheet with brush and ink, in at most 21
