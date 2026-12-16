@@ -51,7 +51,7 @@ its sub-image). The build needs network access to docker.io, pypi.org (and downl
 Vulkan and EGL.
 
 A rebuild from the same context on a host that holds the build's layer cache gives the same image id
-(`ed950d079b63` for 0.3.0); a build from scratch installs the same wheels (the patch script asserts the wheel's and the
+(`88b18ff6aabe` for 0.4.0); a build from scratch installs the same wheels (the patch script asserts the wheel's and the
 patched `.so`'s sha256) and the same scene files, but its layers, and so its id, differ. The sidecar image's apt layer
 follows the Debian archive of its build day, so its id differs per build host. After a scene changes: `stage_context.py <tree> --pin`, rebuild, bump
 `VERSION`, refresh `images/ikea-mujoco/bindings.json` (`python /opt/tools/rcb_ikea.py info --task <t>` in the image, per
@@ -62,5 +62,5 @@ name and gets a new `DIGEST` (invariant H.8).
 
 `ghcr.io/mll-lab-nu/efe:ikea-mujoco-<VERSION>` and `ghcr.io/mll-lab-nu/efe:ikea-mujoco-sim-<sim/VERSION>` (public, the benchmark
 registry rule `ghcr.io/mll-lab-nu/efe:<name>-<version>`). The tasks name the tags; `images/ikea-mujoco/bindings.json` holds the
-base image's id (`sha256:ed950d079b63…` for 0.3.0), which every task's `tests/runtime_binding.json` repeats. The build
+base image's id (`sha256:88b18ff6aabe…` for 0.4.0), which every task's `tests/runtime_binding.json` repeats. The build
 context's source of record is the dataset revision in `images/ikea-mujoco/assets.json`.

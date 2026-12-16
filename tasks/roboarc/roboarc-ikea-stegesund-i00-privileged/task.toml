@@ -16,7 +16,7 @@ dynamics = "static"               # scene dynamics (docs/protocol/tasks.md): onl
 oracle = "full"
 grasp = "physical (finger friction; no assisted grasp, no welds to a gripper)"
 success_rule = "the scene's success.py (port of the source assembly grader) + the terminal rules (released, at rest, no breakdown), after the last row and after a 1.0 s hold"
-instance_seed = 0                 # one frozen scene: images/ikea-mujoco scene stegesund, digest 4e0cbabcd4c7
+instance_seed = 0                 # one frozen scene: images/ikea-mujoco scene stegesund, digest ae0a57a06ad1
 expert_time_estimate_hours = 8
 
 [verifier]
