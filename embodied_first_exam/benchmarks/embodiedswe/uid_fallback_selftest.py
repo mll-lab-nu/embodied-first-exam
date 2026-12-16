@@ -141,6 +141,10 @@ def solution(d: Path, body: str) -> Path:
     return sol
 
 
+# run_solution's own Landlock check (esw_proxy.landlock_abi) comes first: these unit cases do not need the kernel's
+ABI_OK = (esw_proxy, "landlock_abi", lambda: esw_proxy.LANDLOCK_ABI_MIN)
+
+
 def mapped_unchanged(d: Path) -> None:
     """uid 65534 mapped: chown + Popen(preexec_fn=_preexec_nobody) exactly as before; no fallback import."""
     calls: dict = {}
@@ -154,7 +158,7 @@ def mapped_unchanged(d: Path) -> None:
 
     loaded = sys.modules.pop("esw_isolation", None)
     with Patch((os, "geteuid", lambda: 0), (os, "chown", chown), (R, "uid_mapped", lambda uid: True),
-               (R.subprocess, "Popen", popen)):
+               (R.subprocess, "Popen", popen), ABI_OK):
         try:
             R.run_solution(object(), solution(d, "def solve(env):\n    pass\n"), d / "work1", None,
                            time.monotonic() + 5, d / "solve1.log")
@@ -192,7 +196,7 @@ def switch_and_fail_closed(d: Path) -> None:
         sol = solution(d, "def solve(env):\n    pass\n")
         (sol / "uid_map").write_text("0 0 4294967295\n")      # the agent's files decide nothing
         with Patch((os, "geteuid", lambda: 0), (os, "chown", chown), (R, "uid_mapped", mapped),
-                   (esw_isolation, "Fallback", FakeFallback)):
+                   (esw_isolation, "Fallback", FakeFallback), ABI_OK):
             try:
                 R.run_solution(object(), sol, d / f"work2{i}", None, time.monotonic() + 5, d / "solve2.log")
                 raise AssertionError("the fallback was not selected")
@@ -200,9 +204,10 @@ def switch_and_fail_closed(d: Path) -> None:
                 pass
         want = ["chown"] if mapped(0) else []
         assert seen[:-1] == want and seen[-1]["head"] is R._preexec_fallback_head, seen
-    for what, patch in (("Landlock ABI 3", (esw_isolation, "landlock_abi", lambda: 3)),
-                        ("no Seccomp_filters", (esw_isolation, "_status", lambda pid, *a, **k: {}))):
-        with Patch((os, "geteuid", lambda: 0), (R, "uid_mapped", lambda uid: False), patch,
+    abi_min = (esw_isolation, "landlock_abi", lambda: I.LANDLOCK_ABI_MIN)
+    for what, patches in (("Landlock ABI 3", [(esw_isolation, "landlock_abi", lambda: 3)]),
+                          ("no Seccomp_filters", [abi_min, (esw_isolation, "_status", lambda pid, *a, **k: {})])):
+        with Patch((os, "geteuid", lambda: 0), (R, "uid_mapped", lambda uid: False), ABI_OK, *patches,
                    (R.subprocess, "Popen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("started")))):
             try:
                 R.run_solution(object(), solution(d, "def solve(env):\n    pass\n"), d / f"work3{what[:3]}", None,

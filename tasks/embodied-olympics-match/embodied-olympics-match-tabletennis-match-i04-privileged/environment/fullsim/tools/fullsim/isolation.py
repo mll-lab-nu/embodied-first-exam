@@ -478,7 +478,7 @@ def exact_rules(roots, uid: int | None = None, gids=None, max_rules: int = MAX_R
     A tree with no entry `nobody` would have been kept from is one rule. Otherwise the walk descends: every clean
     child of a tree with such an entry is a rule of its own, the entry itself (and a directory `nobody` could enter
     but not list) gets none, and symbolic links get none (the rules decide at their targets). Returns {"rules",
-    "hidden", "unlisted", "entries", "seconds"}. Raises SandboxUnavailable over `max_rules` rules or a tree too deep.
+    "hidden", "unlisted", "entries", "seconds"}. Raises SandboxUnavailable over `max_rules` rules.
     """
     t0 = time.monotonic()
     uid = os.getresuid()[1] if uid is None else uid      # the effective uid: what the permission bits are checked with
@@ -488,16 +488,16 @@ def exact_rules(roots, uid: int | None = None, gids=None, max_rules: int = MAX_R
     unlisted: list[str] = []
     entries = [0]
 
-    def visit(path: str, st) -> bool:
-        """True: the whole subtree is clean (a rule at `path` covers it). False: its rules are in `rules`."""
+    def enter(path: str, st):
+        """(verdict, None) for an entry decided at once; (None, frame) for a listed directory still to walk."""
         entries[0] += 1
         lost = _lost(st, uid, gids)
         if lost == _HIDDEN:
             hidden.append(path)
-            return False
+            return False, None
         if not stat.S_ISDIR(st.st_mode):
-            return True
-        clean_children, dirty = [], lost == _UNLISTED
+            return True, None
+        dirty = lost == _UNLISTED
         if dirty:
             unlisted.append(path)
         try:
@@ -505,23 +505,48 @@ def exact_rules(roots, uid: int | None = None, gids=None, max_rules: int = MAX_R
                 children = list(it)
         except OSError:
             hidden.append(path)                      # this uid cannot list it either: no rule, nothing below
-            return False
-        for e in children:
-            try:
-                cst = e.stat(follow_symlinks=False)
-            except OSError:
-                dirty = True                         # gone or unreadable: no rule for it
-                continue
-            if visit(e.path, cst):
-                if not stat.S_ISLNK(cst.st_mode):
-                    clean_children.append(e.path)
+            return False, None
+        return None, [path, iter(children), [], dirty]   # path, children left, clean children, dirty
+
+    def visit(path: str, st) -> bool:
+        """True: the whole subtree is clean (a rule at `path` covers it). False: its rules are in `rules`.
+
+        Iterative (an explicit stack, not recursion): the submitted tree may nest deeper than Python's stack."""
+        verdict, frame = enter(path, st)
+        if frame is None:
+            return verdict
+        stack = [frame]
+        while True:
+            top = stack[-1]
+            for e in top[1]:
+                try:
+                    cst = e.stat(follow_symlinks=False)
+                except OSError:
+                    top[3] = True                    # gone or unreadable: no rule for it
+                    continue
+                verdict, frame = enter(e.path, cst)
+                if frame is not None:
+                    stack.append(frame)
+                    break
+                if verdict:
+                    if not stat.S_ISLNK(cst.st_mode):
+                        top[2].append(e.path)
+                else:
+                    top[3] = True
             else:
-                dirty = True
-        if dirty:
-            rules.extend(clean_children)
-            if len(rules) > max_rules:
-                raise SandboxUnavailable(errno.E2BIG, f"landlock fallback: over {max_rules} rules for the read trees")
-        return not dirty
+                stack.pop()
+                dpath, _, clean_children, dirty = top
+                if dirty:
+                    rules.extend(clean_children)
+                    if len(rules) > max_rules:
+                        raise SandboxUnavailable(errno.E2BIG,
+                                                 f"landlock fallback: over {max_rules} rules for the read trees")
+                if not stack:
+                    return not dirty
+                if dirty:
+                    stack[-1][3] = True
+                else:
+                    stack[-1][2].append(dpath)
 
     done: list[str] = []
     for root in sorted({os.path.realpath(r) for r in roots}, key=len):
@@ -542,11 +567,8 @@ def exact_rules(roots, uid: int | None = None, gids=None, max_rules: int = MAX_R
         if blocked:
             hidden.append(root)
             continue
-        try:
-            if visit(root, st):
-                rules.append(root)
-        except RecursionError:
-            raise SandboxUnavailable(errno.ELOOP, f"landlock fallback: {root} is too deep to check") from None
+        if visit(root, st):
+            rules.append(root)
     return {"rules": rules, "hidden": hidden, "unlisted": unlisted, "entries": entries[0],
             "seconds": round(time.monotonic() - t0, 3)}
 
