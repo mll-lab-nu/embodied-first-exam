@@ -1,4 +1,4 @@
-# HumanoidBench · walk (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

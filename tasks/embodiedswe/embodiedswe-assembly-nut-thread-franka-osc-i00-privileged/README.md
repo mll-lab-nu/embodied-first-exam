@@ -1,4 +1,4 @@
-# EmbodiedSWE · thread a nut onto a bolt, Franka (privileged)
+# Thread a nut onto a bolt, Franka (privileged)
 
 | | |
 |---|---|

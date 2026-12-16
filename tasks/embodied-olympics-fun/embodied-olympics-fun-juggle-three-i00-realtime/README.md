@@ -1,4 +1,4 @@
-# Embodied Olympics · three-ball juggling (realtime)
+# Three-ball juggling (realtime)
 
 | | |
 |---|---|

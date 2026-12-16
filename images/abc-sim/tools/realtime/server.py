@@ -139,7 +139,7 @@ class AbcSim:
                            for n in M.ARM_JOINTS],
                 "grippers": {s: {"command": f"action entry {s}_gripper: 0 = closed, 1 = open (each finger 0.0475 m from "
                                  "closed), up to 1.042"} for s in M.SIDES},
-                "controller": "joint position servos (MuJoCo position actuators with velocity damping) on the 12 arm "
+                "controller": "joint position servos (position actuators with velocity damping) on the 12 arm "
                               "joints and the 2 grippers; the targets are held for the whole control step",
                 "physics_hz": round(1.0 / self.control_dt * int(self.s.env._control_decimation), 3),
             },

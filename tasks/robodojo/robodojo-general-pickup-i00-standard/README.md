@@ -1,4 +1,4 @@
-# RoboDojo · general_pickup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

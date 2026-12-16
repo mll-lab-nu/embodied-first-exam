@@ -1,4 +1,4 @@
-# MetaWorld+ · button-press-wall (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# AM-Bench · ambench-peg-in-hole-fahexa-i00 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

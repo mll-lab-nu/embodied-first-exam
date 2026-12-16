@@ -7,7 +7,7 @@ No deployment dynamics, contact flags, monitor state or private seeds are inputs
 import json
 import math
 
-SCHEMA = "anycar-drift-controller/3"
+SCHEMA = "drift-controller/3"
 BOUNDS = {
     "route_speed": (0.2, 3.0),
     "entry_speed": (0.0, 5.0),
@@ -25,7 +25,7 @@ BOUNDS = {
     "brake": (0.0, 1.0),
 }
 DEFAULT = {
-    "schema": "anycar-drift-controller/3",
+    "schema": "drift-controller/3",
     "route_speed": 1.2,
     "entry_speed": 4.87477733242999,
     "accelerate_index": 98.0,
@@ -65,7 +65,7 @@ def validate(policy):
 
 class Controller:
     def __init__(self, policy, course):
-        from scripts.control_transfer.components.anycarbench.drift_v3 import route
+        from scripts.tuning.components.vehicle_model.drift_v3 import route
 
         validate(policy)
         self.p = policy
@@ -80,7 +80,7 @@ class Controller:
     def step(self, observation):
         import numpy as np
 
-        from .anycar_drift_v3 import DT, wrap
+        from .car_drift_v3 import DT, wrap
 
         p = self.p
         x, y, yaw, forward, lateral, yaw_rate = observation[:6]

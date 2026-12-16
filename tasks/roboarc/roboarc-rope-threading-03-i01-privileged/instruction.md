@@ -1,4 +1,4 @@
-# RoboARC · rope_threading (privileged)
+# A robot task (privileged)
 
 ## Task
 Thread the rope, from its end that started farther from the rings, through the cyan ring (R1), then the green ring (R2),
@@ -18,7 +18,7 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table (RoboARC, MuJoCo). The scene is one
+Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table in a sandbox. The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session

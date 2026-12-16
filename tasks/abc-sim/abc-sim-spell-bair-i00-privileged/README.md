@@ -1,4 +1,4 @@
-# ABC Sim · spell bair (privileged)
+# Spell bair (privileged)
 
 | | |
 |---|---|

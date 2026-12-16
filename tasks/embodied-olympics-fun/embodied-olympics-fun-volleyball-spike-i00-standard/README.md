@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball spike (standard)
+# Volleyball spike (standard)
 
 | | |
 |---|---|

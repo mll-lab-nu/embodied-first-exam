@@ -1,4 +1,4 @@
-# Embodied Olympics · pole vault (standard)
+# Pole vault (standard)
 
 | | |
 |---|---|

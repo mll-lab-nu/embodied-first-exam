@@ -1,4 +1,4 @@
-# MyoSuite · osl_run (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

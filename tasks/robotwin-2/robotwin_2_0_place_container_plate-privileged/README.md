@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_container_plate (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

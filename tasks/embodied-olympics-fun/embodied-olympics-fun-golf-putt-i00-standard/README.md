@@ -1,4 +1,4 @@
-# Embodied Olympics · golf putt (standard)
+# Golf putt (standard)
 
 | | |
 |---|---|

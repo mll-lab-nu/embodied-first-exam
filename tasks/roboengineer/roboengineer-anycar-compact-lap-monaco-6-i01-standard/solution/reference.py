@@ -5,7 +5,7 @@ Only the actual delivered noisy feedback enters fit(); deployment metrics are no
 
 import json
 import numpy as np
-from control_public.anycar import BOUNDS, validate
+from robot_api.car import BOUNDS, validate
 
 
 def fit(policy, feedbacks):
@@ -132,8 +132,8 @@ def public_feedback(record, folder):
     return dict(telemetry=rows, images=images)
 
 if __name__ == '__main__':
-    from control_public.client import Client
-    from control_public.anycar import DEFAULT
+    from robot_api.client import Client
+    from robot_api.car import DEFAULT
     client = Client()
     client.describe()
     iterate(client, DEFAULT, '/app/output/reference')

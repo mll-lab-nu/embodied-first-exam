@@ -1,4 +1,4 @@
-# RoboLab · bbq_sauce_in_bin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

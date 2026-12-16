@@ -1,4 +1,4 @@
-# BiGym 2.0 · dishwasher-load-plates (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

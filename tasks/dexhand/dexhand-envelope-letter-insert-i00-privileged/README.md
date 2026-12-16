@@ -1,4 +1,4 @@
-# DexHand · Put a folded letter into an envelope (privileged)
+# Put a folded letter into an envelope (privileged)
 
 | | |
 |---|---|

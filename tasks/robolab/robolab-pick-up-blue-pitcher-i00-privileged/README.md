@@ -1,4 +1,4 @@
-# RoboLab · pick_up_blue_pitcher (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

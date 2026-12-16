@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · can_meat (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

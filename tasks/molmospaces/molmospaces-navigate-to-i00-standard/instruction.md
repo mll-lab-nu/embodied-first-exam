@@ -1,4 +1,4 @@
-# MolmoSpaces · navigate-to (standard)
+# A robot task (standard)
 
 ## Task
 Go to one of the two table lamps and stop close by, with the lamp in view of the head camera.
@@ -17,8 +17,8 @@ Rules:
 
 ## Robot Interface
 A Rainbow Robotics RB-Y1 mobile manipulator (holonomic base, 6-joint torso, two 7-joint arms with parallel grippers,
-head camera) in a simulated house (Ai2's MolmoSpaces, MuJoCo). The robot runs as a service you reach through its client
-or its MCP tools, as if it were real hardware: one live episode.
+head camera) in a simulated house. The robot runs as a service you reach through its client or its MCP tools, as if it
+were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -90,7 +90,7 @@ reaches 0 before your time is up. Plan by it.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 3 CPUs, 4 GiB memory, 1024 processes and threads, 12 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

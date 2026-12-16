@@ -1,4 +1,4 @@
-# Embodied Olympics · wheeled robot soccer 5 v 5 (RoboCup SSL Division B), match against level 4 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

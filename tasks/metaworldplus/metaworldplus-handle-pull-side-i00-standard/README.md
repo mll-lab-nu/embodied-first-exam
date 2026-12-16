@@ -1,4 +1,4 @@
-# MetaWorld+ · handle-pull-side (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

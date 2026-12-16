@@ -1,4 +1,4 @@
-# EmbodiedSWE · slice the food with a chef knife, Franka (privileged)
+# Slice the food with a chef knife, Franka (privileged)
 
 | | |
 |---|---|

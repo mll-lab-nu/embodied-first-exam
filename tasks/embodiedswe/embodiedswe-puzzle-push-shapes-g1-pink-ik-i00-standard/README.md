@@ -1,4 +1,4 @@
-# EmbodiedSWE · push the shapes onto their pads, Unitree G1 (standard)
+# Push the shapes onto their pads, Unitree G1 (standard)
 
 | | |
 |---|---|

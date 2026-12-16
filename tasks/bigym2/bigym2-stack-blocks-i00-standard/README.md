@@ -1,4 +1,4 @@
-# BiGym 2.0 · stack-blocks (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

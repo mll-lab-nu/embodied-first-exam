@@ -1,4 +1,4 @@
-# ABC Sim · put relative (privileged)
+# Put relative (privileged)
 
 | | |
 |---|---|

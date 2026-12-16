@@ -1,4 +1,4 @@
-# ABC Sim · load the dish rack (standard)
+# Load the dish rack (standard)
 
 | | |
 |---|---|

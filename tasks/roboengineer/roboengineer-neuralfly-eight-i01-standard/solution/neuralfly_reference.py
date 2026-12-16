@@ -7,9 +7,9 @@ from pathlib import Path
 import numpy as np
 
 try:
-    from .control_public.fly import DEFAULT, DURATION, validate
+    from .robot_api.fly import DEFAULT, DURATION, validate
 except ImportError:
-    from control_public.fly import DEFAULT, DURATION, validate
+    from robot_api.fly import DEFAULT, DURATION, validate
 
 
 def observed_error(feedback):
@@ -86,9 +86,9 @@ if __name__ == "__main__":
     import argparse
 
     try:
-        from .control_public.client import Client
+        from .robot_api.client import Client
     except ImportError:
-        from control_public.client import Client
+        from robot_api.client import Client
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="/app/output/reference")
     parser.add_argument("--url", default="http://127.0.0.1:8000")

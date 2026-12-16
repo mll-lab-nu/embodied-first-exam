@@ -1,4 +1,4 @@
-# RoboCasa365 · SearingMeat (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

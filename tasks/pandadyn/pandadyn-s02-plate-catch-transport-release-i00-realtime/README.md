@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Plate catch, transport and release (S02) (realtime)
+# Plate catch, transport and release (S02) (realtime)
 
 | | |
 |---|---|

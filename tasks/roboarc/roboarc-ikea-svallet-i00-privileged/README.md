@@ -1,4 +1,4 @@
-# RoboARC · SVALLET work lamp (privileged)
+# SVALLET work lamp (privileged)
 
 | | |
 |---|---|

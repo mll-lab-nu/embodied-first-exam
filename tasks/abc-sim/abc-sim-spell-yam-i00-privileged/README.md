@@ -1,4 +1,4 @@
-# ABC Sim · spell yam (privileged)
+# Spell yam (privileged)
 
 | | |
 |---|---|

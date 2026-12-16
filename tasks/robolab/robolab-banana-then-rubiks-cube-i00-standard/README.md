@@ -1,4 +1,4 @@
-# RoboLab · banana_then_rubiks_cube (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

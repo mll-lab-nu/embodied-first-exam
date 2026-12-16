@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1JoystickRoughTerrain (standard)
+# A robot task (standard)
 
 ## Task
 Make the robot follow the joystick's commands for the whole schedule on the bumpy ground without falling over.
@@ -20,9 +20,8 @@ Rules:
   contacts): no world positions, no success signal.
 
 ## Robot Interface
-The Unitree Go1 quadruped (MuJoCo Playground's scene, in MuJoCo), driven by 12 joint position actuators: there is no
-walking or balance controller. The robot runs as a service you reach through its client or its MCP tools, as if it were
-real hardware.
+The Unitree Go1 quadruped, driven by 12 joint position actuators: there is no walking or balance controller. The robot
+runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -84,8 +83,8 @@ rate. The schedule is `spec["command_schedule"]` (each segment's start and comma
 
 ### Episode
 The robot starts at its `home` pose, its base moved to (-0.096, 0.049) m and turned to a yaw of 118.2 deg, with a random
-base velocity. The ground is Playground's rough terrain: a 20 x 20 m heightfield (`hfield.png`, up to 5 cm high) centred
-on the world origin, with nothing beyond its edge. The episode lasts the whole schedule (20 s, 1000 control steps).
+base velocity. The ground is a rough terrain: a 20 x 20 m heightfield (`hfield.png`, up to 5 cm high) centred on the
+world origin, with nothing beyond its edge. The episode lasts the whole schedule (20 s, 1000 control steps).
 
 ## Limits
 - Time: 1800 s of wall-clock time from the start of your session. Everything counts, including waiting for the service.
@@ -94,7 +93,7 @@ on the world origin, with nothing beyond its edge. The episode lasts the whole s
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

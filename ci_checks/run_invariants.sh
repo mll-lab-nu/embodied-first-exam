@@ -13,7 +13,9 @@
 #   H.2 no answer in reach      check-agent-pointers.py, the benchmarks' ci_checks/benchmarks/*/invariant-* hooks
 #   H.3 standard trust boundary check-standard-agent-image.sh, check-verifier-isolation.sh (ports, sidecar topology),
 #                               check-agent-end.py (no success signal: agent-ended episodes in standard and realtime),
-#                               check-protocol-strings.py (one protocol, eai-standard/3.0: no former id or list of them)
+#                               check-protocol-strings.py (one protocol, eai-standard/3.0: no former id or list of them),
+#                               check-blind-spec.py --tier invariants (the blind rule: nothing served names the simulator,
+#                               a simulation parameter, the benchmark or the task)
 #   H.4 trusted verdict         check-verifier-isolation.sh (evidence from a sidecar), check-instance-copies.sh
 #   H.5 infrastructure rerun    scripts/tests/test_retry_policy.py, scripts/tests/test_runner_results.py (a voided
 #                               attempt is never counted)
@@ -65,10 +67,11 @@ add retry-policy    python3 scripts/tests/test_retry_policy.py                  
 add runner-results  python3 scripts/tests/test_runner_results.py                            # H.5
 add agent-end       python3 ci_checks/check-agent-end.py --tier invariants"$targs"          # H.3
 add protocol-strings python3 ci_checks/check-protocol-strings.py                            # H.3: every tracked file
-EXPECTED_NAMED=8
+add blind-spec      python3 ci_checks/check-blind-spec.py --tier invariants                # H.3: the blind rule (repo-wide)
+EXPECTED_NAMED=9
 if [ "$scope" = full ] && [ $explicit -eq 0 ]; then
   add selftest      python3 ci_checks/check-ci-selftest.py --tier invariants                # H.1-H.8: the rules fire
-  EXPECTED_NAMED=9
+  EXPECTED_NAMED=10
 fi
 [ "${#ids[@]}" -eq "$EXPECTED_NAMED" ] || { echo "FAIL run_invariants.sh: ${#ids[@]} named checks, $EXPECTED_NAMED expected"; exit 1; }
 # the benchmarks' own invariant hooks (H.1 / H.2: leak checks, a skill sandbox's test): every ci_checks/benchmarks/*/invariant-*,

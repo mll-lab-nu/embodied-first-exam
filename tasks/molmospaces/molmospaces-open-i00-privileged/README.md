@@ -1,4 +1,4 @@
-# MolmoSpaces · open (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

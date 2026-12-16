@@ -1,4 +1,4 @@
-# RoboLab · larger_object_raisin_box_in_bin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

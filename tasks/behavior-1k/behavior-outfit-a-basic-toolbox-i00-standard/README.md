@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · outfit_a_basic_toolbox (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

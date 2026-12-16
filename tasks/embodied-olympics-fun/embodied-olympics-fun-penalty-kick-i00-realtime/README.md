@@ -1,4 +1,4 @@
-# Embodied Olympics · penalty kick (realtime)
+# Penalty kick (realtime)
 
 | | |
 |---|---|

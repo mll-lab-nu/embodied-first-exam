@@ -1,4 +1,4 @@
-# DexHand · Operate a manual coffee grinder (privileged)
+# Operate a manual coffee grinder (privileged)
 
 | | |
 |---|---|

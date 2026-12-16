@@ -1,4 +1,4 @@
-# HumanoidBench · window (privileged)
+# A robot task (privileged)
 
 ## Task
 Take hold of the wiping tool and wipe the window with it, moving it up and down.
@@ -29,8 +29,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid with two Shadow dexterous hands (HumanoidBench, MuJoCo). The scene is one fixed
-instance. You have the full simulator to develop with; you hand in a trajectory of servo targets.
+A simulated Unitree H1 humanoid with two Shadow dexterous hands in a sandbox. The scene is one fixed instance. You have
+the full simulator to develop with; you hand in a trajectory of servo targets.
 
 ### Session
 `/opt/tools/rcb_hb.py`, importable as `rcb_hb` (installed; run `python` from any directory):
@@ -42,7 +42,7 @@ obs = s.obs()                      # (171,) = qpos(87) + qvel(84), robot + tool 
 obs, r, done = s.step(action)      # action: (61,) normalised joint-position targets in [-1, 1], 50 Hz
                                    # r is None here (see Goal)
 s.max_steps                        # 1000 — the episode limit, and the longest trajectory accepted
-s.low                              # the raw HumanoidBench env (s.low.model / s.low.data) for closed-loop control
+s.low                              # the raw env (s.low.model / s.low.data) for closed-loop control
 
 with s.recording() as rec:         # capture every action you step
     ...
@@ -73,8 +73,8 @@ depends on whether that pose is stable under gravity and contact.
   software rendering (~130 ms/frame) otherwise.
 
 ## Others
-- The trajectory is replayed open-loop, but MuJoCo on the CPU repeats exactly, so actions recorded from a feedback
-  controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
+- The trajectory is replayed open-loop, but the simulation on the CPU repeats exactly, so actions recorded from a
+  feedback controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
 - The tool starts in the air just in front of the hands and falls almost at once unless it is held.
 
 ## Limits

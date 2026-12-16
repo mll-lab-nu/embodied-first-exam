@@ -1,4 +1,4 @@
-# ABC Sim · multi-drawer search (standard)
+# Multi-drawer search (standard)
 
 | | |
 |---|---|

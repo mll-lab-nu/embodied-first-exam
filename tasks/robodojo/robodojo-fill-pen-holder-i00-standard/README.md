@@ -1,4 +1,4 @@
-# RoboDojo · fill_pen_holder (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# ABC Sim · hang a mug (privileged)
+# Hang a mug (privileged)
 
 | | |
 |---|---|

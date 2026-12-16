@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_a_patio (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

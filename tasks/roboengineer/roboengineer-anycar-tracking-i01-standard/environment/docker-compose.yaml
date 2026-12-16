@@ -16,7 +16,7 @@ services:
     volumes:
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
     working_dir: /srv
-    command: python -m scripts.control_transfer.trusted.service
+    command: python -m scripts.tuning.trusted.service
     environment:
       PYTHONPATH: /srv
       MUJOCO_GL: osmesa

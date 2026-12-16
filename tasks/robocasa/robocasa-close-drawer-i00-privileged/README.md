@@ -1,4 +1,4 @@
-# RoboCasa · CloseDrawer (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

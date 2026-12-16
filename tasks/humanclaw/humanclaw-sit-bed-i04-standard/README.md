@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the bed, i04 (standard)
+# Sit on the bed, i04 (standard)
 
 | | |
 |---|---|

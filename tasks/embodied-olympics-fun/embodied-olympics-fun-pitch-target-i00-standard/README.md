@@ -1,4 +1,4 @@
-# Embodied Olympics · pitch target (standard)
+# Pitch target (standard)
 
 | | |
 |---|---|

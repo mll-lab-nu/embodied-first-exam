@@ -1,4 +1,4 @@
-# Embodied Olympics · robot epee fencing, bout against level 2 (standard)
+# Robot epee fencing, bout against level 2 (standard)
 
 ## Task
 Win an epee bout to 15 touches against the scripted fencer.
@@ -125,7 +125,7 @@ your seat (empty body: retry more slowly).
   call into a long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

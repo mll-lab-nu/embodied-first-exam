@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Virtue. (standard)
+# Lettering · Virtue. (standard)
 
 | | |
 |---|---|

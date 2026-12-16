@@ -1,4 +1,4 @@
-# AM-Bench · ambench-cabinet-pick-place-fahexa-i00 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

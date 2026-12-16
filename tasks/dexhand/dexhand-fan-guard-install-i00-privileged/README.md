@@ -1,4 +1,4 @@
-# DexHand · Install a desk fan front guard (privileged)
+# Install a desk fan front guard (privileged)
 
 | | |
 |---|---|

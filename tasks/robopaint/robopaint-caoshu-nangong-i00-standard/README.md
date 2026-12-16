@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 南宮 (standard)
+# 草书 臨帖 · 南宮 (standard)
 
 | | |
 |---|---|

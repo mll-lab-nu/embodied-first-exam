@@ -1,4 +1,4 @@
-# Embodied Olympics · robot table tennis at the low level, match against level 1 (realtime)
+# Robot table tennis at the low level, match against level 1 (realtime)
 
 ## Task
 Win a game of table tennis to 5 points against the scripted opponent, with a hitting skill you write yourself playing
@@ -155,7 +155,7 @@ you implement it yourself from your toolkit, and the match is played with your i
 decides when and where, your skill turns each decision into the robot's commands.
 
 - Your robot's own model is `/opt/robot/robot_only.xml` (MJCF: the rail base, the arm and the paddle only, nothing of
-  the world; meshes in `/opt/robot/assets`), with MuJoCo at the simulator's version. Your toolkit
+  the world; meshes in `/opt/robot/assets`), with `mujoco` at the simulator's version. Your toolkit
   (`/opt/robot/toolkit.toml`) also holds two optional libraries: `/opt/robot/lib/tt_kinematics.py` (PaddleKinematics:
   forward kinematics and Jacobians of the 9 joints, damped least-squares IK of the blade centre and face normal with the
   base at a given position, the rail's go-to law) and `/opt/robot/lib/tt_servo.py` (RobotSim: your robot's own servo law
@@ -221,7 +221,7 @@ decides when and where, your skill turns each decision into the robot's commands
   v_paddle).n)n.
 
 ### Container
-- Your container: Python 3.12 with numpy, SciPy and Pillow, opencv-python-headless, MuJoCo at the simulator's version
+- Your container: Python 3.12 with numpy, SciPy and Pillow, opencv-python-headless, `mujoco` at the simulator's version
   with its dependencies.
 
 ## Others
@@ -236,7 +236,7 @@ decides when and where, your skill turns each decision into the robot's commands
   call into a long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 5 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

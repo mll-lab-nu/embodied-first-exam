@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Fine Wind, Clear Morning (after Hokusai) (privileged)
+# Acrylic stroke copy · Fine Wind, Clear Morning (after Hokusai) (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · loading_the_car (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

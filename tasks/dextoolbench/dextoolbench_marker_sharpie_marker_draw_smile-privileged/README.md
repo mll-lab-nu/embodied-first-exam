@@ -1,4 +1,4 @@
-# DexToolBench · sharpie marker · draw_smile (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

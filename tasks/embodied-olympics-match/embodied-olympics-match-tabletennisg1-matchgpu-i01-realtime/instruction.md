@@ -1,4 +1,4 @@
-# Embodied Olympics · table tennis on Unitree G1s (GPU tier), match against level 4 (realtime)
+# Table tennis on Unitree G1s (GPU tier), match against level 4 (realtime)
 
 ## Task
 Win a game of table tennis to 5 points against a scripted Unitree G1 opponent at level 4 of 4.
@@ -102,8 +102,8 @@ and timing; `game rules` the complete rules):
 - The toolkit: the joint interface, robot models (your robot's: `/opt/ro/g1_robot_only.xml`), a simulator of your robot
   with the match's execution chain, actuator and motor models, a GPU training kit and other libraries and data; the full
   list is in `/opt/ro/toolkit.toml`.
-- The training kit: `/opt/train/bin/python` runs PyTorch, NVIDIA Warp, MuJoCo Warp, mjlab and rsl_rl (the pinned
-  packages: `/opt/train/requirements.txt`); the system `python3` runs the match's MuJoCo and has no CUDA. The kit is
+- The training kit: `/opt/train/bin/python` runs PyTorch, `warp`, `mujoco_warp`, `mjlab` and rsl_rl (the pinned
+  packages: `/opt/train/requirements.txt`); the system `python3` runs the match's physics and has no CUDA. The kit is
   optional. Import `torch` and `torch._dynamo` before `warp`, `mujoco_warp` or `mjlab`; another order can end the
   process with a segmentation fault (the kit's modules, `bodies.gpu.*` in `/opt/robot/lib`, import in this order).
   `/opt/robot/lib/bodies/gpu/README.md` explains the kit: a quick start, a PPO run and the known gaps.
@@ -139,7 +139,7 @@ and timing; `game rules` the complete rules):
   call into a long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 8 CPUs, 16 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   one GPU (20 GiB of its memory); the simulator (`sim`) and `practice` and `practice_player` run in containers of their
   own and do not count. Going over a cap can get a process killed (the CPU cap only slows you down). Usage:

@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · lift_pot (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

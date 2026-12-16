@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_10 · sensor-noise onset (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

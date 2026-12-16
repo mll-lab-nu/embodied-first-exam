@@ -1,4 +1,4 @@
-# MetaWorld+ · button-press-wall (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

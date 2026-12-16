@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-a33-i01 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

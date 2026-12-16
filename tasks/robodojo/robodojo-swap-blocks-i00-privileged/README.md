@@ -1,4 +1,4 @@
-# RoboDojo · swap_blocks (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

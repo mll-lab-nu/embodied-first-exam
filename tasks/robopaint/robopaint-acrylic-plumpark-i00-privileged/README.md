@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Plum Park in Kameido (after Hiroshige) (privileged)
+# Acrylic stroke copy · Plum Park in Kameido (after Hiroshige) (privileged)
 
 | | |
 |---|---|

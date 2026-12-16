@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · preparing_lunch_box (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

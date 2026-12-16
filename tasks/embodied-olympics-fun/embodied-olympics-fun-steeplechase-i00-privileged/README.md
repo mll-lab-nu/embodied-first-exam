@@ -1,4 +1,4 @@
-# Embodied Olympics · steeplechase (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

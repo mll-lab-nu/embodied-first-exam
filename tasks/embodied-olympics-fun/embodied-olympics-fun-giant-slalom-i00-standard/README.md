@@ -1,4 +1,4 @@
-# Embodied Olympics · giant slalom (standard)
+# Giant slalom (standard)
 
 | | |
 |---|---|

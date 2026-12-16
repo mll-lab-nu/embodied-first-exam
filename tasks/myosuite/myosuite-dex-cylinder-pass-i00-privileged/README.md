@@ -1,4 +1,4 @@
-# MyoSuite · dex_cylinder_pass (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

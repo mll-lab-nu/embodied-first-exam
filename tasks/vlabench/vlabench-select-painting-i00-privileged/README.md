@@ -1,4 +1,4 @@
-# VLABench · select_painting (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# ABC Sim · pouring beads (privileged)
+# Pouring beads (privileged)
 
 | | |
 |---|---|

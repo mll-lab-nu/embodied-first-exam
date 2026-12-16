@@ -1,4 +1,4 @@
-# VLABench · select_billiards_spatial (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

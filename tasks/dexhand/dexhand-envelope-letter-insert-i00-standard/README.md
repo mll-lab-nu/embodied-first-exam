@@ -1,4 +1,4 @@
-# DexHand · Put a folded letter into an envelope (standard)
+# Put a folded letter into an envelope (standard)
 
 | | |
 |---|---|

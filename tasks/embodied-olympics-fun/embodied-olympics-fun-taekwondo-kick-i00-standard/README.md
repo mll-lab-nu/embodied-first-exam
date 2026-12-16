@@ -1,4 +1,4 @@
-# Embodied Olympics · taekwondo kick (standard)
+# Taekwondo kick (standard)
 
 | | |
 |---|---|

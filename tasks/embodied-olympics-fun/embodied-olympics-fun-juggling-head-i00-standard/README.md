@@ -1,4 +1,4 @@
-# Embodied Olympics · juggling on the head (standard)
+# Juggling on the head (standard)
 
 | | |
 |---|---|

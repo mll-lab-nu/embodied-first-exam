@@ -1,4 +1,4 @@
-# RoboARC · VARIERA shelf insert (privileged)
+# VARIERA shelf insert (privileged)
 
 | | |
 |---|---|

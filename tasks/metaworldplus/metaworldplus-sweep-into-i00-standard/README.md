@@ -1,4 +1,4 @@
-# MetaWorld+ · sweep-into (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

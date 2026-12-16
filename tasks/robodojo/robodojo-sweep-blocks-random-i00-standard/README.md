@@ -1,4 +1,4 @@
-# RoboDojo · sweep_blocks_random (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

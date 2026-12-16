@@ -1,4 +1,4 @@
-# Embodied Olympics · alpine slalom (privileged)
+# Alpine slalom (privileged)
 
 | | |
 |---|---|

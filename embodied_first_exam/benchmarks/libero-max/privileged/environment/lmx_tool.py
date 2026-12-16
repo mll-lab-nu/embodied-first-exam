@@ -67,7 +67,7 @@ def sha(obj) -> str:
 def load_instance(path) -> dict:
     inst = json.loads(Path(path).read_text())
     if inst.get("schema") != INSTANCE_SCHEMA or inst.get("instance_sha") != sha(inst["case"]):
-        raise ValueError(f"{path}: not a valid frozen LIBERO-MAX instance (schema or hash mismatch)")
+        raise ValueError(f"{path}: not a valid frozen instance (schema or hash mismatch)")
     return inst
 
 
@@ -134,7 +134,7 @@ def build(case: dict):
     Returns (wrapped env, task, robosuite env). Raises if this process already built a simulator."""
     if _BUILT["n"]:
         raise RuntimeError(
-            "one simulator per process: some LIBERO-PRO variants do not rebuild bit-exactly in the same process, so "
+            "one simulator per process: some task variants do not rebuild bit-exactly in the same process, so "
             "a second Session here could silently differ from the frozen instance. Start a new Python process "
             "(lmx_tool.replay_fresh(actions) replays in one for you)."
         )
@@ -172,7 +172,7 @@ def build(case: dict):
             break
         inner = vars(inner).get("_env") or vars(inner).get("env")
     else:
-        raise RuntimeError("could not find LIBERO's BDDL environment under the wrappers")
+        raise RuntimeError("could not find the BDDL environment under the wrappers")
     return wrapped, task, inner
 
 
@@ -203,7 +203,7 @@ class Session:
     def step(self, action) -> dict:
         """One control step (1/20 s) with a = [dx, dy, dz, drx, dry, drz, grip], clipped to [-1, 1]."""
         if self.done:
-            raise RuntimeError("the episode is over: LIBERO's success check holds (no more actions are accepted)")
+            raise RuntimeError("the episode is over: the task's success check holds (no more actions are accepted)")
         a = as_actions(np.asarray(action, dtype=np.float64).reshape(1, -1))[0]
         _, _, done, _ = self.wrapped.step(a.tolist())
         self.actions.append(a)

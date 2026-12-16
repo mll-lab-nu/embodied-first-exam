@@ -58,7 +58,7 @@ The supplied reference controllers are scripted engineering baselines, not LLM s
 
 `control-transfer-neural-fly-general-skydio-v1-i{00,01}-standard` uses the same
 `general-eight/1` plants, cases, commands, numeric ABI and scoring as the existing
-general-eight task. Its distinct `neuralfly-skydio/1` observation revision uses
+general-eight task. Its distinct `skydio-visual/1` observation revision uses
 pinned public Skydio meshes in a separate render-only model at 960×720 and 10 fps.
 It is not calibrated Skydio physics. Both nominal and deployment environments
 explicitly select the profile. The reference scores as on general eight (i00 `full`, i01 `partial`). Asset staging and license

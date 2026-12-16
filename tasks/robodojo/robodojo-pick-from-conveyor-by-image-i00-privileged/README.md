@@ -1,4 +1,4 @@
-# RoboDojo · pick_from_conveyor_by_image (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

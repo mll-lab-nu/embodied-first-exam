@@ -1,4 +1,4 @@
-# HumanoidBench · bookshelf_simple (standard)
+# A robot task (standard)
 
 ## Task
 Put the five red objects on the bookshelf one at a time, palest first and darkest last, each on the see-through copy of
@@ -26,8 +26,8 @@ Rules:
   are; no object poses, no scene layout, no score, no success signal.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid with two Shadow dexterous hands (HumanoidBench, MuJoCo). The robot runs as a service you
-reach through its client or its MCP tools, as if it were real hardware.
+A simulated Unitree H1 humanoid with two Shadow dexterous hands. The robot runs as a service you reach through its
+client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -74,8 +74,8 @@ Once an episode has ended, `submit` raises `EpisodeOver` (its message gives `res
 
 ### Actions
 One action type, `joint_position`, with one row per control step (`control_dt` = 0.02 s, 50 Hz). Rows are `dt` apart (a
-multiple of 0.02 s), and a chunk covers at most 10 s. Every number is HumanoidBench's normalised servo target in [-1,
-1]. The mapping is linear: -1 and +1 command the two ends of that servo's range
+multiple of 0.02 s), and a chunk covers at most 10 s. Every number is the robot's normalised servo target in [-1, 1].
+The mapping is linear: -1 and +1 command the two ends of that servo's range
 (`spec()["action_types"]["joint_position"]["range_rad"]`, radians), so 0 is mid-range, not 0 rad. The 61 actuators are
 position servos. The first 21 are the body, in this order: `left_hip_yaw`, `left_hip_roll`, `left_hip_pitch`,
 `left_knee`, `left_ankle`, `right_hip_yaw`, `right_hip_roll`, `right_hip_pitch`, `right_knee`, `right_ankle`, `torso`,
@@ -114,7 +114,7 @@ control steps. Between calls the robot waits, frozen, while you think; an observ
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 3 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

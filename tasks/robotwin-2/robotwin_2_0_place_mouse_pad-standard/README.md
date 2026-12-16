@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_mouse_pad (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

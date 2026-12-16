@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Sliding receive, inertial staging and moving hand-off (S05) (privileged)
+# Sliding receive, inertial staging and moving hand-off (S05) (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1JoystickRoughTerrain (privileged)
+# Go1JoystickRoughTerrain (privileged)
 
 | | |
 |---|---|

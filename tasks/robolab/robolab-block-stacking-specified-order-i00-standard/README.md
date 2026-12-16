@@ -1,4 +1,4 @@
-# RoboLab · block_stacking_specified_order (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

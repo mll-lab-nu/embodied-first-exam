@@ -1,4 +1,4 @@
-# RoboCasa365 · SanitizePrepCuttingBoard (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

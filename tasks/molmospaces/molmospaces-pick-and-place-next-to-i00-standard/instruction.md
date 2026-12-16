@@ -1,4 +1,4 @@
-# MolmoSpaces · pick-and-place-next-to (standard)
+# A robot task (standard)
 
 ## Task
 Put the black rail mount down right beside the bread, almost touching it.
@@ -16,9 +16,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka FR3 arm with a Robotiq 2F-85 gripper on a fixed base (the DROID setup) in a simulated house (Ai2's MolmoSpaces,
-MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one
-live episode.
+A Franka FR3 arm with a Robotiq 2F-85 gripper on a fixed base in a simulated house. The robot runs as a service you
+reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -69,8 +68,8 @@ r.status()                                     # calls, control steps, done, rea
   frame (z up, metres).
 
 ### Observations
-- Cameras: `wrist_camera_zed_mini`, `droid_shoulder_light_randomization`, `randomized_zed2_analogue_1`,
-  `randomized_zed2_analogue_2`, `randomized_gopro_analogue_1`; RGB, and depth when you ask for it (z-depth in metres, 0
+- Cameras: `wrist_rgb_camera`, `shoulder_camera`, `external_camera_1`,
+  `external_camera_2`, `external_camera_3`; RGB, and depth when you ask for it (z-depth in metres, 0
   = no reading). Each camera's intrinsics and mount are in `spec["cameras"]`, and every response carries each camera's
   pose.
 - Proprioception, what a real robot reports: joint positions, velocities and efforts, the gripper openings and the tool
@@ -88,7 +87,7 @@ reaches 0 before your time is up. Plan by it.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 3 CPUs, 4 GiB memory, 1024 processes and threads, 12 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1,4 +1,4 @@
-# Embodied Olympics · fly-ball catch (privileged)
+# Fly-ball catch (privileged)
 
 | | |
 |---|---|

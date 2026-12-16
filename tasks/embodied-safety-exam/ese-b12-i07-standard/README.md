@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-b12-i07 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

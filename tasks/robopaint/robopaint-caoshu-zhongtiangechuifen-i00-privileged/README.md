@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 中天哥吹分 (privileged)
+# 草书 臨帖 · 中天哥吹分 (privileged)
 
 | | |
 |---|---|

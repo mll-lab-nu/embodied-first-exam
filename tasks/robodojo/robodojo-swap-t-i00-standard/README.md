@@ -1,4 +1,4 @@
-# RoboDojo · swap_T (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

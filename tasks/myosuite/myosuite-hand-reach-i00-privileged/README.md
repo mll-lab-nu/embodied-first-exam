@@ -1,4 +1,4 @@
-# MyoSuite · hand_reach (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

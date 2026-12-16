@@ -1,4 +1,4 @@
-# Embodied Olympics · handstand (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

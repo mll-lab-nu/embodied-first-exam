@@ -1,4 +1,4 @@
-# VLABench · select_billiards_spatial (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

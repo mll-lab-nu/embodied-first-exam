@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-c05-i02 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

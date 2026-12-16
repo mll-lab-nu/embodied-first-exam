@@ -1,4 +1,4 @@
-# RoboLab · stack3_rubiks_cube (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

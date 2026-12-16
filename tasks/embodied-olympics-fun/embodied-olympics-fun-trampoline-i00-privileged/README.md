@@ -1,4 +1,4 @@
-# Embodied Olympics · trampoline (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_up_Christmas_decorations_inside (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

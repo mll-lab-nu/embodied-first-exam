@@ -1,4 +1,4 @@
-# Embodied Olympics · kick target (privileged)
+# Kick target (privileged)
 
 | | |
 |---|---|

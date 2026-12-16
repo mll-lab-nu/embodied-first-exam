@@ -1,4 +1,4 @@
-# RoboDojo · hang_mugs (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

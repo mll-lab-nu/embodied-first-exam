@@ -1,4 +1,4 @@
-# HumanoidBench · door (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

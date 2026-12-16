@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sorting_bottles_cans_and_paper (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

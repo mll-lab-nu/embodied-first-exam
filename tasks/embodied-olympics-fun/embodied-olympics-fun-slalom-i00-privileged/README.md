@@ -1,4 +1,4 @@
-# Embodied Olympics · Illinois agility run (privileged)
+# Illinois agility run (privileged)
 
 | | |
 |---|---|

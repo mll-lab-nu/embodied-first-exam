@@ -1,4 +1,4 @@
-# MyoSuite · table_tennis (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

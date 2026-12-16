@@ -1,4 +1,4 @@
-# ABC Sim · spell dog (standard)
+# Spell dog (standard)
 
 | | |
 |---|---|

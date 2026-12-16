@@ -1,4 +1,4 @@
-# Embodied Olympics · vault (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

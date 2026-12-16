@@ -1,4 +1,4 @@
-# ABC Sim · put relative (standard)
+# Put relative (standard)
 
 | | |
 |---|---|

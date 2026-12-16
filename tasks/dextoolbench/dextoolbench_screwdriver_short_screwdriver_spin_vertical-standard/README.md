@@ -1,4 +1,4 @@
-# DexToolBench · short screwdriver · spin_vertical (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

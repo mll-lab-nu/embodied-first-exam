@@ -1,4 +1,4 @@
-# Embodied Olympics · triple jump (standard)
+# Triple jump (standard)
 
 | | |
 |---|---|

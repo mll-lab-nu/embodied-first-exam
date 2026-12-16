@@ -1,4 +1,4 @@
-# RoboLab · white_mug_in_center_of_table (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

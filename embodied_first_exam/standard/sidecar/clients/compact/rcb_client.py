@@ -22,7 +22,7 @@ import requests
 import rcb1
 
 PROTOCOL = "eai-standard/3.0"
-# the dtype of the action rows sent: float64 (MuJoCo replays bit-exactly) unless the task's image sets RCB_ACTION_DTYPE
+# the dtype of the action rows sent: float64 (replays bit-exactly) unless the task's image sets RCB_ACTION_DTYPE
 ACTION_DTYPE = np.dtype(os.environ.get("RCB_ACTION_DTYPE", "float64"))
 
 

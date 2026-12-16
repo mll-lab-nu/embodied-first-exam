@@ -1,4 +1,4 @@
-# MyoSuite · osl_run (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

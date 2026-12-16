@@ -54,6 +54,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blind  # noqa: E402  (the blind rule: nothing served names the simulator, its parameters or the task)
 import rcb1  # noqa: E402
 
 PROTOCOL = "eai-standard/3.0"
@@ -220,8 +221,8 @@ def _refuse_forever(reason: str, infra: bool) -> None:
     removed (as the MuJoCo service's and the shared layer's refuse_forever), so the agent's client stops at once
     (EpisodeOver) instead of waiting out its timeout for a service that will never serve. The verdict is on disk
     already; this never changes it."""
-    body = json.dumps({"error": "the sim service gave up on this episode and will not serve it", "reason": reason,
-                       "gave_up": True, "infra_error": int(bool(infra))}).encode()
+    body = json.dumps(blind.public({"error": "the sim service gave up on this episode and will not serve it",
+                                    "reason": reason, "gave_up": True, "infra_error": int(bool(infra))})).encode()
 
     class Refusal(BaseHTTPRequestHandler):
         timeout = 30  # a client that stops sending must not hold the thread
@@ -286,7 +287,7 @@ ACTION = {
     "parts": S.action_spec["parts"],
     "frame": S.action_spec["frame"],
     "semantics": (
-        "the robot's native composite-controller command (robosuite), applied once per control step; "
+        "the robot's native composite-controller command, applied once per control step; "
         "kinds: delta = motion per control step (0 holds still), absolute = target, grip / mode = held setting"
     ),
     **{k: S.action_spec[k] for k in ("grip", "hybrid_mode") if k in S.action_spec},
@@ -1172,7 +1173,7 @@ class Hd(BaseHTTPRequestHandler):
         pass
 
     def _json(self, code, obj):
-        b = json.dumps(obj).encode()
+        b = json.dumps(blind.public(obj)).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(b)))
@@ -1186,7 +1187,7 @@ class Hd(BaseHTTPRequestHandler):
                     p[2].arrays.clear()
             parts = [p for p in parts if not (p[0].startswith("frames/") or p[0].startswith("depth/"))]
             meta = {**meta, "degraded": "frames/depth dropped (response too large)"}
-        body = rcb1.encode(meta, parts)
+        body = rcb1.encode(blind.public(meta), blind.parts(parts))
         self.send_response(200)
         self.send_header("Content-Type", "application/x-rcb1")
         self.send_header("Content-Length", str(len(body)))
@@ -1194,6 +1195,10 @@ class Hd(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self):
+        meta, parts = self._body_raw()
+        return blind.private(meta), parts   # the public names of blind_names.json back to the simulator's
+
+    def _body_raw(self):
         raw = self.rfile.read(self._n) if self._n else b""
         if raw[:4] == rcb1.MAGIC:
             meta, parts = rcb1.decode(raw)
@@ -1288,7 +1293,7 @@ class Hd(BaseHTTPRequestHandler):
             traceback.print_exc()
             log({"ev": "error", "error": repr(exc)})
             finish("error")  # protocol v1.0 §4.6: a simulator error ends the episode
-            return self._json(500, {"error": "simulator error", "detail": repr(exc)[:200]})
+            return self._json(500, {"error": "simulator error", "detail": blind.error_text(exc)})
         return self._rcb1(out, blobs)
 
 

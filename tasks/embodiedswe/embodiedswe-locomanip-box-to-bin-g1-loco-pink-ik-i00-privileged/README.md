@@ -1,4 +1,4 @@
-# EmbodiedSWE · carry the box from the shelf to the bin, Unitree G1 (privileged)
+# Carry the box from the shelf to the bin, Unitree G1 (privileged)
 
 | | |
 |---|---|

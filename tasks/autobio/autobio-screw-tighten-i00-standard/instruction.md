@@ -1,4 +1,4 @@
-# AutoBio · screw_tighten (standard)
+# A robot task (standard)
 
 ## Task
 Screw the cap that lies on the bench onto the 50 mL tube in the rack.
@@ -19,8 +19,8 @@ Rules:
 
 ## Robot Interface
 Two ALOHA arms (`arm1` and `arm2`; 6 joints and a parallel gripper each), fixed to the bench on either side of the rack,
-in AutoBio's simulated biology laboratory (MuJoCo). The robot runs as a service you reach through its client or its MCP
-tools, as if it were real hardware: one live episode.
+in a simulated biology laboratory. The robot runs as a service you reach through its client or its MCP tools, as if it
+were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -88,7 +88,7 @@ joint limits, the drives' gains, the grippers' commands, the tool frames.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

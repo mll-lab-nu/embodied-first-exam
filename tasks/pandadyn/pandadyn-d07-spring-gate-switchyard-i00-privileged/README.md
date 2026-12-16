@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Spring gate switchyard (D07) (privileged)
+# Spring gate switchyard (D07) (privileged)
 
 | | |
 |---|---|

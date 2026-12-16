@@ -1,4 +1,4 @@
-# RoboCasa365 · ClearSink (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

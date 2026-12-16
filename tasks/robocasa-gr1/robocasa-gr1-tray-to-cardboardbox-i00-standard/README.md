@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PosttrainPnPNovelFromTrayToCardboardboxSplitA (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

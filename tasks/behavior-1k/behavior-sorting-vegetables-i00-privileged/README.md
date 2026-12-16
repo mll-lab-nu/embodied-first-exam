@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sorting_vegetables (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

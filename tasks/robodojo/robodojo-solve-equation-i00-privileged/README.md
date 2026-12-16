@@ -1,4 +1,4 @@
-# RoboDojo · solve_equation (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

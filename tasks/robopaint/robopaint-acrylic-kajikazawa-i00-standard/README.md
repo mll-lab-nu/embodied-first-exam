@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Kajikazawa in Kai Province (after Hokusai) (standard)
+# Acrylic stroke copy · Kajikazawa in Kai Province (after Hokusai) (standard)
 
 | | |
 |---|---|

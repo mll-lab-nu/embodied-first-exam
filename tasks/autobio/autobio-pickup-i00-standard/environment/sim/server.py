@@ -111,7 +111,7 @@ def do_kinematics(req: dict) -> dict:
 TASK_TEXT = TASK_INFO["task_text"]
 CAP = f"{M.MAX_STEPS} control steps ({M.MAX_STEPS * M.CONTROL_DT:g} s of simulated time)"
 WARNING_END = (
-    "; a MuJoCo physics warning (an unstable simulation, e.g. after the robot was driven hard into something) ends it at "
+    "; a physics warning (an unstable simulation, e.g. after the robot was driven hard into something) ends it at "
     'once as a failure (reason "failure: simulator warning (unstable state)"), and so does a simulator error (reason "error")'
 )
 EPISODE = (
@@ -164,7 +164,7 @@ SPEC = {
     "proprio_groups": PROPRIO_GROUPS,
     "static": TASK_INFO.get("static", {}),
     "world": {
-        "frame": "AutoBio's world frame: z up, the floor at z = 0; the arms' bases are in robot_spec.base (no positions of the scene are given)",
+        "frame": "the scene's world frame: z up, the floor at z = 0; the arms' bases are in robot_spec.base (no positions of the scene are given)",
         "up": "+z",
         "units": {"length": "m", "angle": "rad", "time": "s"},
         "quaternion_order": "wxyz",

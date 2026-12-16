@@ -1,4 +1,4 @@
-# Embodied Olympics · alpine slalom (standard)
+# Alpine slalom (standard)
 
 | | |
 |---|---|

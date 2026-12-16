@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Reciprocal sliding transfer (D12) (privileged)
+# Reciprocal sliding transfer (D12) (privileged)
 
 | | |
 |---|---|

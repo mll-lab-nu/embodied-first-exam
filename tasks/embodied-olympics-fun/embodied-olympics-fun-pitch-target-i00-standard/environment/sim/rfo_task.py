@@ -95,7 +95,7 @@ class Task(TaskBase):
         "{release_limit_s} s.",
         "No batter, catcher or umpire: a backstop behind home plate; one pitch (a ball dropped or caught again is no "
         "second chance), and a fall before the call ends the attempt as a failure.",
-        "Flight: quasi-steady aerodynamics (MuJoCo's ellipsoid fluid model: drag and Magnus lift), still air.",
+        "Flight: quasi-steady aerodynamics (an ellipsoid fluid model: drag and Magnus lift), still air.",
         "The pitch is the hand's alone: the rule book has no article on the pitcher touching the ball in flight after "
         "the release; here the right arm may still brush it during {retouch_grace_s} s after the release, but those "
         "touches may change its velocity by at most {retouch_dv_m_s} m/s in all (the sum of their contact impulses "

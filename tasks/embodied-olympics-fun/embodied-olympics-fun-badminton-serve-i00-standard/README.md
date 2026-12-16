@@ -1,4 +1,4 @@
-# Embodied Olympics · badminton serve (standard)
+# Badminton serve (standard)
 
 | | |
 |---|---|

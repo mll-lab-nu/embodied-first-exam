@@ -1,4 +1,4 @@
-# KinDER · dynamo (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

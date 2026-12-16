@@ -1,4 +1,4 @@
-# MyoSuite · chase_tag (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

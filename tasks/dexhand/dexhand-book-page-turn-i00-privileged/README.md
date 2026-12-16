@@ -1,4 +1,4 @@
-# DexHand · Turn one page of a board book (privileged)
+# Turn one page of a board book (privileged)
 
 | | |
 |---|---|

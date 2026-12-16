@@ -1,4 +1,4 @@
-# MetaWorld+ · push-wall (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

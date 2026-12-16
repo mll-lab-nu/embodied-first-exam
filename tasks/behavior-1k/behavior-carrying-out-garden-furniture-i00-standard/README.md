@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · carrying_out_garden_furniture (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

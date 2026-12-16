@@ -1,4 +1,4 @@
-# RoboLab · take_spatula_off_shelf (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# VLABench · take_out_cool_drink (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

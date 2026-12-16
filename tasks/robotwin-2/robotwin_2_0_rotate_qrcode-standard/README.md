@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · rotate_qrcode (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Apples and Oranges (after Cézanne) (privileged)
+# Acrylic stroke copy · Apples and Oranges (after Cézanne) (privileged)
 
 | | |
 |---|---|

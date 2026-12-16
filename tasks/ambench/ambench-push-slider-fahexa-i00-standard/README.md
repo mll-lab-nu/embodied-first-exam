@@ -1,4 +1,4 @@
-# AM-Bench · ambench-push-slider-fahexa-i00 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

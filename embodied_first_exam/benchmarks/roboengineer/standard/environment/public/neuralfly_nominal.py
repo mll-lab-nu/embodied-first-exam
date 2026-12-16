@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 
 try:
-    from .control_public.fly import Controller, Vehicle, DT, DURATION, target, validate
-    from .neuralfly_video import Video
+    from .robot_api.fly import Controller, Vehicle, DT, DURATION, target, validate
+    from .fly_video import Video
 except ImportError:  # Task-local exported modules, outside the repository package.
-    from control_public.fly import Controller, Vehicle, DT, DURATION, target, validate
-    from neuralfly_video import Video
+    from robot_api.fly import Controller, Vehicle, DT, DURATION, target, validate
+    from fly_video import Video
 
 
 def rollout(

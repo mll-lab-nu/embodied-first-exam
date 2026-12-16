@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Conveyor pick, carriage load, braking and dock unload (S07) (privileged)
+# Conveyor pick, carriage load, braking and dock unload (S07) (privileged)
 
 | | |
 |---|---|

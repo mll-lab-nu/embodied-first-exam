@@ -1,8 +1,8 @@
 FROM docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
-LABEL roboengineer.instance_sha256="bb631f6757ed7bd04fd395d6834d30681a0af5822c32ccf0ca795fb708050aa0"
+LABEL roboengineer.instance_sha256="063951ff6f6a3b690bb593490a9b20cd3b00051a1f314690eb0f5a9d5944685d"
 COPY test.sh instance.json /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.4.0@sha256:710f5232e0c81ad59397c1612cc015a471cb3f0fe12a1599ad11d888b80d3609 /standard/tests/grade.py /tests/grade.py
-RUN echo 'bb631f6757ed7bd04fd395d6834d30681a0af5822c32ccf0ca795fb708050aa0  /tests/instance.json' | sha256sum -c - && chmod +x /tests/test.sh
+COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8c9639e07a62e4b97a117fb6e94282475b6a986b2f04baf06d0e /standard/tests/grade.py /tests/grade.py
+RUN echo '063951ff6f6a3b690bb593490a9b20cd3b00051a1f314690eb0f5a9d5944685d  /tests/instance.json' | sha256sum -c - && chmod +x /tests/test.sh
 # resources (docs/protocol/resources.md) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py
 COPY rcb_limits.json /tests/rcb_limits.json

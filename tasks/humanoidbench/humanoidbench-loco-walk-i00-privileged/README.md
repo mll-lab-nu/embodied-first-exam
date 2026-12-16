@@ -1,4 +1,4 @@
-# HumanoidBench · walk (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

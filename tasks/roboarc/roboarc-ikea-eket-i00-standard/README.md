@@ -1,4 +1,4 @@
-# RoboARC · EKET cabinet (standard)
+# EKET cabinet (standard)
 
 | | |
 |---|---|

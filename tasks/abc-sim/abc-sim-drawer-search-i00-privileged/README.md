@@ -1,4 +1,4 @@
-# ABC Sim · multi-drawer search (privileged)
+# Multi-drawer search (privileged)
 
 | | |
 |---|---|

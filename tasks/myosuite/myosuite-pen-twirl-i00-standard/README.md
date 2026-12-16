@@ -1,4 +1,4 @@
-# MyoSuite · pen_twirl (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

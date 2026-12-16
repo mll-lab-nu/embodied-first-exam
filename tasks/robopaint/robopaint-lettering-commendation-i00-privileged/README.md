@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Commendation animates the mind. (privileged)
+# Lettering · Commendation animates the mind. (privileged)
 
 | | |
 |---|---|

@@ -1,7 +1,7 @@
 """Tool kinds for suites whose service adds calls of its own to the RCB robot service (manifest "kind"), behind the same
 server.
 
-kind "eo-match": Embodied Olympics matches (embodied-olympics-match standard and realtime tasks): the seat's
+kind "eo-match": the matches (two seats, standard and realtime): the seat's
 eai-standard/3.0 service with the match extension (docs/protocol/eai-standard.md#match-extension;
 the service's eai_std/ layer at $SIM_URL). The tools of every RCB task, one per endpoint and with the same fields and
 replies (rcb_tools.py): `spec`, `observe`, `submit` (rows are the match's JSON action objects, or numeric rows in a

@@ -186,9 +186,9 @@ class Session:
             raise ValueError(f"gripper_state must be 'fingers' or 'command', got {gripper_state!r}")
         self.gripper_state = gripper_state
         if not os.path.isfile(os.path.join(ROBOTWIN_ROOT, "envs", f"{task}.py")):
-            raise KeyError(f"unknown RoboTwin task {task!r} (no envs/{task}.py)")
+            raise KeyError(f"unknown task {task!r} (no envs/{task}.py)")
         self.task = task
-        self.spec = TASKS.get(task, {"text": f"RoboTwin 2.0 task {task}"})
+        self.spec = TASKS.get(task, {"text": f"task {task}"})
         self.embodiment = embodiment or DEFAULT_EMBODIMENT
         self.seed = int(seed)
         self.expected_sha: str | None = None

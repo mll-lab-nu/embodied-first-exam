@@ -1,4 +1,4 @@
-# MyoSuite · obj_reorient (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

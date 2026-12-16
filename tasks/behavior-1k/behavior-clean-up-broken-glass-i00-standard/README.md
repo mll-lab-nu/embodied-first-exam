@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_up_broken_glass (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -297,9 +297,9 @@ SPEC = {
                                         "(a multiple of 1/30 s), hold or linear interpolation between rows; out-of-limit values are clipped and reported"},
         "ee_pose": {"dim": 16, "layout": ["r_x", "r_y", "r_z", "r_qw", "r_qx", "r_qy", "r_qz", "right_gripper",
                                           "l_x", "l_y", "l_z", "l_qw", "l_qx", "l_qy", "l_qz", "left_gripper"],
-                    "frame": "RoboWits world frame, metres: robot base at (0, 0, 1.08), x away from the robot, y to its left, z up",
+                    "frame": "the scene's world frame, metres: robot base at (0, 0, 1.08), x away from the robot, y to its left, z up",
                     "quaternion": "wxyz, unit norm",
-                    "semantics": "each row is solved by inverse kinematics (RoboWits' pink/pinocchio, no collision checking) and driven to in joint space; "
+                    "semantics": "each row is solved by inverse kinematics (no collision checking) and driven to in joint space; "
                                  "`dt` is ignored (the joint distance sets the duration); an arm whose IK fails holds and is reported in plan[]",
                     "note": "the pose is the gripper TIP frame (Gripper_Tip_R/L): +z = approach direction, +x = finger-closing direction; "
                             "same convention as the proprio end-effector poses, so an observed pose is a valid target"},
@@ -307,7 +307,7 @@ SPEC = {
     "proprio_layout": PROPRIO_LAYOUT,
     "proprio_groups": PROPRIO_GROUPS,
     "static": {},                       # nothing about where things are (standard mode); the task text names the objects
-    "world": {"frame": "RoboWits world frame: the robot base at (0, 0, 1.08), x away from the robot, y to its left, z up",
+    "world": {"frame": "the scene's world frame: the robot base at (0, 0, 1.08), x away from the robot, y to its left, z up",
               "up": "+z", "units": {"length": "m", "angle": "rad", "time": "s"}, "quaternion_order": "wxyz",
               "camera_axes": "intrinsic_cv / extrinsic_cv: OpenCV camera axes (x right, y down, z forward); cam2world_gl: OpenGL axes "
                              "(x right, y up, z backward)"},
@@ -316,7 +316,7 @@ SPEC = {
     "kinematics": K_SPEC,
     "depth": {"modes": list(L.DEPTH_MODES), "default": "none", "kind": "z-depth", "unit": "m", "invalid": 0, "max_m": L.DEPTH_MAX_M,
               "frames_encoding": "uint16 mm, zlib", "noise": L.DEPTH_NOISE,
-              "source": "Genesis rasterizer depth of the same camera (the distance along the optical axis)"},
+              "source": "rasterized depth of the same camera (the distance along the optical axis)"},
     "episode": ("ends when you call POST /finish or when your phase ends (reason \"timeout\"; the service never tells you "
                 "whether you have succeeded): from that state the service holds your last command for a settle window (1 s, "
                 "then 2 s in which the goal (the task predicate, the graded objects released by the robot) must hold and the "
@@ -431,7 +431,11 @@ def run_ee_pose(A: np.ndarray, rec: L.Recorder, plan: list, clipped: list) -> No
                     raise ValueError(f"no IK solution within 2 cm / 20 deg (residual {ep * 1000:.0f} mm / {math.degrees(er):.0f} deg)")
                 goal[sl] = np.clip(q7, LIM_ARR[sl, 0], LIM_ARR[sl, 1]); st[arm] = "Success"
             except Exception as exc:  # noqa: BLE001
-                st[arm] = f"failed: {str(exc)[:90]}"
+                # the blind rule: the service's own "no IK solution" text, never a library's exception text
+                own = isinstance(exc, ValueError) and str(exc).startswith("no IK solution")
+                st[arm] = f"failed: {exc}"[:120] if own else "failed: planning failed"
+                if not own:
+                    traceback.print_exc()
             w = float(row[off + 7])
             if w < 0.0 or w > GRIP_MAX:  # clipped and reported, as clip_joint_row does (index: the column of the ee_pose row)
                 clipped.append({"row": ri, "index": int(off + 7), "reason": f"{arm}_gripper limit [{0.0:.3f},{GRIP_MAX:.3f}]"})

@@ -1,4 +1,4 @@
-# DexHand · Multi-turn encoder knob with fixed-wrist finger gait (standard)
+# Multi-turn encoder knob with fixed-wrist finger gait (standard)
 
 ## Task
 Keep the wrist fixed and never let go of the knob. Turn the knob two full turns clockwise, as seen looking at its face
@@ -34,8 +34,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each), locked in place at a bench, its right hand with a
-rotary encoder knob under its fingers (DexHand, MuJoCo). The robot runs as a service you reach through its client or its
-MCP tools, as if it were real hardware.
+rotary encoder knob under its fingers. The robot runs as a service you reach through its client or its MCP tools, as if
+it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -139,7 +139,7 @@ attachments; they move through contact and normal gravity.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 10 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

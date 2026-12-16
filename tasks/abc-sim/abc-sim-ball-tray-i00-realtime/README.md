@@ -1,4 +1,4 @@
-# ABC Sim · ball-tray balancing (realtime)
+# Ball-tray balancing (realtime)
 
 | | |
 |---|---|

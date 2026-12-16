@@ -1,4 +1,4 @@
-# Embodied Olympics · paddle bounce (realtime)
+# Paddle bounce (realtime)
 
 | | |
 |---|---|

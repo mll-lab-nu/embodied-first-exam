@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · polishing_shoes (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

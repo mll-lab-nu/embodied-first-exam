@@ -1,4 +1,4 @@
-# VLABench · select_nth_largest_poker (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

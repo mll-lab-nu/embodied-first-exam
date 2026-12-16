@@ -1,4 +1,4 @@
-# RoboCasa365 · ScrubBowl (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

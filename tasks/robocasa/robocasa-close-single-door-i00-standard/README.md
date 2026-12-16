@@ -1,4 +1,4 @@
-# RoboCasa · CloseSingleDoor (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
