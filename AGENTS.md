@@ -138,8 +138,10 @@ eight invariants H.1-H.8; no task value overrides them), `docs/protocol/tasks.md
 
 ## Runs
 
-- Run agents with Harbor's native agents only (`-a codex`, `-a claude-code`). No adapters, and no gateway that holds
-  credentials or changes requests.
+- Run agents with Harbor's native agents only (`-a codex`, `-a claude-code`; `-a antigravity-cli` through the gateway). No
+  adapters, and no gateway that holds credentials or changes requests.
+- Every trial's record rebuilds into ShareRUA rows (`docs/protocol/running.md`, "Agent logs and timelines";
+  `scripts/check_sharerua_recoverable.py`, run after each job). The gateway's raw capture (on by default) is the backstop.
 - The usage gateway (`scripts/usage_gateway/`, `GATEWAY=1` in `run_agent_batch.sh`; official runs use it) forwards
   model-API calls only (`api_paths.json`; anything else at a provider is a 403) and records token usage. With the
   package registries it is the agent container's only egress (`docs/operations.md`, "The usage gateway").

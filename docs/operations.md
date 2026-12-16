@@ -177,8 +177,9 @@ file systems.
 
 ## The usage gateway
 
-Off by default: the agent calls its API directly, as Harbor runs it. Official runs use it
-([protocol/running.md](protocol/running.md#official-runs)).
+On by default (`GATEWAY=1`); `GATEWAY=0` lets the agent call its API directly, as Harbor runs it, which is not an
+official run and leaves the trial without its backstop record of the model's input and output
+([protocol/running.md](protocol/running.md#official-runs), "Agent logs and timelines").
 
 With `GATEWAY=1`, `scripts/run_agent_batch.sh` starts `scripts/usage_gateway/gateway.py` on the docker bridge
 (`GATEWAY_BIND`, 172.17.0.1). It points the agent's base URL at it (`--ae ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`, and
@@ -223,6 +224,17 @@ recorded nor counted.
 
 To add a provider, a path or a client tool type, edit `api_paths.json` (default deny; a host without a provider there
 gets nothing forwarded). A new harness version that declares another tool type is refused until it is listed.
+
+**Gemini** (`AGENT=antigravity-cli`, Harbor's native agy with `GEMINI_API_KEY`): the runner points
+`GOOGLE_GEMINI_BASE_URL` at the gateway (with `HARBOR_ALLOW_INSECURE_MODEL_BASE_URL=true`, plain HTTP on the docker
+bridge) and adds `generativelanguage.googleapis.com` with `--extra-host`; that host is not on the tasks' allowlist. Only
+`models/*:generateContent`, `:streamGenerateContent`, `:countTokens` and the model list are forwarded. Gemini declares
+tools as objects without a `type`: `functionDeclarations` is the agent's, and every key in `provider_tool_keys`
+(`googleSearch`, `codeExecution`, `urlContext`, ...) is refused like any provider-run tool, as are `cachedContent` and a
+`fileData` part with an http(s) address. A `key=` query parameter is blanked in the raw capture. agy has no switch that
+takes its search off the model's list, so it runs only through the gateway. A Gemini subscription (OAuth) login talks to
+Google's own backend over TLS and cannot go through this plain-HTTP gateway; such runs keep their images with
+`scripts/collect_agent_media.sh` ([protocol/running.md](protocol/running.md), "Agent logs and timelines").
 
 **One resend.** ChatGPT's `POST /backend-api/codex/responses` answers a small share of well-formed requests with an
 HTTP 400, mostly zstd bodies just over a multiple of 128 KiB, and Codex ends its turn on a 400. The gateway sends such
