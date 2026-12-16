@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · installing_smoke_detectors (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

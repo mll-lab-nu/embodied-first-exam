@@ -1,4 +1,4 @@
-# Embodied Olympics · sumo (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

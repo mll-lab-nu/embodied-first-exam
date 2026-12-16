@@ -1478,7 +1478,7 @@ class Session:
             return False
         if why is None:
             return False
-        self.breakdown, self.end_reason = why, f"{BREAKDOWN_REASON} ({why})"
+        self.breakdown, self.end_reason = why, BREAKDOWN_REASON   # what broke (an object id, a position) stays in the log
         _slog("breakdown", task=self.task, sim_steps=int(self.env.episode_steps), why=why)
         _log("simulator breakdown:", why)
         return True

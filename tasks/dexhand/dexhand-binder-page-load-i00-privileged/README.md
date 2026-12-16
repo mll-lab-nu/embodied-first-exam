@@ -1,4 +1,4 @@
-# DexHand · Load two punched pages into a ring binder (privileged)
+# Load two punched pages into a ring binder (privileged)
 
 | | |
 |---|---|

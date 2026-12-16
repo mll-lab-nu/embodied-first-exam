@@ -1,4 +1,4 @@
-# RoboLab · condiments_in_bin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

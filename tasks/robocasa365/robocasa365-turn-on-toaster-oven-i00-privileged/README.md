@@ -1,4 +1,4 @@
-# RoboCasa365 · TurnOnToasterOven (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import numpy as np
-from control_public.weights import Network
+from robot_api.weights import Network
 
 
 class Policy(Network):

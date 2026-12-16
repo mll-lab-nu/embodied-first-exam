@@ -1,4 +1,4 @@
-# ABC Sim · count into a box: exactly 3 (privileged)
+# Count into a box: exactly 3 (privileged)
 
 | | |
 |---|---|

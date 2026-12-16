@@ -1,4 +1,4 @@
-# Embodied Olympics · free throw (privileged)
+# Free throw (privileged)
 
 | | |
 |---|---|

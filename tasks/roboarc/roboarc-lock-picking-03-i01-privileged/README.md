@@ -1,4 +1,4 @@
-# RoboARC · lock_picking (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

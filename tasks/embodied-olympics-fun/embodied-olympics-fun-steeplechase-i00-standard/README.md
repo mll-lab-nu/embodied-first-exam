@@ -1,4 +1,4 @@
-# Embodied Olympics · steeplechase (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

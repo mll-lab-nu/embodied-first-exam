@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · re_shelving_library_books (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

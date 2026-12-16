@@ -70,7 +70,7 @@ class BiGym2:
         ep = self.ep
         return {
             "simulator": "bigym2 (BiGym 2.0, bigym 1.0.0 at 93ad4b3; MuJoCo 3.8.1)",
-            "robot": "Unitree G1 29-DoF with Dex1-1 two-finger grippers; NVIDIA's GR00T-WBC drives the legs and waist",
+            "robot": "Unitree G1 29-DoF with Dex1-1 two-finger grippers; a learned whole-body controller drives the legs and waist",
             "task_text": self.task_text,
             "episode": self.episode,
             "action_types": {ACTION: {
@@ -96,7 +96,7 @@ class BiGym2:
             "joint_frame": self.facts["frame"],
             "joint_sign": self.facts["joint_sign"],
             "grippers": {"meaning": self.facts["gripper_point"], **self.facts["grippers"]},
-            "proprio": {"source": "upstream's low-dimensional observation (bigym), as its learned policies receive it",
+            "proprio": {"source": "the task's low-dimensional observation, as learned policies receive it",
                         "units": "*_pos: rad for the hinge joints, m for the grippers' finger joints (*_dex1_finger_joint_*, "
                                  "slides) and for pelvis_x_pos, pelvis_y_pos, pelvis_z_pos (pelvis_rz_pos: rad); *_vel: "
                                  "the same per second; *_gripper_state 0 open .. 1 closed; pelvis_x, pelvis_y, pelvis_z m "

@@ -1,4 +1,4 @@
-# HumanoidBench · bookshelf_simple (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

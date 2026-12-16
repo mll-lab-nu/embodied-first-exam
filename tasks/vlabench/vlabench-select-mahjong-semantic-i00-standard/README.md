@@ -1,4 +1,4 @@
-# VLABench · select_mahjong_semantic (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

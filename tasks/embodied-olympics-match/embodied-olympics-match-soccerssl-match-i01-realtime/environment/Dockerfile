@@ -6,11 +6,11 @@ RUN pip install --no-cache-dir -r /opt/client-requirements.txt
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.2@sha256:9ddd7d2bdf7763a903fb7cb1d23862ab8cc7ebb2f81f582d9ba5b49a4e4e49e8 /standard-realtime/environment/variants/b0a191cbcc/game /usr/local/bin/game
 RUN chmod +x /usr/local/bin/game && mkdir -p /app/output
 # the eai-standard/3.0 client (docs/protocol/eai-standard.md): `from rcb_client import Robot`
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /rcb1.py /realtime/rcb_client.py /opt/tools/
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /rcb1.py /realtime/rcb_client.py /opt/tools/
 ENV PYTHONPATH=/opt/tools
 # the robot's MCP tools (docs/protocol/eai-standard.md "MCP tools"): the server Harbor starts, efe-robot
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /mcp/server.py /mcp/rcb_tools.py /mcp/schema.py /mcp/workspace.py /mcp/suites.py /opt/tools/efe_mcp/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /mcp/schema/tools.json /opt/tools/efe_mcp/schema/
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /mcp/server.py /mcp/rcb_tools.py /mcp/schema.py /mcp/workspace.py /mcp/suites.py /opt/tools/efe_mcp/
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /mcp/schema/tools.json /opt/tools/efe_mcp/schema/
 COPY efe_mcp /opt/tools/efe_mcp
 ENV SEAT=A
 ENV SIM_URL=http://localhost:8000

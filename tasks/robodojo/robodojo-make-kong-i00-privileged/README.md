@@ -1,4 +1,4 @@
-# RoboDojo · make_kong (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

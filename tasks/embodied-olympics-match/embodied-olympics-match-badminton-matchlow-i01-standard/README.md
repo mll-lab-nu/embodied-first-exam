@@ -1,4 +1,4 @@
-# Embodied Olympics · robot badminton at the low level, match against level 2 (standard)
+# Robot badminton at the low level, match against level 2 (standard)
 
 | | |
 |---|---|

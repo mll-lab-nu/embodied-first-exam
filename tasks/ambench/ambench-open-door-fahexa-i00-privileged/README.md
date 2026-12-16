@@ -1,4 +1,4 @@
-# AM-Bench · ambench-open-door-fahexa-i00 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

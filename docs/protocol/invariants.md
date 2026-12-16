@@ -87,10 +87,16 @@ This invariant covers the standard and realtime modes.
   `eai-standard` service has agent-ended episodes ([eai-standard.md](eai-standard.md#agent-ended-episodes)): no
   answer depends on the success, and the agent ends the episode.
 - The agent's controller runs in the agent's own container. No agent code runs next to the simulator.
+- Nothing the service answers, and nothing the agent's container holds from the service layers, names the simulator,
+  gives a simulation parameter, or names the benchmark, suite or task (the blind rule,
+  [eai-standard.md](eai-standard.md), "Never provided"): every answer passes `blind.public()`, a served error carries
+  no exception text, and identifiers that echo an upstream project have public names. No task's `instruction.md`, in
+  any mode (privileged included), names the simulator, physics engine, renderer or
+  source benchmark.
 
 *CI:* `check-standard-agent-image.sh`, `check-verifier-isolation.sh` (topology, ports),
-`check-agent-end.py --tier invariants`, `check-protocol-strings.py` (one protocol, `eai-standard/3.0`); the service's own
-`/spec` checks; review.
+`check-agent-end.py --tier invariants`, `check-protocol-strings.py` (one protocol, `eai-standard/3.0`),
+`check-blind-spec.py --tier invariants` (the blind rule); the service's own `/spec` checks; review.
 
 ## H.4 Trusted verdict
 

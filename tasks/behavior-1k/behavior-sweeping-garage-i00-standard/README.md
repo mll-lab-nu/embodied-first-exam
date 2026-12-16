@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sweeping_garage (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

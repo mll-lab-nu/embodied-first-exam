@@ -1,4 +1,4 @@
-# RoboCasa365 · DeliverBrewedCoffee (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

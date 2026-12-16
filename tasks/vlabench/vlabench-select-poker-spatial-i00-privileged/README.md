@@ -1,4 +1,4 @@
-# VLABench · select_poker_spatial (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

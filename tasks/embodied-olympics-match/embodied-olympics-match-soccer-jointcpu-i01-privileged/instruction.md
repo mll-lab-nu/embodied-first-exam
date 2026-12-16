@@ -1,4 +1,4 @@
-# Embodied Olympics · robot soccer 2 v 2 at the joint level (CPU tier), match against level 5 (privileged)
+# Robot soccer 2 v 2 at the joint level (CPU tier), match against level 5 (privileged)
 
 ## Task
 Win a 2 v 2 robot soccer match against the other team, controlling your robots through their leg joint targets alone.
@@ -27,10 +27,9 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 ## Robot Interface
 Robot soccer 2 v 2 at the joint level: four simulated Booster T1 humanoids (12 leg joint targets per robot every 20 ms,
 no walking policy or kick skill) and one ball on a boarded 10 × 7 m pitch. You are seat `A` against the learned
-joint-level team (level 5), seed 101: the same fixed match as the realtime twin
-(`embodied-olympics-match-soccer-jointcpu-i01-realtime`), with the same robot, actions, rules, limits and opponent. The
-world runs at 1/10 of real speed. You have the full simulator to develop with; you hand in a program that plays the
-match.
+joint-level team (level 5), seed 101: the same fixed match as the realtime twin, with the same robot, actions, rules,
+limits and opponent. The world runs at 1/10 of real speed. You have the full simulator to develop with; you hand in a
+program that plays the match.
 
 ### Session
 ```python

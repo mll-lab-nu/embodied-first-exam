@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · make_cabinet_doors (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

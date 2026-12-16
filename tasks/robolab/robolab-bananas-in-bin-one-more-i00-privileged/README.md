@@ -1,4 +1,4 @@
-# RoboLab · bananas_in_bin_one_more (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

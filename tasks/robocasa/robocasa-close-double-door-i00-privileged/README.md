@@ -1,4 +1,4 @@
-# RoboCasa · CloseDoubleDoor (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

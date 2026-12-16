@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Cooperative puck course (D03) (standard)
+# Cooperative puck course (D03) (standard)
 
 | | |
 |---|---|

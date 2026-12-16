@@ -1,4 +1,4 @@
-# Embodied Olympics · three-ball juggling (privileged)
+# Three-ball juggling (privileged)
 
 | | |
 |---|---|

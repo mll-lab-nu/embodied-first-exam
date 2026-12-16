@@ -1,4 +1,4 @@
-# RoboCasa365 · AssembleCookingArray (privileged)
+# A robot task (privileged)
 
 ## Task
 Put the shrimp in the pan on the stove, and move the syrup bottle and the broccoli from the cabinet to the counter where
@@ -17,14 +17,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen (RoboCasa365, robosuite / MuJoCo).
-The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen. The scene is one fixed instance.
+You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/casa_tool.py`, importable as `casa_tool`:
 ```python
 import numpy as np, casa_tool
-s = casa_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the robosuite env, s.model / s.data MuJoCo
+s = casa_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the env, s.model / s.data its model and data
 s.action_spec        # every channel: name, unit, kind (delta | absolute | grip | mode), lower / upper; frames
 st = s.state()       # qpos, qvel, joint_names, bodies {name: pos, quat_wxyz}, objects, proprio, success
 r = s.step(action)   # one control step -> {"success": ..., "control_steps": ..., ...}

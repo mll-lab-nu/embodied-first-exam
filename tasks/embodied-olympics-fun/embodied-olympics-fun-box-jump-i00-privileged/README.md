@@ -1,4 +1,4 @@
-# Embodied Olympics · box jump (privileged)
+# Box jump (privileged)
 
 | | |
 |---|---|

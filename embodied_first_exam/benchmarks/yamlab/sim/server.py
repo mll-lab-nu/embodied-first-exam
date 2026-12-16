@@ -128,8 +128,9 @@ INSTANCE_CHECK = {"instance_sha": S.instance_sha, "instance_expected_sha": L._re
                   "instance_exact": bool(S.instance_exact), "instance_matches": bool(S.instance_matches)}
 if not S.instance_matches:
     L._write_json(os.path.join(DATA, "final.json"), {"task": TASK, "protocol": PROTOCOL, "instance_mismatch": True, **INSTANCE_CHECK})
-    EP.give_up(f"instance_mismatch: the rebuilt scene (state {S.instance_sha}) is not the frozen instance "
-               f"({INSTANCE_CHECK['instance_expected_sha']}) and its poses differ", infra=True)   # never returns
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the rebuilt scene (state {S.instance_sha}) is not the frozen instance "
+               f"({INSTANCE_CHECK['instance_expected_sha']}) and its poses differ"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)   # never returns
 
 
 def live_frame():
@@ -182,14 +183,14 @@ SPEC = {
                            "units": "rad for <arm>_joint1..6; <arm>_gripper: the position target of that arm's left_finger joint in metres "
                                     "(-0.0475 = fully open .. 0.0 = closed; the other finger mirrors it)",
                            "limits": LIMITS,
-                           "semantics": "YAMLab's own action: absolute joint targets tracked by PD drives, streamed at the 30 Hz control rate; "
+                           "semantics": "the robot's own action: absolute joint targets tracked by PD drives, streamed at the 30 Hz control rate; "
                                         "rows `dt` apart (a multiple of 1/30 s, at most 0.5 s; anything else is rejected, never rounded), hold "
                                         "or linear interpolation between rows (the gripper targets too); out-of-limit values are clipped and "
                                         "reported"},
         "ee_pose": {"dim": 16, "layout": [f"{a}_{k}" for a in ARMS for k in ("x", "y", "z", "qw", "qx", "qy", "qz", "gripper")],
                     "frame": "world: x forward from the arm bases towards the far side of the table, y to the left, z up, metres",
                     "quaternion": "wxyz, unit norm",
-                    "semantics": "per row, both arms' tool frames are driven to their targets together by Isaac Lab's differential IK in closed "
+                    "semantics": "per row, both arms' tool frames are driven to their targets together by a differential IK controller in closed "
                                  "loop (one update per arm per control step along a straight line, at most 0.25 m/s), `dt` is ignored; an arm "
                                  "that does not converge within 6 mm is reported in plan[]; the grippers take the row's targets (metres, as "
                                  "in joint_position) at the row's first step",
@@ -217,7 +218,7 @@ SPEC = {
     # MAX_STEPS control steps (reason "step_limit"): 55.6 min of simulated time, which 60-120 control steps/s can reach.
     "max_control_steps": int(M.MAX_STEPS),
     "episode": ("one episode, no reset: it ends when you call POST /finish or when your time is up (the service never tells you "
-                "whether you have succeeded): YAMLab's stages count as they happen, the last one must still hold then (a hold it "
+                "whether you have succeeded): the task's stages count as they happen, the last one must still hold then (a hold it "
                 "has begun gets the rest of its consecutive steps, your last command held); it also ends when a task object "
                 f"falls off the table, on a simulator error, or after {int(M.MAX_STEPS):,} control steps (a technical cap, reason "
                 "\"step_limit\", spec.max_control_steps; judged as it stands)"),
@@ -420,7 +421,8 @@ def run_ee_pose(A: np.ndarray, rec: L.Recorder, plan: list, clipped: list) -> No
                     sl = M.ARM_SLICE[a]
                     act[sl] = cur[sl] + np.clip(q_des - cur[sl], -max_dq, max_dq); act[M.GRIP_INDEX[a]] = g
             except Exception as exc:  # noqa: BLE001
-                st = {a: f"failed: {str(exc)[:80]}" for a in ARMS}; break
+                traceback.print_exc()   # the cause stays in the log (blind rule)
+                st = {a: "failed: planning failed" for a in ARMS}; break
             if ctrl_step(act, rec):
                 st = {a: ("episode over" if E["done"] else f"stopped ({EP.stop_reason or 'step limit'})") for a in ARMS}; break
             for a, (_p0, p1, _q1, _g, _n) in goals.items():

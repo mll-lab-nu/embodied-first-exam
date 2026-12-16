@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · stack_blocks_two (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

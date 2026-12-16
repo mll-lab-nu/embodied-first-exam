@@ -1,4 +1,4 @@
-# VLABench · select_toy (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

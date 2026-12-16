@@ -1,4 +1,4 @@
-# HumanCLAW · go to the chair, i125 (privileged)
+# Go to the chair, i125 (privileged)
 
 | | |
 |---|---|

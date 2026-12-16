@@ -1,4 +1,4 @@
-# RoboCasa365 · CloseDrawer (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

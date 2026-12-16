@@ -1,4 +1,4 @@
-# MetaWorld+ · bin-picking (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

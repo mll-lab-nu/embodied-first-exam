@@ -1,4 +1,4 @@
-# RoboCasa · PnPCounterToSink (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

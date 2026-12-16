@@ -1,4 +1,4 @@
-# Embodied Olympics · high jump (privileged)
+# High jump (privileged)
 
 | | |
 |---|---|

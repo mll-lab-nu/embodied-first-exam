@@ -1,4 +1,4 @@
-# HumanoidBench · window (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboLab · rubiks_cube_right_of_bowl (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · assembling_gift_baskets (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

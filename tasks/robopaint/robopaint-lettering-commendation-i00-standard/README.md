@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Commendation animates the mind. (standard)
+# Lettering · Commendation animates the mind. (standard)
 
 | | |
 |---|---|

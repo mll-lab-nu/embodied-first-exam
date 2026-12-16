@@ -1,4 +1,4 @@
-# ABC Sim · count into a box: exactly 4 (standard)
+# Count into a box: exactly 4 (standard)
 
 | | |
 |---|---|

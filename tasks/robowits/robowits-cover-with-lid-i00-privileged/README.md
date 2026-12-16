@@ -1,4 +1,4 @@
-# RoboWits · cover_with_lid (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

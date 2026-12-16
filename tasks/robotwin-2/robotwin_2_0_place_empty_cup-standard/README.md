@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_empty_cup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1JoystickRoughTerrain (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

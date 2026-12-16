@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Mont Sainte-Victoire (after Cézanne) (privileged)
+# Oil painting from a reference · Mont Sainte-Victoire (after Cézanne) (privileged)
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Paul Cézanne's Mont Sainte-Victoire) onto the main sheet with
@@ -73,7 +73,7 @@ python /opt/tools/rcb_brush.py replay --instance /app/instance.json --traj /app/
 ```
 
 ### Actions
-An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), ManiSkill's `pd_joint_pos` controller;
+An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), a `pd_joint_pos` controller;
 `s.hold_action()` is the no-op. Control runs at 20 Hz (physics 100 Hz). World frame: z up, table top z = 0, the robot's
 base at (-0.615, 0, 0), x forward (away from the base), y to the robot's left. Quaternions are WXYZ. At the start the
 brush points straight down with the tip at about (0.000, 0.000, 0.108).
@@ -87,16 +87,15 @@ brush points straight down with the tip at about (0.000, 0.000, 0.108).
   fresh brush: the previous paint is gone, nothing mixes on the palette, and it never runs dry. The brush starts dry.
 - Sheets (surface z = 0.020 m): the main sheet, a 227.18 mm square centred at world (-0.100, 0.000), is scored; the
   practice sheet, 227.18 x 99.41 mm centred at (-0.100, -0.1856), is for test strokes and is never scored or counted.
-- How the paint goes on: at every physics step (100 Hz) the tip over a sheet is one motion event for libmypaint, with
-  the mypaint-brushes preset `tanda/oil-03-paint` made pointed. The dab size is scaled to the paper; the preset's random
-  dab offset and tracking noise follow the pressure like the dab size, so a light press draws a thin line; the frozen
-  preset is the instance's `brush.preset_json`. The result is a wet oil paint whose mark depends on the pressure, the
-  speed, the direction (the elliptical dabs follow it) and the engine's own smudging and jitter (deterministic). The
-  pressure is press depth / 15 mm: straight strokes are about 2 mm wide at a 1.25 mm press, 2.5 mm at 1.5 mm, 3 mm at 2
-  mm, 4.2 mm at 3 mm, 6 mm at 4 mm, 8 mm at 5 mm and 11 mm from 6 mm on; a lighter press thins and fades the line.
-  Strokes pick up and blend the wet paint already on the sheet, and later strokes lie over earlier ones. The engine is
-  `MyPaintPainter` in `/opt/tools/rcb_brush.py` (+ `/opt/mypaint`). One continuous contact is one stroke; paint is
-  permanent (only `s.reset()` clears it).
+- How the paint goes on: at every physics step (100 Hz) the tip over a sheet is one motion event for the paint engine,
+  with the brush preset `tanda/oil-03-paint` made pointed. The dab size is scaled to the paper; the preset's random dab
+  offset and tracking noise follow the pressure like the dab size, so a light press draws a thin line; the frozen preset
+  is the instance's `brush.preset_json`. The result is a wet oil paint whose mark depends on the pressure, the speed,
+  the direction (the elliptical dabs follow it) and the engine's own smudging and jitter (deterministic). The pressure
+  is press depth / 15 mm: straight strokes are about 2 mm wide at a 1.25 mm press, 2.5 mm at 1.5 mm, 3 mm at 2 mm, 4.2
+  mm at 3 mm, 6 mm at 4 mm, 8 mm at 5 mm and 11 mm from 6 mm on; a lighter press thins and fades the line. Strokes pick
+  up and blend the wet paint already on the sheet, and later strokes lie over earlier ones. The engine is in
+  `/opt/tools/rcb_brush.py`. One continuous contact is one stroke; paint is permanent (only `s.reset()` clears it).
 - The arm is position-controlled (PD, 20 Hz targets): a moving target is followed with a lag of about 0.1 s.
 
 ### The target picture

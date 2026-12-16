@@ -1,4 +1,4 @@
-# Embodied Olympics · javelin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

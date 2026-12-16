@@ -11,8 +11,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from .go2 import Controller, JOINT_NAMES, SIDES, TORQUE_LIMIT, default_policy, inverse_leg, validate
-from .go2_nominal import xml
+from .quadruped import Controller, JOINT_NAMES, SIDES, TORQUE_LIMIT, default_policy, inverse_leg, validate
+from .quadruped_nominal import xml
 
 
 def run(policy, assets, task="attitude", duration=6.0):

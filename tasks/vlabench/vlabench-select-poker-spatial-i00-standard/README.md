@@ -1,4 +1,4 @@
-# VLABench · select_poker_spatial (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -132,15 +132,15 @@ class Task(TaskBase):
         "Equipment (the hand): the palm pads' contact with the ball is that of a ball on a human hand (a ball "
         "thrown at a still palm keeps " + f"{PALM_REBOUND:.2f}" + " of its speed, as a volleyball dropped onto a "
         "supported, relaxed hand does: Ivanova, ISBS 2000; friction " + f"{PALM_MU:g}" + "); the world has elliptic friction cones and an impedance ratio of " + f"{IMPRATIO:g}" + " "
-        "(MuJoCo settings that make a squeezed ball stay put; they apply to every contact, the lane's and the pins' "
+        "(settings that make a squeezed ball stay put; they apply to every contact, the lane's and the pins' "
         "too). The lane, the gutters and the pins keep their own contact parameters.",
         "Equipment (pins): each pin is six stacked cylinders and capsules that follow the official profile, with the "
         "official mass, centre of gravity and the profile's moments of inertia.",
-        "Lane condition: Embodied Olympics' house pattern as friction zones (oil, friction {mu_oil}, for {oil_length_m} m "
+        "Lane condition: a house pattern as friction zones (oil, friction {mu_oil}, for {oil_length_m} m "
         "in the middle of the lane and 3 m shorter on the outside boards; a 1.2 m transition; then dry boards, "
-        "friction {mu_dry}); the values are Embodied Olympics' assumptions after Frohlich (2004), not a measured lane.",
+        "friction {mu_dry}); the values are assumptions after Frohlich (2004), not a measured lane.",
         "Pinfall and the pin count: a pin is down when it is tilted more than {pin_down_tilt_deg} degrees or is off "
-        "the lane's surface (Embodied Olympics' rule: a pin leaning on a wall counts as down); the count is taken "
+        "the lane's surface (a pin leaning on a wall counts as down); the count is taken "
         "{settle_s} s after the ball first touches a pin. No pinsetter, no sweep; the pit is " + f"{LANE_Z:g} m deep.",
         "Rule 5: the foul is judged at any time, not only during or after the delivery; a fall also ends the attempt "
         "as a failure, as in every task of this benchmark.",

@@ -1,4 +1,4 @@
-# MolmoSpaces · pick (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

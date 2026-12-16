@@ -1,4 +1,4 @@
-# LabUtopia · open_door (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

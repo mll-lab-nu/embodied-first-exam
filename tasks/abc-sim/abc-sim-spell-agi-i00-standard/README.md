@@ -1,4 +1,4 @@
-# ABC Sim · spell agi (standard)
+# Spell agi (standard)
 
 | | |
 |---|---|

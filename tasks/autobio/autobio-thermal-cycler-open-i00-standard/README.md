@@ -1,4 +1,4 @@
-# AutoBio · thermal_cycler_open (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

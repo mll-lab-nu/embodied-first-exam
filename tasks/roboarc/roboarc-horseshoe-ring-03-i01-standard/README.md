@@ -1,4 +1,4 @@
-# RoboARC · horseshoe_ring (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

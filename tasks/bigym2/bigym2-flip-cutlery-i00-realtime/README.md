@@ -1,4 +1,4 @@
-# BiGym 2.0 · flip-cutlery (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · robot table tennis, match against level 4 (realtime)
+# Robot table tennis, match against level 4 (realtime)
 
 | | |
 |---|---|

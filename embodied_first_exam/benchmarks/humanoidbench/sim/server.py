@@ -217,7 +217,7 @@ class HumanoidBench:
                 "dim": self.nu, "layout": [m.actuator(i).name for i in range(self.nu)],
                 "lower": [-1.0] * self.nu, "upper": [1.0] * self.nu,
                 "range_rad": [[round(float(lo), 4), round(float(hi), 4)] for lo, hi in zip(self.lo, self.hi)],
-                "units": "HumanoidBench's own action: position-servo targets, -1 and +1 commanding the two ends of each "
+                "units": "the robot's own action: position-servo targets, -1 and +1 commanding the two ends of each "
                          "actuator's range (range_rad), linearly, so 0 is mid-range, not 0 rad"
                          + ("; a tendon actuator's range is the summed angle of the two joints it moves" if tendons else ""),
                 "dtype": "float32: the simulator applies each target as a 32-bit float",

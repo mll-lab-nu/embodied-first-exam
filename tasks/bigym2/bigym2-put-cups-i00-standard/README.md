@@ -1,4 +1,4 @@
-# BiGym 2.0 · put-cups (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -141,7 +141,8 @@ INSTANCE_CHECK = {"instance_sha": S.instance_sha, "instance_exact": bool(S.insta
                   "instance_ok": bool(S.instance_matches)}
 if not S.instance_matches:
     L._write_json(os.path.join(DATA, "final.json"), {"task": TASK, "protocol": PROTOCOL, "instance_mismatch": True, **INSTANCE_CHECK})
-    EP.give_up(f"instance_mismatch: the rebuilt scene (state {S.instance_sha}) is not the frozen instance and its poses differ",
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the rebuilt scene (state {S.instance_sha}) is not the frozen instance and its poses differ"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance",
                infra=True)   # never returns
 CAMS = S.camera_names()                 # cam_opposite, cam_left, cam_right, cam_left_shoulder, wrist
 # /spec max_frames_per_call (docs/protocol/tasks.md#modes "Images per call"): the longest /observe (a 30 s window at the control rate,
@@ -172,7 +173,7 @@ GROUPS = {"joint_pos": [0, NJ, "measured joint positions: panda_joint1..7 (rad),
           "gripper_opening": [2 * NJ + 8, 1, "measured opening in m (the two finger joints summed; stays above the closed value when "
                                              "closed on something)"],
           "eef_pose": [2 * NJ + 9, 7, "measured end-effector (robot_spec.tcp.eef) world pose x y z qx qy qz qw"],
-          "joint_effort": [2 * NJ + 16, NJ, "drive effort per joint of joint_pos as PhysX measures it (N m; fingers N)"]}
+          "joint_effort": [2 * NJ + 16, NJ, "drive effort per joint of joint_pos as the simulation measures it (N m; fingers N)"]}
 assert GROUPS["joint_effort"][0] + GROUPS["joint_effort"][1] == len(PROPRIO), len(PROPRIO)
 RADIUS = (S.goal_region() or {}).get("radius_m")
 

@@ -1,4 +1,4 @@
-# Embodied Olympics · tennis serve (standard)
+# Tennis serve (standard)
 
 | | |
 |---|---|

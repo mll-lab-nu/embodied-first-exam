@@ -1,4 +1,4 @@
-# RoboLab · reorient_red_mug (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# ABC Sim · spell agi (privileged)
+# Spell agi (privileged)
 
 | | |
 |---|---|

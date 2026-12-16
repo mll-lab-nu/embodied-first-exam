@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_assembly (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

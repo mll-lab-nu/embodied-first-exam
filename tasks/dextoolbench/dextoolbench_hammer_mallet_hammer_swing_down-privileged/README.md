@@ -1,4 +1,4 @@
-# DexToolBench · mallet hammer · swing_down (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

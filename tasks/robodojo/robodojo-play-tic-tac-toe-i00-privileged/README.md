@@ -1,4 +1,4 @@
-# RoboDojo · play_tic_tac_toe (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

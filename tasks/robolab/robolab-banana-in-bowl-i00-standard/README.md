@@ -1,4 +1,4 @@
-# RoboLab · banana_in_bowl (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

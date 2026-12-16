@@ -1,4 +1,4 @@
-# MetaWorld+ · reach-wall (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboWits · collect_screws (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# HumanoidBench · balance_hard (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

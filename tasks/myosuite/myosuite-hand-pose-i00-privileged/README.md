@@ -1,4 +1,4 @@
-# MyoSuite · hand_pose (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

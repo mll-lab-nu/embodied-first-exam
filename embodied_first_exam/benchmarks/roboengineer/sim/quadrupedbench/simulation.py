@@ -18,8 +18,8 @@ import subprocess
 import mujoco
 import numpy as np
 
-from ...control_public.go2 import Controller, JOINT_NAMES, SIDES, TORQUE_LIMIT, VELOCITY_LIMIT, inverse_leg, validate
-from ...control_public.go2_nominal import xml
+from ...robot_api.quadruped import Controller, JOINT_NAMES, SIDES, TORQUE_LIMIT, VELOCITY_LIMIT, inverse_leg, validate
+from ...robot_api.quadruped_nominal import xml
 from .assets import COMMIT, root, verify
 
 

@@ -1,4 +1,4 @@
-# Embodied Olympics · wall ball (standard)
+# Wall ball (standard)
 
 | | |
 |---|---|

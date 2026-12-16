@@ -1,4 +1,4 @@
-# RoboCasa · TurnOffMicrowave (standard)
+# A robot task (standard)
 
 ## Task
 Press the stop button on the microwave, then move your hand away.
@@ -15,8 +15,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen (RoboCasa, robosuite / MuJoCo). The
-robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen. The robot runs as a service you
+reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -26,7 +26,7 @@ robot runs as a service you reach through its client or its MCP tools, as if it 
 from rcb_client import Robot
 r = Robot()                                   # connects (waits while the service starts: about a minute)
 spec = r.spec()                               # control_dt, action layout + limits + kinds, cameras, proprio layout, budget
-cams = list(spec["cameras"])                  # robot0_agentview_center, robot0_agentview_left, robot0_agentview_right, robot0_eye_in_hand
+cams = list(spec["cameras"])                  # base_center_camera, base_left_camera, base_right_camera, hand_eye_camera
 obs = r.get_obs(cameras=cams, include_depth=True)   # obs.last[cam] -> uint8 (240, 320, 3); obs.depth[cam] -> metres
 obs.meta["proprio"]                           # {"layout": [...], "now": [...]}: joints, end effector, last command
 obs.meta["cameras"]                           # per camera: intrinsic_cv, cam2world_gl (OpenGL: looks along -z), current
@@ -73,7 +73,7 @@ and mode are kept. Those control steps are part of the episode. One call returns
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 5 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

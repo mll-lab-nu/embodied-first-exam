@@ -1,4 +1,4 @@
-# RoboDojo · plug_in_charger (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

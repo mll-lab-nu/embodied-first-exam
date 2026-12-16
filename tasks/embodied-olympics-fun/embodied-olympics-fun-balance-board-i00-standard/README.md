@@ -1,4 +1,4 @@
-# Embodied Olympics · balance board (standard)
+# Balance board (standard)
 
 | | |
 |---|---|

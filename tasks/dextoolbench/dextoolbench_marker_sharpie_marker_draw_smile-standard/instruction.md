@@ -1,4 +1,4 @@
-# DexToolBench · sharpie marker · draw_smile (standard)
+# A robot task (standard)
 
 ## Task
 Pick up the marker and draw a smiley face, following the green ghost marker through its poses in order.
@@ -20,9 +20,8 @@ Rules:
   count of goals reached before it: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a sharpie marker on it
-(DexToolBench, MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real
-hardware.
+A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a sharpie marker on it. The
+robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -86,7 +85,7 @@ are clipped to the limits in the spec. A chunk covers at most 10 s.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 3 CPUs, 16 GiB memory, 1024 processes and threads, 11 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

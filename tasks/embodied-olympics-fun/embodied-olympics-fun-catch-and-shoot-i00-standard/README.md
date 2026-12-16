@@ -1,4 +1,4 @@
-# Embodied Olympics · catch and shoot (standard)
+# Catch and shoot (standard)
 
 | | |
 |---|---|

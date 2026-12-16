@@ -1,4 +1,4 @@
-# Embodied Olympics · volley shot (realtime)
+# Volley shot (realtime)
 
 | | |
 |---|---|

@@ -277,7 +277,7 @@ SPEC = {
     "default_cameras": DEFAULT_CAMS,
     "action_types": {
         "joint_position": {"dim": 7, "layout": LAYOUT, "units": "rad", "limits": LIMITS,
-                           "semantics": "absolute joint targets (ManiSkill pd_joint_pos, PD-tracked, gravity compensated) streamed at the 20 Hz "
+                           "semantics": "absolute joint targets (PD-tracked joint position control, gravity compensated) streamed at the 20 Hz "
                                         "control rate; rows `dt` apart (a multiple of 1/20 s), hold or linear interpolation between rows; "
                                         "out-of-limit values are clipped and reported"},
         "ee_pose": {"dim": 7, "layout": ["x", "y", "z", "qw", "qx", "qy", "qz"],

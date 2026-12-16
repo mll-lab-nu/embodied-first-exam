@@ -1,4 +1,4 @@
-# RoboPaint · 行书 臨帖 · 年 (standard)
+# 行书 臨帖 · 年 (standard)
 
 | | |
 |---|---|

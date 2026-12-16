@@ -1,4 +1,4 @@
-# Embodied Olympics · round off (standard)
+# Round off (standard)
 
 | | |
 |---|---|

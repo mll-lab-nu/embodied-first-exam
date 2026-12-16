@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · stamp_seal (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

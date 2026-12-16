@@ -1,4 +1,4 @@
-# RoboDojo · fill_pen_holder (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

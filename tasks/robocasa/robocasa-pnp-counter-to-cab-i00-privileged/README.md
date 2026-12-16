@@ -1,4 +1,4 @@
-# RoboCasa · PnPCounterToCab (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

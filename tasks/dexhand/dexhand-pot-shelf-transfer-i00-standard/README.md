@@ -1,4 +1,4 @@
-# DexHand · Place a two-handle pot into a shelf (standard)
+# Place a two-handle pot into a shelf (standard)
 
 | | |
 |---|---|

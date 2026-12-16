@@ -1,4 +1,4 @@
-# Embodied Olympics · fly-ball catch (standard)
+# Fly-ball catch (standard)
 
 | | |
 |---|---|

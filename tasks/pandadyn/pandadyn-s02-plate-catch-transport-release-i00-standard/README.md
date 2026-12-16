@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Plate catch, transport and release (S02) (standard)
+# Plate catch, transport and release (S02) (standard)
 
 | | |
 |---|---|

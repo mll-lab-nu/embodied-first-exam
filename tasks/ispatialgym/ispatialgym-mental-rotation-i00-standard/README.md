@@ -1,4 +1,4 @@
-# iSpatialGym · make the scene look like a picture (standard)
+# Make the scene look like a picture (standard)
 
 | | |
 |---|---|

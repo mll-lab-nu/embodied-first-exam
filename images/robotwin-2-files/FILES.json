@@ -1,8 +1,8 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:robotwin-2-files-0.7.0@sha256:4311ece94d3eb7afedaa31f84bde939dafb9137b4f43fb05cce92282aba15c95",
+ "image": "ghcr.io/mll-lab-nu/efe:robotwin-2-files-0.8.0@sha256:fee5b73aa0db0d8d7b4a895dcda161836e652e6410b69d8594987bf9d1187759",
  "source": "embodied_first_exam/benchmarks/robotwin-2",
  "files": {
   "sim/rcb_live.py": "46901f894ac798afc2c145936f4dd101b78192327e3c0ee29bbed4043f2c3326",
-  "sim/server.py": "827ede4a06110387ed7368567875a7656b0b0adbd29d4d2247087d69d52de476"
+  "sim/server.py": "11e9e0e44550fba285d793a688b28263e0f64985035860616677161f76c4aacd"
  }
 }

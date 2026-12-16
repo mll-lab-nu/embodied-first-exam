@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · installing_a_modem (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

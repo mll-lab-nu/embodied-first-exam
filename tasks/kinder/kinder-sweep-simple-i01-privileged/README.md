@@ -1,4 +1,4 @@
-# KinDER · sweep-simple (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

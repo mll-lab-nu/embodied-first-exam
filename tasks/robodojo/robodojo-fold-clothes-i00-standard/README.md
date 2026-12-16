@@ -1,4 +1,4 @@
-# RoboDojo · fold_clothes (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

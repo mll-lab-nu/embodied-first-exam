@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Lever launch, catch and reload (D09) (standard)
+# Lever launch, catch and reload (D09) (standard)
 
 | | |
 |---|---|

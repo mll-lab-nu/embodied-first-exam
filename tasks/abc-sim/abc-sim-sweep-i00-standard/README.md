@@ -1,4 +1,4 @@
-# ABC Sim · sweep paper scraps (standard)
+# Sweep paper scraps (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# ManiGuard · jar_transport task 13 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

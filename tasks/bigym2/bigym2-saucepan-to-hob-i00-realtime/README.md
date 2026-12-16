@@ -1,4 +1,4 @@
-# BiGym 2.0 · saucepan-to-hob (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

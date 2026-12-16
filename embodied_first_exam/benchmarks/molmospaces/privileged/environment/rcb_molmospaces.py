@@ -433,7 +433,7 @@ class Episode:
             "joints": joints,
             "grippers": grippers,
             "controller": {
-                "type": "upstream's JointPosController per move group: MuJoCo position actuators on the joints, PD",
+                "type": "upstream's JointPosController per move group: position actuators on the joints, PD",
                 "control_hz": 1.0 / self.dt,
                 "physics_hz": 1.0 / float(m.opt.timestep),
                 "gains": gains,
@@ -460,7 +460,7 @@ class Episode:
             "ee_frames": list(self.grippers),
             "ik_targets": list(self.grippers),
             "ik": {
-                "solver": "upstream MlSpacesKinematics.ik: damped least squares on the robot's MuJoCo model, no "
+                "solver": "upstream MlSpacesKinematics.ik: damped least squares on the robot's model, no "
                 "collision checking; one target after the other, each moving its arm"
                 + (
                     "; where an arm alone fails, each target with the torso and its arm, then each with its arm "
@@ -648,8 +648,6 @@ class Session:
     # privileged state
     def state(self) -> dict:
         """Every body's world pose (x y z qw qx qy qz) and every joint's position, keyed by name, plus the task config."""
-        import mujoco
-
         m, d = self.ep.env.current_model, self.ep.env.current_data
         bodies = {m.body(i).name: np.concatenate([d.xpos[i], d.xquat[i]]).tolist() for i in range(1, m.nbody)}
         joints = {
@@ -663,7 +661,6 @@ class Session:
             "joints": joints,
             "task": self.ep.inst["episode"]["task"],
             "time": float(d.time),
-            "mujoco": mujoco.__version__,
         }
 
     @property

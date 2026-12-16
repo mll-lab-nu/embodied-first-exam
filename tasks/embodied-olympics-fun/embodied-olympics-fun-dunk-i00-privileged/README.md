@@ -1,4 +1,4 @@
-# Embodied Olympics · dunk (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,5 +1,5 @@
 {
-  "schema": "control-transfer/1",
+  "schema": "task-spec/1",
   "protocol": "eai-policy/1.1",
   "name": "g1",
   "goal": "Make the G1 stand, then walk forward at its commanded speed over flat, sloped, rough or stepped ground without falling.",

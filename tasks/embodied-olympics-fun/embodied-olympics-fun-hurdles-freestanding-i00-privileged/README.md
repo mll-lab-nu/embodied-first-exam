@@ -1,4 +1,4 @@
-# Embodied Olympics · hurdles (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

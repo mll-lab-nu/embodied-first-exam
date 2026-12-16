@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PosttrainPnPNovelFromCuttingboardToPotSplitA (privileged)
+# A robot task (privileged)
 
 ## Task
 Put the bell pepper from the cutting board in the pot, and move both hands away.
@@ -17,14 +17,14 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 A Fourier GR1 humanoid (arms, waist and two dexterous six-command Fourier hands, on a fixed base), at a simulated
-kitchen counter (RoboCasa GR1 tabletop, robosuite / MuJoCo). The scene is one fixed instance. You have the full
-simulator to develop with; you hand in a trajectory of robot actions.
+kitchen counter. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory
+of robot actions.
 
 ### Session
 `/opt/tools/casa_tool.py`, importable as `casa_tool`:
 ```python
 import numpy as np, casa_tool
-s = casa_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the robosuite env, s.model / s.data MuJoCo
+s = casa_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the env, s.model / s.data its model and data
 s.action_spec        # every channel: name, unit, kind (delta | absolute | grip | mode), lower / upper; frames
 st = s.state()       # qpos, qvel, joint_names, bodies {name: pos, quat_wxyz}, objects, proprio, success
 r = s.step(action)   # one control step -> {"success": ..., "control_steps": ..., ...}

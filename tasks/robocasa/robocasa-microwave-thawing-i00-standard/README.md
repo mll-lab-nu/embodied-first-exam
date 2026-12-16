@@ -1,4 +1,4 @@
-# RoboCasa · MicrowaveThawing (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

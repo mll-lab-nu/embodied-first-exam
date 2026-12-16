@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.15.0@sha256:cb3b42e9fa60b2f12c325a753e116d380d3ec3596e020c75ceb30a8b3365ec91",
+ "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.16.0@sha256:5ccd86c85be977adfc4931ff72642c44432d00137f9b1001916074bc5b7cf67b",
  "source": "embodied_first_exam/benchmarks/dexhand",
  "files": {
   "privileged/environment/arm_rig.py": "a36cb88a056658c8bf833932619918c2d05dace08c518a7e833467854de54d19",
@@ -457,6 +457,7 @@
   "privileged/environment/variants/0eb8173d0b/task.json": "0eb8173d0bff204c8203eed61197593f1a45520519aba56bdbcb342b29cf2ab4",
   "privileged/environment/variants/0ebff40c75/replay.py": "0ebff40c755ec094aaa68e6459e765a5d584d80d8a537852b89cb07716e511cd",
   "privileged/environment/variants/0f649f44f4/catalog.json": "0f649f44f4f2369e38b9f2c25d9955ae9fa0899779febce87a1c757ec20ec1d9",
+  "privileged/environment/variants/0fc25dad78/runtime.py": "0fc25dad78c1e7b99398280b14b22ea881dd855733b5ae5676b19bc0d7d9e30b",
   "privileged/environment/variants/126cfa6854/replay.py": "126cfa68544aac0db2aea5a638f3cbfadfcaa00727c51e279ef9aa6f45069c65",
   "privileged/environment/variants/12d1aa1da3/scene.py": "12d1aa1da30a0b9adfdbb76d0b9b270bc0d1aefdeb8172cc344b093cee77d85f",
   "privileged/environment/variants/1422a1f3b2/scene.py": "1422a1f3b210c90613a87c723008eb9938c903fdd9dbadab3484faf721b89b2b",
@@ -496,6 +497,7 @@
   "privileged/environment/variants/44f1f88ee5/runtime.py": "44f1f88ee5e29c6758b0c6b966dcc93ea2e3a38937da18172b815ed2dbabf230",
   "privileged/environment/variants/4d5cdc31c1/task.json": "4d5cdc31c1792bf30edda596298a6bc3cf1eaebb2d0d82240d365899a310de80",
   "privileged/environment/variants/4f9bf3f4ee/scene.py": "4f9bf3f4ee8850a61e0e45f61d7dbd3a395663660ee8b6ee528a671102af42f3",
+  "privileged/environment/variants/510961ab7e/runtime.py": "510961ab7e5dc087a20d06a31406ecdce077b2de7963284fe6e76c39058d5462",
   "privileged/environment/variants/52e2e2ab76/scene.py": "52e2e2ab76d26bdb3950b50c9bd60b926cba54c7d9e6574da43c1cac493c0cac",
   "privileged/environment/variants/53ac1c1228/runtime.py": "53ac1c1228493400419ab41ca37175588886be4b7d4f3d2880d06e3e4bb368f0",
   "privileged/environment/variants/54c7da7dcb/replay.py": "54c7da7dcbf9d47811f2169757e6f3644bd30f026e437bc698d455db61eca8e4",
@@ -542,7 +544,6 @@
   "privileged/environment/variants/ac065ff4a4/runtime.py": "ac065ff4a4d445b26e240b25980287204b1bb944ebdeccf78dc895f8dca289ca",
   "privileged/environment/variants/ae990a6e1f/checker.py": "ae990a6e1f6e0e0cfdb6cb7ccc4f7076bc7b0c344351669607e8ea1a785e8f1e",
   "privileged/environment/variants/b07fb1f7c2/replay.py": "b07fb1f7c2ab105acb714999020820211db938ba9719ad84a9cc435efb447818",
-  "privileged/environment/variants/b36138897a/runtime.py": "b36138897a2d991e62500345c6d3aae9e13c94b43b786a1fcc62a60d9d232839",
   "privileged/environment/variants/b45d3c1ada/scene.py": "b45d3c1ada0717f3992d1572ec45f3bc64b25d4f059929560dcc66bcc57356b6",
   "privileged/environment/variants/b4ababbd9e/task.json": "b4ababbd9e5bd50aff0ea72789cd3dd7882f3ef441c67ad15e579eb750c6356a",
   "privileged/environment/variants/b6b12746d8/replay.py": "b6b12746d88448f58b27fa4f63596ab94e30cf18275caa39be2aca04e60e10fe",
@@ -552,7 +553,6 @@
   "privileged/environment/variants/becf9b54ed/catalog.json": "becf9b54ed95ae1978edc42d3fb676650ba5e625a576b46136232205068efcb6",
   "privileged/environment/variants/c008f7f217/catalog.json": "c008f7f217da1d3ae9c069d865bdddfd7d6518159df82300ec2f3f7efdc3f4cd",
   "privileged/environment/variants/c03b92cb23/replay.py": "c03b92cb237abe9e0bb8be52747249b9c7fe40451ac3958ab8d79e832e7907dc",
-  "privileged/environment/variants/c3b9a0a213/runtime.py": "c3b9a0a213bcc1b1f0e39b00f30157012d894ae51b82d5f41d9921090d849a21",
   "privileged/environment/variants/c608162acb/catalog.json": "c608162acbe96a8fcfadd534e09672781629e7558947322e01080d82dc1c7db7",
   "privileged/environment/variants/c6db16808d/task.json": "c6db16808d2fb2a96797931348c57a60f4a694387e94a6c80a1c409c85529b1e",
   "privileged/environment/variants/c6dfbef49e/catalog.json": "c6dfbef49e3ab1aa10f7441f0bf6d044faa8ebe8832fa76f80d733814c60f524",
@@ -599,7 +599,7 @@
   "sim/finalize.py": "63262b7b3b1619c14b69d7b76ebb8d2f3a5a1fda38f912a7076dc943cc81134f",
   "sim/finalize.sh": "7c347b83c53411c1c010b8a3fb5c2b27869ec597b5231ca125ebb72702a4ef38",
   "sim/rcb_dexhand.py": "3e1bd8364414fa26e2b83710665c44152a6c7d199851f6fab361a31aeb3b9742",
-  "sim/server.py": "fe0f1ff116bc03926ac07171d75f604d0513ac26ff597b5364d9f6c916b6b7c7",
+  "sim/server.py": "9704bdafdcb9ba471c6780940a6aef90df504821fe4f3e453ed03796097770fa",
   "standard/tests/grade.py": "452eb25c24a5d98fe5262a63365f6fd907b27d6ba1f59038f9fc49bd99659390"
  }
 }

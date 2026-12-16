@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball bump (realtime)
+# Volleyball bump (realtime)
 
 | | |
 |---|---|

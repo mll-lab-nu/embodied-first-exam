@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · The Starry Night (after van Gogh) (privileged)
+# Oil painting from a reference · The Starry Night (after van Gogh) (privileged)
 
 | | |
 |---|---|

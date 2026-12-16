@@ -1,4 +1,4 @@
-# Embodied Olympics · javelin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

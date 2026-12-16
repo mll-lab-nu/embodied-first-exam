@@ -1,4 +1,4 @@
-# DexToolBench · handle eraser · wipe_c (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

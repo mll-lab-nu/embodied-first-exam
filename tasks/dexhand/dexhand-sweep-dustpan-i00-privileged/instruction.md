@@ -1,4 +1,4 @@
-# DexHand · Sweep debris into a held dustpan (privileged)
+# Sweep debris into a held dustpan (privileged)
 
 ## Task
 Sweep all six pieces of debris on the floor into the dustpan and lift the loaded pan.
@@ -30,8 +30,7 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, over a floor (DexHand,
-MuJoCo).
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, over a floor in a sandbox.
 The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
@@ -53,7 +52,7 @@ s.render_frame("work")                # RGB uint8 (480, 640, 3); cameras: overvi
 s.reset()                             # exact frozen reset (of the selected hand)
 s.replay(rows)                        # reset, then execute rows as the grader does
 s.save_trajectory(rows, "/app/output/trajectory.npz")
-s.model, s.data                       # privileged MuJoCo model and state
+s.model, s.data                       # privileged model and state
 ```
 World frame: metres and radians, z up, the floor the plane z = -0.10 m; quaternions are `wxyz`. The base targets are
 the chassis centre's world position and heading, every other target a joint angle; there is no Cartesian or
@@ -100,9 +99,9 @@ gives way), so watch where the hand really is. The left hand holds the dustpan b
 broom by its shaft. The broom, the dustpan and the debris move only through contact and gravity. In the checks "the
 robot" is Luna (base, legs, torso, head, arms) and both hands; the wheels stand on the floor. At the reset the motor
 targets (`s.hold_action()`) keep both tools in the hands; the first 1.2 s are a settling period in which the grip is not
-yet judged. MuJoCo 3.4.0 integrates at 0.5 ms (implicitfast, elliptic friction cones), and every control row is applied
-for exactly one physics step, so a row is a 2000 Hz control. Simulating one second of this scene costs a few seconds of
-CPU: plan with `snapshot()`/`restore()` instead of replaying from the start. Save a deliverable early and improve it.
+yet judged. The simulator integrates at 0.5 ms, and every control row is applied for exactly one physics step, so a row
+is a 2000 Hz control. Simulating one second of this scene costs a few seconds of CPU: plan with `snapshot()`/`restore()`
+instead of replaying from the start. Save a deliverable early and improve it.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

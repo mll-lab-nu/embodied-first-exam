@@ -1,4 +1,4 @@
-# VLABench · select_book_spatial (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

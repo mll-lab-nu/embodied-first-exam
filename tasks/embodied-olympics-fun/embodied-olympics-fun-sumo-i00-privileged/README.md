@@ -1,4 +1,4 @@
-# Embodied Olympics · sumo (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · paddle bounce (privileged)
+# Paddle bounce (privileged)
 
 | | |
 |---|---|

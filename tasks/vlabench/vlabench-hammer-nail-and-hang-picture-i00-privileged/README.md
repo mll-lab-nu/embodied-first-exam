@@ -1,4 +1,4 @@
-# VLABench · hammer_nail_and_hang_picture (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

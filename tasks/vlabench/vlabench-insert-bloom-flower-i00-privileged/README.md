@@ -1,4 +1,4 @@
-# VLABench · insert_bloom_flower (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

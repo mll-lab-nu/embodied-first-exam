@@ -4,15 +4,15 @@
 # Harbor uploads only /app/output/.
 FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-0.2.1
 COPY instance.json rfo_task.py test.sh /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /grade.py /tests/grade.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rcb_rfo.py /tests/rcb_rfo.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rfo/__init__.py /tests/rfo/__init__.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rfo/scene.py /tests/rfo/scene.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rfo/looks.py /tests/rfo/looks.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rfo/world.py /tests/rfo/world.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rfo/referee.py /tests/rfo/referee.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rfo/task.py /tests/rfo/task.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3 /rfo/realhand.py /tests/rfo/realhand.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /grade.py /tests/grade.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rcb_rfo.py /tests/rcb_rfo.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/__init__.py /tests/rfo/__init__.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/scene.py /tests/rfo/scene.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/looks.py /tests/rfo/looks.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/world.py /tests/rfo/world.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/referee.py /tests/rfo/referee.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/task.py /tests/rfo/task.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/realhand.py /tests/rfo/realhand.py
 RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests

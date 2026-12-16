@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Large Blue Horses (after Marc) (standard)
+# Acrylic stroke copy · The Large Blue Horses (after Marc) (standard)
 
 | | |
 |---|---|

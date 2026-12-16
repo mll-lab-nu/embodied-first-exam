@@ -1,4 +1,4 @@
-# MetaWorld+ · stick-push (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

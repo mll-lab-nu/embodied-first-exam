@@ -1,4 +1,4 @@
-# DexHand · Whisk batter in a bowl, drain and set the whisk down (standard)
+# Whisk batter in a bowl, drain and set the whisk down (standard)
 
 ## Task
 Pick up the balloon whisk, whisk the batter in the steel bowl, drain the whisk over the bowl and lay it down on the
@@ -36,8 +36,7 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter with a steel
-bowl of batter (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it
-were real hardware.
+bowl of batter. The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -137,7 +136,7 @@ still.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

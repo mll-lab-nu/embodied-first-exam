@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Spring gate switchyard (D07) (realtime)
+# Spring gate switchyard (D07) (realtime)
 
 | | |
 |---|---|

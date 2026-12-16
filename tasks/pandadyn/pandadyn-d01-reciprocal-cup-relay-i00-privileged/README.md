@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Reciprocal two-cup air relay (D01) (privileged)
+# Reciprocal two-cup air relay (D01) (privileged)
 
 | | |
 |---|---|

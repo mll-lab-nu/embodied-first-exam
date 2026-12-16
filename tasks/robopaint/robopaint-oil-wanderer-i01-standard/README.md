@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Wanderer above the Sea of Fog (after Friedrich) (standard)
+# Oil painting from a reference · Wanderer above the Sea of Fog (after Friedrich) (standard)
 
 | | |
 |---|---|

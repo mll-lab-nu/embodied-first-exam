@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball spike (privileged)
+# Volleyball spike (privileged)
 
 | | |
 |---|---|

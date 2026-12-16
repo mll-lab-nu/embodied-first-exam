@@ -1,4 +1,4 @@
-# RoboDojo · sweep_blocks (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

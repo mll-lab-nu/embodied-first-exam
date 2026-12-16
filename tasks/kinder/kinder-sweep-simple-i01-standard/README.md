@@ -1,4 +1,4 @@
-# KinDER · sweep-simple (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

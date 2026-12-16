@@ -1,4 +1,4 @@
-# Embodied Olympics · toes to bar (standard)
+# Toes to bar (standard)
 
 | | |
 |---|---|

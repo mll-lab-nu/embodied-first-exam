@@ -1,4 +1,4 @@
-# MetaWorld+ · pick-out-of-hole (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

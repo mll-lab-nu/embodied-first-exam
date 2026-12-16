@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Mona Lisa (after Leonardo) (privileged)
+# Oil painting from a reference · Mona Lisa (after Leonardo) (privileged)
 
 | | |
 |---|---|

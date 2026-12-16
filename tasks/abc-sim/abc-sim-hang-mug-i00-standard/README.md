@@ -1,4 +1,4 @@
-# ABC Sim · hang a mug (standard)
+# Hang a mug (standard)
 
 | | |
 |---|---|

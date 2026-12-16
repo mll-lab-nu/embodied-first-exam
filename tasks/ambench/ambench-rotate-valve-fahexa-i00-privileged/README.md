@@ -1,4 +1,4 @@
-# AM-Bench · ambench-rotate-valve-fahexa-i00 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

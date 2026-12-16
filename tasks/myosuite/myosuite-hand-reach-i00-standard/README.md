@@ -1,4 +1,4 @@
-# MyoSuite · hand_reach (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

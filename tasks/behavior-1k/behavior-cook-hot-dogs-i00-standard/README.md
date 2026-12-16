@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_hot_dogs (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

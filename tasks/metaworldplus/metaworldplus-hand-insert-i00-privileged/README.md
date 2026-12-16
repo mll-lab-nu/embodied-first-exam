@@ -1,4 +1,4 @@
-# MetaWorld+ · hand-insert (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball spike (realtime)
+# Volleyball spike (realtime)
 
 | | |
 |---|---|

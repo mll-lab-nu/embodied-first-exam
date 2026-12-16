@@ -1,4 +1,4 @@
-# HumanoidBench · door (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

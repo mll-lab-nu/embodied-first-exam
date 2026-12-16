@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · boxing_books_up_for_storage (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

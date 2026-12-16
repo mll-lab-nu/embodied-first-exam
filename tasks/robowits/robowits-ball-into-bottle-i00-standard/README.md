@@ -1,4 +1,4 @@
-# RoboWits · ball_into_bottle (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

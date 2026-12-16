@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_away_Halloween_decorations (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

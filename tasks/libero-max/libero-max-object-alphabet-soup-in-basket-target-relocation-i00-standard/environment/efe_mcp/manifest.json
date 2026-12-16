@@ -1,8 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "rcb",
- "suite": "libero-max",
- "task": "libero-max-object-alphabet-soup-in-basket-target-relocation-i00-standard",
  "protocol": "eai-standard/3.0",
  "realtime": false,
  "tools": [

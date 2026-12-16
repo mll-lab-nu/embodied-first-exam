@@ -4,14 +4,14 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
-from .anycar import Controller, DEFAULT, DT, HORIZON, reference, validate
+from .car import Controller, DEFAULT, DT, HORIZON, reference, validate
 
-if __package__ == "control_public":
-    # The agent image duplicates public modules at /app/control_public; components
+if __package__ == "robot_api":
+    # The agent image duplicates public modules at /app/robot_api; components
     # remain exclusively in the namespaced public package.
-    from scripts.control_transfer.components.anycarbench.model import Diverged, Vehicle, NOMINAL
+    from scripts.tuning.components.vehicle_model.model import Diverged, Vehicle, NOMINAL
 else:
-    from ..components.anycarbench.model import Diverged, Vehicle, NOMINAL
+    from ..components.vehicle_model.model import Diverged, Vehicle, NOMINAL
 
 
 def train_rollout(policy, command=None, plant=None, surfaces=None, horizon=HORIZON):
@@ -19,7 +19,7 @@ def train_rollout(policy, command=None, plant=None, surfaces=None, horizon=HORIZ
     validate(policy)
     command = command or dict(a=4.5, b=3.5, phase=0.0, direction=1)
     if "track_id" in command and surfaces is None:
-        from scripts.control_transfer.components.anycarbench.tracks import get_route
+        from scripts.tuning.components.vehicle_model.tracks import get_route
 
         extent = get_route(command["track_id"], command.get("route_revision", "circuit-sector/1")).half_extent
         surfaces = [(-extent, 0, 0.8), (0, extent, 0.8)]
@@ -53,7 +53,7 @@ def main():
     p.add_argument("--compact-30s", action="store_true")
     p.add_argument("--list-tracks", action="store_true")
     a = p.parse_args()
-    from scripts.control_transfer.components.anycarbench.tracks import get_route, track_ids
+    from scripts.tuning.components.vehicle_model.tracks import get_route, track_ids
 
     if a.list_tracks:
         print(json.dumps(track_ids()))

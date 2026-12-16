@@ -1,4 +1,4 @@
-# VLABench · select_specific_type_book (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

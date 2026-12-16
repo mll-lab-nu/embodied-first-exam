@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · blocks_ranking_size (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

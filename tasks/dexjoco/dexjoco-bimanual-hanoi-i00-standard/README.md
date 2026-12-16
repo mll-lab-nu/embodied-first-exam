@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_hanoi (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

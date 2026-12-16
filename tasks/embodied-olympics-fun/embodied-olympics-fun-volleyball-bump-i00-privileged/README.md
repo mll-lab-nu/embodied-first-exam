@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball bump (privileged)
+# Volleyball bump (privileged)
 
 | | |
 |---|---|

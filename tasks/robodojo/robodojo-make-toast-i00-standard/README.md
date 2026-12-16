@@ -1,4 +1,4 @@
-# RoboDojo · make_toast (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

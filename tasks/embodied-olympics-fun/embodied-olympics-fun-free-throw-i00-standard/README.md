@@ -1,4 +1,4 @@
-# Embodied Olympics · free throw (standard)
+# Free throw (standard)
 
 | | |
 |---|---|

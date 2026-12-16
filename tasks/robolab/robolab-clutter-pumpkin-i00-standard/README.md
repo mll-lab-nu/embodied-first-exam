@@ -1,4 +1,4 @@
-# RoboLab · clutter_pumpkin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# DexHand · Stir milk into a mug of coffee with a teaspoon (standard)
+# Stir milk into a mug of coffee with a teaspoon (standard)
 
 | | |
 |---|---|

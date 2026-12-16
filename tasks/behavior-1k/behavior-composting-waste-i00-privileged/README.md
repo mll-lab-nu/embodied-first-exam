@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · composting_waste (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

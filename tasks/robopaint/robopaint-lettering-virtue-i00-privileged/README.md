@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Virtue. (privileged)
+# Lettering · Virtue. (privileged)
 
 | | |
 |---|---|

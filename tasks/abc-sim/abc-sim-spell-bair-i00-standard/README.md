@@ -1,4 +1,4 @@
-# ABC Sim · spell bair (standard)
+# Spell bair (standard)
 
 | | |
 |---|---|

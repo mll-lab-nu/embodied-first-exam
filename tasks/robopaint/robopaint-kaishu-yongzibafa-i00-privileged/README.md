@@ -1,4 +1,4 @@
-# RoboPaint · 楷书 臨帖 · 永字八法 (privileged)
+# 楷书 臨帖 · 永字八法 (privileged)
 
 | | |
 |---|---|

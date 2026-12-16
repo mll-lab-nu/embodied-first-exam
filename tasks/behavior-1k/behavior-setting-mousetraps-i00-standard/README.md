@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · setting_mousetraps (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

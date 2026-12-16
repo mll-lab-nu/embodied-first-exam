@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sorting_household_items (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboARC · cast_coil (standard)
+# A robot task (standard)
 
 ## Task
 Fit the gold and silver pieces fully together, interlocked the way they are made to fit, resting on the table. Then let
@@ -20,8 +20,8 @@ Rules:
   no scene layout, no success signal.
 
 ## Robot Interface
-Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table (RoboARC, MuJoCo). The robot runs
-as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table. The robot runs as a service you
+reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -159,7 +159,7 @@ r.ik({"left_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q",
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 16 GiB memory, 4096 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

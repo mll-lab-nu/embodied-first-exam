@@ -2,18 +2,20 @@
 # (the task's instance, grader and text), and at their paths under /srv the shared files, from pinned files-only images.
 FROM ghcr.io/mll-lab-nu/efe-private:embodiedswe-0.3.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.5.4@sha256:bff9caf9f7c26d6182fa759749a3c232dfe552c74cf7017a1010573e7a84ba2f \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.1@sha256:341673fe2b04fefd7d426b2acd60f53745c1c87a861de30bb7cb623445e0a543 \
      /rcb_embodiedswe.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.5.4@sha256:bff9caf9f7c26d6182fa759749a3c232dfe552c74cf7017a1010573e7a84ba2f \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.1@sha256:341673fe2b04fefd7d426b2acd60f53745c1c87a861de30bb7cb623445e0a543 \
      /sim/esw_std.py \
      /sim/finalize.sh \
      /sim/server.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /live_video.py /srv/live_video.py
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 \
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /live_video.py /srv/live_video.py
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f \
      /rcb1.py \
+     /blind.py \
+     /blind_names.json \
      /rcb_limited.py \
      /run.sh \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.9.0@sha256:2cf5b6f826d698eaa0dcddf1561e6c673ca0ddabac2c3868d823598eb3cb75b6 /agent_end/rcb_agent_end.py /srv/rcb_agent_end.py
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /agent_end/rcb_agent_end.py /srv/rcb_agent_end.py

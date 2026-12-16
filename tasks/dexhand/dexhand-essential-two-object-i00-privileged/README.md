@@ -1,4 +1,4 @@
-# DexHand · Independent walnut rotation and selective release (privileged)
+# Independent walnut rotation and selective release (privileged)
 
 | | |
 |---|---|

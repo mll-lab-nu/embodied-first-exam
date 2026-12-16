@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the bed, i114 (privileged)
+# Sit on the bed, i114 (privileged)
 
 | | |
 |---|---|

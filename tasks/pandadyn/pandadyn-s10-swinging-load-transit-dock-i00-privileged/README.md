@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Swinging load transit and dock (S10) (privileged)
+# Swinging load transit and dock (S10) (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · table tennis on Unitree G1s (GPU tier), match against level 4 (privileged)
+# Table tennis on Unitree G1s (GPU tier), match against level 4 (privileged)
 
 ## Task
 Win a game of table tennis to 5 points against a scripted Unitree G1 opponent at level 4 of 4.
@@ -33,10 +33,9 @@ files as `/opt/fullsim`), never the trusted simulator or the referee.
 ## Robot Interface
 Table tennis between two Unitree G1 humanoids (29 joints within Unitree's URDF limits and motor torque-speed curves,
 joint sensors' noise, self-collision, falls), each holding a real racket. You are seat `A` against the platform's G1 at
-level 4 of four (the BOSS), seed 4: the same fixed match as the realtime twin
-(`embodied-olympics-match-tabletennisg1-matchgpu-i01-realtime`, where you see only camera images and the world runs in
-real time), with the same rules, referee, opponent and joint-level interface. The BOSS reads the ball's true state; here
-you do too. You have the full simulator to develop with; you hand in a program that plays the match.
+level 4 of four (the BOSS), seed 4: the same fixed match as the realtime twin (where you see only camera images and the
+world runs in real time), with the same rules, referee, opponent and joint-level interface. The BOSS reads the ball's
+true state; here you do too. You have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Tooling
 ```
@@ -51,7 +50,7 @@ python3 -c "from tools.g1tt_priv import match; import json; print(json.dumps(mat
 - The robot toolkit is at `/opt/fullsim/sport/seat` (`toolkit.toml`: the robot's model, a robot-only simulator); the
   sport's reference player (camera only, a learned striker) is `/opt/fullsim/sport/builtin_players.py` with
   `/opt/fullsim/sport/lowlevel/reference/`.
-- The GPU training kit: `/opt/train/bin/python` runs PyTorch, NVIDIA Warp, MuJoCo Warp, mjlab and rsl_rl (the pinned
+- The GPU training kit: `/opt/train/bin/python` runs PyTorch, `warp`, `mujoco_warp`, `mjlab` and rsl_rl (the pinned
   packages: `/opt/train/requirements.txt`); the kit's modules are in `/opt/robot/lib` (`bodies.gpu`,
   `/opt/robot/lib/bodies/gpu/README.md`), among them the official GPU twin of your G1 with its paddle
   (`/opt/ro/g1_tt_twin.xml`, `/opt/ro/g1_tt_chain.json`). Import `torch` and `torch._dynamo` before `warp`,

@@ -1,4 +1,4 @@
-# HumanoidBench · balance_hard (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# AutoBio · thermal_cycler_open (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

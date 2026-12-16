@@ -1,4 +1,4 @@
-# Embodied Olympics · catch and shoot (privileged)
+# Catch and shoot (privileged)
 
 | | |
 |---|---|

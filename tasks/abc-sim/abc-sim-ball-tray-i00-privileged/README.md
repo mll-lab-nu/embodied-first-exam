@@ -1,4 +1,4 @@
-# ABC Sim · ball-tray balancing (privileged)
+# Ball-tray balancing (privileged)
 
 | | |
 |---|---|

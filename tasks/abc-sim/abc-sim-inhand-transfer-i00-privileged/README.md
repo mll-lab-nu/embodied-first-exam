@@ -1,4 +1,4 @@
-# ABC Sim · in-hand transfer (privileged)
+# In-hand transfer (privileged)
 
 | | |
 |---|---|

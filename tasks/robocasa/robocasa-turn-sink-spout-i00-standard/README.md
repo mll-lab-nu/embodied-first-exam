@@ -1,4 +1,4 @@
-# RoboCasa · TurnSinkSpout (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

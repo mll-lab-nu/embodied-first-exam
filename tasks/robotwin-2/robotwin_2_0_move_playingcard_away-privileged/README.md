@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · move_playingcard_away (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

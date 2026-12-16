@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_can_basket (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

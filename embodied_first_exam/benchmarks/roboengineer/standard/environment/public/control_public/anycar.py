@@ -3,7 +3,7 @@
 import json
 import math
 
-SCHEMA = "anycar-controller/1"
+SCHEMA = "car-controller/1"
 DT = 0.02
 HORIZON = 24.0
 CHANNELS = [
@@ -69,7 +69,7 @@ def reference(t, command):
     import numpy as np
 
     if "track_id" in command:
-        from scripts.control_transfer.components.anycarbench.tracks import get_route
+        from scripts.tuning.components.vehicle_model.tracks import get_route
 
         return get_route(command["track_id"], command.get("route_revision", "circuit-sector/1")).reference(t, command)
 

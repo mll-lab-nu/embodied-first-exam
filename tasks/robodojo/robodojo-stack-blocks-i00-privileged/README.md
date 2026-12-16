@@ -1,4 +1,4 @@
-# RoboDojo · stack_blocks (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

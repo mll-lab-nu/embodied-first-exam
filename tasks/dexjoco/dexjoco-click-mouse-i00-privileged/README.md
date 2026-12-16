@@ -1,4 +1,4 @@
-# DexJoCo · click_mouse (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · stack_blocks (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

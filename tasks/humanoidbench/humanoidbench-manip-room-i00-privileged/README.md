@@ -1,4 +1,4 @@
-# HumanoidBench · room (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

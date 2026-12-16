@@ -1,4 +1,4 @@
-# Embodied Olympics · free kick over the wall (standard)
+# Free kick over the wall (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · turn_switch (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

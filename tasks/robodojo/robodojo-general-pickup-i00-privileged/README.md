@@ -1,4 +1,4 @@
-# RoboDojo · general_pickup (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

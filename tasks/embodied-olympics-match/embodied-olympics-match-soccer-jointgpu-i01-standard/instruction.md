@@ -1,4 +1,4 @@
-# Embodied Olympics · robot soccer 2 v 2 at the joint level (CPU + GPU tier), match against level 5 (standard)
+# Robot soccer 2 v 2 at the joint level (CPU + GPU tier), match against level 5 (standard)
 
 ## Task
 Win a 2 v 2 robot soccer match against the other team, controlling your robots through their leg joint targets alone.
@@ -161,8 +161,8 @@ the match service.
 - GPU: one NVIDIA GPU (keep your GPU memory under about 10 GB; about 140 000 20-ms steps/s including PPO updates at 4096
   envs with the GPU free, 2-4x less when it is shared; the full match world: about 45 000-60 000 control steps/s at
   4096-8192 worlds).
-- Two Python environments: `python3` (system: numpy, SciPy, MuJoCo at the match's version; your match program,
-  practice.py, scrimmage.py and pool.py run here) and `/opt/train/bin/python` (mjlab on MuJoCo Warp with PyTorch (CUDA)
+- Two Python environments: `python3` (system: numpy, SciPy, `mujoco` at the match's version; your match program,
+  practice.py, scrimmage.py and pool.py run here) and `/opt/train/bin/python` (`mjlab` on `mujoco_warp` with PyTorch (CUDA)
   and rsl_rl, ETH's PPO). No other ML packages; no internet access besides the package registries.
 - The full 2 v 2 match world on the GPU `/opt/robot/train2v2/soc_mjlab.py`: four T1s, the ball, the referee's rules, the
   match's limiter, PD and motors, the scripted team at levels 1-3 (compiled: a black box, as in practice) or self-play;
@@ -229,7 +229,7 @@ the match service.
   call into a long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 6 CPUs, 16 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   one GPU (12 GiB of its memory); the simulator (`sim`) and `practice` run in containers of their own and do not count.
   Going over a cap can get a process killed (the CPU cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

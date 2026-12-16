@@ -1,4 +1,4 @@
-# DexHand · Turn one page of a board book (standard)
+# Turn one page of a board book (standard)
 
 | | |
 |---|---|

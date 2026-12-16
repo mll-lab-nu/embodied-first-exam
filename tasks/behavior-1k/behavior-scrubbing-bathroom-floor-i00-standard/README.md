@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · scrubbing_bathroom_floor (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

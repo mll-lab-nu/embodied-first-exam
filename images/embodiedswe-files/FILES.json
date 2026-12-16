@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.5.4@sha256:bff9caf9f7c26d6182fa759749a3c232dfe552c74cf7017a1010573e7a84ba2f",
+ "image": "ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.1@sha256:341673fe2b04fefd7d426b2acd60f53745c1c87a861de30bb7cb623445e0a543",
  "source": "embodied_first_exam/benchmarks/embodiedswe",
  "files": {
   "esw_isolation.py": "c2fbc6986be89ebc82431ff303462194120eae2f27a21e234f81432a7def771a",
@@ -8,6 +8,6 @@
   "rcb_embodiedswe.py": "d192dcd0fd5eea9ec30f910c5c46bf3de91602e7151a75fa98b6595880dbe3ee",
   "sim/esw_std.py": "3670cecfa792274ff4a99af17bf0739dacb6b55544710843a2512e691883742d",
   "sim/finalize.sh": "25a1930dc574bf258f3ece24afc09ef819a509dd6c3d0af09a7d1ca0868e1ab8",
-  "sim/server.py": "60c98b520fb72baddc6dfeef83e219cbcc99d4afa396ddc09179d83ac38195dd"
+  "sim/server.py": "3f38bc2982109712991bbe9af1de7c377f6210a5361923adab5e785957a981f8"
  }
 }

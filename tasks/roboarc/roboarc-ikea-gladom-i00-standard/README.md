@@ -1,4 +1,4 @@
-# RoboARC · GLADOM tray table (standard)
+# GLADOM tray table (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboLab · fruits_green_limes_on_plate (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

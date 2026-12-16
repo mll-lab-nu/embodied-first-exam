@@ -1,4 +1,4 @@
-# MolmoSpaces · navigate-to (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

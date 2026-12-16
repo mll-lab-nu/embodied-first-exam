@@ -1,4 +1,4 @@
-# DexHand · Hang a large picture on two wall hooks (privileged)
+# Hang a large picture on two wall hooks (privileged)
 
 | | |
 |---|---|

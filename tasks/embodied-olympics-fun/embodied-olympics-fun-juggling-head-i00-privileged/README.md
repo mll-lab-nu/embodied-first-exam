@@ -1,4 +1,4 @@
-# Embodied Olympics · juggling on the head (privileged)
+# Juggling on the head (privileged)
 
 | | |
 |---|---|

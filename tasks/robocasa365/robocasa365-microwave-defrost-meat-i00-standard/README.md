@@ -1,4 +1,4 @@
-# RoboCasa365 · MicrowaveDefrostMeat (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

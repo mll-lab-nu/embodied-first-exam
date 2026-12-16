@@ -1,8 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "rcb",
- "suite": "behavior-1k",
- "task": "behavior-set-up-a-coffee-station-in-your-kitchen-i00-standard",
  "protocol": "eai-standard/3.0",
  "realtime": false,
  "tools": [

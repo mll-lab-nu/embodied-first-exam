@@ -1,8 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "rcb",
- "suite": "robocasa365",
- "task": "robocasa365-dessert-upgrade-i00-standard",
  "protocol": "eai-standard/3.0",
  "realtime": false,
  "tools": [

@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball bump (standard)
+# Volleyball bump (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · storing_food (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

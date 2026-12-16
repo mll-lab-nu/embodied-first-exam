@@ -1,4 +1,4 @@
-# RoboWits · stack_bowls (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

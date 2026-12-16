@@ -1,4 +1,4 @@
-# MetaWorld+ · assembly (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

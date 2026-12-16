@@ -1,4 +1,4 @@
-# Embodied Olympics · hurdles (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

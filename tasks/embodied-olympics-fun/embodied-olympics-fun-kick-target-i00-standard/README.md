@@ -1,4 +1,4 @@
-# Embodied Olympics · kick target (standard)
+# Kick target (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · dispose_of_batteries (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

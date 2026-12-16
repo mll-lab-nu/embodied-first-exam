@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · turning_on_radio (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

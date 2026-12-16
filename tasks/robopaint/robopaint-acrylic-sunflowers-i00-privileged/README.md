@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Sunflowers (after van Gogh) (privileged)
+# Acrylic stroke copy · Sunflowers (after van Gogh) (privileged)
 
 | | |
 |---|---|

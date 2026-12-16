@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_goal · obstacle insertion (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# EmbodiedSWE · screw the four legs onto a side table, two Frankas (standard)
+# Screw the four legs onto a side table, two Frankas (standard)
 
 | | |
 |---|---|

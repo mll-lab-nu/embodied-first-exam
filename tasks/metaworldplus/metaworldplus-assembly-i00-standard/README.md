@@ -1,4 +1,4 @@
-# MetaWorld+ · assembly (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

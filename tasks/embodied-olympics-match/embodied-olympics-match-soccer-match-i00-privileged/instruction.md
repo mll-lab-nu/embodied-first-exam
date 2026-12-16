@@ -1,4 +1,4 @@
-# Embodied Olympics · robot soccer 2 v 2, match against level 2 (privileged)
+# Robot soccer 2 v 2, match against level 2 (privileged)
 
 ## Task
 Win a 2 v 2 robot soccer match against the other team.
@@ -26,10 +26,9 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 
 ## Robot Interface
 Robot soccer 2 v 2: four simulated Booster T1 humanoids and one ball on a boarded 10 × 7 m pitch. You are seat `A`
-against the scripted level-2 opponent, seed 7: the same fixed match as the realtime twin
-(`embodied-olympics-match-soccer-match-i00-realtime`), with the same robot, actions, rules, limits and opponent. The
-world runs at 1/5 of real speed. You have the full simulator to develop with; you hand in a program that plays the
-match.
+against the scripted level-2 opponent, seed 7: the same fixed match as the realtime twin, with the same robot, actions,
+rules, limits and opponent. The world runs at 1/5 of real speed. You have the full simulator to develop with; you hand
+in a program that plays the match.
 
 ### Session
 ```python
