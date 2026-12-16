@@ -155,9 +155,32 @@ def freeze(entries: list[dict], inputs: str) -> None:
 
 
 # ------------------------------------------------------------------------------------------------ one rollout
+def _uid_mapped(uid: int) -> bool:
+    """Whether `uid` exists in this process's user namespace (its own /proc/self/uid_map; issue #619)."""
+    try:
+        text = open("/proc/self/uid_map").read()
+    except FileNotFoundError:
+        return True
+    return any(len(f) == 3 and int(f[0]) <= uid < int(f[0]) + int(f[2]) for f in map(str.split, text.splitlines()))
+
+
+def _isolation():
+    """The image's esw_isolation.py (next to TOOL): the Landlock fallback where uid 65534 is not mapped (issue #619)."""
+    sys.path.insert(0, os.path.dirname(TOOL))
+    import esw_isolation
+    return esw_isolation
+
+
 def kill_uid(uid: int = NOBODY) -> None:
-    """End every process of `uid` (a solution the rollout process could not end itself), from a child of that uid."""
+    """End every process of `uid` (a solution the rollout process could not end itself), from a child of that uid.
+    Where the runtime maps no `uid` (issue #619) the solution ran in the Landlock fallback as this process's uid:
+    every process with the fallback's mark below this process (their subreaper, see main) is ended instead."""
     if os.geteuid() != 0:
+        return
+    if not _uid_mapped(uid):
+        iso = _isolation()
+        if not iso.end_marked(iso.own_filters()):
+            note("a process of the solution outlived the sweep after its rollout (Landlock fallback)")
         return
     pid = os.fork()
     if pid == 0:
@@ -250,7 +273,13 @@ def numbers(e: dict) -> dict:
            "instance_ok": int(ro.get("instance_ok", 0)), "instance_same_gpu": int(ro.get("instance_same_gpu", 0)),
            "instance_within_tol": int(ro.get("instance_within_tol", 0)),
            "instance_max_abs_diff": float(ro.get("instance_max_abs_diff", 0.0)),
-           "proxy_requests": int(ro.get("requests", 0)), "proxy_refused": int(ro.get("refused", 0))}
+           "proxy_requests": int(ro.get("requests", 0)), "proxy_refused": int(ro.get("refused", 0)),
+           # how the solution was isolated (issue #619): 0 = as uid 65534, 1 = the Landlock fallback (rollout.json:
+           # "isolation", "isolation_detail")
+           "isolation_fallback": int(ro.get("isolation") == "landlock-fallback"),
+           # processes of the solution its rollout's sweep did not end (the Landlock fallback records it; the uid
+           # drop's kill(-1) leaves none); information only, the verdict does not read it
+           "processes_left": int((ro.get("isolation_detail") or {}).get("processes_left", 0))}
     if ro.get("tool_only"):
         out.update(tool_only=1, disqualified=int(ro.get("disqualified", 0) or 0),
                    tool_contact=int(ro.get("tool_contact", 0) or 0))
@@ -267,6 +296,8 @@ def main() -> int:
     a = ap.parse_args()
     t0 = time.time()
     try:
+        if os.geteuid() == 0 and not _uid_mapped(NOBODY):
+            _isolation().become_subreaper()          # issue #619: a solution's orphans stay below this process
         shutil.rmtree(WORK, ignore_errors=True)
         os.makedirs(os.path.join(WORK, "inputs"), mode=0o755)
         entries = candidates(a.submissions, a.solution)
@@ -283,7 +314,8 @@ def main() -> int:
             r = rollout(a, e, os.path.join(WORK, "rollouts", e["submission"]))
             e.update(r)
             seen[e["sha256"]] = e
-            note(f"candidate {e['submission']}: {e['status']} progress {e['score']} success {e['success']}")
+            note(f"candidate {e['submission']}: {e['status']} progress {e['score']} success {e['success']} "
+                 f"isolation {(e.get('rollout') or {}).get('isolation', '-')}")
             json.dump({"candidates": [{k: v for k, v in x.items() if k != "rollout"} for x in entries]},
                       open(os.path.join(LOG_DIR, "progress.json"), "w"), indent=1)
         # EmbodiedSWE's selection: the highest score, then success; the first such (the earliest; final is last).

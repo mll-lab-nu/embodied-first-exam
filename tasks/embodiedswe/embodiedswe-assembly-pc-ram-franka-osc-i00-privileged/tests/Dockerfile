@@ -2,7 +2,7 @@
 # task's grader (EmbodiedSWE's, unchanged, at the pinned commit). /tests is root-only: the solution process (nobody)
 # cannot read it.
 FROM ghcr.io/mll-lab-nu/efe-private:embodiedswe-0.3.0
-COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.7.0@sha256:60e03962a9883bb4871e908b8942cb9ae5d9d3891206c9ac981bb00be6a2ca7e /rcb_embodiedswe.py /esw_proxy.py /opt/efe/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.8.0@sha256:23dbcd932e2dc30dbfd02c13d8dcb5d4e010ee848873db58360dd9cd520248e6 /rcb_embodiedswe.py /esw_proxy.py /esw_isolation.py /opt/efe/
 COPY grade.py instance.json test.sh /tests/
 COPY grader/ /tests/grader/
 RUN chmod 700 /tests && chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
