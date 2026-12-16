@@ -139,5 +139,6 @@ Where upstream holds answers, and how each is kept from the agent:
 | `tests/fixtures/demo_endpoints.npz` | the final state of one demonstration per task | not shipped: the wheel installs `bigym/` only |
 
 There is no scripted expert or planner upstream; IK exists only as teleoperation and agent tooling (`bigym/vr/ik/`,
-`tools.ik` in `bigym/loco/agent/`). Build the image from the repository root:
+`tools.ik` in `bigym/loco/agent/`). Core tasks with `oracle = "full"` carry a recorded positive of an earlier agent trial
+as their reference solution (privileged: its trajectory.npz; standard and realtime: its rows streamed through the client). Build the image from the repository root:
 `docker build -f images/bigym2/Dockerfile -t ghcr.io/mll-lab-nu/efe:bigym2-$(cat images/bigym2/VERSION) .`

@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `balance_hard`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stand on the balance board and keep your balance on it, upright and still.

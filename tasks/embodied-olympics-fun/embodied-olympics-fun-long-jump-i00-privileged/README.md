@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `long_jump`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Do a long jump: run up, take off behind the take-off line and land in the sand pit.

@@ -1,4 +1,6 @@
 #!/bin/bash
+# Reference solution (privileged): a model-recorded positive, the final policy program of a successful trial
+# as it was handed in.
 set -eu
 mkdir -p /app/output/policy
-cp /solution/program.py /solution/joint_oracle.py /solution/team.py /solution/walker.py /solution/dcm.py /solution/reference_params.json /app/output/policy/
+cp -r /solution/policy/. /app/output/policy/

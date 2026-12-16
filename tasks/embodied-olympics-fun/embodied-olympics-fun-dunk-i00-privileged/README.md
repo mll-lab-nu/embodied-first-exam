@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dunk`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Dunk the basketball with both hands: with at most two steps, jump and push it down through the ring with both hands on

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `shot_put`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the shot from the circle so that it lands inside the sector at least 6 m out, then leave the circle from its back

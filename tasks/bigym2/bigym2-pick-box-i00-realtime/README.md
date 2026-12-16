@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `pick-box`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move the cardboard box from the side table onto the kitchen counter and let go.

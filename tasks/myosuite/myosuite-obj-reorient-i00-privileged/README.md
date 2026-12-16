@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `obj_reorient`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Turn the object in your hand so that it points the same way as its see-through copy, and hold it there for a second

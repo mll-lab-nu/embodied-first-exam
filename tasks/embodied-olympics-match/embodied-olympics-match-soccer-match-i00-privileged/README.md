@@ -9,7 +9,7 @@
 | Opponent | Scripted team B at level 2: two Booster T1s on the same walking policy and kick skill as yours; they read the simulator's true state, react to the ball 0.3 s late, walk at most 0.65 m/s and kick in their stride (the in-walk kick) |
 | Instance | `soccer_match`, seed 7 |
 | Time limit | 2 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Win a 2 v 2 robot soccer match against the other team.

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dunk_between_legs`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Dribble from the top of the key, bounce the ball once between your legs, gather it in both hands and, with at most two

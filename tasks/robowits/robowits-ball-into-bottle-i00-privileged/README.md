@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `ball_into_bottle`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move the small ball from the blue container down to the bottom of the red bottle.

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dextoolbench/brush/red_brush/sweep_forward`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the brush and sweep it forward, following the green ghost brush through its poses in order.

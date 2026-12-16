@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `bimanual`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pick up the object with your right hand, pass it to the prosthetic left hand, and set it on top of the goal pillar. Each

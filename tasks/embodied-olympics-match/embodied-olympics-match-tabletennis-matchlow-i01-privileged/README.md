@@ -9,7 +9,7 @@
 | Opponent | Scripted robot at level 1 of 4, with the same robot and limits as the agent's |
 | Instance | `tabletennis_matchlow`, seed 22 |
 | Time limit | 2 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Win a game of table tennis to 5 points against the scripted opponent, with a hitting skill you write yourself playing

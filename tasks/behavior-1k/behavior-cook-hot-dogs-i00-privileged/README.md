@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cook_hot_dogs`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Cook both hot dogs.

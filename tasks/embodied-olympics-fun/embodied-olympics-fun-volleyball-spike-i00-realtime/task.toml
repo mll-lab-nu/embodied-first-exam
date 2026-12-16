@@ -33,8 +33,8 @@ dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the
 protocol = "eai-standard/3.0"
 instance_seed = 0
 expert_time_estimate_hours = 12.0
-oracle = "none"
-oracle_evidence = "no reference solution; the referee is tested: positive by injection (a 3.2 m/s ghost jump, the ball's velocity set on the fist at 2.70 m, the landing softened); the set comes from a volleyball machine on a stand at the setter's place (exit 7.7 m/s, 55 deg, at 2.3 m), peaks at 4.49 m and comes down 0.5 m from the net at 2.8 m height, 1.21 s after it leaves; negatives: a leg tuck, a lift without a jump, a still fist in a jump (0.87 back), from the floor, below the net, before the apex, upward, into the net, long, the antenna, outside the antenna, a second touch, held, the net, the centre line, a fall, touching the machine. No jump or landing controller exists for the H1-2; human review in the pull request that adds the benchmark (docs/protocol/tasks.md#grading)"
+oracle = "full"
+oracle_evidence = "Reference (model-recorded): the sim rows of a successful model trial's episode (in the privileged twin) as the client's typed rows (one row per control step, interpolate = hold), planned into the attempt at the control steps where they ran, as in the suite's other realtime references; on this task's files the reference scored 1 in 2 of 2 oracle trials and nop scored 0. Before it: the referee is tested: positive by injection (a 3.2 m/s ghost jump, the ball's velocity set on the fist at 2.70 m, the landing softened); the set comes from a volleyball machine on a stand at the setter's place (exit 7.7 m/s, 55 deg, at 2.3 m), peaks at 4.49 m and comes down 0.5 m from the net at 2.8 m height, 1.21 s after it leaves; negatives: a leg tuck, a lift without a jump, a still fist in a jump (0.87 back), from the floor, below the net, before the apex, upward, into the net, long, the antenna, outside the antenna, a second touch, held, the net, the centre line, a fall, touching the machine. No jump or landing controller exists for the H1-2"
 
 [verifier]
 timeout_sec = 900.0

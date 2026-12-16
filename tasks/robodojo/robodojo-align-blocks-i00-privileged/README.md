@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `align_blocks`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Push the three cubes into one straight row, each turned square to the row, without lifting any of them. Then move both

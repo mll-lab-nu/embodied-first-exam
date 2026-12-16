@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `pitch_target`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pitch a strike: with a foot on the pitcher's plate, throw the baseball through the strike zone over home plate on the

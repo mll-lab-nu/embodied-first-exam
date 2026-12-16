@@ -14,7 +14,7 @@
 Press the button in front of the ukiyo-e painting.
 
 ## Success criteria
-Condition (VLABench's `press_button`): button `button1`, the one in front of the ukiyo-e painting (`ukiyo-e_painting`),
+Condition (VLABench's `press_button`): button `button0`, the one in front of the ukiyo-e painting (`ukiyo-e_painting`),
 is pressed: after the control step, the touch force on the button has been between 0.01 and 100 N on each of at least
 the last 11 consecutive physics steps.
 

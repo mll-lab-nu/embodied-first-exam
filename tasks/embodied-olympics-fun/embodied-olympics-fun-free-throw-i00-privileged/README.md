@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `free_throw`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Shoot a free throw: from behind the free-throw line, shoot the ball into the basket, releasing it within 5 s.

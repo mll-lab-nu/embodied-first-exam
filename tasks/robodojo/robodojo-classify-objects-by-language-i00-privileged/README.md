@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `classify_objects_by_language`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the cars in the left basket, the watches in the middle basket and the wooden toys in the right basket. Then move

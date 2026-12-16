@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_acrylic_redfuji`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Katsushika Hokusai's Fine Wind, Clear Morning (Red Fuji)) onto the main

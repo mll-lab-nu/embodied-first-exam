@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_caoshu_beiquelindanshui`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the characters 北闕臨丹水 (cursive script, 草书) in `/app/target.png` onto the main sheet with brush and ink, in at most

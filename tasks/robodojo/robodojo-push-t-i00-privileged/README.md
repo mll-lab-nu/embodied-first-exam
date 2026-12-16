@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `push_T`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Push the T-shaped block, without lifting it, until it lies exactly on the gray T-shaped pad, the same way round. Then

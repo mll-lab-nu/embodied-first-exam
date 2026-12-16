@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `juggling`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Drop the football from your hands and keep it up for ten counted touches with your feet, legs or head, without it

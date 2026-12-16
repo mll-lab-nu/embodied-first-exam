@@ -1,10 +1,10 @@
 # VLABench · select_chemistry_tube_common_sense (privileged)
 
 ## Task
-Take the tube of KMnO4 solution out of the tube stand.
+Take the tube of FeCl3 solution out of the tube stand.
 
 ## Goal
-Success: the tube of KMnO4 solution is out of the tube stand. Your trajectory is replayed from the fixed start. The
+Success: the tube of FeCl3 solution is out of the tube stand. Your trajectory is replayed from the fixed start. The
 episode ends as soon as the task is done, and the trajectory must end on that step: any action after it makes the
 trajectory invalid.
 

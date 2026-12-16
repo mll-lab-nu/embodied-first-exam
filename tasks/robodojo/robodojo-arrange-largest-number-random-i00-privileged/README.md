@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `arrange_largest_number_random`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the four digit blocks on the four mats, one per mat, so that they read the largest possible number from left to

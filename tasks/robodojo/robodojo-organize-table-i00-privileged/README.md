@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `organize_table`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stand the alarm clock on the drawer and the cactus toy on the small grey square pad, put the mouse on the mouse pad and

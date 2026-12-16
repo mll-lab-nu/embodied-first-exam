@@ -9,7 +9,7 @@
 | Opponent | Scripted robot at level 5 (a tier above the sport's levels 1-3) with the same arm, racket and gantry limits: it plays from the simulator's true state, predicts the shuttle's flight exactly, reacts 0.22 s after your hit, returns every shuttle it can reach, places most shots away from your base and reads habits in your shots |
 | Instance | `badminton_match`, seed 1034 |
 | Time limit | 4 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Win a game of singles badminton to 11 points against the scripted opponent.

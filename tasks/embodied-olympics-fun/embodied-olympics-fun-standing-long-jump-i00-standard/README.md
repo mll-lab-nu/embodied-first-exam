@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `standing_long_jump`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Do a standing long jump: from both feet, without a step, jump at least your own height (1.32 m) past the line, land on

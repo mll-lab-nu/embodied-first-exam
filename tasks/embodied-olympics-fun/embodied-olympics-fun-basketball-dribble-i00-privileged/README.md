@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `basketball_dribble`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Dribble the basketball from the end line up the court until it bounces beyond the centre line with both your feet past

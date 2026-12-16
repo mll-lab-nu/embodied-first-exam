@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `door`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Open the door by pressing the handle and pulling it towards you, then walk through the doorway.

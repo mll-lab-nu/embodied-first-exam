@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `inter_object_relation_satisfaction_ontop_small_scale`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make the scene look like the goal image /app/goal.png, the head camera's view once the task is done; the robot itself

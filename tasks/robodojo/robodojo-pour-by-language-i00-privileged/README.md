@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `pour_by_language`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Pour the violet bottle into the black bowl, then the red bottle into the white bowl, then the turquoise bottle into the

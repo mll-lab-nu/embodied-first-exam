@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `free_kick_wall`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take a direct free kick: with one kick, send the ball over or round the wall into the goal.

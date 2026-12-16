@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `roboengineer/go2-weave`, seed 1 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make the Go2 weave forward past the four poles ahead, passing to the left of the first, to the right of the next and so

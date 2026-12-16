@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `classify_objects`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Sort the objects on the table into the three baskets by category, one category per basket. Then move both arms back to

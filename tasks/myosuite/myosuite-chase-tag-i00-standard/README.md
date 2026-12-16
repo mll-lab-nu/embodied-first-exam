@@ -9,7 +9,7 @@
 | Opponent | Opponent body in the arena (scripted, MyoChallenge 2023's opponent; the frozen start drew its `stationary` policy): it stands still |
 | Instance | `chase_tag`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Tag the opponent: get right next to it.

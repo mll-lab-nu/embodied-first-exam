@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `put_bottles_into_dustbin`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all four bottles into the dustbin beside the table. Then move both arms back to where they started.

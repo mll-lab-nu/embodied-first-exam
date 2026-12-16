@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `camera_relocalization_obstructed`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move the robot until its head camera sees the scene as the goal image /app/goal.png shows it; its arms and grippers do

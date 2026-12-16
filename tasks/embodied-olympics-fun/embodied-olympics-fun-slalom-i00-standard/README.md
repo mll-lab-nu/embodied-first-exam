@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `slalom`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Run the Illinois agility course, touching no cone: round the far-left cone and the start-line centre cone, weave up and

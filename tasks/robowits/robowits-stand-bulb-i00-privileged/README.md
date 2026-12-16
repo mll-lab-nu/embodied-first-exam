@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `stand_bulb`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stand the tall object with the curved bottom upright on the green target area, so that it stays standing.

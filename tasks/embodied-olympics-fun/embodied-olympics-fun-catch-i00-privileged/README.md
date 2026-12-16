@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `catch`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Catch the fly ball in one hand before it touches the ground or your body, and keep it in that hand.

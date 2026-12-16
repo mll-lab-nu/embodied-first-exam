@@ -171,7 +171,10 @@ hand_pose); elbow and finger pose and reach (near-duplicates of hand_pose and ha
 
 - **Reference solutions.** key_turn, obj_hold and arm_reach include one (`oracle = "full"`): MyoSuite's own NPG
   baseline policies rolled out from the frozen instance and cut at the first success (72, 57 and 128 rows), rounded
-  to float32 so that both modes execute the same rows. The other nineteen families have none.
+  to float32 so that both modes execute the same rows. baoding, bimanual, chase_tag, dex_apple_lift, die_reorient,
+  obj_reorient, osl_run and soccer include one too (`oracle = "full"`, core instance i00): a model-recorded positive of
+  that mode, unchanged (the privileged trajectory, or the standard episode's rows submitted through the client as
+  float64). The other eleven families have none.
 - **Where upstream holds answers.** The PyPI wheel ships the NPG baselines (the reference solutions of three
   families), and an agent could pip-install `myosuite==2.12.2` and rebuild the simulator locally to plan offline. The
   agent's network is the model APIs and the package registries only; the instruction asks the agent not to fetch a

@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `juggle_three`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Juggle 3 balls in a cascade, throwing each from one hand to the other and catching it there, until you have made 10

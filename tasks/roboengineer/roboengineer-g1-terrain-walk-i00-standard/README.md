@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `roboengineer/g1-terrain-walk`, seed 0 |
 | Time limit | 4 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Make the G1 stand, then walk forward at its commanded speed over flat, sloped, rough or stepped ground without falling.

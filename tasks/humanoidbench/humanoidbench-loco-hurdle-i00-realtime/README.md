@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `hurdle`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Sprint forward down the track and over the hurdles, without touching the walls.

@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_oil_monalisa`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Paint the picture in `/app/target.png` (a square crop of Leonardo da Vinci's Mona Lisa) onto the main sheet with the oil

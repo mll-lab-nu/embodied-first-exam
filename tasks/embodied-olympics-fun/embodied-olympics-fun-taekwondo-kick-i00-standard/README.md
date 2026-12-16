@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `taekwondo_kick`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Kick the dummy's trunk protector once, hard, with a foot, then stand clear of it.

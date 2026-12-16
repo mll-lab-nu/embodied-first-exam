@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_acrylic_sunflowers`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Vincent van Gogh's Sunflowers) onto the main sheet in at most 380 strokes.

@@ -14,9 +14,9 @@
 Press the button in front of the magnetic object.
 
 ## Success criteria
-Condition (VLABench's `press_button`): button `button1`, the one in front of the metal cylinder (the other two buttons
-have a stone capsule and a wooden cylinder), is pressed: after the control step, the touch force on the button has been
-between 0.01 and 100 N on each of at least the last 11 consecutive physics steps.
+Condition (VLABench's `press_button`): button `button0`, the one in front of the metal box (the other two buttons have a
+wooden sphere and a stone box), is pressed: after the control step, the touch force on the button has been between 0.01
+and 100 N on each of at least the last 11 consecutive physics steps.
 
 The press counts as it happens: the episode passes when the condition held after any one control step of it, even if
 the button is released before the episode ends.

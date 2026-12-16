@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `balance_board`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stay balanced on the roller board for 30 s, touching only the deck, with your feet, and keeping both ends of the deck

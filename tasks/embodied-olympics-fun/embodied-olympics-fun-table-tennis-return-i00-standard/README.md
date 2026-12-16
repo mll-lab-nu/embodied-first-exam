@@ -9,7 +9,7 @@
 | Opponent | A ball machine on the far side of the table (scripted), serving one fixed legal service at about 3 s |
 | Instance | `table_tennis_return`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Return the serve: after it bounces once on your side, hit it with the paddle in your right hand onto the opponent's

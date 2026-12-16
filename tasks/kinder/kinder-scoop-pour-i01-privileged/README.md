@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `scoop-pour`, seed 0 |
 | Time limit | 30 min |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move all 50 small cubes from the yellow bin into the green bin. There is a scoop you can use.

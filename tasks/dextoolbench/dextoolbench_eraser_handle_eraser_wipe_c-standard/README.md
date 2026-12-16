@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `dextoolbench/eraser/handle_eraser/wipe_c`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the eraser and wipe a letter C, following the green ghost eraser through its poses in order.

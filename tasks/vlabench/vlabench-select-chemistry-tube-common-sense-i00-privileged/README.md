@@ -6,15 +6,15 @@
 | Benchmark | [VLABench](https://github.com/OpenMOSS/VLABench) (Zhang et al., 2024), upstream `OpenMOSS/VLABench@cf588fe` |
 | Robot | Franka Emika Panda arm (7 joints) with its two-finger gripper, VLABench's model on a fixed base |
 | Mode | privileged |
-| Instance | `vlabench/select_chemistry_tube_common_sense`, seed 0 |
+| Instance | `vlabench/select_chemistry_tube_common_sense`, seed 5 |
 | Time limit | 30 min |
 | Reference solution | Included |
 
 ## Task
-Take the tube of KMnO4 solution out of the tube stand.
+Take the tube of FeCl3 solution out of the tube stand.
 
 ## Success criteria
-Condition (VLABench's `not_contain`): the origin of the tube of KMnO4 solution (`KMnO4`) is outside the axis-aligned box
+Condition (VLABench's `not_contain`): the origin of the tube of FeCl3 solution (`FeCl3`) is outside the axis-aligned box
 spanned by the tube stand's (`chemistry_tube_stand`) two keypoint sites.
 
 Positions are object origins in the world frame of the instruction (metres, z up). A control step is 0.1 s (100 physics
