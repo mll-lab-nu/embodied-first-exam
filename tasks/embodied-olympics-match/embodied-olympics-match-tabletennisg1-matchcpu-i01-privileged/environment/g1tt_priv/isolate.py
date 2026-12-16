@@ -1,4 +1,5 @@
-"""The formal match's seat A: the program in a process of its own, run as another user (`nobody`), one JSON message per
+"""The formal match's seat A: the program in a process of its own, run as another user (`nobody`; where the runtime maps
+no uid 65534, as the verifier's uid in isolation.py's Landlock fallback), one JSON message per
 view and per answer over two pipes (4-byte length + JSON). An answer later than the call limit is no command at that
 step and is dropped when it comes; a program that dies, or breaks the protocol, sends no command for the rest of the
 match (its own 0, never a retry)."""
@@ -36,9 +37,27 @@ def read_exact(fd: int, n: int, deadline: float | None) -> bytes | None:
 
 class Isolated:
     def __init__(self, argv: list[str], config: dict, start_limit_s: float = 300.0, env: dict | None = None,
-                 cwd: str | None = None):
-        self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(os.devnull, "wb"),
-                                  env=env, cwd=cwd, start_new_session=True)
+                 cwd: str | None = None, sandbox=None):
+        """`sandbox`: a g1tt_priv.isolation.Fallback where the runtime maps no uid 65534 (issue #637): the program then
+        runs as the verifier's uid in the fallback's Landlock domain and seccomp filter; a failure to set it up is a
+        SandboxUnavailable (the verifier's error, and the program never runs)."""
+        if sandbox is None:
+            self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      stderr=open(os.devnull, "wb"), env=env, cwd=cwd, start_new_session=True)
+        else:
+            sandbox.start()
+            try:
+                self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                          stderr=open(os.devnull, "wb"), env=env, cwd=cwd, start_new_session=True,
+                                          preexec_fn=sandbox.preexec())
+            except subprocess.SubprocessError as exc:
+                raise sandbox.spawn_failed(exc) from None
+            try:
+                sandbox.spawned()
+            except BaseException:
+                self.p.kill()
+                self.p.wait()
+                raise
         self.out, self.fd = self.p.stdin, self.p.stdout.fileno()
         self.seq, self.failed, self.why, self.buf = 0, False, None, b""
         self.stale = 0
