@@ -1,4 +1,4 @@
-# Embodied Olympics · tennis serve (privileged)
+# Tennis serve (privileged)
 
 | | |
 |---|---|

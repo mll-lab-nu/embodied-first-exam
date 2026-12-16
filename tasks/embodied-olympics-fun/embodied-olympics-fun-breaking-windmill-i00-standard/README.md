@@ -1,4 +1,4 @@
-# Embodied Olympics · breaking windmill (standard)
+# Breaking windmill (standard)
 
 | | |
 |---|---|

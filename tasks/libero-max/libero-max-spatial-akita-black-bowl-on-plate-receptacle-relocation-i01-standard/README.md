@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_spatial · receptacle relocation (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

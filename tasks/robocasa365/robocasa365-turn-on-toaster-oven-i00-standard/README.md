@@ -1,4 +1,4 @@
-# RoboCasa365 · TurnOnToasterOven (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

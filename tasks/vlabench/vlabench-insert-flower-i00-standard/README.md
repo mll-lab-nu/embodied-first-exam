@@ -1,4 +1,4 @@
-# VLABench · insert_flower (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

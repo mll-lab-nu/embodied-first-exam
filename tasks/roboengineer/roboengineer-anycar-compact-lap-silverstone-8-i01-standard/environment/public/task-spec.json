@@ -1,7 +1,7 @@
 {
-  "schema": "control-transfer/1",
+  "schema": "task-spec/1",
   "protocol": "eai-policy/1.1",
-  "name": "anycar-circuit-compact-v3-silverstone-8",
+  "name": "car-circuit-compact-v3-silverstone-8",
   "goal": "Drive the car round one lap of the small F1-style track, keeping up with the moving target that sets the pace, without a collision or leaving the track.",
   "score": "Ordered completion and time-indexed position/heading/speed accuracy. Safety violation gives zero. No nearest-waypoint score.",
   "max_rounds": 3,
@@ -9,9 +9,9 @@
   "held_out_cases": 10,
   "training_backend": "nominal MuJoCo CPU",
   "evaluation_backend": "native MuJoCo CPU + OSMesa + NumPy CPU",
-  "policy_abi": "anycar-controller/1 bounded numeric JSON",
+  "policy_abi": "car-controller/1 bounded numeric JSON",
   "default_policy": {
-    "schema": "anycar-controller/1",
+    "schema": "car-controller/1",
     "position_gain": 1.2,
     "heading_gain": 1.0,
     "speed_gain": 0.25,
@@ -105,7 +105,7 @@
   "target_lap_time_s": 28.0,
   "scaled_length_m": 45.00000000003459,
   "runtime_budget": {
-    "schema": "anycar-lap-budget/1",
+    "schema": "lap-budget/1",
     "track_id": "silverstone-8",
     "route_revision": "compact-30s/1",
     "horizon_upper_bound_s": 30,
@@ -122,7 +122,7 @@
     "source_samples": 1024,
     "minor_axis_widening": 1.70026503046635
   },
-  "observation_revision": "anycar-dashed-cones/1",
+  "observation_revision": "dashed-cones/1",
   "visual_feedback": "Dashed public commanded centerline in both video panels with cosmetic orange-and-white cones and black bases; no moving target dot or privileged overlay.",
   "image_sampling": "31 images at fixed one-second times from 0 through 30 s; all 301 noisy 10 Hz rows.",
   "request_timeout_s": 1200

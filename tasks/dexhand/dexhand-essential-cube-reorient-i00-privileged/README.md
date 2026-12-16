@@ -1,4 +1,4 @@
-# DexHand · Fixed-wrist multi-axis marked sphere reorientation (privileged)
+# Fixed-wrist multi-axis marked sphere reorientation (privileged)
 
 | | |
 |---|---|

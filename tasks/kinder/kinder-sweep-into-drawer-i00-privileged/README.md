@@ -1,4 +1,4 @@
-# KinDER · sweep-into-drawer (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

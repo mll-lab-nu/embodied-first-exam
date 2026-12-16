@@ -1,4 +1,4 @@
-# DexHand · Assemble a neatly aligned hamburger (privileged)
+# Assemble a neatly aligned hamburger (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# ABC Sim · put bottles in the bin (privileged)
+# Put bottles in the bin (privileged)
 
 | | |
 |---|---|

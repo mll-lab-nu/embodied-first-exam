@@ -1,4 +1,4 @@
-# RoboDojo · build_tower (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

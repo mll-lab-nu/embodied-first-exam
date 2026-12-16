@@ -1,4 +1,4 @@
-# LabUtopia · open_drawer (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

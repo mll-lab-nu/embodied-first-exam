@@ -1,4 +1,4 @@
-# RoboCasa365 · OrganizeCoffeeCondiments (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

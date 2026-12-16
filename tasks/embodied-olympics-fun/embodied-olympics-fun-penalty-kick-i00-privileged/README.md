@@ -1,4 +1,4 @@
-# Embodied Olympics · penalty kick (privileged)
+# Penalty kick (privileged)
 
 | | |
 |---|---|

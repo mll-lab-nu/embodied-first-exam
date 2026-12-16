@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · grab_roller (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

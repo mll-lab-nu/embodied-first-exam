@@ -1,4 +1,4 @@
-# Embodied Olympics · vault (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

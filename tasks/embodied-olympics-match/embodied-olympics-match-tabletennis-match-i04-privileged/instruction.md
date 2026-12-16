@@ -1,4 +1,4 @@
-# Embodied Olympics · robot table tennis, match against level 4 (privileged)
+# Robot table tennis, match against level 4 (privileged)
 
 ## Task
 Win a game of table tennis to 5 points against the scripted opponent.
@@ -28,10 +28,9 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 Robot table tennis: each player is a Franka Panda arm with a paddle on an x-y rail base behind its end line, and the arm
 and the base are both held to the real robot's limits. You see the game only through two cameras, four frames each. The
 players' robots serve by the ITTF service laws, with a toss device on the robot. You are seat `A` against the scripted
-level-4 opponent, seed 34: the same fixed match as the realtime twin
-(`embodied-olympics-match-tabletennis-match-i04-realtime`), with the same robot, actions, rules, limits and opponent.
-The world runs at 1/10 of real speed. You have the full simulator to develop with; you hand in a program that plays the
-match.
+level-4 opponent, seed 34: the same fixed match as the realtime twin, with the same robot, actions, rules, limits and
+opponent. The world runs at 1/10 of real speed. You have the full simulator to develop with; you hand in a program that
+plays the match.
 
 ### Session
 ```python

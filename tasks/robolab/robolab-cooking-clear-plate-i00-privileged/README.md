@@ -1,4 +1,4 @@
-# RoboLab · cooking_clear_plate (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

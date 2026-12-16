@@ -35,6 +35,10 @@ eight invariants H.1-H.8; no task value overrides them), `docs/protocol/tasks.md
   - `normalize` writes `RCB_AGENT_END` and the instruction's Finish line. `ci_checks/check-agent-end.py` checks them.
   - The layers that implement it: `sidecar/rcb_service.py` (sidecar), `realtime/rcb_realtime.py` (realtime),
     `agent_end/rcb_agent_end.py` (shared, operations), all under `embodied_first_exam/standard/`.
+- The blind rule: in standard and realtime mode nothing the agent reads names the simulator, a simulation parameter,
+  or the benchmark, suite or task. Every layer and own server sends through `blind.public()`
+  (`embodied_first_exam/standard/blind.py`, sidecar only; renames in `blind_names.json`).
+  `ci_checks/check-blind-spec.py` checks it.
 - Every standard and realtime task also offers its service as the `efe-robot` MCP server, one tool per agent-facing
   endpoint.
   - Source: `embodied_first_exam/standard/mcp/`. `normalize` writes each task's `environment/efe_mcp/manifest.json`,
@@ -138,8 +142,10 @@ eight invariants H.1-H.8; no task value overrides them), `docs/protocol/tasks.md
 
 ## Runs
 
-- Run agents with Harbor's native agents only (`-a codex`, `-a claude-code`). No adapters, and no gateway that holds
-  credentials or changes requests.
+- Run agents with Harbor's native agents only (`-a codex`, `-a claude-code`; `-a antigravity-cli` through the gateway). No
+  adapters, and no gateway that holds credentials or changes requests.
+- Every trial's record rebuilds into ShareRUA rows (`docs/protocol/running.md`, "Agent logs and timelines";
+  `scripts/check_sharerua_recoverable.py`, run after each job). The gateway's raw capture (on by default) is the backstop.
 - The usage gateway (`scripts/usage_gateway/`, `GATEWAY=1` in `run_agent_batch.sh`; official runs use it) forwards
   model-API calls only (`api_paths.json`; anything else at a provider is a 403) and records token usage. With the
   package registries it is the agent container's only egress (`docs/operations.md`, "The usage gateway").

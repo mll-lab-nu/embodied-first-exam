@@ -1,4 +1,4 @@
-# LabUtopia · open_drawer (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

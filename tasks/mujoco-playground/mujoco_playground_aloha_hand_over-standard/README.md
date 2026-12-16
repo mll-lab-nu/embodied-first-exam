@@ -1,4 +1,4 @@
-# MuJoCo Playground · ALOHA hand-over (standard)
+# ALOHA hand-over (standard)
 
 | | |
 |---|---|

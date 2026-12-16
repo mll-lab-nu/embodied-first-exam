@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 北闕臨丹水 (standard)
+# 草书 臨帖 · 北闕臨丹水 (standard)
 
 | | |
 |---|---|

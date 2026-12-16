@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Diligence in youth is commendable. (standard)
+# Lettering · Diligence in youth is commendable. (standard)
 
 | | |
 |---|---|

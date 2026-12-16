@@ -1,4 +1,4 @@
-# LabUtopia · pick (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

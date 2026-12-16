@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · installing_a_fax_machine (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -45,6 +45,8 @@ def layer(tmp, name):
         return STD, STD, HERE / "toy_manifest.json"
     d = tmp / "operations"; d.mkdir()
     shutil.copy(STD / "rcb1.py", d / "rcb1.py")
+    for f in ("blind.py", "blind_names.json"):           # the layers import blind
+        shutil.copy(STD / f, d / f)
     # the toy adapter is written for the shared layer; its one shared-only call (the agent's clock in meta) gets a stand-in
     src = (STD / "toy_server.py").read_text().replace(
         "import rcb_limited as L  # noqa: E402",

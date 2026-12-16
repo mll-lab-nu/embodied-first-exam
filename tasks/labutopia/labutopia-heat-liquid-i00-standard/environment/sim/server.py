@@ -190,7 +190,7 @@ SPEC = {
     "proprio_groups": PROPRIO_GROUPS,
     "static": TASK_INFO.get("static", {}),
     "world": {
-        "frame": "LabUtopia's world frame: z up; the arm's base is in robot_spec.base (no positions of the scene are given)",
+        "frame": "the scene's world frame: z up; the arm's base is in robot_spec.base (no positions of the scene are given)",
         "up": "+z",
         "units": {"length": "m", "angle": "rad", "time": "s"},
         "quaternion_order": "wxyz",

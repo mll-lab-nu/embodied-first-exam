@@ -1,4 +1,4 @@
-# ABC Sim · load the dish rack (privileged)
+# Load the dish rack (privileged)
 
 | | |
 |---|---|

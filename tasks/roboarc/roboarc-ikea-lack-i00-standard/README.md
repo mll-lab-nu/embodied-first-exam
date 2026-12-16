@@ -1,4 +1,4 @@
-# RoboARC · LACK side table (standard)
+# LACK side table (standard)
 
 | | |
 |---|---|

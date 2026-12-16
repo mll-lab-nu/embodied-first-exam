@@ -1,4 +1,4 @@
-# Embodied Olympics · giant slalom (privileged)
+# Giant slalom (privileged)
 
 | | |
 |---|---|

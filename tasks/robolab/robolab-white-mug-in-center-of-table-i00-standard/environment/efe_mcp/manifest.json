@@ -1,8 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "rcb",
- "suite": "robolab",
- "task": "robolab-white-mug-in-center-of-table-i00-standard",
  "protocol": "eai-standard/3.0",
  "realtime": false,
  "tools": [

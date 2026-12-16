@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · turn_switch (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

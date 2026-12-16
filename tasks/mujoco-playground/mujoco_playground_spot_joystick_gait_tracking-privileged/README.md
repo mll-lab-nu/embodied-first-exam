@@ -1,4 +1,4 @@
-# MuJoCo Playground · SpotJoystickGaitTracking (privileged)
+# SpotJoystickGaitTracking (privileged)
 
 | | |
 |---|---|

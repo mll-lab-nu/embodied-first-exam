@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · bringing_water (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

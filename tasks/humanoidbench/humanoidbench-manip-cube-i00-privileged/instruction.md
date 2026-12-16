@@ -1,4 +1,4 @@
-# HumanoidBench · cube (privileged)
+# A robot task (privileged)
 
 ## Task
 Turn the two cubes on your palms until each sits the same way round as the see-through cube floating above your hands,
@@ -30,8 +30,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid with two Shadow dexterous hands (HumanoidBench, MuJoCo). The scene is one fixed
-instance. You have the full simulator to develop with; you hand in a trajectory of servo targets.
+A simulated Unitree H1 humanoid with two Shadow dexterous hands in a sandbox. The scene is one fixed instance. You have
+the full simulator to develop with; you hand in a trajectory of servo targets.
 
 ### Session
 `/opt/tools/rcb_hb.py`, importable as `rcb_hb` (installed; run `python` from any directory):
@@ -43,7 +43,7 @@ obs = s.obs()                      # (181,) = qpos(90) + qvel(87) + the goal ori
 obs, r, done = s.step(action)      # action: (61,) normalised joint-position targets in [-1, 1], 50 Hz
                                    # r is None here (see Goal)
 s.max_steps                        # 500 — the episode limit, and the longest trajectory accepted
-s.low                              # the raw HumanoidBench env (s.low.model / s.low.data) for closed-loop control
+s.low                              # the raw env (s.low.model / s.low.data) for closed-loop control
 
 with s.recording() as rec:         # capture every action you step
     ...
@@ -74,9 +74,9 @@ depends on whether that pose is stable under gravity and contact.
   software rendering (~130 ms/frame) otherwise.
 
 ## Others
-- The trajectory is replayed open-loop, but MuJoCo on the CPU repeats exactly, so actions recorded from a feedback
-  controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
-- The goal orientation is not in `(qpos, qvel)`: it is the goal cube's `body_quat` in the MuJoCo model and the last four
+- The trajectory is replayed open-loop, but the simulation on the CPU repeats exactly, so actions recorded from a
+  feedback controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
+- The goal orientation is not in `(qpos, qvel)`: it is the goal cube's `body_quat` in the model and the last four
   numbers of `s.obs()`; it is fixed for this instance and does not move between resets.
 - Of the two ways of turning a cube onto the goal orientation, only one counts: the other ends at the same orientation
   with the opposite sign of the cube's quaternion, which counts as far off.

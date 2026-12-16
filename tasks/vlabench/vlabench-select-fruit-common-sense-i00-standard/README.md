@@ -1,4 +1,4 @@
-# VLABench · select_fruit_common_sense (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

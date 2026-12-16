@@ -1,4 +1,4 @@
-# BiGym 2.0 · move-two-plates (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

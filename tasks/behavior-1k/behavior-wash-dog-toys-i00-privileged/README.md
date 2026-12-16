@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · wash_dog_toys (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Sudden Shower over Shin-Ohashi Bridge and Atake (after Hiroshige) (privileged)
+# Acrylic stroke copy · Sudden Shower over Shin-Ohashi Bridge and Atake (after Hiroshige) (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# AM-Bench · ambench-open-door-fahexa-i00 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

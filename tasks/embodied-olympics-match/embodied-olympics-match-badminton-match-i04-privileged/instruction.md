@@ -1,4 +1,4 @@
-# Embodied Olympics · robot badminton, match against level 5 (privileged)
+# Robot badminton, match against level 5 (privileged)
 
 ## Task
 Win a game of singles badminton to 11 points against the scripted opponent.
@@ -27,9 +27,8 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 Robot singles badminton on a small court: the BWF court's lengths × 0.4, with the net at its full height. Each player is
 a Franka Panda arm with a racket, held to the real Panda's limits, on an x-y gantry base. The shuttle has the real
 shuttle's high drag and does not bounce. You are seat `A` against the scripted level-5 opponent, seed 1034: the same
-fixed match as the realtime twin (`embodied-olympics-match-badminton-match-i04-realtime`), with the same robot, actions,
-rules, limits and opponent. The world runs at 1/20 of real speed. You have the full simulator to develop with; you hand
-in a program that plays the match.
+fixed match as the realtime twin, with the same robot, actions, rules, limits and opponent. The world runs at 1/20 of
+real speed. You have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Session
 ```python

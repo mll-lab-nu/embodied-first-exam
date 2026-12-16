@@ -1,4 +1,4 @@
-# Embodied Olympics · 3 m springboard dive (standard)
+# 3 m springboard dive (standard)
 
 | | |
 |---|---|

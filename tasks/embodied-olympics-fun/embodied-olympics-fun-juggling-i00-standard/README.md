@@ -1,4 +1,4 @@
-# Embodied Olympics · keepie-uppie (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

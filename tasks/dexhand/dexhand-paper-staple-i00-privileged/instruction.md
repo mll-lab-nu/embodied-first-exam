@@ -1,4 +1,4 @@
-# DexHand · Align and staple three paper sheets (privileged)
+# Align and staple three paper sheets (privileged)
 
 ## Task
 Square up the 3 loose A5 sheets and staple them together at a corner with the desk stapler, then let go.
@@ -31,8 +31,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk (DexHand, MuJoCo). The scene is
-one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a desk in a sandbox. The scene is one
+fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -43,7 +43,7 @@ s = Session("paper_staple", hand="wuji")  # explicit hand
 s.hand, s.action_dim, s.actuator_names          # selected hand, row width and exact row order
 s.hold_action()                                 # current motor targets
 s.model.actuator_ctrlrange                      # native target limits
-s.model, s.data                                 # privileged MuJoCo model and state
+s.model, s.data                                 # privileged model and state
 s.features()                                    # corner offsets, staple margins, head angle, contacts, failure details
 s.status()                                      # success, done, reason, steps, stage (0-4), total_stages
 s.step(row)                                     # ten 2 ms physics substeps; a no-op once the episode is done

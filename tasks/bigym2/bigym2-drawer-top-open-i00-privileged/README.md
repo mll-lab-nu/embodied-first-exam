@@ -1,4 +1,4 @@
-# BiGym 2.0 · drawer-top-open (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

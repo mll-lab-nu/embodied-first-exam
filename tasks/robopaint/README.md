@@ -308,7 +308,7 @@ Paintings (mean / p90 ΔE at most, SSIM of L* and edge correlation at least; pai
 - **Reference solutions.** Every task has one in `solution/`: a joint-target plan frozen at generation time
   (`solution/oracle_qpos.npy`). The privileged `solve.sh` replays it; the standard one streams the same targets through
   the client, waits out a service restart and continues from the control step the service reports. The oracle label is
-  `full` on the 44 core tasks (`docs/core_set.toml`), whose reference solutions were re-validated on MAST (oracle 1 in
+  `full` on the 44 core tasks (`docs/core_set.toml`), whose reference solutions were re-validated in our validation runs (oracle 1 in
   two runs, nop 0), and `partial` on the other 42. Because the oil thresholds are calibrated on the references' own
   execution, the core tasks' oracle_evidence also records independent solves by agent trials where available.
 - **Oil thresholds.** Each oil rule is the reference solution's execution by the robot with a margin (SSIM 0.04 below

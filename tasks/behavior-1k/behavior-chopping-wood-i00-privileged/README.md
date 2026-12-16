@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · chopping_wood (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `chopping_wood`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Split all four logs in half.

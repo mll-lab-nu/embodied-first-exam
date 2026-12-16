@@ -1,4 +1,4 @@
-# Embodied Olympics · sweeper jump (realtime)
+# Sweeper jump (realtime)
 
 | | |
 |---|---|

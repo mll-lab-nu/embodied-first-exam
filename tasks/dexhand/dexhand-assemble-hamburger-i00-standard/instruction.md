@@ -1,4 +1,4 @@
-# DexHand · Assemble a neatly aligned hamburger (standard)
+# Assemble a neatly aligned hamburger (standard)
 
 ## Task
 Build a hamburger on the serving plate, every layer upright and centred over the plate.
@@ -29,8 +29,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table with a serving plate (DexHand,
-MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
+Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table with a serving plate. The robot runs
+as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -123,7 +123,7 @@ not touch one at all), and the released stack must not touch the hand.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 10 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

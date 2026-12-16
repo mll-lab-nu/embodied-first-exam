@@ -1,4 +1,4 @@
-# RoboCasa365 · TongBuffetSetup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

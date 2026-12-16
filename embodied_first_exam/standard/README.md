@@ -14,11 +14,17 @@ it is a rule a task must follow.
 | realtime | `realtime/rcb_realtime.py`, `realtime/rcb_client.py`, over `sidecar/rcb_service.py` | the base, the reset capability and the realtime capability |
 | operations | `operations/rcb_limited.py`, `operations/rcb_client.py`, with the shared layer's `rcb1.py`, `run.sh` and `agent_end/` | the shared capability and the operations capability (standard mode only) |
 | MCP | `mcp/server.py` and its modules, `mcp/inject.py` | every agent-facing endpoint as an MCP tool |
+| blind rule | `blind.py`, `blind_names.json` (sidecar only) | what every layer above sends: no simulator, simulation parameter, benchmark or task identity; upstream identifiers renamed |
 
 Also here:
 
 - `live_video.py`: the live video several sim services film.
 - `toy_server.py`: the smallest complete shared-layer adapter.
+- `blind.py` and `blind_names.json`: the blind rule (`docs/protocol/eai-standard.md`, "Never provided"). Every layer
+  and every own server sends through `blind.public()` and reads requests through `blind.private()`; a 500 says
+  `blind.error_text()`. `blind_names.json` holds, per benchmark, the public name of each camera, robot or frame name
+  that echoes an upstream project. Both stay in the sidecar (`/srv/`); `blind_selftest.py` tests them and
+  `ci_checks/check-blind-spec.py` checks the wiring.
 - `client.env`: the one client base image, pinned by digest. `client-requirements.txt`: the client's exact pins.
 
 Other services that speak the same protocol:
@@ -45,7 +51,7 @@ image `standard-files` (`COPY --from=<image@digest>`, `images/standard-files/FIL
 - the agent's container: the client (`rcb_client.py`, `rcb1.py`) to `/opt/tools/`, and the MCP server to
   `/opt/tools/efe_mcp/`;
 - the sidecar: the service layer to `/srv/` (for the shared layer: `rcb_limited.py`, `rcb1.py`, `run.sh`, and
-  `rcb_agent_end.py`).
+  `rcb_agent_end.py`), with `blind.py` and `blind_names.json` for every layer.
 
 `ci_checks/check-tooling-identity.sh` checks the pins, that no benchmark carries a copy, and that a base image's copy
 is byte-identical to the source. A change to a file here needs a new `standard-files` version (build, push, pin:

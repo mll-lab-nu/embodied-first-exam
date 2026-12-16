@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · installing_a_modem (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

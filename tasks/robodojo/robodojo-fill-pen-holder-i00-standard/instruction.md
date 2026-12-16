@@ -1,4 +1,4 @@
-# RoboDojo · fill_pen_holder (standard)
+# A robot task (standard)
 
 ## Task
 Put all four pens in the pen holder: the white ballpoint tip down, the other three cap end up. Then make sure the holder
@@ -17,8 +17,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-Two ARX X5 arms with parallel two-finger grippers at a table, in RoboDojo's dual-arm simulation (Isaac Sim). The robot
-runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+Two ARX X5 arms with parallel two-finger grippers at a table. The robot runs as a service you reach through its client
+or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -26,7 +26,7 @@ runs as a service you reach through its client or its MCP tools, as if it were r
 `/opt/tools/rcb_client.py`, protocol `eai-standard/3.0`:
 ```python
 from rcb_client import Robot
-r = Robot()                                   # connects: waits while Isaac Sim starts and builds the scene (see below)
+r = Robot()                                   # connects: waits while the simulator starts and builds the scene (see below)
 spec = r.spec()                               # action types, dims, joint limits, cameras, budget, robot spec
 
 obs = r.get_obs()                             # current frames from 3 cameras: obs.last[cam] -> uint8 (480, 640, 3)
@@ -43,7 +43,7 @@ res.frames["cam_left_wrist"]                  # uint8 (N,H,W,3) at video_fps if 
 res.last["cam_right_wrist"]; res.proprio      # last frame per camera; float32 (N, 58) proprio at each video frame
 ```
 
-The service's first start in a trial compiles Isaac's shaders and materials: `Robot()` can wait ~4-15 min (it prints its
+The service's first start in a trial compiles its shaders and materials: `Robot()` can wait ~4-15 min (it prints its
 progress to stderr once a minute). After 3600 s (`Robot(timeout=...)`) it gives up with
 `RuntimeError("sim service unavailable ...")`. Then call it again: nothing has happened in the episode yet. Your wall
 clock runs from the start of the trial.
@@ -77,13 +77,13 @@ images.
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- `joint_position` (14): `left_joint1..6, left_gripper, right_joint1..6, right_gripper`, RoboDojo's own action. Joints:
-  absolute targets (rad); RoboDojo's controller moves each arm to the targets over the action's 10 physics steps.
-  Gripper: RoboDojo's normalised command, **1 = fully open .. 0 = closed** (a closing gripper stops at whatever is
-  between its fingers). Rows are `dt` apart: `1/25 ≤ dt ≤ 0.5` s, a multiple of the 25 Hz action period (0.04, 0.08,
-  ...). Any other `dt` is rejected, never rounded. Interpolation: `interpolate="linear"` (default) or `"hold"`. A chunk
-  may cover at most 10 s. Out-of-limit values are clipped and listed in `meta["clipped"]` (limits in the spec). Start
-  from `obs.meta["proprio"]["now"]` (the first 14 columns are the measured joints and gripper joints) to move smoothly.
+- `joint_position` (14): `left_joint1..6, left_gripper, right_joint1..6, right_gripper`, the robot's own action. Joints:
+  absolute targets (rad); the controller moves each arm to the targets within the control step. Gripper: a normalised
+  command, **1 = fully open .. 0 = closed** (a closing gripper stops at whatever is between its fingers). Rows are `dt`
+  apart: `1/25 ≤ dt ≤ 0.5` s, a multiple of the 25 Hz action period (0.04, 0.08, ...). Any other `dt` is rejected, never
+  rounded. Interpolation: `interpolate="linear"` (default) or `"hold"`. A chunk may cover at most 10 s. Out-of-limit
+  values are clipped and listed in `meta["clipped"]` (limits in the spec). Start from `obs.meta["proprio"]["now"]` (the
+  first 14 columns are the measured joints and gripper joints) to move smoothly.
 - `ee_pose` (16): per arm, left then right, `x y z qw qx qy qz gripper` in the world frame. The arms' kinematic model
   solves each row, and the arm executes it as a joint move (at most 0.25 m/s). If an arm misses its target by more than
   1 cm, `meta["plan"]` reports it. The pose is the arm's `link6` frame (the frame of the proprio `tcp` columns). At most
@@ -114,7 +114,7 @@ images.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 8 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

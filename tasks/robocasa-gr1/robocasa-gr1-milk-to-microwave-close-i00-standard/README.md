@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PnPMilkToMicrowaveClose (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

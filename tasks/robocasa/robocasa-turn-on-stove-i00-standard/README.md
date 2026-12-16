@@ -1,4 +1,4 @@
-# RoboCasa · TurnOnStove (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · make_kong (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

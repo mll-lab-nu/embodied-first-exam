@@ -1,4 +1,4 @@
-# RoboLab · mustard_above_raisin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

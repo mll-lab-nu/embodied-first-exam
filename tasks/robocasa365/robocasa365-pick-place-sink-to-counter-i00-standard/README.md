@@ -1,4 +1,4 @@
-# RoboCasa365 · PickPlaceSinkToCounter (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

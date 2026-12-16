@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · organizing_art_supplies (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

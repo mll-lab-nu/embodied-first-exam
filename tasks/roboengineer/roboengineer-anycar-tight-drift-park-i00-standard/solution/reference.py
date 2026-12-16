@@ -1,5 +1,5 @@
-from control_public.client import Client
-from control_public.anycar_drift_feedback import DEFAULT
+from robot_api.client import Client
+from robot_api.car_drift_feedback import DEFAULT
 c = Client()
 c.describe()
 for i in range(3):

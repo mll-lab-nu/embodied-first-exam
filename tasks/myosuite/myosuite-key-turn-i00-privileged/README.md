@@ -1,4 +1,4 @@
-# MyoSuite · key_turn (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

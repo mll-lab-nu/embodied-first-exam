@@ -1,4 +1,4 @@
-# ManiGuard · cabinet_pickup task 26 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

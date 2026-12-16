@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · press_stapler (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

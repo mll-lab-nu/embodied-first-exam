@@ -24,7 +24,18 @@
  ],
  "harness_probes": [["HEAD", "/api/hello"]],
  "client_tool_types": ["function", "custom", "namespace"],
- "provider_side_fields": ["mcp_servers", "web_search_options", "plugins", "data_sources", "prompt"],
+ "provider_side_fields": ["mcp_servers", "web_search_options", "plugins", "data_sources", "prompt", "cachedContent",
+                          "cached_content"],
+ "_comment_gemini": [
+  "provider_tool_keys: keys of an untyped tool object that the provider runs (Gemini declares tools as objects without",
+  "`type`: {\"functionDeclarations\": [...]} is the agent's own; {\"googleSearch\": {}} and the rest below run at Google).",
+  "The gemini provider serves Harbor's native antigravity-cli with GEMINI_API_KEY and GOOGLE_GEMINI_BASE_URL pointed at the",
+  "gateway; the runner adds its host with --extra-host (the host is not on the tasks' allowlist)."
+ ],
+ "provider_tool_keys": ["googleSearch", "google_search", "googleSearchRetrieval", "google_search_retrieval", "codeExecution",
+                        "code_execution", "urlContext", "url_context", "fileSearch", "file_search", "googleMaps", "google_maps",
+                        "computerUse", "computer_use", "retrieval", "enterpriseWebSearch", "enterprise_web_search",
+                        "mcpServers", "mcp_servers"],
  "providers": [
   {"name": "chatgpt-codex", "hosts": ["chatgpt.com"],
    "allow": [["POST", "/backend-api/codex/responses"], ["POST", "/backend-api/codex/responses/compact"],
@@ -39,6 +50,11 @@
   {"name": "openrouter", "hosts": ["openrouter.ai"],
    "allow": [["POST", "/api/v1/responses"], ["POST", "/api/v1/messages"], ["POST", "/api/v1/messages/count_tokens"],
              ["GET", "/api/v1/models"]]},
+  {"name": "gemini", "hosts": ["generativelanguage.googleapis.com"],
+   "allow": [["POST", "/v1beta/models/*:generateContent"], ["POST", "/v1beta/models/*:streamGenerateContent"],
+             ["POST", "/v1beta/models/*:countTokens"], ["GET", "/v1beta/models"], ["GET", "/v1beta/models/*"],
+             ["POST", "/v1/models/*:generateContent"], ["POST", "/v1/models/*:streamGenerateContent"],
+             ["POST", "/v1/models/*:countTokens"], ["GET", "/v1/models"]]},
   {"name": "http", "hosts": [],
    "allow": [["POST", "/v1/messages"], ["POST", "/v1/messages/count_tokens"], ["POST", "/v1/chat/completions"],
              ["POST", "/v1/responses"], ["GET", "/v1/models"]]}

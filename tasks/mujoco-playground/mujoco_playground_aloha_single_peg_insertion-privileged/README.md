@@ -1,4 +1,4 @@
-# MuJoCo Playground · ALOHA single peg insertion (privileged)
+# ALOHA single peg insertion (privileged)
 
 | | |
 |---|---|

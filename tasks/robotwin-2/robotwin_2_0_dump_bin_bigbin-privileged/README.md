@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · dump_bin_bigbin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

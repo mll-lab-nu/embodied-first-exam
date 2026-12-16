@@ -1,4 +1,4 @@
-# VLABench · select_fruit (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_10 · distractor burst (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

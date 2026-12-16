@@ -1,6 +1,6 @@
 """Stdlib-only private instance-generation hook for Drift to Park."""
 
-from .control_public.anycar_drift import DEFAULT, BOUNDS, CHANNELS, UNITS, HORIZON
+from .robot_api.car_drift import DEFAULT, BOUNDS, CHANNELS, UNITS, HORIZON
 
 
 def make_spec(index):
@@ -13,7 +13,7 @@ def make_spec(index):
         index=index,
         task_variant="drift-park/1",
         public=dict(
-            schema="control-transfer/1",
+            schema="task-spec/1",
             protocol="eai-policy/1.1",
             name="Drift to Park",
             goal="Drive the car round the U-bend, then drift sideways into the parking space between the two parked cars and stop there.",
@@ -21,7 +21,7 @@ def make_spec(index):
             adaptation_cases=3,
             held_out_cases=10,
             horizon_s=HORIZON,
-            policy_abi="anycar-drift-controller/1 bounded numeric JSON",
+            policy_abi="drift-controller/1 bounded numeric JSON",
             default_policy=DEFAULT,
             bounds=BOUNDS,
             channels=CHANNELS,

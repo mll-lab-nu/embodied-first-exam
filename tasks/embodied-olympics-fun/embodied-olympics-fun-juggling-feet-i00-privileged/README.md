@@ -1,4 +1,4 @@
-# Embodied Olympics · juggling with the feet (privileged)
+# Juggling with the feet (privileged)
 
 | | |
 |---|---|

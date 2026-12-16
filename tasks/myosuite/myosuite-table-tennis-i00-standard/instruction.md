@@ -1,4 +1,4 @@
-# MyoSuite · table_tennis (standard)
+# A robot task (standard)
 
 ## Task
 Return the served ball: hit it once with the paddle so that it lands on the opponent's half, with no second paddle
@@ -21,9 +21,9 @@ Rules:
   activations and lengths): no object, ball, opponent or goal poses, no success signal.
 
 ## Robot Interface
-The MyoArm with torso, a musculoskeletal model of a human torso, right arm and hand on a pelvis that slides on the floor
-(MyoSuite, MuJoCo), driven only through its actuators (273 muscles and 2 other actuators): there is no joint-level
-controller. The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
+The MyoArm with torso, a musculoskeletal model of a human torso, right arm and hand on a pelvis that slides on the
+floor, driven only through its actuators (273 muscles and 2 other actuators): there is no joint-level controller. The
+robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -81,10 +81,10 @@ whole multiple of the 10 ms control period, at most 0.5 s. A chunk covers at mos
 control rate is 100 Hz (5 physics substeps); there is no step budget.
 
 ### Observations
-Cameras: `topview`, `default`, `close_up`, `hand_top`, `hand_bottom`, `hand_side_inter`, `hand_side_exter`,
-`plam_lookat` (640x480; default `default`). `hand_top` and `hand_side_inter` are close-ups of the hand, mounted on the
+Cameras: `topview`, `default`, `close_up`, `hand_top`, `hand_bottom`, `hand_side_inner`, `hand_side_outer`,
+`palm_camera` (640x480; default `default`). `hand_top` and `hand_side_inner` are close-ups of the hand, mounted on the
 forearm (the radius). They move with it (pronation turns them), so use the pose returned with each frame.
-`spec["cameras"]` gives each camera's intrinsics and mounting: static, fixed to a body, or a MuJoCo tracking camera that
+`spec["cameras"]` gives each camera's intrinsics and mounting: static, fixed to a body, or a tracking camera that
 follows one. Every response carries each frame's pose. Proprioception (`spec["proprio_groups"]`): `joint_pos`
 (`q_<joint>`), `joint_vel` (`qd_<joint>`), `muscle_activation` (`act_<muscle>`), `muscle_length` (`len_<muscle>`, m),
 `joint_effort` (`effort_<joint>`, the actuators' generalized force on each joint).
@@ -96,7 +96,7 @@ follows one. Every response carries each frame's pose. Proprioception (`spec["pr
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 7 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

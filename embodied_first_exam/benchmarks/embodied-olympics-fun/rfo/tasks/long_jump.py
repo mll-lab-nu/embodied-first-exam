@@ -82,7 +82,7 @@ class Task(TaskBase):
         "the ground with any part of it (also a part in the air) on or over the line's plane is a failure",
         "TR 29.6 (the sand): the pit is a box whose contact follows the sinking of a plate into dry silica sand (a "
         "resistance growing in proportion to depth, Agarwal et al. 2019; friction {sand_friction}, the sand's internal "
-        "friction; MuJoCo's contact fitted to that law on this robot: a time constant of {sand_timeconst_s} s, damping "
+        "friction; the simulator's contact fitted to that law on this robot: a time constant of {sand_timeconst_s} s, damping "
         "ratio {sand_dampratio}, an impedance falling from {sand_imp0} to {sand_imp1} over {sand_give_m} m): it gives "
         "7 mm under the standing robot and about 7 cm under a landing at 2.5 m/s and does not push back; it is not "
         "loose damp sand that flows, it is not raked, and it keeps no imprint, so the mark is the contact with the "

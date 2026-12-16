@@ -1,4 +1,4 @@
-# MetaWorld+ · door-lock (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

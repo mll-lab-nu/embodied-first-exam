@@ -1,4 +1,4 @@
-# BiGym 2.0 · dishwasher-load-plates (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

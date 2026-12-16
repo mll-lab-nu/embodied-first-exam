@@ -1,4 +1,4 @@
-# BiGym 2.0 · put-cups (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

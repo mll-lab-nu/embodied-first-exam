@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · setting_the_fire (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

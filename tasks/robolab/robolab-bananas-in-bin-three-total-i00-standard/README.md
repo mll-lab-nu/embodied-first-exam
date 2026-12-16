@@ -1,4 +1,4 @@
-# RoboLab · bananas_in_bin_three_total (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboARC · interlocked_claws (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

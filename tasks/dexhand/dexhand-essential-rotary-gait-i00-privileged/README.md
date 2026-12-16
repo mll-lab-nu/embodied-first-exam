@@ -1,4 +1,4 @@
-# DexHand · Multi-turn encoder knob with fixed-wrist finger gait (privileged)
+# Multi-turn encoder knob with fixed-wrist finger gait (privileged)
 
 | | |
 |---|---|

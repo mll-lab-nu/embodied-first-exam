@@ -1,4 +1,4 @@
-# DexJoCo · water_plant (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

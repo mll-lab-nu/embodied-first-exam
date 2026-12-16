@@ -1,4 +1,4 @@
-# DexHand · Remove and reinstall a vacuum dust bin (privileged)
+# Remove and reinstall a vacuum dust bin (privileged)
 
 | | |
 |---|---|

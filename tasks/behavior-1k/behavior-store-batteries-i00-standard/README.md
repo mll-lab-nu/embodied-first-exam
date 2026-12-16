@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · store_batteries (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `store_batteries`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put all three batteries into the same cabinet.

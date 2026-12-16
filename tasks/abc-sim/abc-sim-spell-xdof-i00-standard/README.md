@@ -1,4 +1,4 @@
-# ABC Sim · spell xdof (standard)
+# Spell xdof (standard)
 
 | | |
 |---|---|

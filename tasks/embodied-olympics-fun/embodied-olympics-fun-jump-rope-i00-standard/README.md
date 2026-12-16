@@ -1,4 +1,4 @@
-# Embodied Olympics · jump rope (standard)
+# Jump rope (standard)
 
 | | |
 |---|---|

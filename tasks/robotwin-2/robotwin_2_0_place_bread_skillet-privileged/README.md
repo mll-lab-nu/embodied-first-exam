@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_bread_skillet (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

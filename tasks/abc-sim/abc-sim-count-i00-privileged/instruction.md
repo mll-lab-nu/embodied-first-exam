@@ -1,4 +1,4 @@
-# ABC Sim · count into a box: a colour and a shape (privileged)
+# Count into a box: a colour and a shape (privileged)
 
 ## Task
 Put all the yellow triangular pieces in the box, and nothing else.
@@ -16,9 +16,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A bimanual robot in ABC Sim (MuJoCo): two I2RT YAM arms (6 revolute joints and a parallel two-finger gripper each) side
-by side at the near edge of a table, facing +x (the left arm is the one at +y). The scene is one fixed instance. You
-have the full simulator to develop with; you hand in a trajectory of robot actions.
+A bimanual robot in a sandbox: two I2RT YAM arms (6 revolute joints and a parallel two-finger gripper each) side by side
+at the near edge of a table, facing +x (the left arm is the one at +y). The scene is one fixed instance. You have the
+full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `rcb_abc` (installed; run `python` from any directory):
@@ -31,7 +31,7 @@ s.state()                          # privileged: robot joints, tool frames, ever
                                    # evaluator and runtime state, the scene's randomization record
 s.objects()                        # every free body: [x, y, z, qw, qx, qy, qz] in the world frame
 s.robot_q(); s.hold_action()       # the 14 action coordinates now (holding them keeps the robot still)
-s.model, s.data, s.env             # MuJoCo model / data and the abc_sim env: read them; only the rows you record are replayed
+s.model, s.data, s.env             # model / data and the env: read them; only the rows you record are replayed
 s.step(a)                          # one control step (14 numbers); False once the episode is over
 s.status()                         # {'success', 'done', 'reason', 'steps', 'success_run', 'state_sha', 'info', ...}
 snap = s.snapshot(); s.restore(snap)   # save / restore a mid-episode state exactly (search, planning)
@@ -49,9 +49,9 @@ Rendering runs on the GPU (EGL) when one is available.
 ### Actions
 An action has 14 numbers per control step: `[left_joint1..6, left_gripper, right_joint1..6, right_gripper]` -- each
 arm's six joint position targets (rad) and its gripper opening (0 = closed, 1 = open, each finger 0.0475 m from closed;
-up to 1.042). The joints and grippers are position servos that track the targets (MuJoCo position actuators with damping
-and force limits). A target outside a joint's range is clamped to that range. The simulator rounds every command to
-float32. One control step = 17 physics steps of 2 ms = 0.034 s (29.4 Hz).
+up to 1.042). The joints and grippers are position servos that track the targets (position actuators with damping and
+force limits). A target outside a joint's range is clamped to that range. The simulator rounds every command to float32.
+One control step = 17 physics steps of 2 ms = 0.034 s (29.4 Hz).
 
 ### Observations
 Bodies: the objects are `count_obj_01` ... `count_obj_12` (colour, shape and size of each:

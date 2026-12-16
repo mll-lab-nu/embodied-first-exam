@@ -1,4 +1,4 @@
-# RoboCasa · TurnOffSinkFaucet (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

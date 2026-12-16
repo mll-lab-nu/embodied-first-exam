@@ -1,4 +1,4 @@
-# ABC Sim · sweep paper scraps (privileged)
+# Sweep paper scraps (privileged)
 
 | | |
 |---|---|

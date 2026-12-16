@@ -1,4 +1,4 @@
-# RoboWits · hold_cup (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

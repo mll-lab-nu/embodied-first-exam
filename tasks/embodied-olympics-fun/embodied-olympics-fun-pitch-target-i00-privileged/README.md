@@ -1,4 +1,4 @@
-# Embodied Olympics · pitch target (privileged)
+# Pitch target (privileged)
 
 | | |
 |---|---|

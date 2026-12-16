@@ -1,4 +1,4 @@
-# RoboCasa365 · DrinkwareConsolidation (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · classify_objects (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

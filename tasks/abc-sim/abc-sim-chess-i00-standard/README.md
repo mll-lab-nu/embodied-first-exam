@@ -1,4 +1,4 @@
-# ABC Sim · set up chess pieces (standard)
+# Set up chess pieces (standard)
 
 | | |
 |---|---|

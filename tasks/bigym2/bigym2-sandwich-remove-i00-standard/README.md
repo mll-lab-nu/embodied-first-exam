@@ -1,4 +1,4 @@
-# BiGym 2.0 · sandwich-remove (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

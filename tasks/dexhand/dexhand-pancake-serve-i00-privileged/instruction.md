@@ -1,4 +1,4 @@
-# DexHand · Serve a pancake from a frying pan with a spatula (privileged)
+# Serve a pancake from a frying pan with a spatula (privileged)
 
 ## Task
 Serve the pancake from the frying pan onto the plate with the kitchen turner (a spatula).
@@ -32,8 +32,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm (the right arm and hand do the task; the
-left arm stays parked), at a counter (DexHand, MuJoCo). The scene is one fixed instance. You have the full
-simulator to develop with; you hand in a trajectory of motor targets.
+left arm stays parked), at a counter in a sandbox. The scene is one fixed instance. You have the full simulator to
+develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -44,7 +44,7 @@ s = Session("pancake_serve", hand="wuji")  # explicit hand
 s.hand, s.action_dim, s.actuator_names     # selected hand, row width and exact row order
 s.hold_action()                            # current motor targets
 s.model.actuator_ctrlrange                 # native target limits
-s.model, s.data                            # privileged MuJoCo model and state
+s.model, s.data                            # privileged model and state
 s.features()                               # pancake pose, contacts, plate distance, withdrawal, stage, failure details
 s.status()                                 # success, done, reason, steps, stage (0-3), total_stages
 s.step(row)                                # twenty 1 ms physics substeps; a no-op once the episode is done

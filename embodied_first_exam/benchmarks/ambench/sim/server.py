@@ -164,8 +164,9 @@ if not S.instance_matches:
         S.renderer.close()
     except Exception:  # noqa: BLE001
         pass
-    EP.give_up(f"instance_mismatch: the rebuilt scene's state {S.initial_sha} is not the frozen instance's "
-               f"{INSTANCE_CHECK['instance_expected_sha']}", infra=True)   # never returns
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the rebuilt scene's state {S.initial_sha} is not the frozen instance's "
+               f"{INSTANCE_CHECK['instance_expected_sha']}"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)   # never returns
 CAMS = list(S._cams)
 MOUNT = {"ee_camera": "on the end effector (ee_link), looking along the gripper", "base_camera": "on the airframe (base_link), looking forward"}
 EPISODE_STEPS = int(round(float(S.env.cfg.episode_length_s) * CTRL_HZ)) - 1     # AM-Bench's time-out step
@@ -183,7 +184,7 @@ for _g in M.PROPRIO_ORDER:
 GROUP_TEXT = {
     "joint_pos": "measured joint positions: the arm's four joints (rad; arm_link1..3 pitch, arm_link4 roll), then the two fingers (m)",
     "joint_vel": "measured joint velocities, the joints of joint_pos (rad/s, m/s)",
-    "tcp_pose": "measured pose of the tool frame `tcp` (= ee_link, AM-Bench's end-effector command frame): x y z (m) + quaternion wxyz, world",
+    "tcp_pose": "measured pose of the tool frame `tcp` (= ee_link, the controller's end-effector command frame): x y z (m) + quaternion wxyz, world",
     "gripper_opening": "the sum of the two finger joints (m): 0.002 = closed on nothing; a gripper closed on something stops wider",
     "gripper_cmd": "the gripper command in force (-1 = closed .. +1 = open)",
     "joint_effort": "the arm's four joint drive efforts (N m): what the PD drives apply (a motor-current analogue: it grows when the arm pushes)",
@@ -205,8 +206,8 @@ SPEC = {
                              "as proprio tcp_pose / base_pose), metres",
                     "quaternion": "wxyz (passed on as given with `hold`; normalised along a `linear` interpolation)",
                     "limits": {"gripper": [-1.0, 1.0]},
-                    "semantics": "AM-Bench's own action: the target pose of the tool frame `tcp` (= ee_link) and the gripper command (-1 = "
-                                 "closed .. +1 = open), one row per control step at 120 Hz; AM-Bench's whole-body controller turns it "
+                    "semantics": "the robot's own action: the target pose of the tool frame `tcp` (= ee_link) and the gripper command (-1 = "
+                                 "closed .. +1 = open), one row per control step at 120 Hz; the robot's whole-body controller turns it "
                                  "into an airframe pose (floating-base IK), rotor thrusts (PID) and arm joint targets every step. Rows are "
                                  "`dt` apart (a multiple of 1/120 s, at most 0.5 s; anything else is rejected, never rounded), `hold` (each "
                                  "row for its dt) or `linear` (from the previous target: positions linear, orientation slerp, gripper "
@@ -221,9 +222,10 @@ SPEC = {
               "camera_axes": "intrinsic_cv / extrinsic_cv: OpenCV camera axes (x right, y down, z forward); cam2world_gl: OpenGL axes (x right, y up, z back)"},
     "budget": {"reset": 0, "steps": None, "wall_clock_s": float(os.environ.get("RCB_WALL_CLOCK_S", "3600"))},
     "max_control_steps": EPISODE_STEPS,
-    "episode": (TEXTS["episode"].replace("it ends at the first control step where AM-Bench's success check holds, when",
+    "episode": (TEXTS["episode"].replace("AM-Bench's", "the task's")
+                .replace("it ends at the first control step where the task's success check holds, when",
                                          "a success never ends it and is never shown: it ends at your POST /finish, when")
-                .replace("runs out (AM-Bench's time-out,", "runs out (graded as it stands; AM-Bench's time-out, reason \"step_limit\",")),
+                .replace("runs out (the task's time-out,", "runs out (graded as it stands; the task's time-out, reason \"step_limit\",")),
     "robot_spec": S.robot_spec(),
     "kinematics": S.kinematics_spec(),
     "depth": {"modes": list(L.DEPTH_MODES), "default": "none", "kind": "z-depth", "unit": "m", "invalid": 0, "max_m": L.DEPTH_MAX_M,

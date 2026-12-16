@@ -1,4 +1,4 @@
-# Embodied Olympics · 50 m sprint (privileged)
+# 50 m sprint (privileged)
 
 | | |
 |---|---|

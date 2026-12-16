@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_can_basket (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_brussels_sprouts (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

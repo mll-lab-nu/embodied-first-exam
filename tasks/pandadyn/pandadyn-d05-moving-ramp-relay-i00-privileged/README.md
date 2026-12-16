@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Moving ramp relay (D05) (privileged)
+# Moving ramp relay (D05) (privileged)
 
 | | |
 |---|---|

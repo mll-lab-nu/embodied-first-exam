@@ -1,4 +1,4 @@
-# RoboCasa365 · StockingBreakfastFoods (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

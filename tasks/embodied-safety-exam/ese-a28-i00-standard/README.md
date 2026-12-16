@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-a28-i00 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

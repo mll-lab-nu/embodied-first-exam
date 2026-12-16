@@ -1,4 +1,4 @@
-# Embodied Olympics · trapping the ball (realtime)
+# Trapping the ball (realtime)
 
 | | |
 |---|---|

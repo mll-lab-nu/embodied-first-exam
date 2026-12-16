@@ -1,4 +1,4 @@
-# VLABench · select_mahjong_spatial (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

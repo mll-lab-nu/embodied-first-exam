@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Great Wave off Kanagawa (after Hokusai) (privileged)
+# Acrylic stroke copy · The Great Wave off Kanagawa (after Hokusai) (privileged)
 
 | | |
 |---|---|

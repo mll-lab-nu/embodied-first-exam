@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PnPWineToCabinetClose (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

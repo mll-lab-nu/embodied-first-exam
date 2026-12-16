@@ -1,4 +1,4 @@
-# RoboCasa365 · DrainVeggies (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

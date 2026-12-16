@@ -1,4 +1,4 @@
-# EmbodiedSWE · screw a light bulb into its socket, Franka (privileged)
+# Screw a light bulb into its socket, Franka (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Bedroom (after van Gogh) (privileged)
+# Acrylic stroke copy · The Bedroom (after van Gogh) (privileged)
 
 | | |
 |---|---|

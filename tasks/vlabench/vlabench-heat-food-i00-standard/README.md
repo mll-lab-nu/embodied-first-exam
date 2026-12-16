@@ -1,4 +1,4 @@
-# VLABench · heat_food (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

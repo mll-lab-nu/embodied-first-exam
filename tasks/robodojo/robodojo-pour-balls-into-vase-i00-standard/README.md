@@ -1,4 +1,4 @@
-# RoboDojo · pour_balls_into_vase (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

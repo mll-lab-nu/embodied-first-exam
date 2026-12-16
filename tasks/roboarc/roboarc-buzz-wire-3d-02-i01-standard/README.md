@@ -1,4 +1,4 @@
-# RoboARC · buzz_wire_3d (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

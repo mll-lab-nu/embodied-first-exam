@@ -1,4 +1,4 @@
-# Embodied Olympics · Illinois agility run (standard)
+# Illinois agility run (standard)
 
 | | |
 |---|---|

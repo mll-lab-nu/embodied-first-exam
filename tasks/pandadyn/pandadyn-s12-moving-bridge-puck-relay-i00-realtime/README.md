@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Spinning bridge puck relay and goal (S12) (realtime)
+# Spinning bridge puck relay and goal (S12) (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_spatial · target relocation (standard)
+# A robot task (standard)
 
 ## Task
 Pick up the black bowl between the plate and the ramekin and put it on the plate.
@@ -15,8 +15,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka Panda arm at a table (LIBERO on robosuite / MuJoCo). The robot runs as a service you reach through its client
-or its MCP tools, as if it were real hardware: one live episode.
+A Franka Panda arm at a table. The robot runs as a service you reach through its client or its MCP tools, as if it were
+real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -37,7 +37,7 @@ are right.
 ```python
 from rcb_client import Robot
 r = Robot()
-res = r.submit("ee_delta", A, dt=0.05, cameras=["agentview"], video="none")   # A: (T, 7)
+res = r.submit("ee_delta", A, dt=0.05, cameras=["third_person_camera"], video="none")   # A: (T, 7)
 ```
 
 One call returns at most 3000 images. The answers come back decoded: `res.meta` (the counters, `done`, `reason`,
@@ -57,13 +57,13 @@ about 70 ms per camera image.
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- Action `ee_delta` (7, float64, each clipped to [-1, 1]): LIBERO's native operational-space control (OSC_POSE). Per
-  control step the hand's target moves by `[dx, dy, dz]` × 0.05 m and turns by `[drx, dry, drz]` × 0.5 rad (axis-angle,
-  world frame); `grip` +1 closes, -1 opens the gripper. With `dt = 0.05` each row is one control step; `hold(s)` holds
-  still (zero motion, the gripper as last commanded).
+- Action `ee_delta` (7, float64, each clipped to [-1, 1]): the native operational-space pose control. Per control step
+  the hand's target moves by `[dx, dy, dz]` × 0.05 m and turns by `[drx, dry, drz]` × 0.5 rad (axis-angle, world frame);
+  `grip` +1 closes, -1 opens the gripper. With `dt = 0.05` each row is one control step; `hold(s)` holds still (zero
+  motion, the gripper as last commanded).
 
 ### Observations
-- Two cameras: `agentview`, fixed in front of the robot, and `wrist`, on the hand. Both give RGB 256×256, and depth on
+- Two cameras: `third_person_camera`, fixed in front of the robot, and `wrist`, on the hand. Both give RGB 256×256, and depth on
   request. The spec's `cameras` gives their intrinsics and pose at the start; every action's reply carries the current
   ones in `meta["cameras_now"]`.
 - Proprioception (the spec's `proprio_layout`): `eef_x/y/z` (m) and `eef_qw/qx/qy/qz` (the hand), `finger_left`,
@@ -92,7 +92,7 @@ error.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 3 CPUs, 10 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

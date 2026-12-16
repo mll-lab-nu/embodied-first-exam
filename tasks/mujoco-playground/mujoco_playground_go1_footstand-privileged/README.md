@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1Footstand (privileged)
+# Go1Footstand (privileged)
 
 | | |
 |---|---|

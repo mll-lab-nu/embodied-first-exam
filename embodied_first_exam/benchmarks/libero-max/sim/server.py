@@ -102,7 +102,7 @@ class LiberoMax:
         base = self.s.robot_base()["pos"]
         return {
             "simulator": "LIBERO (robosuite 1.4.0, MuJoCo 3.2.6) with LIBERO-PRO's task variant and LIBERO-MAX's event",
-            "robot": "Franka Emika Panda on a fixed mount, 2-finger gripper, LIBERO's OSC_POSE controller",
+            "robot": "Franka Emika Panda on a fixed mount, 2-finger gripper, operational-space pose controller (OSC_POSE)",
             "task_text": self.task_text,
             "episode": self.episode,
             "frames": (
@@ -122,7 +122,7 @@ class LiberoMax:
                     ),
                     "dtype": "float64",
                     "semantics": (
-                        "LIBERO's native action: a delta for the operational-space controller (OSC_POSE), applied for one "
+                        "the robot's native action: a delta for the operational-space controller (OSC_POSE), applied for one "
                         "control step (1/20 s); values outside [-1, 1] are clipped"
                     ),
                 },

@@ -1,4 +1,4 @@
-# LabUtopia · pick (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

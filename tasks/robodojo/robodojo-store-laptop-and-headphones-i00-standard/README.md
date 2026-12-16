@@ -1,4 +1,4 @@
-# RoboDojo · store_laptop_and_headphones (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

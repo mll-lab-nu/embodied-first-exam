@@ -1,4 +1,4 @@
-# HumanCLAW · go to the TV, i166 (standard)
+# Go to the TV, i166 (standard)
 
 | | |
 |---|---|

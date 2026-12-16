@@ -1,4 +1,4 @@
-# ABC Sim · spell abc (standard)
+# Spell abc (standard)
 
 | | |
 |---|---|

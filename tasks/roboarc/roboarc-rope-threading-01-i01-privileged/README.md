@@ -1,4 +1,4 @@
-# RoboARC · rope_threading (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

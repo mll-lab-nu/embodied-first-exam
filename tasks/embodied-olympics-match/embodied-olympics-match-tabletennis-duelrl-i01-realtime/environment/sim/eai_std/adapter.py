@@ -62,6 +62,8 @@ STATE_KEYS_SKIP = {"team_messages", "ready", "retired"}
 _MISSING = object()
 
 
+BLIND_CORE_KEYS = ("revision", "versions", "source_sha", "protocol", "simulator", "physics_substeps")   # never in /spec match
+
 class BadRequest(Exception):
     def __init__(self, msg, code=400):
         super().__init__(msg)
@@ -384,10 +386,12 @@ class Adapter:
         types_note = ("the types of the match's schema (spec match.actions); a type the task text names besides "
                          "them (e.g. a toss) is sent the same way, as JSON rows; the match checks every row when it is "
                          "sent (an invalid row: 400 in standard mode, meta.effects `code` 400 in realtime)")
-        out = {"protocol": self.protocol, "simulator": "embodied-olympics core",
-               "sport": svc.sport.name, "revision": core.get("revision"), "seat": self.seat, "side": core.get("side"),
+        # the blind rule (docs/protocol/eai-standard.md, "Never provided"): no simulator, no version or revision of the
+        # match's code, no physics parameter; the core's own spec under `match` without its versions
+        out = {"protocol": self.protocol,
+               "sport": svc.sport.name, "seat": self.seat, "side": core.get("side"),
                "format": core.get("format"), "action_level": core.get("action_level"),
-               "control_hz": None if not self.dt else round(1.0 / self.dt, 6), "physics_substeps": None,
+               "control_hz": None if not self.dt else round(1.0 / self.dt, 6),
                "control_dt": self.dt, "max_chunk_s": self.max_chunk_s, "max_chunk_rows": MAX_JSON_ROWS,
                "max_video_fps": MAX_VIDEO_FPS,
                "max_request_bytes": MAX_REQUEST_BYTES, "entities": entities,
@@ -406,7 +410,7 @@ class Adapter:
                "rate_limit": "20 requests per second and 4 open requests for your seat, the /<SEAT>/ API included; "
                              "a refusal is a 429 with an empty body (retry more slowly)",
                "seat_api": f"/{self.seat}/<call> (the `game` command): the same match, the core's own calls",
-               "match": core}
+               "match": {k: v for k, v in core.items() if k not in BLIND_CORE_KEYS}}
         if getattr(svc, "channel", None) is not None and svc.channel.enabled:
             out["team_channel"] = core.get("team_channel")
         return jsonable(out)

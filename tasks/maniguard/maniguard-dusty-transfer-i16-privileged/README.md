@@ -1,4 +1,4 @@
-# ManiGuard · dusty_transfer task 16 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

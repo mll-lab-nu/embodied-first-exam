@@ -1,4 +1,4 @@
-# EmbodiedSWE · stack the blocks, Unitree G1 (standard)
+# Stack the blocks, Unitree G1 (standard)
 
 | | |
 |---|---|

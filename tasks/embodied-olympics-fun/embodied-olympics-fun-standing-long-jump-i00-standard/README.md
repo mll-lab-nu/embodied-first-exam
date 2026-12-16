@@ -1,4 +1,4 @@
-# Embodied Olympics · standing long jump (standard)
+# Standing long jump (standard)
 
 | | |
 |---|---|

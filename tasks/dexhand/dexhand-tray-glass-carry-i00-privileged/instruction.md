@@ -1,4 +1,4 @@
-# DexHand · Carry a tray with two filled glasses around a bottle to the other counter (privileged)
+# Carry a tray with two filled glasses around a bottle to the other counter (privileged)
 
 ## Task
 Carry the serving tray with the two filled glasses from the source counter to the receiving counter.
@@ -32,9 +32,9 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a serving tray
-(DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of motor targets.
+Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a serving tray in a
+sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor
+targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -45,7 +45,7 @@ s = Session("tray_glass_carry", hand="wuji")  # explicit hand
 s.hand, s.action_dim, s.actuator_names        # selected hand, row width and exact row order
 s.hold_action()                               # current motor targets
 s.model.actuator_ctrlrange                    # native target limits
-s.model, s.data                               # privileged MuJoCo model and state
+s.model, s.data                               # privileged model and state
 s.status()                                    # success, done, reason, steps, stage (0..3), hold_steps, features
 s.step(row)                                   # ten 2 ms physics substeps; a no-op once the episode is done
 s.snapshot(), s.restore(snap)                 # save / restore the simulator and task state

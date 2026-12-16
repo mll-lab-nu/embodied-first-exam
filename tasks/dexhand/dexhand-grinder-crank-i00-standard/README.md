@@ -1,4 +1,4 @@
-# DexHand · Operate a manual coffee grinder (standard)
+# Operate a manual coffee grinder (standard)
 
 | | |
 |---|---|

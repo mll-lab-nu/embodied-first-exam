@@ -1,4 +1,4 @@
-# HumanoidBench · door (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

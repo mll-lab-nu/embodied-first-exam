@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Spinning bridge puck relay and goal (S12) (standard)
+# Spinning bridge puck relay and goal (S12) (standard)
 
 ## Task
 Strike the incoming puck with the paddle while it is still sliding fast, so that it slides over the turning bridge onto
@@ -35,9 +35,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-One simulated Franka Panda arm (7 joints, its standard hand, and the task's tool where it has one) on a table (ManiSkill
-3 / SAPIEN, rigid-body physics at 1000 Hz). The robot runs as a service you reach through its client or its MCP tools,
-as if it were real hardware.
+One simulated Franka Panda arm (7 joints, its standard hand, and the task's tool where it has one) on a table. The robot
+runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -157,7 +156,7 @@ the same speed, acceleration and jerk limits.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

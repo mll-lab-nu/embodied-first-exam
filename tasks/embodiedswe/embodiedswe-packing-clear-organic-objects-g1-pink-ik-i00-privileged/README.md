@@ -1,4 +1,4 @@
-# EmbodiedSWE · sort the front-row items into the crate and onto the tray, Unitree G1 (privileged)
+# Sort the front-row items into the crate and onto the tray, Unitree G1 (privileged)
 
 | | |
 |---|---|

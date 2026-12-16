@@ -1,4 +1,4 @@
-# MolmoSpaces · pick-and-place-color (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

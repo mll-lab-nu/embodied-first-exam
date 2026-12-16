@@ -1,4 +1,4 @@
-# RoboLab · recycle_carton (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · bringing_in_wood (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

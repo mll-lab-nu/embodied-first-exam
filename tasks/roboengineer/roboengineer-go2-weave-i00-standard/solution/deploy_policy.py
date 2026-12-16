@@ -2,7 +2,7 @@
 service stored for that round; task.toml oracle_evidence) for one round on the development cases, then seal that round.
 The evaluator grades the sealed round on the held-out cases."""
 import hashlib, json, os, sys
-from control_public.client import Client, artifact
+from robot_api.client import Client, artifact
 HERE = os.path.dirname(os.path.abspath(__file__))
 c = Client()
 c.describe()

@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball set (standard)
+# Volleyball set (standard)
 
 | | |
 |---|---|

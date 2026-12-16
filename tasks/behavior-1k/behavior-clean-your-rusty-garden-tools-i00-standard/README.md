@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_your_rusty_garden_tools (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_photograph (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

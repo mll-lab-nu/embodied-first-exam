@@ -1,4 +1,4 @@
-# RoboLab · fruits_on_plate3 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

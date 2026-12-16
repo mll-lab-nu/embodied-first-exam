@@ -1,4 +1,4 @@
-# MolmoSpaces · pick-and-place-next-to (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

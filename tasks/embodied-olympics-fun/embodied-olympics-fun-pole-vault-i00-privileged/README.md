@@ -1,4 +1,4 @@
-# Embodied Olympics · pole vault (privileged)
+# Pole vault (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa365 · RetrieveMeat (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · play_Xylophone (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

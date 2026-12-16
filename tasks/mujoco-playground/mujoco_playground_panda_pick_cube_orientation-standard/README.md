@@ -1,4 +1,4 @@
-# MuJoCo Playground · Panda pick cube with orientation (standard)
+# Panda pick cube with orientation (standard)
 
 | | |
 |---|---|

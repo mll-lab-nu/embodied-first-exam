@@ -1,4 +1,4 @@
-# RoboCasa365 · DeliverBrewedCoffee (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

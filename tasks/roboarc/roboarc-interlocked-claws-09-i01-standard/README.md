@@ -1,4 +1,4 @@
-# RoboARC · interlocked_claws (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

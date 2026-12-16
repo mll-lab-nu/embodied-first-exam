@@ -1,4 +1,4 @@
-# Embodied Olympics · juggling with the feet (standard)
+# Juggling with the feet (standard)
 
 | | |
 |---|---|

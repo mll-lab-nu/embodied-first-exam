@@ -1,4 +1,4 @@
-# HumanoidBench · sit_simple (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

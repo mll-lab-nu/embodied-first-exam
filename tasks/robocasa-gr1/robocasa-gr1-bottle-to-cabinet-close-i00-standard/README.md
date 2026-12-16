@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PnPBottleToCabinetClose (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

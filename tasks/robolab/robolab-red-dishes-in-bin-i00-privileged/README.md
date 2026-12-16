@@ -1,4 +1,4 @@
-# RoboLab · red_dishes_in_bin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BiGym 2.0 · pick-box (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

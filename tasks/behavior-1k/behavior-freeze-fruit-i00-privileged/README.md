@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · freeze_fruit (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

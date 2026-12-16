@@ -1,4 +1,4 @@
-# Embodied Olympics · sweeper jump (privileged)
+# Sweeper jump (privileged)
 
 | | |
 |---|---|

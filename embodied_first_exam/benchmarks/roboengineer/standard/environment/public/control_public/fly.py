@@ -5,9 +5,9 @@ import math
 import numpy as np
 
 try:
-    from ..neuralfly_constants import BOUNDS, DEFAULT
+    from ..fly_constants import BOUNDS, DEFAULT
 except ImportError:  # Task-local public export.
-    from neuralfly_constants import BOUNDS, DEFAULT
+    from fly_constants import BOUNDS, DEFAULT
 
 MASS = 2.53
 DT = 0.02

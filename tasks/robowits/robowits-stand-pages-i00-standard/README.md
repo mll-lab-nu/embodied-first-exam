@@ -1,4 +1,4 @@
-# RoboWits · stand_pages (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

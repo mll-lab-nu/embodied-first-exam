@@ -1,4 +1,4 @@
-# RoboPaint · 行书 臨帖 · 和 (standard)
+# 行书 臨帖 · 和 (standard)
 
 | | |
 |---|---|

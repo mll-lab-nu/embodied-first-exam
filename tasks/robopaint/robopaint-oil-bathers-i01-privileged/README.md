@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Bathers at Asnières (after Seurat) (privileged)
+# Oil painting from a reference · Bathers at Asnières (after Seurat) (privileged)
 
 | | |
 |---|---|

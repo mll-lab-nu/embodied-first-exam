@@ -118,8 +118,9 @@ INSTANCE_CHECK = {"instance_sha": S.instance_sha, "instance_expected_sha": L._re
                   "instance_exact": bool(S.instance_exact), "instance_matches": bool(S.instance_matches)}
 if not S.instance_matches:
     L._write_json(os.path.join(DATA, "final.json"), {"task": TASK, "protocol": PROTOCOL, "instance_mismatch": True, **INSTANCE_CHECK})
-    EP.give_up(f"instance_mismatch: the rebuilt scene (state {S.instance_sha}) is not the frozen instance "
-               f"({INSTANCE_CHECK['instance_expected_sha']}) and its poses differ", infra=True)   # never returns
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the rebuilt scene (state {S.instance_sha}) is not the frozen instance "
+               f"({INSTANCE_CHECK['instance_expected_sha']}) and its poses differ"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)   # never returns
 VIDEO = live_video.LiveVideo(DATA, ctrl_hz=CTRL_HZ, frame=S._video_frame, log=EP.log)   # Isaac Lab renders every step anyway
 LAYOUT = [f"panda_joint{i}" for i in range(1, 8)] + ["gripper"]
 MOUNT = {"wrist_cam": "on the gripper (wrist)", "over_shoulder_left_camera": "static, over the robot's left shoulder",
@@ -140,6 +141,7 @@ def images() -> dict:
     return out
 FIRST = images(); CAMS = [c for c in ("egocentric_mirrored_camera", "over_shoulder_left_camera", "wrist_cam") if c in FIRST] + \
     sorted(c for c in FIRST if c not in ("egocentric_mirrored_camera", "over_shoulder_left_camera", "wrist_cam"))
+L.blind.cameras(CAMS)   # the blind rule: an undocumented camera gets a generic public name
 # /spec max_frames_per_call (docs/protocol/tasks.md#modes "Images per call"): the longest /observe (a 30 s window at the control rate,
 # + the first and the last frame) with every camera and its depth
 BUDGET_WATCH_S = 30.0   # the budget is a 30 s watch's whatever max_chunk_s is: the sim memory cap and the instruction use it
@@ -174,9 +176,9 @@ SPEC = {
         "ee_pose": {"dim": 8, "layout": ["x", "y", "z", "qw", "qx", "qy", "qz", "gripper"],
                     "frame": "env-local = the robot's root frame (Franka base at the origin, x forward towards the table, z up), metres",
                     "quaternion": "wxyz, unit norm",
-                    "semantics": "each row is driven to by Isaac Lab's differential IK in closed loop (one update per control step along a straight "
+                    "semantics": "each row is driven to by a differential IK controller in closed loop (one update per control step along a straight "
                                  "line, at most 0.25 m/s), `dt` is ignored; a row that does not converge within 6 mm is reported in plan[]",
-                    "note": "the pose is the FINGERTIP-CENTRE tool frame: RoboLab's eef_frame (the gripper flange) moved 0.162 m along the approach "
+                    "note": "the pose is the FINGERTIP-CENTRE tool frame: the robot's eef_frame (the gripper flange) moved 0.162 m along the approach "
                             "axis to the ends of the closed fingertips; same convention as the proprio end-effector pose"},
         "not_yet": ["joint_delta", "joint_velocity", "ee_delta", "joint_torque"]},
     "proprio_layout": PROPRIO_LAYOUT,
@@ -199,7 +201,7 @@ SPEC = {
     "max_control_steps": int(M.MAX_STEPS),
     "episode": (f"one episode, no reset: it ends when you call POST /finish or when your time is up (the service never tells you "
                 f"whether you have succeeded); from that state your last command is held for {M.SETTLE_STEPS} more control steps and "
-                "RoboLab's success term (\"the gripper\" is both Robotiq fingers) is judged at their end. It also ends on a simulator "
+                "the task's success term (\"the gripper\" is both Robotiq fingers) is judged at their end. It also ends on a simulator "
                 f"error, or after {int(M.MAX_STEPS):,} control steps (a technical cap, reason \"step_limit\", spec.max_control_steps; "
                 "judged as it stands)"),
     "robot_spec": S.robot_spec(),
@@ -369,7 +371,8 @@ def run_ee_pose(A: np.ndarray, rec: L.Recorder, plan: list) -> None:
             try:
                 q_des = S.ik_step(wp, q1)
             except Exception as exc:  # noqa: BLE001
-                st = f"failed: {str(exc)[:80]}"; break
+                traceback.print_exc()   # the cause stays in the log (blind rule)
+                st = "failed: planning failed"; break
             cur = np.asarray(S.hold_action(), dtype=np.float64); a = cur.copy()
             a[0:7] = cur[0:7] + np.clip(q_des - cur[0:7], -max_dq, max_dq); a[7] = grip
             if ctrl_step(a, rec): st = "episode over" if E["done"] else f"stopped ({EP.stop_reason or 'step limit'})"; break

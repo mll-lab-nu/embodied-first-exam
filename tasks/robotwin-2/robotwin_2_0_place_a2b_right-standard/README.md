@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_a2b_right (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

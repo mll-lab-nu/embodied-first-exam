@@ -1,4 +1,4 @@
-# EmbodiedSWE · drive an allen bolt home with an L-key, Franka (privileged)
+# Drive an allen bolt home with an L-key, Franka (privileged)
 
 | | |
 |---|---|

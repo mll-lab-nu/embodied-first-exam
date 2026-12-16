@@ -1,4 +1,4 @@
-# RoboLab · stack_yellow_on_red (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

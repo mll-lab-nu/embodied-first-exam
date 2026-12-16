@@ -1,4 +1,4 @@
-# RoboDojo · fasten_screws (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

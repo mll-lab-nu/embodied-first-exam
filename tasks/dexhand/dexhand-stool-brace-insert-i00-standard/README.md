@@ -1,4 +1,4 @@
-# DexHand · Assemble a wooden stool cross brace (standard)
+# Assemble a wooden stool cross brace (standard)
 
 | | |
 |---|---|

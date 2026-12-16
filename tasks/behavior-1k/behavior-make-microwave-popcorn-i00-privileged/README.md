@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · make_microwave_popcorn (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

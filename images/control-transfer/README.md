@@ -34,5 +34,5 @@ The final CPU targets have native Docker build and boundary checks; the G1 evalu
 
 The image carries checksum-pinned Apache-2.0 Skydio appearance assets. The operator preparation command downloads
 only those pinned public files; runtime images never download them. The Docker build verifies every mesh, texture and
-licence hash. The `neural-fly-general-skydio-v1` observation revision enables `NEURALFLY_VISUAL_STYLE=skydio-x2/1` in
+licence hash. The `neural-fly-general-skydio-v1` observation revision enables `FLY_VISUAL_STYLE=skydio-x2/1` in
 both the nominal and the evaluator environments. Never overwrite a published image tag.

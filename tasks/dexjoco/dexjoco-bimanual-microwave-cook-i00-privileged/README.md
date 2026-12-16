@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_microwave_cook (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

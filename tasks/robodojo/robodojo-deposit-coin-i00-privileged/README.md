@@ -1,4 +1,4 @@
-# RoboDojo · deposit_coin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

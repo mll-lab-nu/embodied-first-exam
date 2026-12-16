@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · packing_meal_for_delivery (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

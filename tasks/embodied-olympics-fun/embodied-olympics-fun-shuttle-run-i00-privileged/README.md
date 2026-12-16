@@ -1,4 +1,4 @@
-# Embodied Olympics · 4 x 10 m shuttle run (privileged)
+# 4 x 10 m shuttle run (privileged)
 
 | | |
 |---|---|

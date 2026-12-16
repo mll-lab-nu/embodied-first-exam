@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · hanging_pictures (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

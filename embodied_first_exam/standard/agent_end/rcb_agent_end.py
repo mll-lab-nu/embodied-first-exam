@@ -205,7 +205,7 @@ def make_handler(svc: Service):
                 if not E.get("done"):                    # last resort: the end failed and so did the error's end
                     E["done"], E["reason"] = True, "error"
                     E.setdefault("t_end", time.time())
-                err = (500, {"error": "simulator error", "detail": repr(exc)[:200]})
+                err = (500, {"error": "simulator error", "detail": L.blind.error_text(exc)})
             finally:
                 if ep:
                     try:

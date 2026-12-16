@@ -1,4 +1,4 @@
-# HumanoidBench · hurdle (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

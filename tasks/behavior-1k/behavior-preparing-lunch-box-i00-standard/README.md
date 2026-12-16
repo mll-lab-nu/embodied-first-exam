@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · preparing_lunch_box (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

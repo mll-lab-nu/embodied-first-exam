@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · bringing_paper_to_recycling (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

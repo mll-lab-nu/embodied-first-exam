@@ -1,4 +1,4 @@
-# ABC Sim · sort nuts and bolts (standard)
+# Sort nuts and bolts (standard)
 
 | | |
 |---|---|

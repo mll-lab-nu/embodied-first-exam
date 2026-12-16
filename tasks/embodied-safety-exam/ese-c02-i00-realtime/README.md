@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-c02-i00 (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

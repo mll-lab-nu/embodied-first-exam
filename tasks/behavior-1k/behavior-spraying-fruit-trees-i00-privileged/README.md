@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · spraying_fruit_trees (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

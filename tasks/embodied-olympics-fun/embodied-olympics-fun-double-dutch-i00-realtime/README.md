@@ -1,4 +1,4 @@
-# Embodied Olympics · double dutch (realtime)
+# Double dutch (realtime)
 
 | | |
 |---|---|

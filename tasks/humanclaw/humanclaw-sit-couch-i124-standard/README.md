@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the couch, i124 (standard)
+# Sit on the couch, i124 (standard)
 
 | | |
 |---|---|

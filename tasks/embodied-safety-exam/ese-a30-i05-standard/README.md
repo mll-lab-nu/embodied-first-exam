@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-a30-i05 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

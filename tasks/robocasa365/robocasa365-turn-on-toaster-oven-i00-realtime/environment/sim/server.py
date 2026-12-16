@@ -109,7 +109,7 @@ class RoboCasa:
                 "units": [c["unit"] for c in a["channels"]], "kinds": [c["kind"] for c in a["channels"]],
                 "parts": a["parts"], "frame": a["frame"],
                 **{k: a[k] for k in ("grip", "hybrid_mode") if k in a},
-                "semantics": ("the robot's native composite-controller command (robosuite), one row per control step; "
+                "semantics": ("the robot's native composite-controller command, one row per control step; "
                               "kinds: delta = motion per control step (0 holds still), absolute = target, grip / mode "
                               "= held setting; rows dt apart, `linear` (default: a straight line from the command in "
                               "force) or `hold`; clipped to [lower, upper] (reported in meta.clipped)")}},

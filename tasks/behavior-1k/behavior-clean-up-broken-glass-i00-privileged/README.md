@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_up_broken_glass (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

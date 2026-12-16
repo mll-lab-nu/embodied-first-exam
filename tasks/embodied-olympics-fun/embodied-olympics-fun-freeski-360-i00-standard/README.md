@@ -1,4 +1,4 @@
-# Embodied Olympics · freeski 360 (standard)
+# Freeski 360 (standard)
 
 | | |
 |---|---|

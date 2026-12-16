@@ -1,4 +1,4 @@
-# RoboWits · ball_into_bottle (privileged)
+# A robot task (privileged)
 
 ## Task
 Move the small ball from the blue container down to the bottom of the red bottle.
@@ -19,8 +19,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated bimanual Marvin robot (two 7-DoF arms with Pika parallel grippers; RoboWits on Genesis 0.4.7 physics). The
-scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A simulated bimanual Marvin robot (two 7-DoF arms with Pika parallel grippers). The scene is one fixed instance. You
+have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_robowits.py`, importable as `rcb_robowits`:
@@ -30,7 +30,7 @@ s = Session("ball_into_bottle", instance="/app/instance.json")   # ~60 s: builds
 s.reset()                          # back to the frozen initial state (unlimited; an exact snapshot restore)
 p = s.primitives()                 # thin wrappers of the low-level action; each has a docstring: help(p["move_ee"])
 s.objects()                        # objects: name -> position, orientation_wxyz, euler_xyz, bounds, size, velocity
-p["move_ee"]("left", pos, quat_wxyz, linear=3)   # IK (RoboWits' own) to a gripper-tip pose, then joint interpolation
+p["move_ee"]("left", pos, quat_wxyz, linear=3)   # IK (the environment's own) to a gripper-tip pose, then joint interpolation
 p["move_joints"]("left", q7); p["set_gripper"]("left", 0.0); p["open_gripper"]("left"); p["hold"](10)
 s.ee_pose("left"); s.joint_positions(); s.ik("left", pos, quat_wxyz)    # kinematics helpers
 s.render_frame("ego")              # RGB uint8 (480, 848, 3) from one camera (s.VIDEO_CAMERAS)
@@ -52,7 +52,7 @@ s.render_video(actions, "/app/output/check.mp4")   # replays from the frozen sta
 The primitives are deliberately thin: IK moves, joint moves, gripper, hold. You build grasping, placing and every other
 skill from them. `s.replay(actions)` runs exactly what the grader runs, settle check included. It returns the verdict as
 `success`, and why it failed in `settle`. `s.status()["success"]` checks the same conditions at one instant, without the
-settle check. One `Session` per process (Genesis initialises once). The physics runs on Genesis' bit-deterministic CPU
+settle check. One `Session` per process (the simulator initialises once). The physics runs on a bit-deterministic CPU
 backend at ~700 control steps/s; the GPU only renders camera images. Do not call `s.close()` before writing every
 output. The grader replays with this command; run it to self-check:
 `python /opt/tools/rcb_robowits.py replay --task ball_into_bottle --instance /app/instance.json --traj /app/output/trajectory.npz`

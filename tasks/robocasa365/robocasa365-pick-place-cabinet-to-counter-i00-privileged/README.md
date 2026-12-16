@@ -1,4 +1,4 @@
-# RoboCasa365 · PickPlaceCabinetToCounter (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

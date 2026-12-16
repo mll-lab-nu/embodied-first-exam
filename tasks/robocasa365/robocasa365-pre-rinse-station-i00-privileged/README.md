@@ -1,4 +1,4 @@
-# RoboCasa365 · PreRinseStation (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

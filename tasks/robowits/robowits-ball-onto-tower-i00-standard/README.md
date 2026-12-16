@@ -1,4 +1,4 @@
-# RoboWits · ball_onto_tower (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

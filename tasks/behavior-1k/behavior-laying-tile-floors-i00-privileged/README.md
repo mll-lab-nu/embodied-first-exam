@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · laying_tile_floors (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

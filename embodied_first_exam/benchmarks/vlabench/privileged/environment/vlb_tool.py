@@ -280,7 +280,7 @@ class Session:
         self.path = Path(instance)
         self.spec = json.loads(self.path.read_text())
         if self.spec["upstream_commit"] != UPSTREAM:
-            raise ValueError("instance was made for another VLABench commit")
+            raise ValueError("instance was made for another upstream commit")
         self.instance_sha = digest(self.spec)
         self.instruction = self.spec["instruction"]
         self.env = None

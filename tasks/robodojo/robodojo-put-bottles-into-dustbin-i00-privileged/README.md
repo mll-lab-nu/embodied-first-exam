@@ -1,4 +1,4 @@
-# RoboDojo · put_bottles_into_dustbin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

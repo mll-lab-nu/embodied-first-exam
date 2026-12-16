@@ -1,4 +1,4 @@
-# RoboCasa · OpenDrawer (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

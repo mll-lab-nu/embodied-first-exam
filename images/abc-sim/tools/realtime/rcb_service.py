@@ -96,6 +96,7 @@ from urllib.parse import urlparse
 
 import numpy as np
 
+import blind   # the blind rule: nothing served names the simulator, its parameters or the task (blind.py)
 import rcb1
 
 PROTOCOL = "eai-standard/3.0"
@@ -909,7 +910,7 @@ class Service:
             traceback.print_exc()
             self.log("error", path=path, error=repr(exc)[:500])
             self._end("error")
-            return self._reply_json(500, {"error": "simulator error", "detail": repr(exc)[:200]})
+            return self._reply_json(500, {"error": "simulator error", "detail": blind.error_text(exc)})
         finally:
             self.log("call_end", path=path)
         return self._reply_rcb1(out, blobs)
@@ -922,11 +923,11 @@ class Service:
             meta, parts = json.loads(body or b"{}"), {}
         if not isinstance(meta, dict):
             raise ValueError("the body must be a JSON object or an RCB1 frame")
-        return meta, parts
+        return blind.private(meta), parts            # the public names of blind_names.json back to the simulator's
 
     @staticmethod
     def _reply_json(code: int, obj: dict) -> tuple[int, str, bytes]:
-        return code, "application/json", json.dumps(obj).encode()
+        return code, "application/json", json.dumps(blind.public(obj)).encode()
 
     @staticmethod
     def _reply_rcb1(meta: dict, parts: list) -> tuple[int, str, bytes]:
@@ -936,7 +937,7 @@ class Service:
                     p[2].arrays.clear()
             parts = [p for p in parts if not p[0].startswith(("frames/", "depth/"))]
             meta = {**meta, "degraded": f"response over {MAX_RESPONSE} bytes: frames/ and depth/ dropped"}
-        return 200, "application/x-rcb1", rcb1.encode(meta, parts)
+        return 200, "application/x-rcb1", rcb1.encode(blind.public(meta), blind.parts(parts))
 
     def _view(self, meta: dict, default_video: str) -> tuple[list[str], int, str, bool]:
         cams = meta.get("cameras") or list(self.sim.cameras)
@@ -1486,8 +1487,8 @@ def refuse_forever(reason: str, port: int = 8000) -> None:
     """After a give-up: answer every request 409 with the reason until the container is removed. Before, nothing
     listened once the service had given up, and a client waited out its whole connection timeout for a simulator that
     would never answer. The verdict is on disk already: nothing here reads or changes it."""
-    body = json.dumps({"error": "the sim service gave up on this episode and will not serve it", "reason": reason,
-                       "gave_up": True}).encode()
+    body = json.dumps(blind.public({"error": "the sim service gave up on this episode and will not serve it",
+                                    "reason": reason, "gave_up": True})).encode()
 
     class Refusal(BaseHTTPRequestHandler):
         timeout = 30                                 # a client that stops sending must not hold the only thread

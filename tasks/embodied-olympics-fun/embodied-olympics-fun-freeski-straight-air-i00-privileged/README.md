@@ -1,4 +1,4 @@
-# Embodied Olympics · freeski straight air (privileged)
+# Freeski straight air (privileged)
 
 | | |
 |---|---|

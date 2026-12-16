@@ -1022,7 +1022,7 @@ components:
     Spec:
       type: object
       required: [protocol, action_types, cameras]
-      description: "A benchmark adds its own keys (simulator, robot, task_text, static, robot facts); none says where things are or whether the task has succeeded."
+      description: "A benchmark adds its own keys (robot, task_text, static, robot facts); none says where things are or whether the task has succeeded, and none names the simulator, a simulation parameter, the benchmark or the task (the blind rule: blind.public())."
       properties:
         protocol:
           type: string

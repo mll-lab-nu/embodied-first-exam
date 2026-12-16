@@ -1,4 +1,4 @@
-# MetaWorld+ · door-close (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · shot put (privileged)
+# Shot put (privileged)
 
 | | |
 |---|---|
