@@ -40,7 +40,7 @@ run() {   # run <timeout s> <test path in the repository> [arguments of the test
   want "$2" && cmds+="$(lane "$2")bash $self --one $*"$'\n'
 }
 for t in scripts/usage_gateway/tests/test_rawlog.py scripts/usage_gateway/tests/test_paths.py \
-         scripts/usage_gateway/tests/test_budget_stop.py scripts/usage_gateway/tests/test_scan.py scripts/usage_gateway/tests/test_retry_400.py scripts/tests/test_codex_tools_off.py scripts/tests/test_task_seed.py \
+         scripts/usage_gateway/tests/test_budget_stop.py scripts/usage_gateway/tests/test_scan.py scripts/usage_gateway/tests/test_retry_400.py scripts/usage_gateway/tests/test_gemini.py scripts/tests/test_check_sharerua.py scripts/tests/test_codex_tools_off.py scripts/tests/test_task_seed.py \
          scripts/tests/test_runner_results.py scripts/tests/test_retry_policy.py scripts/tests/test_stamp_mtimes.py \
          scripts/tests/test_efe.py scripts/tests/test_og_assets.py; do
   run 300 "$t"
@@ -48,7 +48,7 @@ done
 run 120 scripts/account_failure_check.py --selftest
 run 60 ci_checks/benchmarks/embodied-olympics-match/invariant-match-instance.py --selftest
 run 120 embodied_first_exam/benchmarks/embodiedswe/rollout_limit_selftest.py
-run 120 embodied_first_exam/benchmarks/embodiedswe/uid_fallback_selftest.py
+run 600 embodied_first_exam/benchmarks/embodiedswe/uid_fallback_selftest.py
 run 120 embodied_first_exam/benchmarks/embodied-olympics-match/uid_fallback_selftest.py
 if python3 -c "import numpy, requests" 2>/dev/null; then
   export PATH="$(dirname "$(command -v python3)"):$PATH"   # run.sh starts `python`: the same interpreter
@@ -56,6 +56,7 @@ if python3 -c "import numpy, requests" 2>/dev/null; then
            embodied_first_exam/standard/sidecar/selftest.py embodied_first_exam/standard/frames_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_sidecar_selftest.py \
+           embodied_first_exam/standard/blind_selftest.py \
            embodied_first_exam/standard/mcp/tests/test_toy.py embodied_first_exam/standard/mcp/tests/test_oracle_shim.py \
            embodied_first_exam/standard/mcp/tests/test_realtime.py embodied_first_exam/standard/mcp/tests/test_eo_match.py; do run 900 "$t"; done
   for t in embodied_first_exam/benchmarks/myosuite/privileged/environment/test_rcb_myosuite_table_tennis.py \

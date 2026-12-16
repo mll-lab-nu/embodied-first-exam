@@ -141,6 +141,10 @@ def solution(d: Path, body: str) -> Path:
     return sol
 
 
+# the real fallback's solve deadline: it includes the verifier's read walk (esw_isolation.exact_rules), which takes
+# about 90 s on a loaded CI runner (720k entries in its /usr, /etc and interpreter prefixes)
+SOLVE_S = 600
+
 # run_solution's own Landlock check (esw_proxy.landlock_abi) comes first: these unit cases do not need the kernel's
 ABI_OK = (esw_proxy, "landlock_abi", lambda: esw_proxy.LANDLOCK_ABI_MIN)
 
@@ -292,7 +296,7 @@ def real_fallback(d: Path) -> None:
     efe.chmod(0o755)
     with Patch((os, "geteuid", lambda: 0), (R, "uid_mapped", lambda uid: False), (R, "BENCH_ROOT", str(bench)),
                (R, "HERE", efe), (sys, "executable", sandbox_python())):
-        out = R.run_solution(object(), sol, d / "work4", lambda a: None, time.monotonic() + 60, d / "solve4.log")
+        out = R.run_solution(object(), sol, d / "work4", lambda a: None, time.monotonic() + SOLVE_S, d / "solve4.log")
     log = (d / "solve4.log").read_text(errors="replace")
     assert out["solve_status"] == "returned", (out, log[-2000:])
     assert out["isolation"] == "landlock-fallback", out
@@ -418,7 +422,7 @@ def hidden_tasks(d: Path) -> None:
     with HiddenTasks(4 * esw_proxy.NPROC_SOLUTION), \
             Patch((os, "geteuid", lambda: 0), (R, "uid_mapped", lambda uid: False), (R, "BENCH_ROOT", str(bench)),
                   (R, "HERE", efe), (sys, "executable", sandbox_python())):
-        out = R.run_solution(object(), sol, d / "work5", lambda a: None, time.monotonic() + 60, d / "solve5.log")
+        out = R.run_solution(object(), sol, d / "work5", lambda a: None, time.monotonic() + SOLVE_S, d / "solve5.log")
     log = (d / "solve5.log").read_text(errors="replace")
     assert out["isolation"] == "landlock-fallback", out
     assert out["solve_status"] == "returned", (out, log[-2000:])
