@@ -24,8 +24,8 @@ Whose failure a 0 is (every path writes a reward; `deterministic`, `grader_error
 - the simulator's (`infra_error` = 1, `sim_error` = 1, `sim_diverged` = 1: no verdict on the agent; issue #624): no replay
   completed the task without a simulator divergence and at least one replay diverged (rcb_robolab.DivergenceGuard: a
   non-finite robot or object state, an arm joint more than 1 rad past its limit, an object teleported or out of the
-  workspace, the table or the robot base moved; the replay stops there; `divergence_count` = the replays that
-  diverged). A joint 0.05-1 rad past its limit is an excursion, a warning only (`sim_excursion`, `excursion_count`). A diverged replay is never a success, whatever the task's term
+  workspace, a kinematic table or the robot base moved; the replay stops there; read from each replay's `sim_record`;
+  `divergence_count` = the replays that diverged). A joint 0.05-1 rad past its limit is an excursion, a warning only (`sim_excursion`, `excursion_count`). A diverged replay is never a success, whatever the task's term
   said; a later replay can still succeed. Each replay also writes its arm joints after every control step to
   replay_joints_<n>.npz in the log directory (`rcb_robolab.py replay --joint-log`: evidence, never the verdict);
 - the verifier's (`grader_error` = 1, with `infra_error` = 1: no verdict on the agent): a replay process that ends
@@ -153,7 +153,9 @@ def main() -> int:
                 print(f"[grade] replay {i + 1} gave no result: {run.get('error')}", file=sys.stderr, flush=True)
                 write(False, {**ERR, "replay_failed": 1, "n_actions": int(len(acts)), "replays": len(outs),
                               "replay_wall_s": round(time.time() - t0, 1), **cost}); return 0
-            o["success"] = bool(o.get("success")) and not o.get("diverged")   # a diverged replay is never a success
+            rec = o.get("sim_record") if isinstance(o.get("sim_record"), dict) else {}   # the tooling's state-check record
+            o = {**o, **rec, "diverged": bool(rec.get("diverged") or o.get("sim_error"))}
+            o["success"] = bool(o.get("success")) and not o["diverged"]   # a diverged replay is never a success
             runs.append(run); outs.append(o)
             if not run.get("instance_matches") or o.get("success"):   # no verdict (instance_ok 0 below), or a success
                 break

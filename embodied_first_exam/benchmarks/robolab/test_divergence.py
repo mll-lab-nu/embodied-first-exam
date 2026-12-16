@@ -4,12 +4,15 @@
   is an excursion only), the robot base or
   the table moving, an object teleporting or leaving the workspace box; objects parked outside the box are not tracked;
   only the first divergence is reported.
-- rcb_robolab.Session.step on a stubbed scene: a divergence ends the episode (Session.divergence, status fields), the
-  joint trace keeps the arm joints per step, reset() starts a new guard.
+- rcb_robolab.Session.step on a stubbed scene: a divergence ends the episode (Session.divergence; status() says only
+  sim_error), the joint trace keeps the arm joints per step, reset() starts a new guard; the table is held in place only
+  when the scene makes it kinematic (a dynamic table pushed 15 cm ends nothing); every frozen instance with a table
+  names it as the guard's fixture and starts it inside the workspace box (so it is tracked).
+- the agent-visible tooling text: no word on how a simulation error is graded.
 - the standard grader (tests/grade.py of a robolab standard task): final.json sim_diverged, or a checkpoint proprio row of
   episode.jsonl that is NaN or more than 1 rad past a limit, makes the trial infra_error 1 / sim_error 1 / sim_diverged 1,
   success 0 even when the live term held, with divergence_count; an excursion (0.05-1 rad) keeps the verdict and is
-  reported (sim_excursion, excursion_count).
+  reported (sim_excursion, excursion_count); the service's flag and the checkpoints are one event, never added.
 - the privileged grader (tests/grade.py of a robolab privileged task, its replay CLI stubbed): a diverged replay is never
   a success, a later clean success still counts, no clean success with a divergence is an infrastructure error.
 
@@ -93,6 +96,13 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(ev["non_finite"], ["object:mug"])
         self.assertIsNone(guard().update(3, HOME_Q, {**OBJS, "parked": [math.nan, 0, 0]}, [0, 0, 0]))   # untracked
 
+    def test_dynamic_table_is_no_fixture(self):
+        g = R.DivergenceGuard({k: np.array(v) for k, v in OBJS.items()}, [0.0, 0.0, 0.0], fixtures=())
+        for i in range(1, 31):                                # pushed 1 cm per control step, 30 cm in all
+            self.assertIsNone(g.update(i, HOME_Q, {**OBJS, "table": [0.55 + 0.01 * i, 0.0, -0.35]}, [0, 0, 0]))
+        self.assertEqual(g.fixtures, [])
+        self.assertEqual(g.update(31, HOME_Q, {**OBJS, "table": [1.5, 0.0, -0.35]}, [0, 0, 0])["kind"], "object_teleport")
+
     def test_base_and_fixture(self):
         self.assertEqual(guard().update(1, HOME_Q, OBJS, [0.02, 0, 0])["kind"], "robot_base_moved")
         g = guard()
@@ -141,8 +151,9 @@ class _Env:
 
 
 class StubSession(R.Session):
-    def __init__(self, blow_at=10**9):                      # noqa: D107 -- no simulator
+    def __init__(self, blow_at=10**9, kinematic=True, table_push=0.0):   # noqa: D107 -- no simulator
         self.task, self.max_steps, self.blow_at = "bbq_sauce_in_bin", R.MAX_STEPS, blow_at
+        self.kinematic, self.table_push, self._resets = kinematic, table_push, 0
         self.th = type("th", (), {"as_tensor": staticmethod(lambda a, device=None: _T(a))})
         self.device, self.arm_ids = "cpu", list(range(7))
         self.env, self._recording, self._video, self.episode_done, self.n_steps = _Env(self), None, None, False, 0
@@ -152,7 +163,17 @@ class StubSession(R.Session):
 
     def _guard_state(self):
         q = np.concatenate([self.fake_q, [0.0, 0.0]])
-        return q, {k: np.array(v) for k, v in OBJS.items()}, np.zeros(3), {"joint_pos": q}
+        objs = {k: np.array(v) for k, v in OBJS.items()}
+        objs["table"] = objs["table"] + [self.table_push * self.n_steps, 0.0, 0.0]   # the arm pushes the table along x
+        return q, objs, np.zeros(3), {"joint_pos": q}
+
+    def _fixture_kinematic(self, name):
+        if self.kinematic is None:
+            raise RuntimeError("no stage")
+        return self.kinematic and name == "table"
+
+    def state_sha(self):
+        return "0" * 16
 
 
 class SessionTest(unittest.TestCase):
@@ -172,6 +193,59 @@ class SessionTest(unittest.TestCase):
             self.assertFalse(s.step(np.zeros(8)))
         self.assertIsNone(s.divergence)
         self.assertEqual(s.guard_summary()["diverged"], False)
+        self.assertEqual(s.guard_summary()["fixtures"], ["table"])
+
+    def test_status_says_only_sim_error(self):
+        s = StubSession(blow_at=3)
+        s.env.get_env_results = lambda: [{"success": True}]
+        self.assertFalse(s.status()["sim_error"])
+        while not s.step(np.zeros(8)):
+            pass
+        st = s.status()
+        self.assertTrue(st["sim_error"])
+        self.assertEqual(set(st), {"success", "progress", "sim_steps", "resets", "state_sha", "terminated", "sim_error"})
+
+    def test_pushed_table(self):
+        s = StubSession(kinematic=False, table_push=0.01)  # a dynamic table: 1 cm per control step, 50 cm in all
+        for _ in range(50):
+            self.assertFalse(s.step(np.zeros(8)))
+        self.assertIsNone(s.divergence)
+        self.assertEqual(s.guard_summary()["fixtures"], [])
+        s = StubSession(kinematic=None, table_push=0.01)   # its kind cannot be read: not held in place either
+        for _ in range(50):
+            self.assertFalse(s.step(np.zeros(8)))
+        s = StubSession(kinematic=True, table_push=0.01)   # a kinematic table that moves: a broken state
+        done = [s.step(np.zeros(8)) for _ in range(11)]
+        self.assertEqual((done[-1], s.divergence["kind"], s.divergence["object"], s.divergence["control_step"]),
+                         (True, "fixture_moved", "table", 11))
+
+
+class InstanceTableTest(unittest.TestCase):
+    """The fixture rule reads the table under the name FIXTURES gives it: every frozen instance (its objects come from
+    env.scene.rigid_objects) that has a table names it so, and starts it inside the workspace box (so it is tracked)."""
+
+    def test_table_tracked(self):
+        n = 0
+        for f in sorted(TASKS.glob("*/environment/**/instance.json")):
+            objs = json.loads(f.read_text()).get("objects") or {}
+            tables = [k for k in objs if "table" in k.lower()]
+            if not tables:
+                continue
+            n += 1
+            self.assertEqual(tables, list(R.FIXTURES), f)
+            g = R.DivergenceGuard({k: np.array(v["position"]) for k, v in objs.items()}, [0.0, 0.0, 0.0])
+            self.assertEqual(g.fixtures, ["table"], f)
+        self.assertGreater(n, 90)
+
+
+class AgentTextTest(unittest.TestCase):
+    """The privileged agent reads rcb_robolab.py (/opt/tools): it says nothing about how a simulation error is graded."""
+
+    def test_no_grading_words(self):
+        txt = (HERE / "rcb_robolab.py").read_text().lower()
+        for w in ("infrastructure", "infra_error", "never the agent", "not judged", "not scored", "rerun",
+                  "voided", "status()[\"diverged\"]", "status()[\"sim_excursion\"]"):
+            self.assertNotIn(w, txt)
 
 
 def run_grade(script, data=None, args=(), env=None):
@@ -212,6 +286,17 @@ class StandardGradeTest(unittest.TestCase):
                              "divergence": {"kind": "non_finite", "control_step": 941}})
         self.assertEqual((txt, r["infra_error"], r["sim_error"], r["sim_diverged"], r["divergence_step"]), ("0", 1, 1, 1, 941))
         self.assertEqual(r["divergence_count"], 1)
+
+    def test_service_flag_and_checkpoints_one_event(self):
+        q = list(HOME_Q); q[5] = -44.912
+        r, _ = self.grade({"success": False, "reason": "simulation_error", "sim_diverged": True, "infra_error": 1},
+                          [ckpt(1, HOME_Q), ckpt(9, q)])
+        self.assertEqual((r["divergence_count"], r["sim_diverged"]), (1, 1))
+        e = list(HOME_Q); e[5] = 4.30                         # 0.54 rad past: an excursion
+        r, txt = self.grade({"sim_excursion": True}, [ckpt(1, HOME_Q), ckpt(2, e), ckpt(3, e)])
+        self.assertEqual((txt, r["excursion_count"], r["sim_excursion"]), ("1", 2, 1))
+        r, txt = self.grade({"sim_excursion": True}, [ckpt(1, HOME_Q)])   # between checkpoints: the service's flag only
+        self.assertEqual((txt, r["excursion_count"], r["sim_excursion"]), ("1", 1, 1))
 
     def test_checkpoint_over_limit_success(self):
         q = list(HOME_Q); q[5] = -44.912
@@ -255,24 +340,31 @@ class PrivilegedGradeTest(unittest.TestCase):
                               env={"STUB_OUTS": json.dumps(outs), "STUB_COUNT": f"{d}/count"})
         return r, txt
 
-    DIV = {"success": True, "diverged": True, "state_sha": "a", "max_joint_excess_rad": 57.1,
-           "divergence": {"kind": "joint_limit", "control_step": 138}}
+    DIV = {"success": True, "sim_error": True, "state_sha": "a",
+           "sim_record": {"diverged": True, "max_joint_excess_rad": 57.1, "divergence": {"kind": "joint_limit", "control_step": 138}}}
+    CLEAN_FAIL = {"success": False, "sim_error": False, "state_sha": "c", "sim_record": {"diverged": False}}
 
     def test_diverged_success_not_credited(self):
-        r, txt = self.grade([self.DIV, {"success": True, "diverged": False, "state_sha": "b"}])
+        r, txt = self.grade([self.DIV, {"success": True, "sim_error": False, "state_sha": "b", "sim_record": {"diverged": False}}])
         self.assertEqual((txt, r["success"], r["success_replay"], r["infra_error"], r["sim_diverged"], r["replays_diverged"]),
                          ("1", 1, 2, 0, 0, 1))
 
     def test_all_fail_with_divergence_is_infra(self):
-        clean_fail = {"success": False, "diverged": False, "state_sha": "c"}
+        clean_fail = self.CLEAN_FAIL
         r, txt = self.grade([self.DIV, clean_fail, clean_fail])
         self.assertEqual((txt, r["success"], r["infra_error"], r["sim_error"], r["sim_diverged"], r["divergence_step"]),
                          ("0", 0, 1, 1, 1, 138))
         self.assertEqual(r["divergence_count"], 1)
         self.assertEqual(r["max_joint_excess_rad"], 57.1)
 
+    def test_excursion_counted(self):
+        exc = {**self.CLEAN_FAIL, "success": True, "sim_record": {"diverged": False, "sim_excursion": True, "max_joint_excess_rad": 0.4}}
+        r, txt = self.grade([exc])
+        self.assertEqual((txt, r["success"], r["infra_error"], r["sim_excursion"], r["excursion_count"], r["max_joint_excess_rad"]),
+                         ("1", 1, 0, 1, 1, 0.4))
+
     def test_clean_fail(self):
-        clean_fail = {"success": False, "diverged": False, "state_sha": "c"}
+        clean_fail = self.CLEAN_FAIL
         r, txt = self.grade([clean_fail] * 3)
         self.assertEqual((txt, r["infra_error"], r["sim_diverged"], r["replays"]), ("0", 0, 0, 3))
 

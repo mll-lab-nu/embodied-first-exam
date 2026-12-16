@@ -16,9 +16,9 @@ A simulator divergence is an infrastructure failure too (infra_error = 1, sim_er
 can blow up the articulation): the service's own guard ended the episode on one (final.json `sim_diverged`, evidence in
 `divergence`), or a checkpoint of episode.jsonl holds a robot proprio row that is not finite or has an arm joint more than
 JOINT_EXCESS_TOL (1 rad) past ARM_ABS_LIMITS (the service guard's joint rule, checked here independently: `ckpt_diverged`,
-`ckpt_first_step`). `divergence_count` = the service's divergence (0/1) + the diverged checkpoints. An excess of
-JOINT_EXCURSION_TOL (0.05 rad) up to 1 rad is an excursion: a warning only (`sim_excursion`, `excursion_count`), the result
-stands. `max_joint_excess_rad`: the largest excess seen."""
+`ckpt_first_step`). `divergence_count` = the diverged checkpoints, or 1 if only the service saw it (the service's flag and
+the checkpoints after it are one event, never added). An excess of JOINT_EXCURSION_TOL (0.05 rad) up to 1 rad is an
+excursion: a warning only (`sim_excursion`; `excursion_count` counted the same way), the result stands. `max_joint_excess_rad`: the largest excess seen."""
 import json, math, os, shutil, traceback
 
 ARM_ABS_LIMITS = (2.9, 1.77, 2.9, 3.08, 2.9, 3.76, 2.9)   # |q| bound of panda_joint1..7 (rad), rcb_robolab.ARM_ABS_LIMITS
@@ -117,8 +117,8 @@ write(ok, {"success": int(ok), "live_success": int(bool(d.get("success"))), "gra
            "settle_steps": int(num("settle_steps")), "settle_error": int(bool(d.get("settle_error"))), "video_rendered": int(bool(d.get("video"))), "video_frames": int(num("video_frames")),
            "sim_error": int(d.get("reason") == "error" or diverged),   # a simulator error during the agent's calls: the agent's 0, unless it diverged (infra)
            "sim_diverged": int(diverged), "ckpt_diverged": int(bool(ckpt_div)), "ckpt_first_step": int(ckpt_step if ckpt_div else 0),
-           "divergence_count": int(bool(d.get("sim_diverged"))) + ckpt_div,
-           "sim_excursion": int(bool(d.get("sim_excursion")) or ckpt_exc > 0), "excursion_count": int(bool(d.get("sim_excursion"))) + ckpt_exc,
+           "divergence_count": max(int(bool(d.get("sim_diverged"))), ckpt_div),   # the same event: never added (docstring)
+           "sim_excursion": int(bool(d.get("sim_excursion")) or ckpt_exc > 0), "excursion_count": max(int(bool(d.get("sim_excursion"))), ckpt_exc),
            "max_joint_excess_rad": round(max(ckpt_excess, num("max_joint_excess_rad")), 4),
            "divergence_step": div_step(d.get("divergence")),
            "instance_mismatch": int(bool(d.get("instance_mismatch"))), "instance_exact": int(bool(d.get("instance_exact"))),

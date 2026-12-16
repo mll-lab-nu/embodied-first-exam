@@ -120,13 +120,20 @@ condition, with the upstream source it was read from), its `instruction.md` and 
 - **Simulator divergence.** PhysX can blow up on a command that is inside the action space: the arm joints run far past
   their limits, the state turns NaN, objects are thrown or vanish. The tooling checks the state after every control
   step (`rcb_robolab.DivergenceGuard`): a non-finite robot or object state, an arm joint more than 1 rad past its
-  limit, an object that jumps more than 0.5 m in one control step or leaves the workspace, or the table or robot base
-  moving. The first divergence ends the episode (standard: reason `simulation_error`, all the agent is told; the
+  limit, an object that jumps more than 0.5 m in one control step or leaves the workspace, or the robot base or a
+  kinematic table moving. Wherever the table is a rigid object (`table` in `env.scene.rigid_objects`: 52 of the 53
+  instances; a scene with a kinematic table, `shelf_with_cleaning_products`, does not make it one), the scene USD
+  leaves it a dynamic body that the arm can push, so it is checked like any other object (a jump or leaving the
+  workspace) and pushing it never ends an episode; the 10 cm table rule applies only to a table made kinematic
+  (`"stabilize"`, below). The first divergence ends the episode (standard: reason `simulation_error`, all the agent is told; the
   evidence and the command row that was running in `final.json` and `episode.jsonl`) or the replay (privileged). It
   is a simulator failure: `infra_error = 1`, `sim_error = 1`, `sim_diverged = 1` and `divergence_count` in
   `reward.json`, never the agent's 0 or a success. The standard grader also checks every checkpoint's proprio row in
-  `episode.jsonl` with the same joint rule. A privileged replay that diverges is never a success, and each replay logs
-  its arm joints per control step (`replay_joints_<n>.npz`). A joint 0.05-1 rad past its limit is an excursion: a
+  `episode.jsonl` with the same joint rule (`divergence_count` / `excursion_count` take the larger of the service's
+  flag and the checkpoint count: one event is never counted twice). A privileged replay that diverges is never a success, and each replay logs
+  its arm joints per control step (`replay_joints_<n>.npz`). The agent-visible tooling says only that the episode
+  ended on a simulation error (`status()["sim_error"]`); the record the privileged grader reads is the replay CLI's
+  `sim_record`. A joint 0.05-1 rad past its limit is an excursion: a
   warning (`sim_excursion`, `excursion_count`, a `sim_excursion` event), the result stands.
 - **Video.** Privileged: the deciding replay, filmed by the tooling. Standard: filmed during the live episode (a frame
   of the viewport and wrist cameras every 3 control steps) and encoded after the verdict. A failed video never changes
@@ -173,7 +180,7 @@ One privileged and one standard task per family; each family is the RoboLab benc
 - **Physics.** Contact can make the physics diverge after an ordinary-looking grasp (rare: about once in 350 trials); the
   episode then ends as a simulator divergence (above). The divergences seen so far all happened with the gripper
   closed: a contact impulse whips the light wrist joints several rad in one control step, or throws the held object,
-  while every command was smooth and inside the joint limits. One scene also leaves the table a dynamic body that the
+  while every command was smooth and inside the joint limits. The scenes also leave the table a dynamic body that the
   arm can push. A frozen instance's `"physics": {"stabilize": true}` (or `RCB_ROBOLAB_STABILIZE=1`) applies
   `rcb_robolab.STABILIZE`: 4 velocity iterations, the Franka joint velocity limits in PhysX, a kinematic table, and a
   1 m/s depenetration cap on the other rigid bodies. It is off by default, so every current instance keeps its

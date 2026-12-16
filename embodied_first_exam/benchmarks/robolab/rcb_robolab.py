@@ -27,11 +27,10 @@ trajectory : the (T, 8) low-level actions handed to `env.step`, one row per cont
              on the replayed final state.
 budget     : there is no step budget: the agent's wall clock is the limit. MAX_STEPS only stops runaway trajectories
              (RoboLab's own episode_length_s is stretched past it, so its time-out term never ends an episode first).
-divergence : PhysX can blow up on an in-spec command (joints far past their limits, NaN state, objects thrown). The
-             divergence guard (DivergenceGuard) checks the state after every control step and ends the episode at the first
-             divergence (Session.divergence, status()["diverged"]): a simulator failure, which the standard service and the
-             graders report as an infrastructure error. A joint 0.05-1 rad past its limit is only an excursion (a warning,
-             status()["sim_excursion"]). `replay --joint-log F` also keeps the replay's arm joints per step.
+sim error  : the physics can break on an in-spec command (joints far past their limits, NaN state, objects thrown). The
+             state check (DivergenceGuard) runs after every control step and ends the episode at the first such state
+             (status()["sim_error"]; step() then refuses further rows until reset()). `replay --joint-log F` also keeps
+             the replay's arm joints per step.
 
 CLI
 ---
@@ -119,16 +118,12 @@ def _slog(ev: str, **kw) -> None:
 # GPU PhysX reproduces a live run in a fresh process too, but in-process replays after reset_to drift by ~1 mm on the
 # manipulated object. Rendering always uses the GPU.
 #
-# "stabilize" (off by default, so every existing instance keeps its physics) applies STABILIZE below. Replays of the
-# sequences that diverged (#624) blew up while the gripper was closed on an object: a contact impulse whips the light
-# wrist (joints 5-7, 12 N m) several rad in one control step, or throws the held object, though every command was smooth
-# and inside the joint limits. RoboLab runs the robot with 0 velocity iterations, sets no PhysX joint velocity limit
-# (its implicit actuators set velocity_limit only, which PhysX never sees), leaves object depenetration unbounded, and
-# one scene USD leaves the table a dynamic body the arm can push away.
+# "stabilize" (off by default, so every existing instance keeps its physics) applies STABILIZE below: more velocity
+# iterations, the Franka joint velocity limits in the solver, a kinematic table and a depenetration velocity cap.
 DEFAULT_PHYSICS = {"device": os.environ.get("RCB_ROBOLAB_DEVICE", "cpu"),                          # PhysX on "cpu" or "cuda:0"
                    "enhanced_determinism": os.environ.get("RCB_ROBOLAB_ENHANCED_DETERMINISM", "0") == "1",
                    "stabilize": os.environ.get("RCB_ROBOLAB_STABILIZE", "0") == "1"}
-STABILIZE = {"velocity_iterations": 4,                                         # robot articulation + scene PhysX cap
+STABILIZE = {"velocity_iterations": 4,                                         # robot articulation + scene solver cap
              "joint_velocity_limit": {"panda_shoulder": 2.175, "panda_forearm": 2.61, "gripper": 5.0},   # rad/s, Franka spec
              "kinematic_fixtures": ("table",),
              "object_max_depenetration_velocity": 1.0}                         # m/s, every other rigid body in the scene
@@ -755,18 +750,17 @@ GRIPPER_OPENING_M = (0.0018, 0.085)         # pad-to-pad distance closed on noth
 # The arm is a Franka Emika Panda (panda_joint*, the Panda's position limits, not an FR3's): its datasheet's rated joint velocity
 # (rad/s) and torque (N m), reported next to the limits the simulator enforces
 PANDA_RATED = {f"panda_joint{i}": (2.175, 87.0) if i <= 4 else (2.61, 12.0) for i in range(1, 8)}
-# Simulator divergence guard (Session.divergence, DivergenceGuard below). PhysX can blow up the articulation on a command
-# that is inside the action space: the arm joints run tens of radians past their limits or its state turns NaN, and
-# objects are thrown or vanish. Session checks the state after every control step and ends the episode at the first
-# divergence; the standard service and the graders report it as a simulator failure (an infrastructure error, never the
-# agent's result). A divergence is any of:
+# Simulation state check (Session.divergence, DivergenceGuard below). Session checks the state after every control
+# step and ends the episode at the first broken state (a simulation error). A broken state is any of:
 #   - a non-finite value in the robot's joint positions / velocities / root pose or in a rigid object's pose;
 #   - an arm joint more than JOINT_EXCESS_TOL (1 rad) past ARM_ABS_LIMITS (|q|; the Panda's position limits, rounded up:
 #     the drives' targets are clamped inside them, so only a broken articulation goes that far past). A smaller excess
-#     beyond JOINT_EXCURSION_TOL (0.05 rad) is an excursion: recorded as a warning (DivergenceGuard.excursion), it
-#     ends nothing and the result stands;
+#     beyond JOINT_EXCURSION_TOL (0.05 rad) is only noted (DivergenceGuard.excursion) and ends nothing;
 #   - the robot base (a fixed base) moving more than ROBOT_BASE_SHIFT_MAX_M, or a FIXTURES body (the table) more than
-#     FIXTURE_SHIFT_MAX_M from where the episode started;
+#     FIXTURE_SHIFT_MAX_M from where the episode started, only if it is a kinematic rigid object (Session._guard_fixtures),
+#     which contact cannot move. The scene USDs leave the table a dynamic body wherever it is a rigid object (the arm
+#     can push it; a kinematic one is not a rigid object at all), so the rule holds a table only under "stabilize",
+#     which makes it kinematic. A dynamic table is checked like any other object (teleport, workspace);
 #   - a rigid object that started inside WORKSPACE_BOX jumping more than OBJECT_STEP_MAX_M in one control step (a
 #     teleport: > 7.5 m/s) or leaving the box (thrown away or through the floor). Objects the frozen instance parks
 #     outside the box (hidden distractors) are not tracked.
@@ -1168,6 +1162,7 @@ class Session:
         self._guard: DivergenceGuard | None = None
         self.divergence: dict | None = None      # the first simulator divergence of this episode (DivergenceGuard evidence)
         self._joint_trace: list | None = None    # trace_joints(): the 7 arm joint positions after every control step
+        self._fixtures: tuple | None = None       # _guard_fixtures(): the FIXTURES bodies the scene makes kinematic
 
         # canonical reset (RoboLab's evaluation loop resets twice before an episode), then the frozen state if given
         self.env.reset(); self._obs, _ = self.env.reset()
@@ -1346,6 +1341,42 @@ class Session:
             quats[f"object_quat:{n}"] = o.data.root_quat_w[0].detach().cpu().numpy().astype(np.float64)
         return q, objs, root[:3] - origin, {"joint_pos": q, "joint_vel": qd, "robot_root_quat": root[3:7], **quats}
 
+    def _fixture_kinematic(self, name: str) -> bool:
+        """True when the scene makes the rigid object `name` immovable by contact: its rigid body is kinematic (or its
+        rigid body is disabled). False for a dynamic body (the arm can push it) and for a name not in the scene."""
+        objs = self.env.scene.rigid_objects
+        if name not in objs:
+            return False
+        import re
+        import omni.usd
+        from pxr import Usd, UsdPhysics
+        stage = omni.usd.get_context().get_stage()
+        path = re.sub(r"env_\.\*", "env_0", str(objs[name].cfg.prim_path).replace("{ENV_REGEX_NS}", "/World/envs/env_0"))
+        prim = stage.GetPrimAtPath(path)
+        if not prim or not prim.IsValid():
+            raise KeyError(f"no prim at {path}")
+        for p in Usd.PrimRange(prim):
+            if p.HasAPI(UsdPhysics.RigidBodyAPI):
+                rb = UsdPhysics.RigidBodyAPI(p)
+                return bool(rb.GetKinematicEnabledAttr().Get()) or rb.GetRigidBodyEnabledAttr().Get() is False
+        raise KeyError(f"no rigid body under {path}")
+
+    def _guard_fixtures(self) -> tuple:
+        """The FIXTURES bodies the guard holds in place: only kinematic ones (a dynamic table is pushed by ordinary contact).
+        Read once per Session; a body whose kind cannot be read is no fixture."""
+        if getattr(self, "_fixtures", None) is None:
+            fx = []
+            for n in FIXTURES:
+                try:
+                    kin = self._fixture_kinematic(n)
+                except Exception as exc:  # noqa: BLE001 -- unknown: not held in place
+                    kin = False; _log(f"WARNING: fixture {n!r}: rigid body not read: {repr(exc)[:160]}")
+                if kin:
+                    fx.append(n)
+            self._fixtures = tuple(fx)
+            _log(f"state check: fixtures held in place: {list(self._fixtures) or 'none'}")
+        return self._fixtures
+
     def _guard_start(self) -> None:
         """A new episode's guard, from the state it starts in (the frozen instance after a reset)."""
         self.divergence = None
@@ -1353,7 +1384,7 @@ class Session:
             self._joint_trace = []
         try:
             _q, objs, base, _f = self._guard_state()
-            self._guard = DivergenceGuard(objs, base)
+            self._guard = DivergenceGuard(objs, base, fixtures=self._guard_fixtures())
         except Exception as exc:  # noqa: BLE001 -- the guard never breaks a Session
             self._guard = None; _log(f"WARNING: no divergence guard: {repr(exc)[:200]}")
 
@@ -1375,11 +1406,13 @@ class Session:
             _slog("divergence", task=self.task, control_step=self.n_steps, kind=ev["kind"])
 
     def guard_summary(self) -> dict:
-        """The divergence guard's record of this episode: diverged, the first divergence's evidence, the largest joint excess."""
+        """The state check's record of this episode: whether it ended on a broken state and the evidence, the largest
+        joint excess, the first excursion, the fixtures held in place."""
         if self._guard is None:
             return {"diverged": False, "max_joint_excess_rad": None, "divergence": None, "sim_excursion": False, "excursion": None,
                     "guard": False}
-        return {**self._guard.summary(), "diverged": self.divergence is not None, "divergence": self.divergence}
+        return {**self._guard.summary(), "diverged": self.divergence is not None, "divergence": self.divergence,
+                "fixtures": list(self._guard.fixtures)}
 
     def trace_joints(self, on: bool = True) -> None:
         """Keep the 7 arm joint positions after every control step of the episode (joint_trace()); reset() clears them."""
@@ -1409,7 +1442,7 @@ class Session:
         except Exception:  # noqa: BLE001
             pass
         return {"success": bool(success), "progress": round(progress, 4), "sim_steps": int(self.n_steps), "resets": self._resets,
-                "state_sha": self.state_sha(), "terminated": bool(self.env.all_terminated), **self.guard_summary()}
+                "state_sha": self.state_sha(), "terminated": bool(self.env.all_terminated), "sim_error": self.divergence is not None}
 
     # ---- recording / trajectories
     def record_start(self) -> None:
@@ -2353,13 +2386,13 @@ def cmd_replay(a) -> None:
                 s.start_video(a.video, fps=a.fps, every=_video_every(len(acts), a.fps)); filming = True
             except Exception as exc:  # noqa: BLE001
                 s._video = None; video_ok = False; _log("video: not started:", repr(exc)[:200])
-        outs.append(s.replay(acts, settle=not getattr(a, "no_settle", False)))
+        outs.append({**s.replay(acts, settle=not getattr(a, "no_settle", False)), "sim_record": s.guard_summary()})   # the state check's record
         if a.joint_log and i == 0:
             joints = s.joint_trace(); s.trace_joints(False)
             try:
                 np.savez_compressed(a.joint_log, arm_joint_pos=joints, arm_abs_limits=np.asarray(ARM_ABS_LIMITS, dtype=np.float32),
                                     guard=json.dumps(s.guard_summary()))
-            except Exception as exc:  # noqa: BLE001 -- the log is evidence, never the replay's result
+            except Exception as exc:  # noqa: BLE001 -- the log never changes the replay
                 _log("joint log: not written:", repr(exc)[:200])
         if filming:
             try:
@@ -2417,7 +2450,7 @@ def main() -> None:
     q.add_argument("--no-settle", action="store_true", help="the rows only, without holding the last one for SETTLE_STEPS (the standard "
                    "service's episodes, whose end already held it)")
     q.add_argument("--joint-log", default=None, help="write the first replay's arm joint positions after every control step "
-                   "(arm_joint_pos, (T, 7) rad) and the divergence guard's record to this .npz"); q.set_defaults(fn=cmd_replay)
+                   "(arm_joint_pos, (T, 7) rad) and the state check's record to this .npz"); q.set_defaults(fn=cmd_replay)
     q = sub.add_parser("render"); q.add_argument("--task", required=True); q.add_argument("--instance", required=True); q.add_argument("--traj", required=True)
     q.add_argument("--out", required=True); q.add_argument("--every", type=int, default=1); q.add_argument("--fps", type=int, default=15)
     q.add_argument("--cameras", default=None); q.add_argument("--cols", type=int, default=3); q.set_defaults(fn=cmd_render)

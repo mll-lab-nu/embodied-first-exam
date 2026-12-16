@@ -25,7 +25,7 @@ Differences from the RoboTwin service, all from the simulator:
   (instance.json `state_sha`, else every object pose and robot joint within the tooling's tolerance); a scene that matches
   neither ends the trial as an infrastructure failure (`instance_mismatch`, a give-up: nothing is served);
 - a simulator divergence (rcb_robolab.DivergenceGuard, checked after every control step: non-finite robot / object state,
-  an arm joint past its limit, an object teleported or out of the workspace, the table or the robot base moved) ends the
+  an arm joint past its limit, an object teleported or out of the workspace, a kinematic table or the robot base moved) ends the
   episode with reason "simulation_error" (all the agent sees): episode.json / final.json carry infra_error 1,
   sim_diverged and the evidence (`divergence`, with the call and the command row that was running), and episode.jsonl
   a "divergence" event. A simulator failure, never the agent's result. An arm joint 0.05-1 rad past its limit is an
