@@ -20,7 +20,7 @@ def _load_kinematics_symbols() -> dict:
         "_mat_to_quat",
         "_mat_to_rotvec",
         "_pose7_to_mat",
-        "_sapien_pose_to_mat",
+        "_pose_to_mat",
         "_mat_to_pose7",
         "_kin_vec",
         "_kin_pose",
@@ -144,7 +144,7 @@ def test_bimanual_stateless_kinematics_and_parser() -> None:
     sym = _load_kinematics_symbols()
     mat_to_quat = sym["_mat_to_quat"]
     mat_to_pose7 = sym["_mat_to_pose7"]
-    sapien_pose_to_mat = sym["_sapien_pose_to_mat"]
+    pose_to_mat = sym["_pose_to_mat"]
     parse_kin = sym["_parse_kinematics"]
     BimanualKinematics = sym["_BimanualKinematics"]
 
@@ -157,7 +157,7 @@ def test_bimanual_stateless_kinematics_and_parser() -> None:
     def _live_ee_and_tcp(ent: _FakeEntity) -> tuple[list[float], list[float]]:
         pm = ent.create_pinocchio_model()
         pm.compute_forward_kinematics(ent.get_qpos())
-        l6_w = sapien_pose_to_mat(ent.get_pose()) @ sapien_pose_to_mat(pm.get_link_pose(6))
+        l6_w = pose_to_mat(ent.get_pose()) @ pose_to_mat(pm.get_link_pose(6))
         tcp_off = np.eye(4, dtype=np.float64)
         tcp_off[0, 3] = 0.12
         return mat_to_pose7(l6_w), mat_to_pose7(l6_w @ tcp_off)

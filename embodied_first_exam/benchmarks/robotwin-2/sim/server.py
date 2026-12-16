@@ -350,7 +350,7 @@ def _arm_io(side: str):
 ARM_IO = {s_: _arm_io(s_) for s_ in ("left", "right")}
 
 
-# ---- stateless kinematics (PinocchioModel per arm: never reads or mutates live SAPIEN physics)
+# ---- stateless kinematics (a kinematic model per arm: never reads or mutates the live physics state)
 def _quat_to_mat(q) -> np.ndarray:
     w, x, y, z = (float(v) for v in q)
     n = math.sqrt(w * w + x * x + y * y + z * z)
@@ -404,7 +404,7 @@ def _pose7_to_mat(pose7) -> np.ndarray:
     return t
 
 
-def _sapien_pose_to_mat(pose) -> np.ndarray:
+def _pose_to_mat(pose) -> np.ndarray:
     t = np.eye(4, dtype=np.float64)
     t[:3, 3] = [float(v) for v in pose.p]
     t[:3, :3] = _quat_to_mat(pose.q)
@@ -470,7 +470,7 @@ def _parse_kinematics(body: dict, kin: dict) -> dict:
 
 
 class _BimanualKinematics:
-    """Stateless dual-arm FK / damped-LS IK over SAPIEN PinocchioModel (never modifies live physics state)."""
+    """Stateless dual-arm FK / damped-LS IK on each arm's kinematic model (never modifies the live physics state)."""
 
     def __init__(self, arms: dict[str, dict], lim_arr: np.ndarray, joint_names: list[str]) -> None:
         self.arms = arms
@@ -496,9 +496,9 @@ class _BimanualKinematics:
                 child = j_last.get_child_link()
                 link_idx = link_names.index(child.get_name())
             q_full = np.asarray(ent.get_qpos(), dtype=np.float64).copy()
-            root_w = _sapien_pose_to_mat(ent.get_pose())
+            root_w = _pose_to_mat(ent.get_pose())
             pm.compute_forward_kinematics(q_full)
-            l6_w = root_w @ _sapien_pose_to_mat(pm.get_link_pose(link_idx))
+            l6_w = root_w @ _pose_to_mat(pm.get_link_pose(link_idx))
             inv_l6 = np.linalg.inv(l6_w)
             ee_w = _pose7_to_mat(env.get_arm_pose(side))
             tcp_fn = robot.get_left_tcp_pose if side == "left" else robot.get_right_tcp_pose
@@ -526,7 +526,7 @@ class _BimanualKinematics:
             "ee_frames": ["left_link6", "right_link6"],
             "ik_targets": ["left_link6", "right_link6", "left_tcp", "right_tcp"],
             "ik": {
-                "solver": "damped least squares on SAPIEN PinocchioModel (compute_forward_kinematics + get_link_jacobian)",
+                "solver": "damped least squares on the arm's kinematic model",
                 "seed": "the robot's current arm joint positions (or the request's `seed`)",
                 "tol_pos_m": 0.005,
                 "tol_rot_rad": 0.05,
@@ -539,7 +539,7 @@ class _BimanualKinematics:
         qf = a["q_template"].copy()
         qf[a["idx"]] = np.asarray(q6, dtype=np.float64)
         a["pm"].compute_forward_kinematics(qf)
-        l6_w = a["root_w"] @ _sapien_pose_to_mat(a["pm"].get_link_pose(a["link_idx"]))
+        l6_w = a["root_w"] @ _pose_to_mat(a["pm"].get_link_pose(a["link_idx"]))
         return l6_w @ a["ee_offset"], l6_w @ a["tcp_offset"]
 
     def _current_q12(self) -> np.ndarray:
@@ -581,7 +581,7 @@ class _BimanualKinematics:
             for _ in range(max_iters):
                 qf[a["idx"]] = q
                 a["pm"].compute_forward_kinematics(qf)
-                l6_w = a["root_w"] @ _sapien_pose_to_mat(a["pm"].get_link_pose(a["link_idx"]))
+                l6_w = a["root_w"] @ _pose_to_mat(a["pm"].get_link_pose(a["link_idx"]))
                 ep = tgt_l6_w[:3, 3] - l6_w[:3, 3]
                 er = _mat_to_rotvec(tgt_l6_w[:3, :3] @ l6_w[:3, :3].T)
                 if float(np.linalg.norm(ep)) < tol_p and float(np.linalg.norm(er)) < tol_r:
@@ -1219,14 +1219,12 @@ class H(BaseHTTPRequestHandler):
             except ValueError as exc:
                 return self._json(400, {"error": str(exc)[:300]})
             except Exception as exc:  # noqa: BLE001
-                return self._json(400, {"error": f"malformed request: {exc!r}"[:200]})
+                return self._json(400, {"error": "malformed kinematics request (see spec kinematics)"})
             try:
                 return self._json(200, KIN.run(req))
-            except ValueError as exc:
-                return self._json(400, {"error": str(exc)[:300]})
             except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
-                traceback.print_exc()
-                return self._json(500, {"error": "kinematics error", "detail": repr(exc)[:200]})
+                traceback.print_exc(); log({"ev": "kinematics_error", "error": repr(exc)[:500]})
+                return self._json(500, {"error": "kinematics error"})
         try:   # the whole request is checked before any physics: whatever is wrong with it is a 400 and changes nothing
             q = parse_submit(meta, parts) if self.path == "/submit" else parse_observe(meta)
         except ValueError as exc:

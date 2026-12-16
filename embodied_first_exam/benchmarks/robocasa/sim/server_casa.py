@@ -1257,15 +1257,14 @@ class Hd(BaseHTTPRequestHandler):
                 req = _parse_kinematics(meta, SPEC["kinematics"])
             except ValueError as exc:
                 return self._json(400, {"error": str(exc)[:500]})
-            except Exception as exc:  # noqa: BLE001
-                return self._json(400, {"error": f"malformed request ({type(exc).__name__}: {str(exc)[:200]})"})
+            except Exception:  # noqa: BLE001
+                return self._json(400, {"error": "malformed kinematics request (see spec kinematics)"})
             try:
                 return self._json(200, S.kinematics(req))
-            except ValueError as exc:
-                return self._json(400, {"error": str(exc)[:500]})
             except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
                 traceback.print_exc()
-                return self._json(500, {"error": "kinematics error", "detail": repr(exc)[:200]})
+                log({"ev": "kinematics_error", "error": repr(exc)[:500]})
+                return self._json(500, {"error": "kinematics error"})
         if self.path == "/observe" and E["done"] and E["reason"] == "finished":
             return self._json(409, {"error": "episode finished", "reason": E["reason"]})  # after /finish: /spec, /status only
         if self.path == "/observe" and E.get("finalizing"):  # after the session's end (as rcb_service)
