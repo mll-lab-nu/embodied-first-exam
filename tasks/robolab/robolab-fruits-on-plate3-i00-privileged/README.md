@@ -1,4 +1,4 @@
-# RoboLab · fruits_on_plate3 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

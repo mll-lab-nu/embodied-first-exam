@@ -1,4 +1,4 @@
-# RoboARC · slotted_post_ring (privileged)
+# A robot task (privileged)
 
 ## Task
 Take the removable metal ring out of the puzzle and put all of it inside the green dashed goal square. Leave the post,
@@ -18,7 +18,7 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table (RoboARC, MuJoCo). The scene is one
+Two 6-DoF ALOHA (ViperX) arms with parallel-jaw grippers on a fixed base, at a table in a sandbox. The scene is one
 fixed instance. You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session

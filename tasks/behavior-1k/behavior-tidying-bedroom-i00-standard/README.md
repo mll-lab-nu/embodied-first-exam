@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · tidying_bedroom (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

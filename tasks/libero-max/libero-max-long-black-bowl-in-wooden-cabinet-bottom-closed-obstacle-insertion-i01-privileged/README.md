@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_10 · obstacle insertion (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

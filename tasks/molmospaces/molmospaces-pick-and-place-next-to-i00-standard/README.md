@@ -1,4 +1,4 @@
-# MolmoSpaces · pick-and-place-next-to (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

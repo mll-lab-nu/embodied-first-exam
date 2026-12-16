@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · shake_bottle (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

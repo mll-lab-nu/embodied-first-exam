@@ -1,4 +1,4 @@
-# Embodied Olympics · dodgeball (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboARC · slotted_post_ring (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

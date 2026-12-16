@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · hanging_mug (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

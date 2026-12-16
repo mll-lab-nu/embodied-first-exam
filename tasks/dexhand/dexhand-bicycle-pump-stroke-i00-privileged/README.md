@@ -1,4 +1,4 @@
-# DexHand · Inflate a tire with a portable bicycle pump (privileged)
+# Inflate a tire with a portable bicycle pump (privileged)
 
 | | |
 |---|---|

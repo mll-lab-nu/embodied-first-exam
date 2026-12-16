@@ -1,4 +1,4 @@
-# Embodied Olympics · snowboard (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the toilet, i15 (standard)
+# Sit on the toilet, i15 (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · juggling with the feet (privileged)
+# Juggling with the feet (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `juggling_feet`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Drop the football from your hands and juggle it with your feet for ten counted touches, each sending it above your

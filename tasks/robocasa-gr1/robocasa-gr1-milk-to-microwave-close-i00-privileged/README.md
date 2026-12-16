@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PnPMilkToMicrowaveClose (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

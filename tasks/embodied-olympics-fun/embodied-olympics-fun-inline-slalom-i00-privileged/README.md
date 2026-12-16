@@ -1,4 +1,4 @@
-# Embodied Olympics · inline slalom (privileged)
+# Inline slalom (privileged)
 
 | | |
 |---|---|

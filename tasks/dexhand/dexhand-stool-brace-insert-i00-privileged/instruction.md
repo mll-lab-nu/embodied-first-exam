@@ -1,4 +1,4 @@
-# DexHand · Assemble a wooden stool cross brace (privileged)
+# Assemble a wooden stool cross brace (privileged)
 
 ## Task
 Assemble the cross brace of a pine stool dry frame.
@@ -33,8 +33,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a table (DexHand, MuJoCo). The scene is
-one fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a table in a sandbox. The scene is one
+fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -45,7 +45,7 @@ s = Session("stool_brace_insert", hand="wuji")  # explicit hand
 s.hand, s.action_dim, s.actuator_names          # selected hand, row width and exact row order
 s.hold_action()                                 # current motor targets
 s.model.actuator_ctrlrange                      # native target limits
-s.model, s.data                                 # privileged MuJoCo model and state
+s.model, s.data                                 # privileged model and state
 s.features()                                    # stage flags, per-dowel depth/lateral/axis, contacts, speeds, failure
 s.status()                                      # success, done, reason, steps, stage, total_stages (4)
 s.step(row)                                     # ten 2 ms physics substeps; a no-op once the episode is done
@@ -57,7 +57,7 @@ s.save_trajectory(actions, "/app/output/trajectory.npz")
 ```
 The world frame has z up; lengths are in metres and angles in radians. The table top is at z = 0.74 m; the lower side
 frame is centred at `task.json` `lower_frame_pos`, the opposite side frame at `upper_frame_pos` (upside down) and the
-brace at `brace_pos` (lying along x). Bore entries and dowel tips are MuJoCo sites (`<frame>_leg_<m|p>_b<k>_entry`,
+brace at `brace_pos` (lying along x). Bore entries and dowel tips are sites (`<frame>_leg_<m|p>_b<k>_entry`,
 `<rail>_tip_<m|p>`).
 
 ### Actions

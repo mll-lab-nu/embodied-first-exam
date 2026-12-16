@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_a_frozen_pie (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

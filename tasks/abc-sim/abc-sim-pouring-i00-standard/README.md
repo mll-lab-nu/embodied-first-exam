@@ -1,4 +1,4 @@
-# ABC Sim · pouring beads (standard)
+# Pouring beads (standard)
 
 | | |
 |---|---|

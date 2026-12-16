@@ -1,4 +1,4 @@
-# RoboCasa · CoffeeServeMug (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

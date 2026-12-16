@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_spatial · illumination switch (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

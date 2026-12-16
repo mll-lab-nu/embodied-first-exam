@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PosttrainPnPNovelFromTrayToTieredshelfSplitA (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

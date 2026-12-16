@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_broccolini (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

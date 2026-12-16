@@ -1,4 +1,4 @@
-# Embodied Olympics · sumo (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

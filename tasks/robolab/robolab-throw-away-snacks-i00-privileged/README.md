@@ -1,4 +1,4 @@
-# RoboLab · throw_away_snacks (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# VLABench · select_chemistry_tube_semantic (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

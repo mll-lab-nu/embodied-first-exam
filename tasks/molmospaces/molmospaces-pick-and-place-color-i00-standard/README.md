@@ -1,4 +1,4 @@
-# MolmoSpaces · pick-and-place-color (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

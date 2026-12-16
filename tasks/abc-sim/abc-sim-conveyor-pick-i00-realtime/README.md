@@ -1,4 +1,4 @@
-# ABC Sim · conveyor pick (realtime)
+# Conveyor pick (realtime)
 
 | | |
 |---|---|

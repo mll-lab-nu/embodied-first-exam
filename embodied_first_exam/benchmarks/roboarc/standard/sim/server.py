@@ -283,6 +283,7 @@ ae_setup()                              # agent-ended episodes: the adapter's ow
 E["ready"] = True                       # S exists: ctrl_steps() counts its control steps (a resume replay included)
 CTRL_HZ = float(S.control_hz); SUBSTEPS = int(S.physics_substeps)
 CAMS = list(S.VIDEO_CAMERAS)
+L.blind.cameras(CAMS)   # the blind rule: an undocumented camera gets a generic public name
 CAM_INFO = S.camera_info(CAMS)
 # The images one call may hold (docs/protocol/tasks.md#modes "Images per call"): every frame a call records stays in memory until its
 # response is sent, so a call without a bound could exhaust the sidecar's memory, and a service killed for memory is never
@@ -381,7 +382,7 @@ PROPRIO_GROUPS = {   # name: [first column, count, meaning]
     "joint_effort": [3 * N + 8 * len(ARMS), N, "the force each PD drive applied (N m; gripper entries: the actuated finger drive): a "
                                                "motor-current analogue that rises when the arm pushes against something"],
 }
-WORLD_FRAME = (f"RoboARC's world frame: origin at the robot's root link ({BASE_LINK}) on its mounting, +z up, the table top horizontal; "
+WORLD_FRAME = (f"the scene's world frame: origin at the robot's root link ({BASE_LINK}) on its mounting, +z up, the table top horizontal; "
                "no positions of the scene are given; every pose, camera extrinsic and kinematics answer of this service is in it "
                "(robot_spec.base)")
 SPEC = {
@@ -450,7 +451,7 @@ SPEC = {
     "kinematics": K_SPEC,
     "depth": {"modes": list(L.DEPTH_MODES), "default": "none", "kind": "z-depth", "unit": "m", "invalid": 0, "max_m": L.DEPTH_MAX_M,
               "frames_encoding": "uint16 mm, zlib", "noise": L.DEPTH_NOISE,
-              "source": f"{S.engine_name()} geometric depth at the same camera rig and pixels as the Nyx RGB (the distance along the optical axis); "
+              "source": "geometric depth at the same camera rig and pixels as the RGB (the distance along the optical axis); "
                         "it may differ from the RGB at transparent surfaces"},
 }
 L.check_spec(SPEC)                      # refuse to start with an incomplete spec or a forbidden field
@@ -677,7 +678,11 @@ def run_ee_pose(A: np.ndarray, rec: L.Recorder, plan: list, clipped: list) -> No
                 else:
                     goal[sl] = qa; st[arm] = "Success"
             except Exception as exc:  # noqa: BLE001
-                st[arm] = f"failed: {str(exc)[:90]}"
+                # the blind rule: the service's own "no IK solution" text, never a library's exception text
+                own = isinstance(exc, ValueError) and str(exc).startswith("no IK solution")
+                st[arm] = f"failed: {exc}"[:120] if own else "failed: planning failed"
+                if not own:
+                    traceback.print_exc()
             goal[gi] = float(np.clip(row[off + 7], LIM_ARR[gi, 0], LIM_ARR[gi, 1]))
         plan.append(st)
         n = int(np.clip(math.ceil(float(np.max(np.abs(goal - cur))) / 0.04), 4, 400))   # at most ~0.04 rad per control step

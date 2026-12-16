@@ -1,4 +1,4 @@
-# MyoSuite · dex_bunny_inspect (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

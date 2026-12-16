@@ -497,7 +497,7 @@ class Session:
              "joint_vel": [nj + 24, nj, "measured joint velocities of robot_spec.joints (rad/s; fingers m/s)"],
              "gripper_opening": [2 * nj + 24, 2, "left, right: measured opening in m (the two fingers' travel summed)"],
              "tcp_pose": [2 * nj + 26, 14, "left, then right fingertip centre (robot_spec.tcp left_tcp / right_tcp) in the odometry frame"],
-             "joint_effort": [2 * nj + 40, nj, "drive effort per joint of robot_spec.joints as PhysX measures it (N m; fingers N)"]}
+             "joint_effort": [2 * nj + 40, nj, "drive effort per joint of robot_spec.joints as the simulation measures it (N m; fingers N)"]}
         assert g["joint_effort"][0] + nj == len(lay)
         return lay, g
 
@@ -555,7 +555,7 @@ class Session:
             tcp[TCP_FRAMES[a]] = {"parent_link": link, "link_T_frame": off.tolist(),
                                   "definition": f"the {a} fingertip centre: {off[2, 3] * 100:.2f} cm along +z of {eef}"}
         from ispatialgym.robot import r1pro as M
-        return {"name": "R1Pro", "description": "Galaxea R1 Pro as iSpatialGym models it (BEHAVIOR-1K's R1Pro, JoyLo controllers): a holonomic "
+        return {"name": "R1Pro", "description": "Galaxea R1 Pro (JoyLo controllers): a holonomic "
                                                 "wheeled base, a 4-joint trunk, two 7-joint arms with parallel-jaw grippers, a head camera, a wrist camera per arm",
                 "base": {"type": "mobile", "root_link": r.base_footprint_link_name,
                          "command": f"base: 3 numbers in [-1, 1], a velocity command in the robot's own frame: forward, left, yaw rate, scaled to "

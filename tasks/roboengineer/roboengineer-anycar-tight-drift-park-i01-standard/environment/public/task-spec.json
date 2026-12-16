@@ -1,7 +1,7 @@
 {
-  "schema": "control-transfer/1",
+  "schema": "task-spec/1",
   "protocol": "eai-policy/1.1",
-  "name": "anycar-drift-v3",
+  "name": "car-drift-v3",
   "goal": "Drive the car round the U-bend, then drift through a half turn into the tight parking space on the inside, between the two parked cars, and stop there.",
   "course_revision": "drift-park/3",
   "nominal_bay_size_m": [
@@ -17,9 +17,9 @@
   "adaptation_cases": 3,
   "held_out_cases": 10,
   "horizon_s": 16.0,
-  "policy_abi": "anycar-drift-controller/3 bounded numeric JSON (legacy /2 accepted)",
+  "policy_abi": "drift-controller/3 bounded numeric JSON (legacy /2 accepted)",
   "default_policy": {
-    "schema": "anycar-drift-controller/3",
+    "schema": "drift-controller/3",
     "route_speed": 1.2,
     "entry_speed": 4.87477733242999,
     "accelerate_index": 98.0,

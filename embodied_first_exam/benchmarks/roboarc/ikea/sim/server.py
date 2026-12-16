@@ -297,7 +297,7 @@ WORLD_FRAME = (f"the world frame: origin at the left arm's base link ({ROOT}) on
                "this service is in it (robot_spec.base: the left base link is its origin, the right base's pose in it is the "
                "rig's fixed geometry)")
 if ROBOT_KIND == "panda":
-    GRIP_WORDS = ("Menagerie Panda hand, tendon-coupled fingers: command 0 = closed .. 255 = open (the hand squeezes at its "
+    GRIP_WORDS = ("Panda hand, tendon-coupled fingers: command 0 = closed .. 255 = open (the hand squeezes at its "
                   "tendon force limit, about 70 N per finger, at any width when commanded 0)")
     ARM_WORDS = "7 joint position targets (rad) per arm (joint7 is not limited)"
 else:
@@ -305,7 +305,7 @@ else:
     ARM_WORDS = "6 joint position targets (rad) per arm: waist, shoulder, elbow, forearm_roll, wrist_angle, wrist_rotate (not limited)"
 TEXTS = json.load(open(os.path.join(HERE, "task_text.json")))
 R_SPEC = {
-    "name": "dual Franka Panda (MuJoCo Menagerie) with Panda hands" if ROBOT_KIND == "panda" else "dual ViperX 300 s (MuJoCo Menagerie ALOHA)",
+    "name": "dual Franka Panda with Panda hands" if ROBOT_KIND == "panda" else "dual ViperX 300 s (ALOHA)",
     "arms": ARMS,
     "base": {a: {"link": BASE[a], "type": "fixed", "pose": [round(float(v), 6) for v in to_robot(link_pose(d, BASE[a]))],
                  "note": "x y z qw qx qy qz in the world frame (spec world.frame)"
@@ -315,7 +315,7 @@ R_SPEC = {
                      "finger_joints": [m.joint(j).name for j in FINGERS[a]]} for a in ARMS},
     "tcp": {a: {"site": TCP[a], "note": "between the fingertips; the proprio tcp_pose and the kinematics tcp frame"} for a in ARMS},
     "ee_link": {a: EE[a] for a in ARMS},
-    "controller": {"type": "MuJoCo position actuators (the scene's own gains and force limits) tracking the commanded targets",
+    "controller": {"type": "position actuators (the scene's own gains and force limits) tracking the commanded targets",
                    "speed_limit_per_s": {ACT[c]: float(SPEED[c]) for c in LIM_COLS},
                    "step_limit_per_control_step": {ACT[c]: float(STEP_LIMIT[c]) for c in LIM_COLS},
                    "speed_rule": f"each limited target moves {SPEED_WORDS}; clamp, not fail"},
@@ -323,7 +323,7 @@ R_SPEC = {
 K_SPEC = {"endpoint": "/kinematics", "joint_names": list(JN), "frame": "world", "quaternion_order": "wxyz", "links": LINKS,
           "tcp_frames": [TCP[a] for a in ARMS], "ee_frames": [EE[a] for a in ARMS], "ik_targets": [TCP[a] for a in ARMS],
           "joint_limits": {n: l for n, l in zip(JN, JLIM)},
-          "ik": {"method": "damped least squares on the robot's MuJoCo model (no collision checking)", "tol_pos_m": 0.001,
+          "ik": {"method": "damped least squares on the robot's kinematic model (no collision checking)", "tol_pos_m": 0.001,
                  "tol_rot_rad": 0.01, "max_iters": 200},
           "note": "stateless: computed on a scratch copy of the robot model; never moves the robot or advances time. q follows "
                   "joint_names (both arms); fk returns every link of `links` (bodies + the tcp sites); poses in the world "
@@ -348,10 +348,10 @@ for c in CAMS:
     CAM_SPEC[c] = {"rgb": True, "depth": True, "mounted": "static" if RIG.mounts[c]["type"] == "static" else f"on the robot link {RIG.mounts[c]['body']}",
                    "resolution": [RIG.W, RIG.H], "calibration_in_obs": OBS_CALIBRATION, "intrinsic_cv": RIG.intrinsic_cv(c),
                    "fovy_deg": RIG.fovy(c), "mount": mount_robot(c), "depth_range_m": [round(RIG.near, 4), round(RIG.far, 1)],
-                   "rgb_renderer": ("Nyx path tracer (RoboARC's renderer and look: 32 samples per pixel, denoised, Reinhard tone "
-                                    "mapping, SMAA, studio HDRI and point lights)" if NYX is not None else "MuJoCo raster (EGL)")}
+                   "rgb_renderer": ("path tracer (32 samples per pixel, denoised, Reinhard tone "
+                                    "mapping, SMAA, studio HDRI and point lights)" if NYX is not None else "OpenGL raster (EGL)")}
 SPEC = {
-    "protocol": PROTOCOL, "simulator": "mujoco 3.14.0 (CPU, float64; the scene's own runtime and mechanism)",
+    "protocol": PROTOCOL,
     "robot": R_SPEC["name"], "task_text": TEXTS["task_text"],
     "control_hz": CTRL_HZ, "control_dt": CTRL_DT, "physics_substeps": int(R.SUBSTEPS), "physics_dt": float(s.timestep),
     "max_chunk_s": MAX_CHUNK_S, "max_frames_per_call": MAX_FRAMES, "max_video_fps": MAX_VIDEO_FPS,
@@ -363,8 +363,7 @@ SPEC = {
             "units": f"per arm (left{SEP}, then right{SEP}): {ARM_WORDS}; then the gripper command ({GRIP_WORDS})",
             "limits": {n: l for n, l in zip(ACT, ACT_LIM)},
             "step_limit_per_control_step": {ACT[c]: float(STEP_LIMIT[c]) for c in LIM_COLS},
-            "semantics": (f"absolute actuator targets, one control step = {CTRL_DT * 1000:g} ms ({CTRL_HZ:g} Hz: the row is applied "
-                          f"for {R.SUBSTEPS} physics steps of {s.timestep * 1000:g} ms). Rows are `dt` apart (a multiple of "
+            "semantics": (f"absolute actuator targets, one control step = {CTRL_DT * 1000:g} ms ({CTRL_HZ:g} Hz). Rows are `dt` apart (a multiple of "
                           f"{CTRL_DT:g} s, at most 0.5 s), with `hold` (every control step of the row uses the row) or `linear` "
                           f"(default; the arm targets are interpolated from the previous row per control step; {GRIP_RULE}). "
                           "Out-of-limit values are clipped to the actuator's control range and reported in clipped[]; null "
@@ -381,8 +380,8 @@ SPEC = {
                "clock": "time_s and elapsed_s count from your first request to the service; time_left_s is wall_clock_s minus "
                         "that, so it never runs out before the harness's limit does"},
     "episode": ("one episode, no reset. It ends when you call POST /finish (reason finished), when the wall-clock budget is used "
-                 "up (reason timeout), on a simulator breakdown (reason sim_breakdown, no success: a non-finite state, a MuJoCo "
-                 f"BADQACC / BADQPOS / BADQVEL warning, a part contact deeper than {R.BREAKDOWN_DEPTH_M * 1000:g} mm) or on a "
+                 "up (reason timeout), on a simulator breakdown (reason sim_breakdown, no success: a non-finite state, a solver "
+                 f"instability warning, a part contact deeper than {R.BREAKDOWN_DEPTH_M * 1000:g} mm) or on a "
                  "simulator error. Reaching the goal does not end it and is not shown. At finish or at the end of your session it "
                  "is judged as it stands: the task's success requirements AND the terminal rules (no robot link touches any part, "
                  f"every part at rest: at most {R.REST_LIN_M_S:g} m/s and {R.REST_ANG_RAD_S:g} rad/s, no simulator breakdown), "
@@ -391,7 +390,7 @@ SPEC = {
     "robot_spec": R_SPEC, "kinematics": K_SPEC,
     "depth": {"modes": list(L.DEPTH_MODES), "default": "none", "kind": "z-depth", "unit": "m", "invalid": 0, "max_m": L.DEPTH_MAX_M,
               "frames_encoding": "uint16 mm, zlib", "noise": L.DEPTH_NOISE,
-              "source": "MuJoCo's OpenGL depth buffer at the same camera and pixels as the RGB (the RGB is Nyx's; distance along the "
+              "source": "the OpenGL depth buffer at the same camera and pixels as the RGB (the RGB is path-traced; distance along the "
                         "optical axis)"},
 }
 L.check_spec(SPEC)

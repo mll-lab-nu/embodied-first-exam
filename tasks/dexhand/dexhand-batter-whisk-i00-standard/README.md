@@ -1,4 +1,4 @@
-# DexHand · Whisk batter in a bowl, drain and set the whisk down (standard)
+# Whisk batter in a bowl, drain and set the whisk down (standard)
 
 | | |
 |---|---|

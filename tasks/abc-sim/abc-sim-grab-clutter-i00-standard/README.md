@@ -1,4 +1,4 @@
-# ABC Sim · grab from clutter (standard)
+# Grab from clutter (standard)
 
 | | |
 |---|---|

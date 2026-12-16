@@ -1,4 +1,4 @@
-# DexHand · Open a jam jar and set the lid aside (standard)
+# Open a jam jar and set the lid aside (standard)
 
 ## Task
 Open the jam jar with the robot's right hand, then set the lid upright on the worktop, clear of the jar, and let go.
@@ -34,8 +34,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a worktop (DexHand, MuJoCo). The robot
-runs as a service you reach through its client or its MCP tools, as if it were real hardware.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a worktop. The robot runs as a service
+you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -142,7 +142,7 @@ y = -0.08; its red 64.8 mm twist-off steel lid weighs 32 g. Jar and lid are free
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

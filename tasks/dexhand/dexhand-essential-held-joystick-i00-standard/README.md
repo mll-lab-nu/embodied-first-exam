@@ -1,4 +1,4 @@
-# DexHand · Held Joy-Con thumbstick sequence (standard)
+# Held Joy-Con thumbstick sequence (standard)
 
 | | |
 |---|---|

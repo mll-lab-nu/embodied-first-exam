@@ -1,4 +1,4 @@
-# Embodied Olympics · 10 m platform dive (privileged)
+# 10 m platform dive (privileged)
 
 | | |
 |---|---|

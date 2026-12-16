@@ -1,4 +1,4 @@
-# RoboLab · tools_picking_drill (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

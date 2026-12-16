@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · make_rose_centerpieces (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

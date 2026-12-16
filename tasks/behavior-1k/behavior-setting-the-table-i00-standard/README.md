@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · setting_the_table (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

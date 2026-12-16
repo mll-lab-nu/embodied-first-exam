@@ -1,4 +1,4 @@
-# RoboCasa · TurnOnStove (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

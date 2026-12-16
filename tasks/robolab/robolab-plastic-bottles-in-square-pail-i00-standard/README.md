@@ -1,4 +1,4 @@
-# RoboLab · plastic_bottles_in_square_pail (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

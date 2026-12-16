@@ -1,4 +1,4 @@
-# MyoSuite · table_tennis (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

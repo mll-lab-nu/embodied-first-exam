@@ -1,4 +1,4 @@
-# DexHand · Serve a pancake from a frying pan with a spatula (privileged)
+# Serve a pancake from a frying pan with a spatula (privileged)
 
 | | |
 |---|---|

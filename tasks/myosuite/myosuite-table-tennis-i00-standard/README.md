@@ -1,4 +1,4 @@
-# MyoSuite · table_tennis (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

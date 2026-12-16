@@ -1,4 +1,4 @@
-# MuJoCo Playground · ALOHA single peg insertion (standard)
+# ALOHA single peg insertion (standard)
 
 | | |
 |---|---|

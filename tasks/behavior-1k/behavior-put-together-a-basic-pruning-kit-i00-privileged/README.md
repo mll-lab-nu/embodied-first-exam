@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · put_together_a_basic_pruning_kit (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `put_together_a_basic_pruning_kit`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the pruner and the shears into the toolbox, close it, and leave it on the garage floor.

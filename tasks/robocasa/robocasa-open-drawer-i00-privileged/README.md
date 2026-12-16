@@ -1,4 +1,4 @@
-# RoboCasa · OpenDrawer (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

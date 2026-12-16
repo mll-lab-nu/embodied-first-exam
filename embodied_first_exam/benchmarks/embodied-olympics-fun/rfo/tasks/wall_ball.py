@@ -54,7 +54,7 @@ class Task(TaskBase):
         "up to 0.05 either way with where in a step the ball arrives; a real ball keeps less at high speed, about "
         "0.65 at 17 m/s). The impact itself is the ball's measured one on a rigid surface (R. Cross, Sports "
         "Engineering 2, 1999): about 4.5 ms long, the ball's centre coming about 20 mm closer to the wall at 17 m/s.",
-        "Flight: quasi-steady aerodynamics (MuJoCo's ellipsoid fluid model: drag and Magnus lift), still air. The "
+        "Flight: quasi-steady aerodynamics (an ellipsoid fluid model: drag and Magnus lift), still air. The "
         "world has elliptic friction cones and an impedance ratio of 100 (the real hands' setting, which makes a "
         "held ball stay put); they apply to every contact.",
     ]

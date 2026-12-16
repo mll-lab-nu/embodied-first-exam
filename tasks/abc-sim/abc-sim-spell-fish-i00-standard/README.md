@@ -1,4 +1,4 @@
-# ABC Sim · spell fish (standard)
+# Spell fish (standard)
 
 | | |
 |---|---|

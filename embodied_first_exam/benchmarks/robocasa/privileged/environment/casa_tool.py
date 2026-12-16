@@ -50,8 +50,8 @@ def _disable_mesh_cache() -> None:
     missing = [s for s in ("mj_globalCache", "mj_setCacheSize") if not hasattr(lib, s)]
     if missing:
         raise RuntimeError(
-            f"casa_tool: {libs[0]} (MuJoCo {mujoco.__version__}) has no {', '.join(missing)}; the mesh cache cannot be "
-            "turned off and replays would not be deterministic (this tooling is pinned to MuJoCo 3.2.6)"
+            f"casa_tool: {libs[0]} (version {mujoco.__version__}) has no {', '.join(missing)}; the mesh cache cannot be "
+            "turned off and replays would not be deterministic (this tooling is pinned to version 3.2.6)"
         )
     lib.mj_globalCache.restype = ctypes.c_void_p
     lib.mj_setCacheSize.argtypes = [ctypes.c_void_p, ctypes.c_size_t]

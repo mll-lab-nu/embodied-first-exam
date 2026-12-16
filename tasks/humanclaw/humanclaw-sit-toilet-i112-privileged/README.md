@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the toilet, i112 (privileged)
+# Sit on the toilet, i112 (privileged)
 
 | | |
 |---|---|

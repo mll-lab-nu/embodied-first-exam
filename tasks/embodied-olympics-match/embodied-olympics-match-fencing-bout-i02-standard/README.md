@@ -1,4 +1,4 @@
-# Embodied Olympics · robot epee fencing, bout against level 2 (standard)
+# Robot epee fencing, bout against level 2 (standard)
 
 | | |
 |---|---|

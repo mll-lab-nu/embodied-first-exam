@@ -1,4 +1,4 @@
-# RoboCasa365 · PrepForSanitizing (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

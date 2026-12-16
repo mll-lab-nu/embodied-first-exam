@@ -1,4 +1,4 @@
-# RoboLab · utensils_in_mug (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Load a coasting cart, throw the switch, recover the part (S08) (standard)
+# Load a coasting cart, throw the switch, recover the part (S08) (standard)
 
 | | |
 |---|---|

@@ -4,9 +4,9 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
-from scripts.control_transfer.components.anycarbench.model import Diverged
-from .anycar_drift import Controller, DEFAULT, DT, HORIZON, validate
-from scripts.control_transfer.components.anycarbench.drift import (
+from scripts.tuning.components.vehicle_model.model import Diverged
+from .car_drift import Controller, DEFAULT, DT, HORIZON, validate
+from scripts.tuning.components.vehicle_model.drift import (
     DEFAULT_COURSE,
     DriftVehicle,
 )

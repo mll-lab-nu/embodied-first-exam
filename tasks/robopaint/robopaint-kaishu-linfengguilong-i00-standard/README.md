@@ -1,4 +1,4 @@
-# RoboPaint · 楷书 臨帖 · 麟鳳龜龍 (standard)
+# 楷书 臨帖 · 麟鳳龜龍 (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `robopaint_kaishu_linfengguilong`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the characters 麟鳳龜龍 (regular script, 楷书) in `/app/target.png` onto the main sheet with brush and ink, in at most 71

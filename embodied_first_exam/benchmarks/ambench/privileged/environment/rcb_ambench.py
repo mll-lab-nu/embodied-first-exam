@@ -93,7 +93,7 @@ def _launch_app(cameras: bool = False):
     Once per process: the first Session decides."""
     global _APP, _APP_CAMERAS
     if _APP is not None and cameras != _APP_CAMERAS:
-        raise RuntimeError(f"this process launched Isaac Sim with cameras={_APP_CAMERAS}: one Session (one setting) per process")
+        raise RuntimeError(f"this process launched the simulator with cameras={_APP_CAMERAS}: one Session (one setting) per process")
     if _APP is None:
         _APP_CAMERAS = cameras
         from isaaclab.app import AppLauncher
@@ -917,7 +917,7 @@ class Session:
                  "velocity_limit": r6(vel[i]), "effort_limit": r6(eff[i]), "group": "arm"}
             if min(-float(lim[i, 0]), float(lim[i, 1])) >= 2 * np.pi:
                 j.update(type="continuous", position_limits=None,
-                         note=f"the asset's range is [{r6(lim[i, 0])}, {r6(lim[i, 1])}] rad (PhysX enforces it; more than a turn each way)")
+                         note=f"the asset's range is [{r6(lim[i, 0])}, {r6(lim[i, 1])}] rad (the simulator enforces it; more than a turn each way)")
             return j
         joints = [arm_joint(i) for i in arm]
         joints += [{"name": names[i], "type": "prismatic", "unit": "m", "position_limits": [r6(lim[i, 0]), r6(lim[i, 1])],
@@ -925,26 +925,25 @@ class Session:
         open_m = [r6(sum(lim[i, 0] for i in grip)), r6(sum(lim[i, 1] for i in grip))]
         self._robot_spec = {
             "name": "ambench-fahexa",
-            "description": "AM-Bench's FA-Hexa: a fully actuated hexarotor (six tilted rotors: it can hold any attitude while hovering) "
-                           "carrying a 4-joint arm (three pitch joints and a roll joint) with a two-finger gripper; AM-Bench @ 60bf5b7 "
-                           "on Isaac Lab / Isaac Sim 5.1",
+            "description": "a fully actuated hexarotor (six tilted rotors: it can hold any attitude while hovering) "
+                           "carrying a 4-joint arm (three pitch joints and a roll joint) with a two-finger gripper",
             "base": {"type": "mobile", "link": base_link,
                      "note": "a free-flying airframe: no fixed base; its measured pose is the proprio group base_pose (world frame, "
                              "relative to the environment's origin) and /kinematics takes it as base_pose"},
             "joints": joints,
             "grippers": {"gripper": {"joints": [names[i] for i in grip], "opening_m": open_m,
                                      "command": {"index": 7, "range": [-1.0, 1.0], "unit": "1",
-                                                 "rule": "the action row's 8th value: -1 = closed .. +1 = open (AM-Bench's gripper command)"},
+                                                 "rule": "the action row's 8th value: -1 = closed .. +1 = open"},
                                      "tcp_frame": "tcp"}},
             "controller": {
-                "type": "AM-Bench's whole-body controller (FA-Hexa, Abs-PID profile): every control step the end-effector target goes "
+                "type": "the robot's whole-body controller (FA-Hexa, Abs-PID profile): every control step the end-effector target goes "
                         "through a floating-base IK (Pyroki) to an airframe pose and arm joint targets; a PID turns the airframe pose "
                         "into the six rotor thrusts; the arm and the fingers track their targets with PD joint drives",
                 "control_hz": float(CONTROL_HZ), "physics_hz": float(CONTROL_HZ),
                 "gains": {names[i]: {"stiffness": r6(kp[i]), "damping": r6(kd[i])} for i in arm + grip},
                 "note": "the joint drives' stiffness (N m/rad, N/m) and damping (N m s/rad, N s/m); the airframe has no joint"},
             "tcp": {"tcp": {"parent_link": ee_link, "link_T_frame": np.eye(4).tolist(),
-                            "definition": f"the {ee_link} frame itself: AM-Bench's end-effector command frame for the FA-Hexa (the "
+                            "definition": f"the {ee_link} frame itself: the end-effector command frame of the FA-Hexa (the "
                                           "ee_pose action, the proprio tcp_pose and ee_cmd use it)"}}}
         self._kin_spec = {
             "endpoint": "/kinematics", "joint_names": [names[i] for i in arm], "frame": "base", "quaternion_order": "wxyz",
@@ -957,7 +956,7 @@ class Session:
             "stateless": True,
             "note": "a numpy model of the arm chain read from the robot's USD joint frames at startup and checked against the "
                     f"simulator's link poses (max error {ep:.1e} m). Poses are relative to {base_link} (frame 'base'), or world "
-                    "poses (relative to the environment's origin) when the request gives base_pose. AM-Bench's own controller "
+                    "poses (relative to the environment's origin) when the request gives base_pose. The robot's own controller "
                     "moves the airframe too (its floating-base IK): this model is the arm alone"}
 
     def robot_spec(self) -> dict:

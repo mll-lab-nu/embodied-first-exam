@@ -1,11 +1,11 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:libero-max-files-0.7.0@sha256:d86ed6487b22d8a3ee255667a7bf9fb53accbf916cc81db2a62c88261269c6b8",
+ "image": "ghcr.io/mll-lab-nu/efe:libero-max-files-0.9.0@sha256:e5ef5abe566a595cd406735f7c08db1ef63e88674bff8a271a5a95d275602c39",
  "source": "embodied_first_exam/benchmarks/libero-max",
  "files": {
-  "privileged/environment/lmx_tool.py": "53ca94fe035402f65cb15aa45c619674e75e31b2e79ea80d19346bd0c7ad6891",
+  "privileged/environment/lmx_tool.py": "3af0cd6890d6daaa71c61a3b81ffff92df2eba3197e8c7af00353e8816dc0603",
   "privileged/tests/grade.py": "dbb03f93e81f4ff3b2cd6a8b28e64038256331748d4c3ff8918424ee9ff66b56",
   "sim/finalize.sh": "66464397c836782b0d29ca52eff5879e46ecd93366c5b4117c1c0ab2803e3fde",
-  "sim/server.py": "637877fed9a1be649acd5b07d6c8754e8515924c3d405f6d5d0487106cdc60f7",
+  "sim/server.py": "9a17e78d6cd7e189591a0e8c1489abf9a5def74dd8e44f3a703bdd08624937b7",
   "standard/tests/grade.py": "4a1f938528a3e69bba6712e3455d8a6c780eae429927b3730324a85b990ee70d"
  }
 }

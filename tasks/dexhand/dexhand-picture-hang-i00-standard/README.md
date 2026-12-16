@@ -1,4 +1,4 @@
-# DexHand · Hang a large picture on two wall hooks (standard)
+# Hang a large picture on two wall hooks (standard)
 
 | | |
 |---|---|

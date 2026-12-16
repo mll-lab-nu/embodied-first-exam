@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the bed, i42 (standard)
+# Sit on the bed, i42 (standard)
 
 | | |
 |---|---|

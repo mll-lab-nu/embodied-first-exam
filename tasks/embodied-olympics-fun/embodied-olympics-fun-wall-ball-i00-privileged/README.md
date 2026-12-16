@@ -1,4 +1,4 @@
-# Embodied Olympics · wall ball (privileged)
+# Wall ball (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `wall_ball`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 From behind the line, throw the ball at the target circle on the wall, then catch the rebound in a hand before it lands

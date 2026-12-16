@@ -1,4 +1,4 @@
-# RoboLab · tools_picking_drill (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

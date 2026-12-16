@@ -1,4 +1,4 @@
-# VLABench · play_math_game (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

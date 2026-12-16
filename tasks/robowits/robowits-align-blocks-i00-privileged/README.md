@@ -1,4 +1,4 @@
-# RoboWits · align_blocks (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

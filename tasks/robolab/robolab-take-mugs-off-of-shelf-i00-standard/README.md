@@ -1,4 +1,4 @@
-# RoboLab · take_mugs_off_of_shelf (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

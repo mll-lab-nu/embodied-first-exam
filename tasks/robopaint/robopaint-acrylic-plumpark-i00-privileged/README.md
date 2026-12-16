@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Plum Park in Kameido (after Hiroshige) (privileged)
+# Acrylic stroke copy · Plum Park in Kameido (after Hiroshige) (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_acrylic_plumpark`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Utagawa Hiroshige's Plum Park in Kameido) onto the main sheet in at most

@@ -1,4 +1,4 @@
-# RoboWits · stand_pages (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `stand_pages`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stand the two pages upright on the table and let go of them and the bar so they stay standing.

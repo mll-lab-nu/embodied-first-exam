@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["RCB_AGENT_TRACE_DIR"] = ""  # the service records the episode itself (rcb_live, trajectory); no per-rollout agent traces
+import blind  # noqa: E402  (the blind rule: nothing served names the simulator, its parameters or the task)
 import rcb1  # noqa: E402
 import rcb_live  # noqa: E402
 
@@ -333,8 +334,8 @@ SPEC = {
         "ee_pose": {"dim": 16, "layout": ["l_x", "l_y", "l_z", "l_qw", "l_qx", "l_qy", "l_qz", "left_gripper", "r_x", "r_y", "r_z", "r_qw", "r_qx", "r_qy", "r_qz", "right_gripper"],
                     "frame": "world: origin at the table centre on the floor plane, +z up, robot base at y = -0.65 facing +y, table top at z ~= 0.74",
                     "quaternion": "wxyz, unit norm",
-                    "semantics": "each row is planned by CuRobo (table-only collision) and executed; `dt` is ignored (the planner sets the duration); a failed plan holds that arm and is reported in plan[]",
-                    "note": "same convention as proprio endpose: RoboTwin's end-effector frame, 0.12 m BEHIND the gripper centre (TCP) along the approach axis; to put the fingers at p command p - 0.12*approach_axis"},
+                    "semantics": "each row is planned by a motion planner (table-only collision) and executed; `dt` is ignored (the planner sets the duration); a failed plan holds that arm and is reported in plan[]",
+                    "note": "same convention as proprio endpose: the robot's end-effector frame, 0.12 m BEHIND the gripper centre (TCP) along the approach axis; to put the fingers at p command p - 0.12*approach_axis"},
         "not_yet": ["joint_delta", "joint_velocity", "ee_delta", "joint_torque"]},
     "proprio_layout": PROPRIO_LAYOUT,
     "proprio_groups": PROPRIO_GROUPS,
@@ -345,7 +346,7 @@ SPEC = {
                                    "before the harness stops you: your real time left is time_left_s minus the time you spent before that "
                                    "first request. Plan by time_left_s.")},
     "episode": ("one episode, no reset: it ends at your POST /finish, " + ("at the step limit, " if STEP_LIMIT else "")
-                + "when your time is up, or on a simulator error; the state at that end is graded (RoboTwin's check_success)"),
+                + "when your time is up, or on a simulator error; the state at that end is graded (the task's success check)"),
     "success_signal": SUCCESS_SIGNAL_NOTE,
 }
 if STEP_LIMIT:
@@ -911,13 +912,13 @@ def _status() -> dict:
 
 class H(BaseHTTPRequestHandler):
     def _json(self, code: int, obj: dict) -> None:
-        b = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        b = json.dumps(blind.public(obj)).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def _rcb1(self, meta: dict, parts: list) -> None:
         if rcb1.size(meta, parts) > MAX_RESP:  # degrade: drop frames/depth, keep mp4 + last + proprio (sized before it is built)
             for p in parts:
                 if p[0].startswith(("frames/", "depth/")) and isinstance(p[2], rcb1.Frames): p[2].arrays.clear()
             parts = [p for p in parts if not (p[0].startswith("frames/") or p[0].startswith("depth/"))]; meta = {**meta, "degraded": f"response over {MAX_RESP} bytes: frames/depth dropped"}
-        body = rcb1.encode(meta, parts)
+        body = rcb1.encode(blind.public(meta), blind.parts(parts))
         self.send_response(200); self.send_header("Content-Type", "application/x-rcb1"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a): pass
     def _length(self) -> int:
@@ -928,6 +929,10 @@ class H(BaseHTTPRequestHandler):
         if n > MAX_BODY: raise ValueError("request too large")
         return n
     def _body(self):
+        meta, parts = self._body_raw()
+        return blind.private(meta), parts   # the public names of blind_names.json back to the simulator's
+
+    def _body_raw(self):
         n = self._length()
         raw = self.rfile.read(n) if n else b""
         if raw[:4] == rcb1.MAGIC:
@@ -976,7 +981,7 @@ class H(BaseHTTPRequestHandler):
             out, blobs = do_submit(q) if self.path == "/submit" else do_observe(q)
         except Exception as exc:  # noqa
             traceback.print_exc(); E["error"] = repr(exc); log({"ev": "error", "error": repr(exc)}); finish("error")
-            return self._json(500, {"error": "simulator error", "detail": repr(exc)[:200]})
+            return self._json(500, {"error": "simulator error", "detail": blind.error_text(exc)})
         return self._rcb1(out, blobs)
 
 

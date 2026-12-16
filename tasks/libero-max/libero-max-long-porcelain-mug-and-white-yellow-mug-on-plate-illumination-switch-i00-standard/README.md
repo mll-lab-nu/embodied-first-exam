@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_10 · illumination switch (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

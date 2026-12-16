@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 南宮 (privileged)
+# 草书 臨帖 · 南宮 (privileged)
 
 | | |
 |---|---|

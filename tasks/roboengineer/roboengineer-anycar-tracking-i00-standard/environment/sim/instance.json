@@ -68,7 +68,7 @@
   "family": "anycar",
   "index": 0,
   "name": "anycar",
-  "observation_revision": "anycar-dashed-cones/1",
+  "observation_revision": "dashed-cones/1",
   "public": {
     "adaptation_cases": 3,
     "bounds": {
@@ -131,7 +131,7 @@
       "integral_gain": 0.08,
       "position_gain": 1.2,
       "preview": 0.06,
-      "schema": "anycar-controller/1",
+      "schema": "car-controller/1",
       "speed_gain": 0.25,
       "steering_bias": 0.0,
       "steering_scale": 1.0
@@ -142,11 +142,11 @@
     "image_interval_s": 1.0,
     "limitations": "Procedural chassis with retained contact-wheel mechanism. Rigid Coulomb friction is not deformable sand. No learned vehicle model is evaluated.",
     "max_rounds": 3,
-    "name": "anycar",
-    "observation_revision": "anycar-dashed-cones/1",
-    "policy_abi": "anycar-controller/1 bounded numeric JSON",
+    "name": "car",
+    "observation_revision": "dashed-cones/1",
+    "policy_abi": "car-controller/1 bounded numeric JSON",
     "protocol": "eai-policy/1.1",
-    "schema": "control-transfer/1",
+    "schema": "task-spec/1",
     "score": "Ordered completion and time-indexed position/heading/speed accuracy. Safety violation gives zero. No nearest-waypoint score.",
     "training_backend": "nominal MuJoCo CPU",
     "units": [

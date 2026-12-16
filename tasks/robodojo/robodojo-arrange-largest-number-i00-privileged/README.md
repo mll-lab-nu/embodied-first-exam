@@ -1,4 +1,4 @@
-# RoboDojo · arrange_largest_number (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

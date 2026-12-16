@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · adjust_bottle (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

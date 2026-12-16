@@ -1,4 +1,4 @@
-# KinDER · sweep-into-drawer (standard)
+# A robot task (standard)
 
 ## Task
 Get the five small cubes on top of the kitchen island into the middle drawer of the island's top row. There is a wiper
@@ -18,8 +18,8 @@ Rules:
 
 ## Robot Interface
 A TidyBot++ mobile manipulator (a holonomic base, a Kinova Gen3 7-joint arm and a Robotiq 2F-85 gripper), in a simulated
-scene (KinDER, MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real
-hardware: one live episode.
+scene. The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live
+episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -92,7 +92,7 @@ steps. Between calls the robot waits, frozen, while you think; an observation is
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 16 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

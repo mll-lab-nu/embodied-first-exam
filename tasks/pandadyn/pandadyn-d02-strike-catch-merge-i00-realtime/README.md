@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Strike, catch and merge two balls (D02) (realtime)
+# Strike, catch and merge two balls (D02) (realtime)
 
 | | |
 |---|---|

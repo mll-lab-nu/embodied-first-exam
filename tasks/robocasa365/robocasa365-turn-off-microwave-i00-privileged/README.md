@@ -1,4 +1,4 @@
-# RoboCasa365 · TurnOffMicrowave (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

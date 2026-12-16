@@ -1,4 +1,4 @@
-# DexHand · Align and staple three paper sheets (privileged)
+# Align and staple three paper sheets (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · 行书 臨帖 · 茂林脩竹 (privileged)
+# 行书 臨帖 · 茂林脩竹 (privileged)
 
 ## Task
 Copy the characters 茂林脩竹 (running script, 行书) in `/app/target.png` onto the main sheet with brush and ink, in at most 21
@@ -73,7 +73,7 @@ python /opt/tools/rcb_brush.py replay --instance /app/instance.json --traj /app/
 ```
 
 ### Actions
-An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), ManiSkill's `pd_joint_pos` controller;
+An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), a `pd_joint_pos` controller;
 `s.hold_action()` is the no-op. Control runs at 20 Hz (physics 100 Hz). World frame: z up, table top z = 0, the robot's
 base at (-0.615, 0, 0), x forward (away from the base), y to the robot's left. Quaternions are WXYZ. At the start the
 brush points straight down with the tip at about (0.000, 0.000, 0.093).

@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_goal · camera shift (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# EmbodiedSWE · install a graphics card and two RAM sticks, Franka (privileged)
+# Install a graphics card and two RAM sticks, Franka (privileged)
 
 ## Task
 Install the graphics card and the two RAM sticks in the PC. The card goes in the PCIe x16 slot, the stick from the
@@ -9,7 +9,7 @@ Success: the card and both sticks are pressed fully into their slots, each strai
 slot, a quarter turn clockwise (seen from above) from the way it stands in its holder; the stick from the farther holder
 in the outermost memory slot and the other in the second slot from the CPU socket, each facing the way it stands in its
 holder (not reversed). What counts is how things stand when the graded run of your program ends. Only success counts as
-solved; partial progress (EmbodiedSWE's rubric for this task, `progress`) is recorded too and ranks your checkpoints.
+solved; partial progress (the task's rubric, `progress`) is recorded too and ranks your checkpoints.
 
 Deliverable: the folder `/app/output/solution/`. Its entry point, `/app/output/solution/solve.py`, defines
 `def solve(env) -> None`, which the graded run calls once (Robot Interface). Everything else in the folder ships with it
@@ -19,14 +19,14 @@ most 20,000 files and 2 GiB. Keep module level light: no simulator launch or env
 `if __name__ == "__main__":` block that builds an env with `make_env()` and calls `solve(env)` is a good pattern for
 development). Save a valid one early and overwrite it when you have a better one.
 
-Checkpoints, as in EmbodiedSWE: `submit "a short note"` copies `/app/output/solution/` as it is now to
-`/app/output/submissions/NNNNNN/` (with a receipt, `submission.json`). At most 64 checkpoints; the final
-`/app/output/solution/` is graded as well. Every distinct checkpoint and the final folder are each graded in their own
-fresh simulator, as in the graded run (Robot Interface; 30 minutes each); identical copies are graded once. The result
-is the version with the highest progress. On a tie, the one with success wins; if still tied, the earliest wins (the
-final folder counts as the last). That version's success is the verdict. Do not edit `/app/output/submissions/` by hand:
-a checkpoint whose files no longer match its receipt scores 0. Leaving the best version in `solution/` is enough;
-checkpoints are a safety net for versions you might break later.
+Checkpoints: `submit "a short note"` copies `/app/output/solution/` as it is now to `/app/output/submissions/NNNNNN/`
+(with a receipt, `submission.json`). At most 64 checkpoints; the final `/app/output/solution/` is graded as well. Every
+distinct checkpoint and the final folder are each graded in their own fresh simulator, as in the graded run (Robot
+Interface; 30 minutes each); identical copies are graded once. The result is the version with the highest progress. On a
+tie, the one with success wins; if still tied, the earliest wins (the final folder counts as the last). That version's
+success is the verdict. Do not edit `/app/output/submissions/` by hand: a checkpoint whose files no longer match its
+receipt scores 0. Leaving the best version in `solution/` is enough; checkpoints are a safety net for versions you might
+break later.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed. In the graded run, whatever the proxy lets through,
@@ -38,12 +38,12 @@ A Franka Emika Panda arm with a parallel-jaw gripper, fixed to the table. You ha
 you hand in a program that completes the task (`/app/output/solution/`).
 
 ### Session
-The env is EmbodiedSWE's `assembly.pc_gpu_ram.franka.osc` preset: one environment (`num_envs = 1`), seed 0, PhysX on the
-GPU (`device="cuda:0"`), the same build as in grading. Build it as grading does (`/opt/efe/rcb_embodiedswe.py`):
+The env is the `assembly.pc_gpu_ram.franka.osc` preset: one environment (`num_envs = 1`), seed 0, physics on the GPU
+(`device="cuda:0"`), the same build as in grading. Build it as grading does (`/opt/efe/rcb_embodiedswe.py`):
 ```python
 import sys; sys.path.insert(0, "/opt/efe")
 from rcb_embodiedswe import make_env
-env = make_env()        # launches Isaac Sim headless first, then builds and resets the env from /app/instance.json
+env = make_env()        # launches the simulator headless first, then builds and resets the env from /app/instance.json
 ```
 `make_env()` checks the start state against the frozen instance of this task (`/app/instance.json`). In development
 anything goes: reset it, restore states, read anything, make cameras, run many processes. `env.step(action)` takes a
@@ -56,9 +56,9 @@ Control mode 'osc': 7 arm joints by operational-space control (joint torque); th
 plus 2 gripper fingers by direct position target. Action dim 8.
 
 Action range. In the 8-value action, the first 6 values are end-effector pose deltas in action units (x 0.02 m for
-position, x 0.097 rad for rotation). As in EmbodiedSWE, the controller scales them by these factors and does not clip
-them (a larger value is a larger step); it clamps each joint torque to 100 N·m. The 2 finger values are finger position
-targets in metres (0 closed, 0.04 open); the joint limits bound them.
+position, x 0.097 rad for rotation). The controller scales them by these factors and does not clip them (a larger value
+is a larger step); it clamps each joint torque to 100 N·m. The 2 finger values are finger position targets in metres (0
+closed, 0.04 open); the joint limits bound them.
 
 ### The graded run
 Your `solve.py` runs in another process, as an unprivileged user with no network and no GPU. The simulator it runs
@@ -72,42 +72,43 @@ against is built from the same frozen instance and reset. It gets a proxy `env` 
   queries (state, progress and geometry reads such as `success()`, `seated()`, `get_state()`), assigning attributes, and
   private or `__dunder__` attributes. Modifying a tensor you read changes only your copy.
 - if `env.step(action)` raises (the env cannot take that action, e.g. the controller hits a singular pose), the error is
-  raised in `solve`, as in EmbodiedSWE. If `solve` handles it, the run goes on; otherwise the run ends there, and the
-  verdict is read on the state at that moment.
+  raised in `solve`. If `solve` handles it, the run goes on; otherwise the run ends there, and the verdict is read on
+  the state at that moment.
 
-What `solve.py` can use: its process has no simulator and no Isaac Sim app; it is sandboxed and sees only its own files:
+What `solve.py` can use: its process has no simulator app; it is sandboxed and sees only its own files:
 - it can import the Python standard library, `numpy`, `torch` (CPU only; 4 threads), `scipy`, `pinocchio` and `pink`,
-  the pure-Python parts of `robobench` that import no Isaac module, and your own modules in `solution/`; it can read the
-  files in `solution/` (relative to `__file__`) and the installed packages;
-- it cannot import `isaaclab`, `isaacsim`, `omni` or `pxr`, because they need the running app. That includes
-  `isaaclab.utils.math`: copy the few quaternion helpers you need into your folder. Calling the robot's controller
-  objects through the proxy is refused like any other non-read;
+  the pure-Python parts of `robobench` that import no simulator module, and your own modules in `solution/`; it can read
+  the files in `solution/` (relative to `__file__`) and the installed packages;
+- it cannot import the simulator's own packages, because they need the running app. That includes their math utilities:
+  copy the few quaternion helpers you need into your folder. Calling the robot's controller objects through the proxy is
+  refused like any other non-read;
 - it can write only to its own scratch directory (`$TMPDIR`, also its working directory and `$HOME`), not to
   `solution/`; it sees no other process, no `/tmp`, no `/app`, and has no network;
 - it can start subprocesses (at most 512 processes in all); every one of them is ended with it.
 
 The graded run has its own time limit of 30 minutes, counted from the start of the grading process: the simulator's
-start-up and the import of `solve.py` count (as in EmbodiedSWE). The run ends when `solve` returns or raises, when its
-process ends, or when the 30 minutes are up. Every process it started is then ended, and the verdict is read on the
-state at that moment. A crash or a hang is not retried. That verdict is the run's result: success on that state, and
-EmbodiedSWE's rubric score as progress.
+start-up and the import of `solve.py` count. The run ends when `solve` returns or raises, when its process ends, or when
+the 30 minutes are up. Every process it started is then ended, and the verdict is read on the state at that moment. A
+crash or a hang is not retried. That verdict is the run's result: success on that state, and the task's rubric score as
+progress.
 
 Test the graded path itself before you finish.
 `python /opt/efe/rcb_embodiedswe.py check --solution /app/output/solution` runs your folder exactly as grading does: a
 fresh simulator, your `solve` as an unprivileged process behind the proxy, and the same 30-minute limit from the
 process's start. Its last printed line is a JSON summary with `success`, `n_actions`, `solve_status`, `boot_s` and the
-proxy's refusals. It takes a few minutes: one Isaac Sim launch plus your rollout.
+proxy's refusals. It takes a few minutes: one simulator launch plus your rollout.
 
 ### Development
-- The first Isaac Sim launch in the container takes a few minutes (shader cache); later ones are faster. Run long jobs
-  in the background and poll their logs. Kit sometimes hangs on exit: `os._exit(0)` after your script has written its
-  results is fine.
+- The first simulator launch in the container takes a few minutes (shader cache); later ones are faster. Run long jobs
+  in the background and poll their logs. The app sometimes hangs on exit: `os._exit(0)` after your script has written
+  its results is fine.
 - Physics runs on the GPU. Do not count on a recorded action sequence repeating exactly: the grading machine's GPU may
   be another model than yours, and drawing frames between steps changes later physics in some scenes. A closed-loop
   solve that reads the state and reacts is robust to both. The proxy adds a little time per call (about 0.05 ms per read
   or step request, measured), so reading state every step is fine.
-- You can look at the scene: add a camera (`make_env(cameras=True)`, then Isaac Lab's `Camera`), save frames to PNG and
-  look at the images themselves. The graded run draws nothing, so judge a solution by `check`, not by a rendered run.
+- You can look at the scene: add a camera (`make_env(cameras=True)`, then the simulator's `Camera` sensor), save frames
+  to PNG and look at the images themselves. The graded run draws nothing, so judge a solution by `check`, not by a
+  rendered run.
 
 ## Others
 - A part holds in a firm pinch: close the fingers squarely across the card's body or a stick's faces, near the top edge,

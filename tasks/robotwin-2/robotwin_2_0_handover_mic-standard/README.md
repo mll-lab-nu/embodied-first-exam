@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · handover_mic (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

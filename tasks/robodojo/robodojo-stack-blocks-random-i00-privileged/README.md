@@ -1,4 +1,4 @@
-# RoboDojo · stack_blocks_random (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `stack_blocks_random`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stack the three blocks into one tower. Then move both arms back to where they started.

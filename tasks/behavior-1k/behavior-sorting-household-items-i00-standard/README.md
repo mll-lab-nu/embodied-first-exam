@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sorting_household_items (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

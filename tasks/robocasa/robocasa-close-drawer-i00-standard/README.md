@@ -1,4 +1,4 @@
-# RoboCasa · CloseDrawer (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

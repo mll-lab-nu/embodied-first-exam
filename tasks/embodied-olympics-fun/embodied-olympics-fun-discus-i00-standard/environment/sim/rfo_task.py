@@ -142,7 +142,7 @@ class Task(TaskBase):
         "TR 32.14 names no fall: here a fall ends the trial as a failure, as in every task of this benchmark; the "
         "trial ends when the robot has left the circle correctly and stands.",
         "TR 25.17 (one minute for a trial): the whole trial, leaving the circle included, has {time_limit_s} s.",
-        "Flight: quasi-steady aerodynamics (MuJoCo's ellipsoid fluid model: drag, lift and the pitching moment of an "
+        "Flight: quasi-steady aerodynamics (an ellipsoid fluid model: drag, lift and the pitching moment of an "
         "ellipsoid, coefficients of the order of the published wind-tunnel data), still air, no wind.",
         "The qualifying mark of {qualifying_mark_m} m is this benchmark's (a school standard for the 2 kg discus); "
         "the rule book only measures.",

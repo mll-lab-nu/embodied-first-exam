@@ -1,4 +1,4 @@
-# ManiGuard · clutter_pickup task 23 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

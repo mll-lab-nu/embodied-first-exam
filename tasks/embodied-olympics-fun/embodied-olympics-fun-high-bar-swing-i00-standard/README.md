@@ -1,4 +1,4 @@
-# Embodied Olympics · high bar giant swing (standard)
+# High bar giant swing (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `high_bar_swing`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Jump from the block, catch the high bar with both hands and swing one full circle round it with your body straight,

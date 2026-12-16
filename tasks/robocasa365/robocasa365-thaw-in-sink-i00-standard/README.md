@@ -1,4 +1,4 @@
-# RoboCasa365 · ThawInSink (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# AM-Bench · ambench-cabinet-pick-place-fahexa-i00 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

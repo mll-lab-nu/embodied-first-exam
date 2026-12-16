@@ -1,4 +1,4 @@
-# BiGym 2.0 · stack-blocks (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `stack-blocks`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move all three blocks to the other table, stack them into one tower on the green pad and let go.

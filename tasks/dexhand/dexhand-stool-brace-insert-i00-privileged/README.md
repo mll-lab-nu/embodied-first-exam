@@ -1,4 +1,4 @@
-# DexHand · Assemble a wooden stool cross brace (privileged)
+# Assemble a wooden stool cross brace (privileged)
 
 | | |
 |---|---|

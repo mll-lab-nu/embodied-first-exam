@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball serve (privileged)
+# Volleyball serve (privileged)
 
 | | |
 |---|---|

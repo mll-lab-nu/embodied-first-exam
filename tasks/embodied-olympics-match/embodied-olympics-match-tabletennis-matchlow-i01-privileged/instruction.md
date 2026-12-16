@@ -1,4 +1,4 @@
-# Embodied Olympics · robot table tennis at the low level, match against level 1 (privileged)
+# Robot table tennis at the low level, match against level 1 (privileged)
 
 ## Task
 Win a game of table tennis to 5 points against the scripted opponent, with a hitting skill you write yourself playing
@@ -28,11 +28,10 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 Robot table tennis: each player is a Franka Panda arm with a paddle on an x-y rail base behind its end line, and the arm
 and the base are both held to the real robot's limits. You see the game only through two cameras, four frames each. The
 players' robots serve by the ITTF service laws, with a toss device on the robot. You are seat `A` against the scripted
-level-1 opponent, seed 22: the same fixed match as the realtime twin
-(`embodied-olympics-match-tabletennis-matchlow-i01-realtime`), with the same robot, actions, rules, limits and opponent.
-The world runs at 1/10 of real speed. The low level: the twin's skill in the loop without its plumbing. Your program
-returns the robot's low-level commands (traj / slew / hold / toss) itself; there is no hit skill and no skill server
-(what the twin's skill computes, your program computes). The toolkit is under `sports/tabletennis/seat/`.
+level-1 opponent, seed 22: the same fixed match as the realtime twin, with the same robot, actions, rules, limits and
+opponent. The world runs at 1/10 of real speed. The low level: the twin's skill in the loop without its plumbing. Your
+program returns the robot's low-level commands (traj / slew / hold / toss) itself; there is no hit skill and no skill
+server (what the twin's skill computes, your program computes). The toolkit is under `sports/tabletennis/seat/`.
 `from tools.fullsim.session import Session`; `Session("tabletennis", level=1, seed=22)` gives `state()`, `world`,
 `spec()`, `act(command)`, `step(n)`, `ready()` and `reset()`. You have the full simulator to develop with; you hand in a
 program that plays the match.

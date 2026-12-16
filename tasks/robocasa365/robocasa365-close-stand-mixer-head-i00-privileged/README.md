@@ -1,4 +1,4 @@
-# RoboCasa365 · CloseStandMixerHead (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

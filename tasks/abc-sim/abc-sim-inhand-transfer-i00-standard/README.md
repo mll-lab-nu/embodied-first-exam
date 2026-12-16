@@ -1,4 +1,4 @@
-# ABC Sim · in-hand transfer (standard)
+# In-hand transfer (standard)
 
 | | |
 |---|---|

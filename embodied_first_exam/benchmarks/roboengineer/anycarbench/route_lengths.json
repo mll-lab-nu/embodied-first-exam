@@ -803,5 +803,5 @@
       "scaled_length_m": 278.4092333560408
     }
   },
-  "schema": "anycar-route-lengths/1"
+  "schema": "route-lengths/1"
 }

@@ -1,4 +1,4 @@
-# Embodied Olympics · table tennis on Unitree G1s (CPU tier), match against level 4 (standard)
+# Table tennis on Unitree G1s (CPU tier), match against level 4 (standard)
 
 | | |
 |---|---|

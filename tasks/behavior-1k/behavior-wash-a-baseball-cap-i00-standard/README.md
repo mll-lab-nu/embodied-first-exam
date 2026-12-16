@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · wash_a_baseball_cap (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

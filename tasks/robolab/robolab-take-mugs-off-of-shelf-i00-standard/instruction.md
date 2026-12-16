@@ -1,4 +1,4 @@
-# RoboLab · take_mugs_off_of_shelf (standard)
+# A robot task (standard)
 
 ## Task
 Take both mugs off the shelf and put them on the table.
@@ -15,8 +15,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka Panda arm with a Robotiq 2F-85 gripper at a table (NVIDIA RoboLab's DROID setup, Isaac Sim / PhysX). The robot
-runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+A Franka Panda arm with a Robotiq 2F-85 gripper at a table. The robot runs as a service you reach through its client or
+its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -24,7 +24,7 @@ runs as a service you reach through its client or its MCP tools, as if it were r
 `/opt/tools/rcb_client.py` (protocol `eai-standard/3.0`):
 ```python
 from rcb_client import Robot
-r = Robot()                                   # connects (waits while Isaac Sim starts and builds the scene, ~2 min; longer on a
+r = Robot()                                   # connects (waits while the simulator starts and builds the scene, ~2 min; longer on a
                                               # busy host: it reports its progress on stderr and gives up after 3600 s)
 spec = r.spec()                               # action types, dims, joint limits, cameras, budget, robot spec
 
@@ -39,7 +39,7 @@ res = r.submit("ee_pose", P)                  # P: (T, 8) fingertip-centre targe
 res.meta["done"], res.meta["reason"], res.meta["plan"], res.meta["clipped"], res.meta["control_steps_chunk"]
 res.video["wrist_cam"]                        # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
 res.frames["wrist_cam"]                       # uint8 (N,H,W,3) at video_fps if requested
-res.last["egocentric_mirrored_camera"]; res.proprio   # last frame per camera; float32 (N, 32) proprio at each video frame
+res.last["across_table_camera"]; res.proprio   # last frame per camera; float32 (N, 32) proprio at each video frame
 ```
 - Optional inputs (ask only for what you need): `r.get_obs(depth=True)` -> `obs.last_depth[cam]`, float32 (H, W);
   `r.submit(..., depth="frames")` -> also `res.depth[cam]` (N, H, W), one map per frame. Per frame: `res.frame_step`
@@ -90,7 +90,7 @@ When the episode ends (at `/finish` or when your session ends), your last comman
 task is judged at the end of that hold, so a release you sent last completes.
 
 ### Observations
-- Cameras: `egocentric_mirrored_camera` (static, facing the robot across the table, 864×480),
+- Cameras: `across_table_camera` (static, facing the robot across the table, 864×480),
   `over_shoulder_left_camera` (static, over the robot's left shoulder, 1280×720) and `wrist_cam` (on the gripper,
   1280×720; it moves: each frame comes with its pose). Depth on request: z-depth in metres (1 mm steps), 0 = no reading,
   pixel-aligned with the RGB. Calibration: `spec["cameras"][cam]` has `intrinsic_cv` and `mount` (a static pose, or
@@ -107,7 +107,7 @@ task is judged at the end of that hold, so a release you sent last completes.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 8 CPUs, 24 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

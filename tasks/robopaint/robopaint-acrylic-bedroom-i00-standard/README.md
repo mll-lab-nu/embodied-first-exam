@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Bedroom (after van Gogh) (standard)
+# Acrylic stroke copy · The Bedroom (after van Gogh) (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `robopaint_acrylic_bedroom`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Vincent van Gogh's The Bedroom) onto the main sheet in at most 388

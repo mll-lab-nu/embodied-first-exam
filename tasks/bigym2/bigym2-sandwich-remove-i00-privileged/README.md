@@ -1,4 +1,4 @@
-# BiGym 2.0 · sandwich-remove (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `sandwich-remove`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move the sandwich from the frying pan onto the chopping board with the spatula, so that it lies flat. Never touch the

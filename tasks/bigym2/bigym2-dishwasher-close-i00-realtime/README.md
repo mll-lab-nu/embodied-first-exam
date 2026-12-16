@@ -1,4 +1,4 @@
-# BiGym 2.0 · dishwasher-close (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `dishwasher-close`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Close the dishwasher: push both racks in and shut the door.

@@ -1,4 +1,4 @@
-# VLABench · heat_food (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

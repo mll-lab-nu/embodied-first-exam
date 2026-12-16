@@ -3,7 +3,7 @@
 import json
 import math
 
-SCHEMA = "anycar-drift-controller/2"
+SCHEMA = "drift-controller/2"
 DT = 0.02
 HORIZON = 16.0
 BOUNDS = dict(
@@ -19,7 +19,7 @@ BOUNDS = dict(
     settle_gain=(0.1, 3.0),
 )
 DEFAULT = {
-    "schema": "anycar-drift-controller/2",
+    "schema": "drift-controller/2",
     "route_speed": 1.2,
     "entry_speed": 3.5,
     "trigger_x": -1.2,
@@ -55,8 +55,8 @@ UNITS = (
 
 
 def validate(p):
-    if isinstance(p, dict) and p.get("schema") == "anycar-drift-controller/3":
-        from .anycar_drift_feedback import validate as validate_feedback
+    if isinstance(p, dict) and p.get("schema") == "drift-controller/3":
+        from .car_drift_feedback import validate as validate_feedback
 
         return validate_feedback(p)
     if (
@@ -84,7 +84,7 @@ def wrap(a):
 class LegacyController:
     def __init__(self, p, course):
         validate(p)
-        from scripts.control_transfer.components.anycarbench.drift_v3 import route
+        from scripts.tuning.components.vehicle_model.drift_v3 import route
 
         self.path = route(course)
         self.index = 0
@@ -158,8 +158,8 @@ class LegacyController:
 def Controller(policy, course):
     """Select the frozen legacy ABI or the observation-driven feedback ABI."""
     validate(policy)
-    if policy["schema"] == "anycar-drift-controller/3":
-        from .anycar_drift_feedback import Controller as FeedbackController
+    if policy["schema"] == "drift-controller/3":
+        from .car_drift_feedback import Controller as FeedbackController
 
         return FeedbackController(policy, course)
     return LegacyController(policy, course)

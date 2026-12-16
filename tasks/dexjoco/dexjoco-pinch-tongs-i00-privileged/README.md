@@ -1,4 +1,4 @@
-# DexJoCo · pinch_tongs (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

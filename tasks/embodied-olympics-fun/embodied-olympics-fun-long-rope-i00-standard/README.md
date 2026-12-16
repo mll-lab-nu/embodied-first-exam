@@ -1,4 +1,4 @@
-# Embodied Olympics · long rope (standard)
+# Long rope (standard)
 
 | | |
 |---|---|

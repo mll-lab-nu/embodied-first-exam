@@ -1,4 +1,4 @@
-# RoboWits · raise_platform (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

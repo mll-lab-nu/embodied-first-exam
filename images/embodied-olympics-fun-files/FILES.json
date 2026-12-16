@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.8.0@sha256:478a80323078a4307beab89e355383f89407285a81635e9adb48a154efc7b2b3",
+ "image": "ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef",
  "source": "embodied_first_exam/benchmarks/embodied-olympics-fun",
  "files": {
   "grade.py": "e87dd81dbd8447e196b27a8eeb6459e472d21321506742e927b03a095be2261a",
@@ -20,7 +20,7 @@
   "rfo/tasks/juggle_three.py": "5355cbf34561ebc6b24a03f66a7263b62f42be0ed97365bfbece39f069404ddc",
   "rfo/tasks/juggling_head.py": "d7e009eac6d79a0dc7bd7168bad867653e4c3c6c5e871485b546a686a7ce1ea6",
   "rfo/tasks/long_rope.py": "0fc51aab46b6845b603613b1f1d41ae8b2cf40fe3d91a93aa8f8a58fe0cd29cb",
-  "rfo/tasks/paddle_bounce.py": "344cf9f81fa74edcb69b0485124ea4abfe22bc71744799fb61e78d959253532a",
+  "rfo/tasks/paddle_bounce.py": "801931762e8e760929a1d604d5875d44996b282a721ceee6560caa54755dd5e3",
   "rfo/tasks/penalty_kick.py": "ec663ad5f46acff463515b0caa014d0dc5d56ffe2eb3681bef02dd172dc923e9",
   "rfo/tasks/sumo.py": "b893abb74e7654eb767dbd4d38d94015d2ec53916ed14910a3876ecd0f9042a7",
   "rfo/tasks/sweeper_jump.py": "8eaf2b92ada16449104c5b2e35a032120907d417bd0632ba6b828f491c4fa8f8",

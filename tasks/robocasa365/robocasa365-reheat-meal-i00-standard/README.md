@@ -1,4 +1,4 @@
-# RoboCasa365 · ReheatMeal (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · fasten_screws (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

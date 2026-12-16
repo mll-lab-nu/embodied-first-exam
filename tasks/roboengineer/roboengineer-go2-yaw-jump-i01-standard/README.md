@@ -1,4 +1,4 @@
-# roboEngineer · go2-yaw-jump (standard)
+# Go2 yaw jump (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `roboengineer/go2-yaw-jump`, seed 1 |
 | Time limit | 4 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make the Go2 jump and turn to its left in the air by the commanded angle, then land steadily in place.
@@ -46,7 +46,7 @@ Caps per container.
 ## License
 roboEngineer is an original suite of Embodied First Exam. Its components carry their own terms: AnyCar's car mechanism
 ([LeCAR-Lab/anycar](https://github.com/LeCAR-Lab/anycar) @ `20fc50a`, Apache License 2.0 as its README declares) and
-F1DB's circuit outlines ([f1db/f1db](https://github.com/f1db/f1db) @ `7cf634e`, CC BY 4.0; `anycarbench/NOTICE`);
+F1DB's circuit outlines ([f1db/f1db](https://github.com/f1db/f1db) @ `7cf634e`, CC BY 4.0; `vehicle_model/NOTICE`);
 the Unitree G1 model and training task of [unitreerobotics/unitree_rl_mjlab](https://github.com/unitreerobotics/unitree_rl_mjlab)
 @ `1425b15` (Apache License 2.0); MuJoCo Menagerie's Unitree Go2 (BSD 3-Clause, Unitree Robotics) and Skydio X2
 (Apache License 2.0) models. The Neural Fly force fit is made from the flight logs of

@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_photograph (standard)
+# A robot task (standard)
 
 ## Task
 Take a picture of the logo: hold the camera a short way in front of the logo and well above the table, pointed straight
@@ -20,8 +20,8 @@ Rules:
   (joints, tcp poses, the current targets): no object poses, no scene layout, no score, no success signal.
 
 ## Robot Interface
-Two Franka Panda arms, each with a 16-joint Allegro hand (DexJoCo, MuJoCo). The robot runs as a service you reach
-through its client or its MCP tools, as if it were real hardware: one live episode.
+Two Franka Panda arms, each with a 16-joint Allegro hand. The robot runs as a service you reach through its client or
+its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -32,7 +32,7 @@ from rcb_client import Robot
 r = Robot()                                   # connects (waits while the service starts)
 spec = r.spec()                               # action types, cameras (+ calibration), proprio layout, robot_spec, kinematics, budget
 obs = r.get_obs()                             # current frames of spec["default_cameras"]: obs.last[cam] -> uint8 (480, 640, 3)
-obs = r.get_obs(cameras=["front", "handcam_rgb_right"], depth=True)   # + obs.last_depth[cam] -> float32 (480, 640) z-depth (m)
+obs = r.get_obs(cameras=["front", "right_hand_camera"], depth=True)   # + obs.last_depth[cam] -> float32 (480, 640) z-depth (m)
 obs.meta["proprio"]                           # {"layout": [...], "now": [...]}; obs.group("tcp_pose", now=True)
 obs.meta["cameras"]                           # per camera intrinsic_cv / extrinsic_cv / cam2world_gl for these frames
 obs = r.hold(2.0)                             # hold the current targets for 2 s of robot time: obs.video[cam] = mp4 bytes
@@ -60,8 +60,8 @@ the same episode. Call `r.wait_ready()`, then check `r.status()` (`spec["on_serv
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- `ee_pose` (46 numbers, DexJoCo's own action): per arm, right first: tcp target position (3, metres, world frame), tcp
-  target orientation (4, quaternion wxyz), 16 Allegro joint targets (rad). The arm tracks the target through DexJoCo's
+- `ee_pose` (46 numbers, the robot's own action): per arm, right first: tcp target position (3, metres, world frame),
+  tcp target orientation (4, quaternion wxyz), 16 Allegro joint targets (rad). The arm tracks the target through an
   operational-space controller, which lags a moving target and stops where contact blocks it. The hand joints are
   position-controlled. Rows are `dt` apart (a whole multiple of 1/50 s, at most 0.5 s). With `interpolate="linear"`,
   positions and joints move linearly between rows and orientations by slerp; with `"hold"` they jump. A chunk may cover
@@ -75,7 +75,7 @@ the same episode. Call `r.wait_ready()`, then check `r.status()` (`spec["on_serv
 - Control runs at 50 Hz (10 physics substeps of 2 ms).
 
 ### Observations
-- Cameras: `front`, `back`, `left`, `right`, `top0` (static), `handcam_rgb_right`, `handcam_rgb_left` (on the hand
+- Cameras: `front`, `back`, `left`, `right`, `top_camera` (static), `right_hand_camera`, `left_hand_camera` (on the hand
   mounts; they move, so use the calibration that comes with each response; `spec["cameras"][cam]["mount"]` gives the
   static pose or the mount link), `cam_pos_z` (on an object of the scene and moves with it: images and depth only, no
   mount and no pose -- `extrinsic_cv` / `cam2world_gl` are null in `meta["cameras"]` and NaN per frame -- because its
@@ -101,7 +101,7 @@ the same episode. Call `r.wait_ready()`, then check `r.status()` (`spec["on_serv
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

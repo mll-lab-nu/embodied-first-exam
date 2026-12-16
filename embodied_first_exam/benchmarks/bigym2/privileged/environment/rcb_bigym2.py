@@ -490,7 +490,7 @@ def make_instance(task: str, seed: int, scene: dict | None = None) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="BiGym 2.0 tooling: replay a trajectory, or write a frozen instance")
+    ap = argparse.ArgumentParser(description="Task tooling: replay a trajectory, or write a frozen instance")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("replay")
     r.add_argument("--instance", required=True)

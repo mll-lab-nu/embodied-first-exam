@@ -12,7 +12,7 @@ import mujoco
 from ..public.model import POSITIONS, PAD_RADIUS, xml
 
 CPU_QUALITY = os.environ.get("LANDING_RENDER_QUALITY") == "cpu"
-STYLE = "flight-studio/1-cpu" if CPU_QUALITY else "flight-studio/1"
+STYLE = "studio/1-cpu" if CPU_QUALITY else "studio/1"
 WIDTH, HEIGHT, FPS = 1280, 720, 25
 
 

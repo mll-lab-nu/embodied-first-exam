@@ -1,4 +1,4 @@
-# HumanCLAW · go to the TV, i111 (standard)
+# Go to the TV, i111 (standard)
 
 | | |
 |---|---|

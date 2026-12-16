@@ -1,4 +1,4 @@
-# Embodied Olympics · clean and jerk (standard)
+# Clean and jerk (standard)
 
 | | |
 |---|---|

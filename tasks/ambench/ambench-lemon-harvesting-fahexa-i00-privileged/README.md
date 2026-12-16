@@ -1,4 +1,4 @@
-# AM-Bench · ambench-lemon-harvesting-fahexa-i00 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

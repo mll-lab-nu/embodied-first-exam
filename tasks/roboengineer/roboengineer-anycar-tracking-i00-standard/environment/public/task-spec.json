@@ -1,7 +1,7 @@
 {
-  "schema": "control-transfer/1",
+  "schema": "task-spec/1",
   "protocol": "eai-policy/1.1",
-  "name": "anycar",
+  "name": "car",
   "goal": "Drive the car round one timed lap of the oval track, over ground whose grip changes from patch to patch, keeping up with the moving target that sets the pace, without hitting a barrier or leaving the track.",
   "score": "Ordered completion and time-indexed position/heading/speed accuracy. Safety violation gives zero. No nearest-waypoint score.",
   "max_rounds": 3,
@@ -9,9 +9,9 @@
   "held_out_cases": 10,
   "training_backend": "nominal MuJoCo CPU",
   "evaluation_backend": "native MuJoCo CPU + OSMesa + NumPy CPU",
-  "policy_abi": "anycar-controller/1 bounded numeric JSON",
+  "policy_abi": "car-controller/1 bounded numeric JSON",
   "default_policy": {
-    "schema": "anycar-controller/1",
+    "schema": "car-controller/1",
     "position_gain": 1.2,
     "heading_gain": 1.0,
     "speed_gain": 0.25,
@@ -97,6 +97,6 @@
   ],
   "image_interval_s": 1.0,
   "limitations": "Procedural chassis with retained contact-wheel mechanism. Rigid Coulomb friction is not deformable sand. No learned vehicle model is evaluated.",
-  "observation_revision": "anycar-dashed-cones/1",
+  "observation_revision": "dashed-cones/1",
   "visual_feedback": "Dashed public commanded centerline in both video panels with cosmetic orange-and-white cones and black bases; no moving target dot or privileged overlay."
 }

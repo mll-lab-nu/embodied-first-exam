@@ -1,4 +1,4 @@
-# RoboARC · SVALLET work lamp (standard)
+# SVALLET work lamp (standard)
 
 | | |
 |---|---|

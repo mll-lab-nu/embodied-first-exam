@@ -1,4 +1,4 @@
-# MetaWorld+ · lever-pull (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

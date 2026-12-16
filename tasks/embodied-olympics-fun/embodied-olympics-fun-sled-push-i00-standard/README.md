@@ -1,4 +1,4 @@
-# Embodied Olympics · sled push (standard)
+# Sled push (standard)
 
 | | |
 |---|---|

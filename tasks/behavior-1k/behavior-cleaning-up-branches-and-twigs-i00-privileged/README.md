@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cleaning_up_branches_and_twigs (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

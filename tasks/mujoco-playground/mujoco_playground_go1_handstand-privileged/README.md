@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1Handstand (privileged)
+# Go1Handstand (privileged)
 
 | | |
 |---|---|

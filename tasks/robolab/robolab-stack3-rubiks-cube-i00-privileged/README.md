@@ -1,4 +1,4 @@
-# RoboLab · stack3_rubiks_cube (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

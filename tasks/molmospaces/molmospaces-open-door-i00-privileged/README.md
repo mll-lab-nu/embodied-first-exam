@@ -1,4 +1,4 @@
-# MolmoSpaces · open-door (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

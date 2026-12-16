@@ -1,4 +1,4 @@
-# MyoSuite · soccer (standard)
+# A robot task (standard)
 
 ## Task
 Score a goal: kick the ball past the goalkeeper into the goal.
@@ -18,9 +18,9 @@ Rules:
   activations and lengths): no object, ball, opponent or goal poses, no success signal.
 
 ## Robot Interface
-The MyoLegs, a free-standing musculoskeletal model of a human torso and both legs (MyoSuite, MuJoCo), driven only
-through its actuators (290 muscles): there is no joint-level controller. The robot runs as a service you reach through
-its client or its MCP tools, as if it were real hardware.
+The MyoLegs, a free-standing musculoskeletal model of a human torso and both legs, driven only through its actuators
+(290 muscles): there is no joint-level controller. The robot runs as a service you reach through its client or its MCP
+tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -77,9 +77,9 @@ budget.
 
 ### Observations
 Cameras: `goal_view`, `goal_view2`, `goalkeeper_view`, `agent_eye`, `agent_view` (640x480; default `agent_view`).
-`spec["cameras"]` gives each camera's mounting (static, fixed to a body, or a MuJoCo tracking camera that follows one)
-and intrinsics, and every response carries each frame's pose (except `goalkeeper_view`, which rides on a body of the
-scene that is not yours: images and depth only, no mount and no pose -- `extrinsic_cv` / `cam2world_gl` are null in
+`spec["cameras"]` gives each camera's mounting (static, fixed to a body, or a tracking camera that follows one) and
+intrinsics, and every response carries each frame's pose (except `goalkeeper_view`, which rides on a body of the scene
+that is not yours: images and depth only, no mount and no pose -- `extrinsic_cv` / `cam2world_gl` are null in
 `meta["cameras"]` and NaN per frame -- because the pose would be that body's position). Proprioception
 (`spec["proprio_groups"]`): `joint_pos` (`q_<joint>`), `joint_vel` (`qd_<joint>`), `muscle_activation` (`act_<muscle>`),
 `muscle_length` (`len_<muscle>`, m), `joint_effort` (`effort_<joint>`, the actuators' generalized force on each joint),
@@ -92,7 +92,7 @@ scene that is not yours: images and depth only, no mount and no pose -- `extrins
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 7 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

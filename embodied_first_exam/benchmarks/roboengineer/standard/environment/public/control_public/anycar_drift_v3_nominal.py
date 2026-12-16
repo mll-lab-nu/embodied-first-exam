@@ -5,15 +5,15 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scripts.control_transfer.components.anycarbench.model import Diverged
+from scripts.tuning.components.vehicle_model.model import Diverged
 
-from scripts.control_transfer.components.anycarbench.drift_v3 import (
+from scripts.tuning.components.vehicle_model.drift_v3 import (
     DEFAULT_COURSE,
     DriftVehicle,
 )
 
-from .anycar_drift_v3 import DT, HORIZON, Controller, validate
-from .anycar_drift_feedback import DEFAULT
+from .car_drift_v3 import DT, HORIZON, Controller, validate
+from .car_drift_feedback import DEFAULT
 
 
 def train_rollout(policy, course=None):

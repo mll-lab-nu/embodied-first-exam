@@ -1,4 +1,4 @@
-# AM-Bench · ambench-lemon-harvesting-fahexa-i00 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

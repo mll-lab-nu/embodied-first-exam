@@ -1,4 +1,4 @@
-# VLABench · select_poker (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

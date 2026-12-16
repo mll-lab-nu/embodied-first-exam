@@ -1,4 +1,4 @@
-# MetaWorld+ · peg-insert-side (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# DexHand · Inflate a tire with a portable bicycle pump (standard)
+# Inflate a tire with a portable bicycle pump (standard)
 
 | | |
 |---|---|

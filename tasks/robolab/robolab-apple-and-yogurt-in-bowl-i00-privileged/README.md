@@ -1,4 +1,4 @@
-# RoboLab · apple_and_yogurt_in_bowl (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

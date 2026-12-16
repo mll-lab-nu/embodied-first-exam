@@ -1,4 +1,4 @@
-# Embodied Olympics · robot soccer 2 v 2, match against level 2 (realtime)
+# Robot soccer 2 v 2, match against level 2 (realtime)
 
 | | |
 |---|---|

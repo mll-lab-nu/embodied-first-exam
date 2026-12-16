@@ -1,4 +1,4 @@
-# VLABench · play_math_game (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

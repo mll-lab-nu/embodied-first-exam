@@ -1,4 +1,4 @@
-# roboEngineer · neuralfly-vector-wind (standard)
+# Quadrotor vector wind (standard)
 
 ## Task
 Fly the drone through six timed laps of its figure eight in changing wind, keeping close to the moving target the whole
@@ -25,12 +25,12 @@ Rules:
   state, contacts or grades, nor anything about the held-out cases.
 
 ## Robot Interface
-A simulated quadrotor (the Neural Fly airframe with a flight-log force surrogate). You tune its numeric controller on
+A simulated quadrotor (a rigid airframe with a flight-log force surrogate). You tune its numeric controller on
 the public nominal model in your container. Then you deploy it to a hidden evaluator whose dynamics differ in ways you
 are not told. The evaluator runs as a service that you reach only through its client.
 
 ### Client
-- `from control_public.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
+- `from robot_api.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
 - `deploy(policy, diagnosis)` for one deployment round: it runs your policy on the development cases and returns their
   feedback. A diagnosis should briefly state the observed failure, proposed change and expected effect.
 - A deployment can take minutes: if your tool call times out and the response is lost, `result(round_id)` returns that
@@ -41,7 +41,7 @@ are not told. The evaluator runs as a service that you reach only through its cl
 ### Training
 Use the public nominal model and write fitting/optimization code locally. Submit the documented numeric controller
 parameters. You can change only the controller's numeric parameters, not its code. The reference and controller are in
-`control_public.fly`; a public nominal simulator is provided in `nominal_fly.py`.
+`robot_api.fly`; a public nominal simulator is provided in `nominal_fly.py`.
 
 ### Feedback
 Each round reuses the same 5 development cases. An episode that crashes, leaves its course or arena, or makes the
@@ -62,7 +62,7 @@ frames and noisy telemetry, then revise.
   time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 6 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1,4 +1,4 @@
-# RoboCasa · TurnOffMicrowave (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

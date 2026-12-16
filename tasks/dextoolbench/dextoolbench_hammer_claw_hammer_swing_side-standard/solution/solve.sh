@@ -1,5 +1,6 @@
 #!/bin/bash
-# Oracle (standard mode): the privileged-mode oracle's recorded targets, submitted through the client.
+# Oracle (standard mode): a recorded positive's rows (task.toml oracle_evidence), one per
+# control step, submitted through the client from the episode's start. Uses no privileged information at run time.
 set -e
 mkdir -p /app/output
 cp /solution/oracle_replay.py /app/output/gen.py

@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · move_stapler_pad (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

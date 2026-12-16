@@ -1,4 +1,4 @@
-# YAMLab · PutPotOnCooktop-v0 (standard)
+# A robot task (standard)
 
 ## Task
 Lift the pot with both grippers and set it down on the cooktop.
@@ -19,8 +19,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-Two I2RT YAM arms with parallel two-finger grippers on a workstation table (YAMLab's bimanual setup, Isaac Sim). The
-robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+Two I2RT YAM arms with parallel two-finger grippers on a workstation table. The robot runs as a service you reach
+through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -28,7 +28,7 @@ robot runs as a service you reach through its client or its MCP tools, as if it 
 `/opt/tools/rcb_client.py`, protocol `eai-standard/3.0`:
 ```python
 from rcb_client import Robot
-r = Robot()                                   # connects: waits while Isaac Sim starts and builds the scene (see below)
+r = Robot()                                   # connects: waits while the simulator starts and builds the scene (see below)
 spec = r.spec()                               # action types, dims, joint limits, cameras, budget, robot spec
 
 obs = r.get_obs()                             # current frames from 3 cameras: obs.last[cam] -> uint8 (480, 640, 3)
@@ -45,7 +45,7 @@ res.frames["left_wrist"]                      # uint8 (N,H,W,3) at video_fps if 
 res.last["right_wrist"]; res.proprio          # last frame per camera; float32 (N, 58) proprio at each video frame
 ```
 
-The service's first start in a trial compiles Isaac's shaders: `Robot()` can wait ~2-12 min (it prints its progress to
+The service's first start in a trial compiles its shaders: `Robot()` can wait ~2-12 min (it prints its progress to
 stderr once a minute). After 3600 s (`Robot(timeout=...)`) it gives up with
 `RuntimeError("sim service unavailable ...")`. Then call it again: nothing has happened in the episode yet. Your wall
 clock runs from the start of the trial.
@@ -80,7 +80,7 @@ images.
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- `joint_position` (14): `left_joint1..6, left_gripper, right_joint1..6, right_gripper`, YAMLab's own action. Joints:
+- `joint_position` (14): `left_joint1..6, left_gripper, right_joint1..6, right_gripper`, the robot's own action. Joints:
   absolute targets (rad) tracked by PD controllers. Gripper: the position target of that arm's finger in metres,
   **-0.0475 = fully open .. 0.0 = closed** (continuous; a closing gripper stops at whatever is between its fingers).
   Rows are `dt` apart: `1/30 ≤ dt ≤ 0.5` s, a multiple of the 30 Hz control period (1/30, 2/30, ...). Any other `dt` is
@@ -111,7 +111,7 @@ images.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 5 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1009,8 +1009,8 @@ class Task(AlpineRace):
         "ICR 903 (the course setter's free choice of long, medium and short turns): open gates at a regular "
         "{gate_spacing_m} m, their turning poles alternately {offset_m} m left and right of the centre line.",
         "ICR 805 / 905 (the start: the racer pushes out of the start gate with the poles, the start wand starts the "
-        "clock): there is no start gate and nothing holds or releases the robot (the start of the "
-        "Embodied Olympics freeski sport, MIT): it stands on its skis on a level start platform ({platform_m} m), "
+        "clock): there is no start gate and nothing holds or releases the robot: "
+        "it stands on its skis on a level start platform ({platform_m} m), "
         "its boots {start_back_m} m behind the platform's edge (the start line), the edge rounded (radius "
         "{brink_radius_m} m) onto the slope; the start signal is given at t = 0 and the robot must leave by "
         "its own action within {dns_s} s (a DNS otherwise); the run's time starts when both boots cross the "
@@ -1018,14 +1018,14 @@ class Task(AlpineRace):
         "ICR 614.2.4 and 628 (a racer who falls may get up and go on): a fall ends the run here (the families' fall "
         "rule): a part of the robot other than its feet and its hands on the snow, or its pelvis less than "
         "{fall_h_m} m above the snow.",
-        "Snow and air: the ski-snow contact is the freeski model of the CHIGUI0/roboolympics project (MIT, ported): kinetic friction along the "
+        "Snow and air: the ski-snow contact is the freeski model: kinetic friction along the "
         "plank after Wolfsperger et al. 2021, the edge's hold across it after Mossner et al. 2013 with race-piste "
         "snow, the sidecut's arc after Howe 2001, hard well-damped snow (the model's final version, PR #259); the "
         "snow keeps no ruts. Still air at a mountain venue (1.052 kg/m^3), drag and lift on every link (a normal-force model).",
         "Equipment: no ski poles (the G1's hands are its rubber fists, which do not close: nothing to hold one with), no ski boots (the feet are "
         "bound directly); the binding is rigid and never releases; each ski is three bodies, its forebody and "
-        "afterbody on hinges with the ski's bending stiffness (EI 60 / 80 N m^2: estimates, as the "
-        "Embodied Olympics freeski sport's skis); the skis are solid against the robot's body and each other.",
+        "afterbody on hinges with the ski's bending stiffness (EI 60 / 80 N m^2: estimates); "
+        "the skis are solid against the robot's body and each other.",
         "Gates: each pole pair and its panel is one body on a sprung two-axis hinge at the snow (a real pair has a "
         "flex hinge per pole and a panel that tears off in a collision; ICR 690.1); stiffness and mass are "
         "estimates.",

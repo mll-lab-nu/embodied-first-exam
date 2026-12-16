@@ -1,4 +1,4 @@
-# ABC Sim · ball-tray balancing (standard)
+# Ball-tray balancing (standard)
 
 | | |
 |---|---|

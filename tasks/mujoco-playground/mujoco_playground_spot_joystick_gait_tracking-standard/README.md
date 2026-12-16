@@ -1,4 +1,4 @@
-# MuJoCo Playground · SpotJoystickGaitTracking (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

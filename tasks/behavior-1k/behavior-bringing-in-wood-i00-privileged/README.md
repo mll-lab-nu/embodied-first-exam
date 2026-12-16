@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · bringing_in_wood (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

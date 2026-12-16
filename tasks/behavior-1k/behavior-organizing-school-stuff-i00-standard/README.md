@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · organizing_school_stuff (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

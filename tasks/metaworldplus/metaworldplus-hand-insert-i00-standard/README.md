@@ -1,4 +1,4 @@
-# MetaWorld+ · hand-insert (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

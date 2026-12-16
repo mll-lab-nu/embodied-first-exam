@@ -41,6 +41,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["RCB_SESSION_LOG"] = ""; os.environ["RCB_AGENT_TRACE_DIR"] = ""
+import blind  # noqa: E402  (the blind rule: nothing served names the simulator, its parameters or the task)
 import rcb1  # noqa: E402
 
 PROTOCOL = "eai-standard/3.0"
@@ -196,8 +197,8 @@ def _refuse_forever(reason: str, infra: bool) -> None:
     """After a give-up: answer every request 409 {"error", "reason", "gave_up": true, "infra_error"} until the container is
     removed (as the shared layer's rcb_limited.refuse_forever), so the agent's client stops at once (EpisodeOver) instead of
     waiting out its timeout for a service that will never serve. The verdict is on disk already; this never changes it."""
-    body = json.dumps({"error": "the sim service gave up on this episode and will not serve it", "reason": reason,
-                       "gave_up": True, "infra_error": int(bool(infra))}).encode()
+    body = json.dumps(blind.public({"error": "the sim service gave up on this episode and will not serve it", "reason": reason,
+                       "gave_up": True, "infra_error": int(bool(infra))})).encode()
 
     class Refusal(BaseHTTPRequestHandler):
         timeout = 30                                                # a client that stops sending must not hold the thread
@@ -906,13 +907,13 @@ def start_finalize() -> None:
 class Hd(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def _json(self, code, obj):
-        b = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        b = json.dumps(blind.public(obj)).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def _rcb1(self, meta, parts):
         if rcb1.size(meta, parts) > MAX_RESP:   # known before anything is built: the body is built once
             for p in parts:
                 if p[0].startswith(("frames/", "depth/")) and isinstance(p[2], rcb1.Frames): p[2].arrays.clear()
             parts = [p for p in parts if not (p[0].startswith("frames/") or p[0].startswith("depth/"))]; meta = {**meta, "degraded": "frames/depth dropped (response too large)"}
-        body = rcb1.encode(meta, parts)
+        body = rcb1.encode(blind.public(meta), blind.parts(parts))
         self.send_response(200); self.send_header("Content-Type", "application/x-rcb1"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def _length(self) -> int:
         try: n = int(self.headers.get("Content-Length", 0) or 0)
@@ -921,6 +922,10 @@ class Hd(BaseHTTPRequestHandler):
         if n > MAX_BODY: raise ValueError("request too large")
         return n
     def _body(self):
+        meta, parts = self._body_raw()
+        return blind.private(meta), parts   # the public names of blind_names.json back to the simulator's
+
+    def _body_raw(self):
         n = self._length()
         raw = self.rfile.read(n) if n else b""
         if raw[:4] == rcb1.MAGIC: return rcb1.decode(raw)
@@ -972,7 +977,7 @@ class Hd(BaseHTTPRequestHandler):
             out, blobs = {"/submit": do_submit, "/observe": do_observe, "/reset": do_reset}[self.path](q)
         except Exception as exc:  # noqa
             traceback.print_exc(); log({"ev": "error", "error": repr(exc)}); finish("error")   # docs/protocol/eai-standard.md#errors: a 500 ends the episode
-            return self._json(500, {"error": "simulator error", "detail": repr(exc)[:200]})
+            return self._json(500, {"error": "simulator error", "detail": blind.error_text(exc)})
         return self._rcb1(out, blobs)
 
 

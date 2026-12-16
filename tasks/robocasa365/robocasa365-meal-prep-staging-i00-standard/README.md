@@ -1,4 +1,4 @@
-# RoboCasa365 · MealPrepStaging (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -136,7 +136,7 @@ class Task(TaskBase):
         "TR 32.14 names no fall: here a fall ends the trial as a failure, as in every task of this benchmark; the "
         "trial ends when the robot has left the circle correctly and stands.",
         "TR 25.17 (one minute for a trial): the whole trial, leaving the circle included, has {time_limit_s} s.",
-        "Flight: the shot's drag in still air (MuJoCo's ellipsoid fluid model, a quasi-steady model), no wind.",
+        "Flight: the shot's drag in still air (an ellipsoid fluid model, a quasi-steady model), no wind.",
         "The qualifying mark of {qualifying_mark_m} m is this benchmark's (a school standard for the 7.26 kg shot); "
         "the rule book only measures.",
     ]

@@ -32,9 +32,9 @@ WORKDIR /app
 # interpreter in the agent container cannot influence the verdict.
 FROM behavior-base
 COPY instance.json test.sh /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.9.0@sha256:c326074304ddc536b59fe06bac187e9cda2f3c9e4ff1bfe057ae60d80d1f49da /privileged/grade.py /tests/grade.py
-COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.9.0@sha256:c326074304ddc536b59fe06bac187e9cda2f3c9e4ff1bfe057ae60d80d1f49da /rcb_behavior.py /tests/rcb_behavior.py
-COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.9.0@sha256:c326074304ddc536b59fe06bac187e9cda2f3c9e4ff1bfe057ae60d80d1f49da /r1pro_primitives_eval.yaml /tests/r1pro_primitives_eval.yaml
+COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.10.0@sha256:342c636f279703da450da1b24ffa34356c449a1552eb0512059ca85f369d2d0d /privileged/grade.py /tests/grade.py
+COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.10.0@sha256:342c636f279703da450da1b24ffa34356c449a1552eb0512059ca85f369d2d0d /rcb_behavior.py /tests/rcb_behavior.py
+COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.10.0@sha256:342c636f279703da450da1b24ffa34356c449a1552eb0512059ca85f369d2d0d /r1pro_primitives_eval.yaml /tests/r1pro_primitives_eval.yaml
 RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 # this task's state-dump patch (sitecustomize.py, imported at startup from PYTHONPATH): the state can be dumped on the

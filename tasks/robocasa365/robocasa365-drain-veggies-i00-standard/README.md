@@ -1,4 +1,4 @@
-# RoboCasa365 · DrainVeggies (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

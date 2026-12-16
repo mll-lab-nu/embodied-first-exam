@@ -115,7 +115,7 @@ class Task(TaskBase):
              "penalty area, the goal area and the arc are painted on the grass.")
     difficulty = ("The wall hides the near half of the goal: the ball has to be driven past or over its end along a "
                   "narrow line, or round it into the far half, some 21 m, which needs well over 6 m/s off the foot "
-                  "(over the wall about 11 m/s). The robot has no kicking skill: Embodied Olympics' balanced model-based "
+                  "(over the wall about 11 m/s). The robot has no kicking skill: a balanced model-based "
                   "kick sends the ball off at about 4 m/s, and a swing hard enough (10 to 16 m/s measured) throws the "
                   "33 kg body round on its standing foot.")
 

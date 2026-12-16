@@ -15,11 +15,13 @@
 #             L111-120; robots/single_arm/franka.py gripper_geoms L32-35.
 #             The asset annotations (keypoint, grasp-point and horizontal_radius sites, joints) are read from
 #             lerobot/vlabench-assets @ 08d7a44, the files each instance.json names.
-#   tooling   embodied_first_exam/benchmarks/vlabench/privileged/environment/vlb_tool.py: MAX_STEPS = 4000 L37,
-#             load_npz L66-87, Session.reset L197-228 (hash checks L202-207; RCB_AGENT_END: the termination check
-#             replaced by a never-terminating one, the original kept as the success check, L208-210), _env_step
-#             L230-241 (clip into the actuator bounds; done = the native termination), replay L269-277 (a row after
-#             the termination raises EpisodeOver), status L310-312.
+#   tooling   embodied_first_exam/benchmarks/vlabench/privileged/environment/vlb_tool.py: MAX_STEPS = 4000 L50,
+#             load_npz L79-100, released_at_rest / extra_terms L190-271 (the instance's opt-in efe_success terms),
+#             Session.reset L294-345 (hash checks L299-304; efe_success: VLABench's condition, read once per control
+#             step, AND the terms, L306-322; RCB_AGENT_END: the termination check replaced by a never-terminating one,
+#             the original kept as the success check, L323-324), _count_terms L347-359, _env_step L361-374 (clip into
+#             the actuator bounds; done = the native termination), replay L402-410 (a row after the termination raises
+#             EpisodeOver), status L443-445.
 #   graders   privileged/tests/grade.py L71-84 (missing / invalid file), L85-110 (one fresh-process replay, 3600 s;
 #             exit 2 = invalid trajectory), L111-113 (any other failure = grader_error); sim/server.py EVENT_TASKS L58,
 #             end_judgement L80, step L171-173; standard/sidecar/rcb_service.py END_STATE_REASONS L131, _judged L682-685, _step
@@ -69,7 +71,7 @@ rebuild with the recorded model and initial-state hashes is a grader error, not 
 
 # environment/sim/server.py (RCB_AGENT_END=1, RCB_MAX_CONTROL_STEPS=9000, RCB_RESET_BUDGET=0 in the compose file):
 # step() L171-173 returns VLABench's condition after every control step (vlb_tool's success check); done is never set
-# (the termination is replaced, vlb_tool L208-210), so no "failed" end. rcb_service _step L939-957 / _end L959-976: the
+# (the termination is replaced, vlb_tool L323-324), so no "failed" end. rcb_service _step L939-957 / _end L959-976: the
 # ends "finished" (POST /finish), "step_limit" (9000 rows) and "timeout" (session end) are judged by _judged L682-685:
 # the condition after the last control step (end_judgement "state"), or any control step's for the EVENT_TASKS
 # (end_judgement "events", the families' `standard` texts); reason "error" -> 0 (sidecar/grade.py L113);
@@ -239,6 +241,13 @@ success = """
 Condition (VLABench's `contain`): the tulip's (`tulip`) origin is inside the axis-aligned box spanned by the vase's
 (`vase_seen`) two keypoint sites, `bottom_site` at its base and `top_site` near its top. Whether the flower stands
 upright is not checked; the two wilted flowers do not count.
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `tulip`, it was in active contact with a geom
+that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the air and
+not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and turned
+slower than 0.5 rad/s: it was let go and has come to rest. A tulip still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 [families."vlabench/insert_flower"]
@@ -246,6 +255,13 @@ success = """
 Condition (VLABench's `contain`): the rose's (`rose`) origin is inside the axis-aligned box spanned by the vase's
 (`vase_seen`) two keypoint sites, `bottom_site` at its base and `top_site` near its top. Whether the flower stands
 upright is not checked.
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `rose`, it was in active contact with a geom
+that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the air and
+not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and turned
+slower than 0.5 rad/s: it was let go and has come to rest. A rose still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 # play_math_game: contain(container placemat_seen, entities ["4", "0"]) + order(axis [0], offset 0.1, entities ["4", "0"]);
@@ -280,6 +296,13 @@ Condition (VLABench's `contain` on the billiard table): the origin of the stripe
 axis-aligned box between the two keypoint sites VLABench adds to the target pocket, `container_mid_1` (the middle pocket
 on the robot's right): the points (-0.07, -0.07, 0) m and (0.07, 0.07, 0.1) m in the pocket's frame. No other pocket
 counts.
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `striped_14`, it was in active contact with a
+geom that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the
+air and not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and
+turned slower than 0.5 rad/s: it was let go and has come to rest. A ball still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 [families."vlabench/select_billiards_common_sense"]
@@ -288,6 +311,13 @@ Condition (VLABench's `contain` on the billiard table): the origin of the black 
 points) is inside the axis-aligned box between the two keypoint sites VLABench adds to the target pocket,
 `container_mid_1` (the middle pocket on the robot's right): the points (-0.07, -0.07, 0) m and (0.07, 0.07, 0.1) m in
 the pocket's frame. No other pocket counts.
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `snooker_black`, it was in active contact with
+a geom that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the
+air and not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and
+turned slower than 0.5 rad/s: it was let go and has come to rest. A ball still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 [families."vlabench/select_billiards_spatial"]
@@ -296,6 +326,13 @@ Condition (VLABench's `contain` on the billiard table): the origin of the stripe
 axis-aligned box between the two keypoint sites VLABench adds to the target pocket, `container_right_1` (the corner
 pocket on the robot's right, behind the robot): the points (-0.07, -0.07, 0) m and (0.07, 0.07, 0.1) m in the pocket's
 frame. No other pocket counts.
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `striped_14`, it was in active contact with a
+geom that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the
+air and not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and
+turned slower than 0.5 rad/s: it was let go and has come to rest. A ball still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 # select_book_spatial / select_specific_type_book: not_contain(container shelf_seen, entities
@@ -372,6 +409,13 @@ success = """
 Condition (VLABench's `contain`): the origin of the 6 sou tile (`6_sou`) is less than the placemat's radius (its
 `horizontal_radius_site`, 17 cm) horizontally from the placemat's (`placemat`) origin, and between 0 and 0.1 m above it
 (both bounds excluded).
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `6_sou`, it was in active contact with a geom
+that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the air and
+not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and turned
+slower than 0.5 rad/s: it was let go and has come to rest. A tile still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 [families."vlabench/select_mahjong_semantic"]
@@ -379,6 +423,13 @@ success = """
 Condition (VLABench's `contain`): the origin of the 9 man tile (`9_man`) lies horizontally within the rectangle spanned
 by the placemat's (`placemat`) keypoint sites and between 0 and 0.1 m above the lowest of those sites (both bounds
 excluded).
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `9_man`, it was in active contact with a geom
+that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the air and
+not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and turned
+slower than 0.5 rad/s: it was let go and has come to rest. A tile still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 [families."vlabench/select_mahjong_spatial"]
@@ -386,6 +437,13 @@ success = """
 Condition (VLABench's `contain`): the origin of the tile `2_sou` (the seventh from the robot's left) lies horizontally
 within the rectangle spanned by the placemat's (`placemat`) keypoint sites and between 0 and 0.1 m above the lowest of
 those sites (both bounds excluded).
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `2_sou`, it was in active contact with a geom
+that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the air and
+not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and turned
+slower than 0.5 rad/s: it was let go and has come to rest. A tile still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 [families."vlabench/select_unique_type_mahjong"]
@@ -393,6 +451,13 @@ success = """
 Condition (VLABench's `contain`): the origin of the tile `8_sou` (the only sou tile) lies horizontally within the
 rectangle spanned by the placemat's (`placemat`) keypoint sites and between 0 and 0.1 m above the lowest of those sites
 (both bounds excluded).
+
+Also required (EFE's term `released_at_rest`, the instance's `efe_success`): at the end of each of the last 5 control
+steps, the condition held, no robot geom was in contact with any geom of `8_sou`, it was in active contact with a geom
+that is neither the robot's nor its own, on a body the robot was not touching (it rests on a support, not in the air and
+not propped up by something the robot holds), and every body of it moved slower than 0.05 m/s (its origin) and turned
+slower than 0.5 rad/s: it was let go and has come to rest. A tile still in the gripper, or one that pauses for an
+instant while falling, does not pass.
 """
 
 # select_poker*: is_grasped(entities [card], robot franka) + lift(entities [card], target_height 0.9);

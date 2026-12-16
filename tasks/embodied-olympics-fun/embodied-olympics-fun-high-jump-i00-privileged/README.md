@@ -1,4 +1,4 @@
-# Embodied Olympics · high jump (privileged)
+# High jump (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `high_jump`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Do a high jump: run up, take off from one foot and clear the bar without knocking it off.

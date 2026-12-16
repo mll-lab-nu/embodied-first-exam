@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · move_can_pot (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboWits · stack_bowls (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `stack_bowls`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put the smaller bowl inside the larger one, centred.

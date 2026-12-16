@@ -1,4 +1,4 @@
-# Embodied Olympics · high bar giant swing (privileged)
+# High bar giant swing (privileged)
 
 ## Task
 Jump from the block, catch the high bar with both hands and swing one full circle round it with your body straight,
@@ -35,12 +35,11 @@ The attempt fails at once if:
   block, the uprights, the mats or the floor
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg; the Embodied Olympics simulator on
-MuJoCo). You have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed
-instance*: the same venue and start every time. You may reset and retry as many times as you want. Your deliverable is
-**one replayable trajectory**, not a general policy. Units are metres. `s.state()` uses the venue's frame. At the start,
-your pelvis is roughly above the point x = -0.2, y = 0, and you face +x, with +y to your left. +z is up. The floor is at
-z = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. `s.state()` uses the venue's frame. At the start, your pelvis is roughly above the
+point x = -0.2, y = 0, and you face +x, with +y to your left. +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:
@@ -55,7 +54,7 @@ s.status()                             # the referee: success, done, failed, sta
 s.state()                              # privileged state: pelvis (x, y, z, yaw), centre of mass, joints, the palms,
                                        # what each hand holds, and the task's objects under "task"
                                        # ("real_hands": each hand's closure command, its drives' positions and torques, what it holds)
-s.world                                # everything: s.world.m, s.world.d (MuJoCo model and data), s.world.robot
+s.world                                # everything: s.world.m, s.world.d (model and data), s.world.robot
                                        # (addresses, limits), s.world.ref (the referee), s.world.task (the rules)
 s.image("head_left")                   # a camera's RGB image (270 x 480; the cameras: `head_left`, `head_right`, `venue`, `side`)
 s.proprio()                            # the robot's own sensors as one row (s.ep.proprio_layout)

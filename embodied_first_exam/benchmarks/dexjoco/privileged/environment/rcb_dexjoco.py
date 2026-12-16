@@ -117,8 +117,8 @@ def blas_threads() -> dict[str, Any]:
 
 def threads_message(t: dict) -> str:
     return (f"OpenBLAS runs {t['blas_threads']} thread(s) here ({t['visible_cpus']} CPU(s) visible to this process, "
-            f"OPENBLAS_NUM_THREADS={t['openblas_num_threads_env'] or 'unset'}); DexJoCo's simulation gives the references' "
-            f"numerics only on {MIN_BLAS_THREADS} or more (tasks/dexjoco/README.md, Threads)")
+            f"OPENBLAS_NUM_THREADS={t['openblas_num_threads_env'] or 'unset'}); the simulation gives the references' "
+            f"numerics only on {MIN_BLAS_THREADS} or more")
 
 
 # Order of the 16 hand values in an action row (and in the measured joints) per arm. DexJoCo's bimanual envs list the

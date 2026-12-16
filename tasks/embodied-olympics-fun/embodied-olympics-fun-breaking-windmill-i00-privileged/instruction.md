@@ -1,4 +1,4 @@
-# Embodied Olympics · breaking windmill (privileged)
+# Breaking windmill (privileged)
 
 ## Task
 Get down on the floor and do three windmills in a row, rolling over your back, shoulders and chest while your legs
@@ -31,11 +31,11 @@ The attempt fails at once if:
 - any part of you touches the floor outside the field of play
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg; the Embodied Olympics simulator on
-MuJoCo). You have the full simulator to develop with; you hand in a trajectory of robot actions. This is a *fixed
-instance*: the same venue and start every time. You may reset and retry as many times as you want. Your deliverable is
-**one replayable trajectory**, not a general policy. Units are metres. The origin is on the floor under your pelvis at
-the start. +x is the way you face at the start, +y is to your left and +z is up. The floor is at z = 0.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 33 kg). You have the full simulator to
+develop with; you hand in a trajectory of robot actions. This is a *fixed instance*: the same venue and start every
+time. You may reset and retry as many times as you want. Your deliverable is **one replayable trajectory**, not a
+general policy. Units are metres. The origin is on the floor under your pelvis at the start. +x is the way you face at
+the start, +y is to your left and +z is up. The floor is at z = 0.
 
 ### Session
 Already installed; run `python` from any directory:
@@ -49,7 +49,7 @@ s.rows                                 # the sim rows of every step since the la
 s.status()                             # the referee: success, done, failed, stages, progress, metrics, events
 s.state()                              # privileged state: pelvis (x, y, z, yaw), centre of mass, joints, the palms,
                                        # what each hand holds, and the task's objects under "task"
-s.world                                # everything: s.world.m, s.world.d (MuJoCo model and data), s.world.robot
+s.world                                # everything: s.world.m, s.world.d (model and data), s.world.robot
                                        # (addresses, limits), s.world.ref (the referee), s.world.task (the rules)
 s.image("head_left")                   # a camera's RGB image (270 x 480; the cameras: `head_left`, `head_right`, `venue`)
 s.proprio()                            # the robot's own sensors as one row (s.ep.proprio_layout)

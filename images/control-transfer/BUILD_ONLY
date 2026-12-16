@@ -15,5 +15,5 @@ What the builder needs
   commits (checked), then build.sh. The force fit is not distributed: fetch_assets.sh --fit-fly downloads the public
   flight logs and fits it locally (calibrate_fly.py in a python:3.12.14-slim container, numpy 2.3.1 / mujoco 3.5.0;
   byte-identical to the pinned asset); docker is needed for that step. Its digest is pinned in each Neural Fly task's
-  environment/sim/scripts/control_transfer/trusted/fly.py ASSET_SHA256 (the evaluator checks it at start), and
+  environment/sim/scripts/tuning/trusted/fly.py ASSET_SHA256 (the evaluator checks it at start), and
   fetch_assets.sh checks it too.

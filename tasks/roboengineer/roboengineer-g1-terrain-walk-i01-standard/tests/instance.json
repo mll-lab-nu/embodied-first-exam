@@ -181,7 +181,7 @@
     "name": "g1",
     "policy_abi": "numeric fixed MLP NPZ (8 MiB maximum)",
     "protocol": "eai-policy/1.1",
-    "schema": "control-transfer/1",
+    "schema": "task-spec/1",
     "score": "100 * walking survival fraction * exp(-speed MAE/commanded speed) * clipped forward-progress fraction. Success requires full 20 s survival, speed MAE<0.25 m/s, forward travel>65% of commanded walking distance, lateral drift<2 m. Standing still scores zero.",
     "training_backend": "mjlab / MuJoCo Warp GPU",
     "units": [

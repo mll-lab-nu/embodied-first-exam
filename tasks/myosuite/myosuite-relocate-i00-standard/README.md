@@ -1,4 +1,4 @@
-# MyoSuite · relocate (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

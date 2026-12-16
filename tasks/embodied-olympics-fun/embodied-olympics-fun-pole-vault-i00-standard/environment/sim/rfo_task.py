@@ -171,7 +171,7 @@ class Task(TaskBase):
         "TR 28.2(a): the bar is judged {bar_wait_s} s after the landing; it is off its pegs when its centre is more "
         "than {bar_drop_m} m below its resting height; the pegs are square in section, the bar rigid",
         "TR 28.12 (the landing area): the mats are rigid boxes with a soft contact set from a pit's urethane foam (23 "
-        "lb ILD: about 12.7 kPa; under a 0.5 m^2 back landing on the 0.8 m mat, 7.9 kN/m: MuJoCo's contact time "
+        "lb ILD: about 12.7 kPa; under a 0.5 m^2 back landing on the 0.8 m mat, 7.9 kN/m: the simulator's contact time "
         "constant {mat_timeconst_s} s for the robot's mass, critically damped), not a deforming foam; the mat's face "
         "behind the box slopes away "
         "at 45 degrees as the rule asks, the front pieces' faces beside the box are vertical, and the uprights "

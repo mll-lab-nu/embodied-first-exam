@@ -1,4 +1,4 @@
-# DexHand · Fold a sheet of paper in half with a permanent crease (privileged)
+# Fold a sheet of paper in half with a permanent crease (privileged)
 
 ## Task
 Fold the sheet of paper on the table in half: lift its free half over its fixed half, press a permanent crease along the
@@ -30,8 +30,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table (DexHand, MuJoCo). The scene is one
-fixed instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
+Gento Luna V3.0 (a wheeled base, two arms and a dexterous hand on each), at a table in a sandbox. The scene is one fixed
+instance. You have the full simulator to develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -50,7 +50,7 @@ s.render_frame("overview")               # RGB uint8 (480, 640, 3); also "side"
 s.reset()                                # exact frozen reset
 s.replay(rows)                           # reset, execute rows until done, return status()
 s.save_trajectory(rows, "/app/output/trajectory.npz")
-s.model, s.data, s.shell                 # privileged MuJoCo model/data and the paper shell
+s.model, s.data, s.shell                 # privileged model/data and the paper shell
 ```
 
 ### Actions

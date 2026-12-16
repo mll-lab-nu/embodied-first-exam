@@ -1,4 +1,4 @@
-# HumanCLAW · go to the TV, i166 (privileged)
+# Go to the TV, i166 (privileged)
 
 | | |
 |---|---|

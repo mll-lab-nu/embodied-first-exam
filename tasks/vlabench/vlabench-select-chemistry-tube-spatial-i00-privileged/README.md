@@ -1,4 +1,4 @@
-# VLABench · select_chemistry_tube_spatial (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

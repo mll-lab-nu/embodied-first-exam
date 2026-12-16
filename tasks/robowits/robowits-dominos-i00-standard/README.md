@@ -1,4 +1,4 @@
-# RoboWits · dominos (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

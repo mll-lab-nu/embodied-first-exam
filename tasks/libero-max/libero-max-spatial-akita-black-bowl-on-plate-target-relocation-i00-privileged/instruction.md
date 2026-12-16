@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_spatial · target relocation (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the black bowl next to the cookie box and put it on the plate.
@@ -8,18 +8,17 @@ Success: that bowl sits on the plate, near its middle. Your trajectory is replay
 ends as soon as the task is done, and the trajectory must end on that step: any action after it makes the trajectory
 invalid.
 
-Deliverable: `/app/output/trajectory.npz` with key `actions`, shape `(T, 7)`, 1 ≤ T ≤ 220 (LIBERO's step limit for this
-task). Each row is one of LIBERO's native control steps (1/20 s). The rows start after LIBERO's 10 warm-up steps, which
-are no-ops with the gripper open and already part of the fixed start. Write it with `s.save_trajectory()` so the format
-is right. Leave the script that produced it at `/app/output/gen.py`. Save a valid one early and overwrite it when you
-have a better one.
+Deliverable: `/app/output/trajectory.npz` with key `actions`, shape `(T, 7)`, 1 ≤ T ≤ 220 (the step limit for this
+task). Each row is one native control step (1/20 s). The rows start after the 10 warm-up steps, which are no-ops with
+the gripper open and already part of the fixed start. Write it with `s.save_trajectory()` so the format is right. Leave
+the script that produced it at `/app/output/gen.py`. Save a valid one early and overwrite it when you have a better one.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm at a table (LIBERO on robosuite / MuJoCo). The scene is one fixed instance, and it changes once while
-you work (see Others). You have the full simulator to develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm at a table in a sandbox. The scene is one fixed instance, and it changes once while you work (see
+Others). You have the full simulator to develop with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/lmx_tool.py`, importable as `lmx_tool`:
@@ -30,7 +29,7 @@ st = s.state()        # eef {pos, quat_wxyz}, gripper_qpos, joint_pos/vel, objec
                       #   articulations {joint: position} (drawer slides in m, door and knob hinges in rad),
                       #   goal, instruction, success, done, event_fired, event_step, control_steps, steps_left
 r = s.step([dx, dy, dz, drx, dry, drz, grip])   # one control step -> {"success", "done", "event_fired", ...}
-s.check()             # LIBERO's success check on the current state
+s.check()             # the success check on the current state
 s.save_trajectory()   # the actions so far -> /app/output/trajectory.npz
 lmx_tool.replay_fresh(A)   # replay A in a new process (as the grader does) -> {"success", "state_sha", ...}
 img = s.render("agentview", 256)   # RGB, upright; cameras "agentview" and "wrist"; depth=True adds metric depth
@@ -41,12 +40,12 @@ exactly the same way a second time. To start over, start a new Python process (a
 does this for you.
 
 ### Actions
-- Action `[dx, dy, dz, drx, dry, drz, grip]`, each clipped to [-1, 1], for LIBERO's operational-space controller
-  (OSC_POSE). Per control step it moves the hand's target by `[dx, dy, dz]` × 0.05 m and rotates it by `[drx, dry, drz]`
-  × 0.5 rad (axis-angle, world frame). `grip` +1 closes the gripper, -1 opens it.
+- Action `[dx, dy, dz, drx, dry, drz, grip]`, each clipped to [-1, 1], for the operational-space controller (OSC_POSE).
+  Per control step it moves the hand's target by `[dx, dy, dz]` × 0.05 m and rotates it by `[drx, dry, drz]` × 0.5 rad
+  (axis-angle, world frame). `grip` +1 closes the gripper, -1 opens it.
 - World frame: metres, x forward (across the table), y to the robot's left, z up; quaternions are w x y z. The robot's
   base is at (-0.66, 0, 0.912), facing +x.
-- Everything in `s.env` (robosuite's LIBERO environment) and `s.sim` is readable (privileged mode).
+- Everything in `s.env` and `s.sim` is readable (privileged mode).
 
 ## Others
 - Labels in `s.state()`: `akita_black_bowl_1` (the bowl to move), `plate_1` (the plate).

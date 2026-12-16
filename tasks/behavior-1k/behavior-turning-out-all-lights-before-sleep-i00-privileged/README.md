@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · turning_out_all_lights_before_sleep (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

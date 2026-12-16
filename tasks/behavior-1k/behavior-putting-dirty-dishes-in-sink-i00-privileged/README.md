@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_dirty_dishes_in_sink (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `putting_dirty_dishes_in_sink`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put both bowls and both plates into the kitchen sink.

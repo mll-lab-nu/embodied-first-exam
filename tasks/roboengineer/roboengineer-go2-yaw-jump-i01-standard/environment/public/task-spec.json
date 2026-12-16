@@ -1,5 +1,5 @@
 {
-  "schema": "control-transfer/1",
+  "schema": "task-spec/1",
   "protocol": "eai-policy/1.1",
   "name": "go2-yaw-jump",
   "goal": "Make the Go2 jump and turn to its left in the air by the commanded angle, then land steadily in place.",

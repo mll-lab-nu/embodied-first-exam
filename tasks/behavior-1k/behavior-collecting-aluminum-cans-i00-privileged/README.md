@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · collecting_aluminum_cans (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

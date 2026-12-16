@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Mont Sainte-Victoire (after Cézanne) (standard)
+# Oil painting from a reference · Mont Sainte-Victoire (after Cézanne) (standard)
 
 | | |
 |---|---|

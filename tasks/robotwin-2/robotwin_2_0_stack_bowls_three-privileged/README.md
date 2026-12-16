@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · stack_bowls_three (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
