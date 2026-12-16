@@ -23,6 +23,9 @@ OWNER=${HFID%%/*}; DATA_NAME=${HFID#*/}; PREFIX=${DATA_NAME%-*}-     # the eval 
 find $ISG -name __pycache__ -prune -exec rm -rf {} +
 python "$(dirname "$0")/neutral_bddl.py" "$1" /opt/tools/activity_definitions
 rm -rf $ISG/ispatialgym/assets/bddl $ISG/docs $ISG/tests $ISG/configs $ISG/README.md $ISG/setup.sh /behavior-src/docs
+# the simulator copies /behavior-src/docs/assets/OmniGibson_logo.png at every start (Session() fails without it):
+# keep a blank 1x1 PNG placeholder there after removing the docs
+mkdir -p /behavior-src/docs/assets && python -c "from PIL import Image; Image.new('RGBA', (1, 1)).save('/behavior-src/docs/assets/OmniGibson_logo.png')"
 sed -i 's|^HF_REPO_ID = .*|HF_REPO_ID = None  # removed in the privileged agent'"'"'s image: it names the dataset of the demonstrations|' "$INSTPY"
 sed -i "s|${PREFIX}demos|demos|g; s|${PREFIX}instances|instances|g" "$INSTPY" $ISG/ispatialgym/run_isg.py
 sed -i -E '/^(Repository|Dataset) = "https?:/d' $ISG/pyproject.toml
