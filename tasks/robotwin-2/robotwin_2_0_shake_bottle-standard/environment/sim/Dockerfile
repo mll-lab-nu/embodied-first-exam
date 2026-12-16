@@ -6,7 +6,7 @@ COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /rcb1.py /srv/rcb1.py
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /blind.py /srv/blind.py
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /blind_names.json /srv/blind_names.json
-COPY --from=ghcr.io/mll-lab-nu/efe:robotwin-2-files-0.8.0@sha256:fee5b73aa0db0d8d7b4a895dcda161836e652e6410b69d8594987bf9d1187759 \
+COPY --from=ghcr.io/mll-lab-nu/efe:robotwin-2-files-0.9.0@sha256:0e1ae5b3295124528b080f4449c8d858a6a014ab095a1e1bd41dfa0edbfa6eb5 \
      /sim/rcb_live.py \
      /sim/server.py \
      /srv/

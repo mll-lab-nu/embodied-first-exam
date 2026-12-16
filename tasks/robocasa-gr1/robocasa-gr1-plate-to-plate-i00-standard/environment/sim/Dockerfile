@@ -3,8 +3,8 @@
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 FROM ghcr.io/mll-lab-nu/efe:robocasa-gr1-0.1.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:robocasa-files-0.9.0@sha256:5312e51440222d13b7a3cb34e33ddf6f832623f70824a0c9c4187269e450cbc1 /privileged/environment/casa_tool.py /srv/casa_tool.py
-COPY --from=ghcr.io/mll-lab-nu/efe:robocasa-files-0.9.0@sha256:5312e51440222d13b7a3cb34e33ddf6f832623f70824a0c9c4187269e450cbc1 \
+COPY --from=ghcr.io/mll-lab-nu/efe:robocasa-files-0.10.0@sha256:259d15d71a16c900b2cbed181a2fa056c56c6c22f3e649cc7d6777adddc264d3 /privileged/environment/casa_tool.py /srv/casa_tool.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robocasa-files-0.10.0@sha256:259d15d71a16c900b2cbed181a2fa056c56c6c22f3e649cc7d6777adddc264d3 \
      /sim/finalize.sh \
      /sim/server_casa.py \
      /srv/
