@@ -62,7 +62,7 @@ class Program:
                     stderr=self.stderr,
                     cwd=workdir or output,
                     start_new_session=True,
-                    env={**child_env(), **sandbox.env("FULLSIM_NPROC_SHARED"), "TMPDIR": str(workdir or output)},
+                    env={**child_env(), **sandbox.env("FULLSIM_NPROC_INHERIT"), "TMPDIR": str(workdir or output)},
                     bufsize=0,
                     preexec_fn=sandbox.preexec(),
                 )

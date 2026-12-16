@@ -16,7 +16,11 @@ fallback. Checked here:
    io_uring or change a mode outside its scratch; in its read trees (here the package root ESW_BENCH_ROOT) it reads
    what `nobody` could have read and nothing else (a 0600 file and a 0700 directory of this uid stay closed, their
    0644 siblings open); it can still write its scratch and signal its own child; a daemon it leaves behind
-   (setsid + double fork) is ended before run_solution returns; the record says "landlock-fallback".
+   (setsid + double fork) is ended before run_solution returns; the record says "landlock-fallback";
+6. the task limit under the fallback is the supervisor's, not RLIMIT_NPROC: with more tasks of this uid than
+   NPROC_SOLUTION that the verifier's /proc does not list (a rootless runtime's other containers: the same uid 0 in
+   the same user namespace, which the kernel's RLIMIT_NPROC counts, in other pid namespaces), the solution still
+   starts a process and a thread (on a loaded rootless host every fork failed with EAGAIN: solve_error 1).
 
     python3 embodied_first_exam/benchmarks/embodiedswe/uid_fallback_selftest.py
 """
@@ -162,7 +166,7 @@ def mapped_unchanged(d: Path) -> None:
     assert cmd[1:4] == ["-I", "-B", str(R.HERE / "esw_proxy.py")], cmd
     assert set(kw) == {"stdin", "stdout", "stderr", "env", "cwd", "pass_fds", "preexec_fn"}, sorted(kw)
     assert kw["preexec_fn"] is R._preexec_nobody and kw["cwd"] == scratch and len(kw["pass_fds"]) == 2, kw
-    assert "ESW_NPROC_SHARED" not in kw["env"], kw["env"]
+    assert "ESW_NPROC_INHERIT" not in kw["env"], kw["env"]
     assert "esw_isolation" not in sys.modules, "the uid-drop path imported the fallback"
     for fd in kw["pass_fds"]:
         os.close(fd)
@@ -304,6 +308,120 @@ def real_fallback(d: Path) -> None:
     assert not I.marked_pids(I.own_filters(), os.getpid())
 
 
+HOLDER = r'''
+import sys, threading
+stop = threading.Event()
+for _ in range(int(sys.argv[1])):
+    threading.Thread(target=stop.wait, daemon=True).start()
+print("ready", flush=True)
+sys.stdin.read()
+'''
+
+
+class HiddenTasks:
+    """`n` tasks of this uid that /proc does not list here: as a rootless runtime's other containers are to this one
+    (the same uid 0 in the same user namespace, so the kernel's RLIMIT_NPROC counts their tasks; other pid
+    namespaces, so this container's /proc shows none of them). The holder process exists for real; only this
+    process's listing of /proc leaves it out."""
+
+    def __init__(self, n: int):
+        self.n = n
+
+    def __enter__(self):
+        self.p = subprocess.Popen([sys.executable, "-I", "-c", HOLDER, str(self.n)], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, text=True)
+        assert self.p.stdout.readline().strip() == "ready"
+        assert int(I._status(self.p.pid, ("Threads",))["Threads"]) == self.n + 1
+        hide, listdir, scandir = str(self.p.pid), os.listdir, os.scandir
+
+        def is_proc(path) -> bool:
+            return os.fspath(path) in ("/proc", "/proc/", b"/proc", b"/proc/")
+
+        def ls(path="."):
+            names = listdir(path)
+            return [x for x in names if x not in (hide, hide.encode())] if is_proc(path) else names
+
+        class Listing:                           # what os.scandir returns: an iterator and a context manager
+            def __init__(self, entries):
+                self.it = iter(entries)
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                return next(self.it)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                pass
+
+            def close(self):
+                pass
+
+        def sd(path="."):
+            it = scandir(path)
+            if not is_proc(path):
+                return it
+            with it:
+                return Listing([e for e in it if e.name not in (hide, hide.encode())])
+        self.patch = Patch((os, "listdir", ls), (os, "scandir", sd))
+        self.patch.__enter__()
+        return self
+
+    def __exit__(self, *exc):
+        self.patch.__exit__(*exc)
+        self.p.kill()
+        self.p.wait()
+        self.p.stdin.close()
+        self.p.stdout.close()
+
+
+FORKS = r'''
+import json, os, subprocess, threading
+def solve(env):
+    r = {}
+    try:
+        r["popen"] = subprocess.run(["sleep", "0"]).returncode       # loaded rootless host: BlockingIOError (EAGAIN)
+    except OSError as e:
+        r["popen"] = type(e).__name__
+    try:
+        t = threading.Thread(target=lambda: None)
+        t.start()
+        t.join()
+        r["thread"] = "ok"
+    except RuntimeError as e:
+        r["thread"] = "RuntimeError"
+    open(os.getcwd() + "/forks.json", "w").write(json.dumps(r))
+    env.step([0.0])
+'''
+
+
+def hidden_tasks(d: Path) -> None:
+    """The fallback's task limit is the supervisor's count of the solution's own tasks: tasks of this uid that the
+    verifier cannot see (more of them than NPROC_SOLUTION) take nothing from the solution."""
+    sol = solution(d, FORKS)
+    efe, bench = d / "efe", d / "bench"                  # /opt/efe and ESW_BENCH_ROOT, as in real_fallback
+    for p in (efe, bench):
+        p.mkdir(exist_ok=True)
+        p.chmod(0o755)
+    shutil.copy2(HERE / "esw_proxy.py", efe / "esw_proxy.py")
+    R.Server = FakeServer
+    # 4 x NPROC_SOLUTION, none of them in the /proc this process lists: more than any margin above a count of the
+    # tasks it can see
+    with HiddenTasks(4 * esw_proxy.NPROC_SOLUTION), \
+            Patch((os, "geteuid", lambda: 0), (R, "uid_mapped", lambda uid: False), (R, "BENCH_ROOT", str(bench)),
+                  (R, "HERE", efe), (sys, "executable", sandbox_python())):
+        out = R.run_solution(object(), sol, d / "work5", lambda a: None, time.monotonic() + 60, d / "solve5.log")
+    log = (d / "solve5.log").read_text(errors="replace")
+    assert out["isolation"] == "landlock-fallback", out
+    assert out["solve_status"] == "returned", (out, log[-2000:])
+    forks = json.loads((d / "work5" / "scratch" / "forks.json").read_text())
+    assert forks == {"popen": 0, "thread": "ok"}, (forks, log[-2000:])
+    assert out["isolation_detail"]["processes_left"] == 0, out
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(dir=tmp_base()) as d:
         d = Path(d)
@@ -320,8 +438,10 @@ def main() -> int:
                   "or temporary directory that nobody could reach)")
             return 0
         real_fallback(d)
+        hidden_tasks(d)
     print("ok uid fallback: detection, mapped path unchanged, switch, fail closed, and the real fallback (the "
-          "solution cannot reach the verifier's files or process; its daemon is ended)")
+          "solution cannot reach the verifier's files or process; its daemon is ended; it forks however many tasks "
+          "of its uid the verifier cannot see)")
     return 0
 
 

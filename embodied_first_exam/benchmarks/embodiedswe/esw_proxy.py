@@ -288,12 +288,15 @@ NPROC_SOLUTION = 512
 def _limits() -> None:
     import resource
     gb = 1 << 30
-    # in the Landlock fallback (issue #619) the solution shares the verifier's uid, whose tasks RLIMIT_NPROC counts
-    # too: the trusted side's supervisor counts the solution's own tasks against NPROC_SOLUTION, and passes the
-    # verifier's tasks plus a margin here, so RLIMIT_NPROC is only a backstop (esw_isolation.Fallback.env)
-    shared = int(os.environ.get("ESW_NPROC_SHARED", "0") or 0)
+    # in the Landlock fallback (issue #619) the solution runs as the verifier's uid, and RLIMIT_NPROC counts that uid's
+    # tasks in its whole user namespace (a rootless runtime's other containers too, which nothing here can see or
+    # count): there the trusted side's supervisor limits the solution's own tasks to NPROC_SOLUTION, and RLIMIT_NPROC
+    # stays as inherited (esw_isolation.Fallback.env)
+    inherit = bool(os.environ.get("ESW_NPROC_INHERIT"))
     for res, val in ((resource.RLIMIT_AS, 24 * gb), (resource.RLIMIT_NOFILE, 512), (resource.RLIMIT_FSIZE, 1 * gb),
-                     (resource.RLIMIT_NPROC, NPROC_SOLUTION + shared), (resource.RLIMIT_CORE, 0)):
+                     (resource.RLIMIT_NPROC, NPROC_SOLUTION), (resource.RLIMIT_CORE, 0)):
+        if res == resource.RLIMIT_NPROC and inherit:
+            continue
         try:
             resource.setrlimit(res, (val, val))
         except (ValueError, OSError):

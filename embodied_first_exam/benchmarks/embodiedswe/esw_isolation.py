@@ -29,9 +29,10 @@ by other means. The program runs as the verifier's uid, and:
   `end_processes()` ends every process the program started, also those that left its session, without kill(-1);
 - limits: the program's own resource envelope is the uid drop's. Nothing of the fallback stays in the program's address
   space (the preexec work ends at execve; RLIMIT_AS and the rest are set by the program's launcher after it, as
-  before). RLIMIT_NPROC counts every task of the uid, the verifier's included, so with `nproc` the supervisor counts
-  the program's own tasks at every clone / fork / vfork / clone3 (EAGAIN at `nproc`, as `nobody`'s limit did) and
-  RLIMIT_NPROC is only a backstop, raised by the verifier's tasks plus a margin of `nproc` (`env`);
+  before). The program's task limit is the supervisor's: with `nproc` it counts the program's own tasks at every
+  clone / fork / vfork / clone3 (EAGAIN at `nproc`, as `nobody`'s limit did). RLIMIT_NPROC is left as inherited
+  (`env`): the kernel counts it per uid in the whole user namespace, and a rootless runtime puts every container of
+  its user in one namespace as the same uid 0, so other trials' tasks count too and no process here can see them;
 - shared directories (`shared`, e.g. /dev/shm for POSIX semaphores, which multiprocessing needs): a sticky
   world-writable directory `nobody` could use is the program's too, only while it holds nothing that `nobody` could
   not read and write (checked; fail closed).
@@ -367,23 +368,6 @@ def become_subreaper() -> int:
     if libc.prctl(36, 1, 0, 0, 0) != 0:                 # PR_SET_CHILD_SUBREAPER
         raise SandboxUnavailable(ctypes.get_errno(), "landlock fallback: PR_SET_CHILD_SUBREAPER")
     return old.value
-
-
-def tasks_of_uid(uid: int | None = None) -> int:
-    """The tasks (processes and threads) of `uid` in this namespace: what RLIMIT_NPROC counts."""
-    uid = os.getuid() if uid is None else uid
-    n = 0
-    for name in os.listdir("/proc"):
-        if not name.isdigit():
-            continue
-        try:
-            with open(f"/proc/{name}/status") as f:
-                st = dict(line.split(":", 1) for line in f.read().splitlines() if ":" in line)
-            if int(st["Uid"].split()[0]) == uid:
-                n += int(st["Threads"])
-        except (OSError, KeyError, ValueError, IndexError):
-            continue
-    return n
 
 
 # ------------------------------------------------------------------------------------------------ the fallback
@@ -725,12 +709,16 @@ class Fallback:
                                              "program could reach it where nobody could not")
 
     def env(self, name: str) -> dict:
-        """The environment entry that raises the program's own RLIMIT_NPROC above the tasks the uid has (the
-        verifier's, which grow while the program runs). Under the uid drop RLIMIT_NPROC counted the program's tasks
-        alone; here the supervisor does that (`nproc`: every clone / fork / vfork / clone3 of the program is refused
-        with EAGAIN once its own tasks reach `nproc`), and RLIMIT_NPROC stays as a backstop with a margin of
-        another `nproc`, so the verifier's tasks never take the program's share."""
-        return {name: str(tasks_of_uid() + (self.nproc or 0))}
+        """The environment entry that tells the program's launcher (esw_proxy.py, worker.py) to leave RLIMIT_NPROC as
+        inherited. Under the uid drop RLIMIT_NPROC counted the program's tasks alone (`nobody` had no others). Here
+        the uid is the verifier's, and the kernel counts RLIMIT_NPROC per uid in the whole user namespace: under a
+        rootless runtime that is every container of the same user (all uid 0), whose tasks this container's /proc
+        does not show, so no limit computed here can leave the program its share (it was over the limit before it
+        started on a loaded host, and every fork failed with EAGAIN). The supervisor is the limit instead (`nproc`:
+        every clone / fork / vfork / clone3 of the program is refused with EAGAIN once its own tasks reach `nproc`).
+        Clones in flight at the same moment can pass that count by at most the program's tasks then waiting in them;
+        the container's pids limit bounds the rest."""
+        return {name: "1"}
 
     def program_tasks(self) -> int:
         """The program's tasks now (processes and threads): what RLIMIT_NPROC counted for `nobody`."""

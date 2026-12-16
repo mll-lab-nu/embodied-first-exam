@@ -22,7 +22,10 @@ runs the program in tools/fullsim/isolation.py's Landlock fallback. Checked on a
    fork process pool whose workers and the program itself each map 1.5 GiB, a second map in the program refused, then
    threads until the address space ends) has the same outcome under the uid drop's launch (same uid, no sandbox here)
    and under the fallback; the program's own tasks are limited exactly as `nobody`'s were, however many tasks the
-   verifier starts meanwhile;
+   verifier starts meanwhile, and however many tasks of this uid the verifier cannot see (a rootless runtime's other
+   containers: the same uid 0 in the same user namespace, which the kernel's RLIMIT_NPROC counts, in other pid
+   namespaces; on a loaded rootless host every fork of the program failed with EAGAIN): the limit is the
+   supervisor's count, and RLIMIT_NPROC stays as inherited;
 7. the mark's assumption: a process below the verifier that already carries a seccomp filter of its own makes
    Fallback.start() refuse (fail closed); a failure while setting the fallback up is SandboxUnavailable (infra).
 
@@ -323,8 +326,8 @@ def make_policy(initial):
 
 def launch(iso, prog, d: Path, label: str, src: str, fallback: bool, nproc: int = 256, during=None):
     """Run `src` as the formal program once: under the uid drop's launch (identity None here: this test is not root;
-    RLIMIT_NPROC raised by this uid's tasks, which for `nobody` were none) or under the fallback as formal.py builds
-    it. Returns (the program's first command, the fallback's describe() or None)."""
+    RLIMIT_NPROC as inherited, since this uid has other tasks where `nobody` had none) or under the fallback as
+    formal.py builds it. Returns (the program's first command, the fallback's describe() or None)."""
     base = d / label
     out, public = base / "out", base / "public"
     for p in (out, public / "policy", public / "scratch"):
@@ -341,10 +344,8 @@ def launch(iso, prog, d: Path, label: str, src: str, fallback: bool, nproc: int 
                                         read=[public / "policy"], write=[public / "scratch"],
                                         protect=[out, "/tests", "/logs"], shared=["/dev/shm"]), nproc=nproc)
     else:
-        shared = iso.tasks_of_uid() + nproc
-
         def env():
-            return {**orig_env(), "FULLSIM_NPROC_SHARED": str(shared)}
+            return {**orig_env(), "FULLSIM_NPROC_INHERIT": "1"}
     with Patch((sys, "executable", exe), *(() if fallback else ((prog, "child_env", env),))):
         program = prog.Program(public / "policy" / "program.py", out, {"spec": {}}, worker_root=DEV_COPY[0],
                                identity=None, workdir=public / "scratch", cpu_s=120, sandbox=fb)
@@ -392,6 +393,84 @@ def envelope(iso, prog, d: Path) -> None:
         return end
     got, det = launch(iso, prog, d, "tasks_fallback", TASKS, fallback=True, nproc=12, during=verifier_grows)
     assert got["tasks"] == 12 and det["nproc_refused"] >= 1, (got, det)   # exactly nobody's limit, theirs not counted
+
+
+def hidden_tasks(iso, prog, d: Path) -> None:
+    """The fallback's task limit is the supervisor's count of the program's own tasks: tasks of this uid that the
+    verifier cannot see (more of them than nproc) take nothing from the program."""
+    with HiddenTasks(iso, 1024):                  # 4 x the worker's NPROC, none of them in the /proc listed here
+        got, det = launch(iso, prog, d, "tasks_hidden", TASKS, fallback=True, nproc=12)
+    assert got["tasks"] == 12 and det["nproc_refused"] >= 1, (got, det)   # still exactly nobody's limit
+
+
+HOLDER = r'''
+import sys, threading
+stop = threading.Event()
+for _ in range(int(sys.argv[1])):
+    threading.Thread(target=stop.wait, daemon=True).start()
+print("ready", flush=True)
+sys.stdin.read()
+'''
+
+
+class HiddenTasks:
+    """`n` tasks of this uid that /proc does not list here: as a rootless runtime's other containers are to this one
+    (the same uid 0 in the same user namespace, so the kernel's RLIMIT_NPROC counts their tasks; other pid
+    namespaces, so this container's /proc shows none of them). The holder process exists for real; only this
+    process's listing of /proc leaves it out."""
+
+    def __init__(self, iso, n: int):
+        self.iso, self.n = iso, n
+
+    def __enter__(self):
+        self.p = subprocess.Popen([sys.executable, "-I", "-c", HOLDER, str(self.n)], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, text=True)
+        assert self.p.stdout.readline().strip() == "ready"
+        assert int(self.iso._status(self.p.pid, ("Threads",))["Threads"]) == self.n + 1
+        hide, listdir, scandir = str(self.p.pid), os.listdir, os.scandir
+
+        def is_proc(path) -> bool:
+            return os.fspath(path) in ("/proc", "/proc/", b"/proc", b"/proc/")
+
+        def ls(path="."):
+            names = listdir(path)
+            return [x for x in names if x not in (hide, hide.encode())] if is_proc(path) else names
+
+        class Listing:                           # what os.scandir returns: an iterator and a context manager
+            def __init__(self, entries):
+                self.it = iter(entries)
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                return next(self.it)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                pass
+
+            def close(self):
+                pass
+
+        def sd(path="."):
+            it = scandir(path)
+            if not is_proc(path):
+                return it
+            with it:
+                return Listing([e for e in it if e.name not in (hide, hide.encode())])
+        self.patch = Patch((os, "listdir", ls), (os, "scandir", sd))
+        self.patch.__enter__()
+        return self
+
+    def __exit__(self, *exc):
+        self.patch.__exit__(*exc)
+        self.p.kill()
+        self.p.wait()
+        self.p.stdin.close()
+        self.p.stdout.close()
 
 
 def program_mapped(prog, d: Path) -> None:
@@ -573,9 +652,11 @@ def main() -> int:
             return 0
         program_fallback(iso, prog, d)
         envelope(iso, prog, d)
+        hidden_tasks(iso, prog, d)
     print("ok eo-match uid fallback: copies, detection, formal's decision and record (mapped path unchanged, fail "
           "closed), mapped Program unchanged, the mark's assumption, the real fallback (no reach into the verifier or what "
-          "nobody could not read; io_uring refused; daemon ended), the same resource envelope as the uid drop's launch")
+          "nobody could not read; io_uring refused; daemon ended), the same resource envelope as the uid drop's "
+          "launch, the same task limit whatever tasks of this uid the verifier cannot see")
     return 0
 
 

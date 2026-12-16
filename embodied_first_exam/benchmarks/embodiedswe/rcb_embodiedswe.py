@@ -826,7 +826,7 @@ def run_solution(env, solution: Path, work: Path, on_step, deadline: float, log_
         proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=logf, stderr=logf, env=envv, cwd=str(scratch),
                                 pass_fds=(c_r, c_w), preexec_fn=_preexec_nobody if root else os.setsid)
     else:
-        envv.update(fallback.env("ESW_NPROC_SHARED"))
+        envv.update(fallback.env("ESW_NPROC_INHERIT"))
         fallback.start()
         try:
             proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=logf, stderr=logf, env=envv,
