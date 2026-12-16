@@ -8,6 +8,7 @@ submitted code as nobody in a separate process, inside a no-network verifier.
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import shutil
@@ -154,6 +155,15 @@ class _ProgramSimError(Exception):
     """agent_sim_error(final): graded before the replay check (the replay cannot agree with a match that ended in it)."""
 
 
+def _uid_mapped(uid):
+    """Whether `uid` exists in this process's user namespace (its own /proc/self/uid_map)."""
+    try:
+        text = Path("/proc/self/uid_map").read_text()
+    except FileNotFoundError:
+        return True
+    return any(len(f) == 3 and int(f[0]) <= uid < int(f[0]) + int(f[2]) for f in map(str.split, text.splitlines()))
+
+
 def evaluate(policy, out, *, level, seed=22, slowdown=10, wall_limit=7200, unsafe_local=False, dev_root=None):
     """wall_limit: the formal match's wall-clock bound, the standard-realtime twin's own cutoff (its agent session,
     RCB_WALL_CLOCK_S): the match ends as there (match over; at the bound it is unfinished and not won)."""
@@ -196,6 +206,9 @@ def evaluate(policy, out, *, level, seed=22, slowdown=10, wall_limit=7200, unsaf
         scratch.mkdir(mode=0o700)
         scratch_ready = True
         if not unsafe_local:
+            if not _uid_mapped(65534):   # issue #619: this exporter has no Landlock fallback (tools/fullsim has)
+                raise PermissionError(errno.EPERM, "uid 65534 is not mapped in this container (rootless, one uid): "
+                                      "the program cannot be run as nobody; not run (the verifier's error)")
             os.chown(scratch, 65534, 65534)
         stage = "trusted"   # #282 review round 4: what fails from here to the program's load is infra
         cfg = MatchConfig(
