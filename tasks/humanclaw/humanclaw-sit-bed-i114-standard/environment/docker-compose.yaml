@@ -31,6 +31,7 @@ services:
       RCB_STARTUP_TIMEOUT_S: "900"
       RCB_RESET_BUDGET: "0"
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

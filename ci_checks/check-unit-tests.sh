@@ -42,7 +42,7 @@ run() {   # run <timeout s> <test path in the repository> [arguments of the test
 for t in scripts/usage_gateway/tests/test_rawlog.py scripts/usage_gateway/tests/test_paths.py \
          scripts/usage_gateway/tests/test_budget_stop.py scripts/usage_gateway/tests/test_scan.py scripts/usage_gateway/tests/test_retry_400.py scripts/usage_gateway/tests/test_gemini.py scripts/tests/test_check_sharerua.py scripts/tests/test_codex_tools_off.py scripts/tests/test_task_seed.py \
          scripts/tests/test_runner_results.py scripts/tests/test_retry_policy.py scripts/tests/test_stamp_mtimes.py \
-         scripts/tests/test_efe.py scripts/tests/test_og_assets.py; do
+         scripts/tests/test_files_image.py scripts/tests/test_efe.py scripts/tests/test_og_assets.py; do
   run 300 "$t"
 done
 run 120 scripts/account_failure_check.py --selftest
@@ -53,7 +53,8 @@ run 120 embodied_first_exam/benchmarks/embodied-olympics-match/uid_fallback_self
 if python3 -c "import numpy, requests" 2>/dev/null; then
   export PATH="$(dirname "$(command -v python3)"):$PATH"   # run.sh starts `python`: the same interpreter
   for t in embodied_first_exam/standard/selftest.py embodied_first_exam/standard/operations/selftest.py \
-           embodied_first_exam/standard/sidecar/selftest.py embodied_first_exam/standard/frames_selftest.py \
+           embodied_first_exam/standard/sidecar/selftest.py embodied_first_exam/standard/sidecar/test_rcb_video.py \
+           embodied_first_exam/standard/frames_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_sidecar_selftest.py \
            embodied_first_exam/standard/blind_selftest.py \

@@ -46,6 +46,7 @@ services:
       MUJOCO_GL: egl
       PYOPENGL_PLATFORM: egl
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

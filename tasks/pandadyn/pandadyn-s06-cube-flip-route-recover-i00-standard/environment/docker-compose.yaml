@@ -40,6 +40,7 @@ services:
       OPENBLAS_CORETYPE: Haswell   # this task's start depends on the BLAS kernel (tasks/pandadyn/README.md "Determinism")
       RCB_SESSION_LOG: ""           # the sidecar's own Session must not write the agent-side interaction log
       RCB_RESET_BUDGET: "${RCB_RESET_BUDGET:-3}"        # 3 resets, as in the realtime twins (tasks/pandadyn/README.md, "Reset budget"); 0: one episode
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

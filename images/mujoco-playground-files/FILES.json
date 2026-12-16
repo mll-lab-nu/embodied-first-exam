@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:mujoco-playground-files-0.11.0@sha256:de3204bdc6222a81362ed67228c3e77749475c91b03e50570f46db2e6813e995",
+ "image": "ghcr.io/mll-lab-nu/efe:mujoco-playground-files-0.12.0@sha256:5c3ac78322d83a93fc8266bb5b791112d774e78560e6fcd480331e01ff41078f",
  "source": "embodied_first_exam/benchmarks/mujoco-playground",
  "files": {
   "privileged/environment/rcb_aloha.py": "a5171af6b6a9f3b2f768f385e500da06c4bfed4ec9176377242f34a9026ea4fa",
@@ -8,9 +8,9 @@
   "privileged/tests/grade.py": "f87b4ec35b290e25c0152979d17a37ca7e0526b406def1eac341105700a7ceab",
   "privileged/tests/variants/72df271117/grade.py": "2fb394e9f5e5dfa7cee7a9db284c44281afb9e8edea19c143301e841c02efafb",
   "privileged/tests/variants/c5bde2d42e/grade.py": "65f11582f4772718469281a5a39c167991fb20c681aef301463625030b62c1a4",
-  "sim/finalize.sh": "3be0a24f2721cbeea016fb3a7acb43d26f4cf76700e7893d3f31ab5afb4ae76b",
+  "sim/finalize.sh": "89d93c56d5489cb0cfc576e417f8148cdc6c0702bc05eda230ecd4bc07130e26",
   "sim/server.py": "d03c0fa7c7c879bad5f567486762c31965349dccced8d15e63491bcdde854aaa",
-  "sim/server_mj.py": "475f779c613036897eb349f6e2435469dfbc0919abf8a6fccdd8b882f68484af",
+  "sim/server_mj.py": "4bef52f2b15da5599523a570baa999e35256b255cdd6326a496b05de86b29227",
   "sim/video.py": "11de763eafefbc383067a1922be0cb3be1ac1938b2f10d42308136ab6a68094b",
   "standard/tests/grade.py": "ea0ffe4d571e1ea32c837d96eceb0824c9cf7ae94e2f7f58d605657c9de52afd"
  }

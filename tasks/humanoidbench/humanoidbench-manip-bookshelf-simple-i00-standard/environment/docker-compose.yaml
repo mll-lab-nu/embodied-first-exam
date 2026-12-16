@@ -40,6 +40,7 @@ services:
       RCB_ROOM_CAMERA_POSE: "0.85,-0.1,0.9,3.2,35,-20"  # room_camera behind the robot's right shoulder: every
                                                         # shelf, and the places the objects go, in view
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

@@ -36,6 +36,7 @@ services:
       PYTHONPATH: /srv:/opt/abc:/opt/abc-tools
       RCB_RESET_BUDGET: "${RCB_RESET_BUDGET:-0}"   # standard: one episode (the mode's default)
       RCB_COLLECT_BUDGET_S: "1800"   # the collect hook's timeout_sec: finalize.sh fits the video in
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

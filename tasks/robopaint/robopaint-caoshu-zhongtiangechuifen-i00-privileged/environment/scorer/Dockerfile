@@ -3,7 +3,7 @@
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 FROM ghcr.io/mll-lab-nu/efe:robopaint-0.2.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:robopaint-files-0.10.0@sha256:1d8cdca105e73dfd5708a42227bba1dd269bf01f733cf9b0128da9ec116fe960 \
+COPY --from=ghcr.io/mll-lab-nu/efe:robopaint-files-0.11.0@sha256:465840c29a3ca0ebec2a049e20a3df6b63a3fdbb0c87d3b050cd7b1f08a9df75 \
      /sim/variants/d6118d094a/NOTICE-exemplar.md \
      /rcb_brush.py \
      /rcb_brush_score.py \
