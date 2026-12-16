@@ -27,6 +27,10 @@ trajectory : the (T, 8) low-level actions handed to `env.step`, one row per cont
              on the replayed final state.
 budget     : there is no step budget: the agent's wall clock is the limit. MAX_STEPS only stops runaway trajectories
              (RoboLab's own episode_length_s is stretched past it, so its time-out term never ends an episode first).
+sim error  : the physics can break on an in-spec command (joints far past their limits, NaN state, objects thrown). The
+             state check (DivergenceGuard) runs after every control step and ends the episode at the first such state
+             (status()["sim_error"]; step() then refuses further rows until reset()). `replay --joint-log F` also keeps
+             the replay's arm joints per step.
 
 CLI
 ---
@@ -113,8 +117,50 @@ def _slog(ev: str, **kw) -> None:
 # the 10-14 results), so the graders replay in fresh processes and the instruction says to record from a fresh process.
 # GPU PhysX reproduces a live run in a fresh process too, but in-process replays after reset_to drift by ~1 mm on the
 # manipulated object. Rendering always uses the GPU.
+#
+# "stabilize" (off by default, so every existing instance keeps its physics) applies STABILIZE below: more velocity
+# iterations, the Franka joint velocity limits in the solver, a kinematic table and a depenetration velocity cap.
 DEFAULT_PHYSICS = {"device": os.environ.get("RCB_ROBOLAB_DEVICE", "cpu"),                          # PhysX on "cpu" or "cuda:0"
-                   "enhanced_determinism": os.environ.get("RCB_ROBOLAB_ENHANCED_DETERMINISM", "0") == "1"}
+                   "enhanced_determinism": os.environ.get("RCB_ROBOLAB_ENHANCED_DETERMINISM", "0") == "1",
+                   "stabilize": os.environ.get("RCB_ROBOLAB_STABILIZE", "0") == "1"}
+STABILIZE = {"velocity_iterations": 4,                                         # robot articulation + scene solver cap
+             "joint_velocity_limit": {"panda_shoulder": 2.175, "panda_forearm": 2.61, "gripper": 5.0},   # rad/s, Franka spec
+             "kinematic_fixtures": ("table",),
+             "object_max_depenetration_velocity": 1.0}                         # m/s, every other rigid body in the scene
+
+
+def _stabilize_cfg(cfg) -> None:
+    """Apply STABILIZE to a parsed RoboLab env cfg before the env is built."""
+    rob = cfg.scene.robot
+    n = int(STABILIZE["velocity_iterations"])
+    rob.spawn.articulation_props.solver_velocity_iteration_count = n
+    if hasattr(cfg.sim.physx, "max_velocity_iteration_count"):
+        cfg.sim.physx.max_velocity_iteration_count = max(n, int(cfg.sim.physx.max_velocity_iteration_count or 0))
+    for name, act in rob.actuators.items():
+        lim = STABILIZE["joint_velocity_limit"].get(name)
+        if lim is not None and hasattr(act, "velocity_limit_sim"):
+            act.velocity_limit_sim = lim
+    # RoboLab spawns the whole scene USD once (cfg.scene.scene; each object cfg has spawn=None), so object physics come
+    # from the USD: edit the prims right after that spawn, before the simulation starts.
+    sc = cfg.scene.scene
+    orig = sc.spawn.func
+    fixtures, dep = tuple(STABILIZE["kinematic_fixtures"]), float(STABILIZE["object_max_depenetration_velocity"])
+
+    def spawn(prim_path, c, *a, **k):
+        prim = orig(prim_path, c, *a, **k)
+        from pxr import PhysxSchema, Usd, UsdPhysics
+        import omni.usd
+        stage = omni.usd.get_context().get_stage()
+        for root in [p for p in stage.Traverse() if p.GetPath().pathString.endswith("/scene")]:
+            for p in Usd.PrimRange(root):
+                if not p.HasAPI(UsdPhysics.RigidBodyAPI):
+                    continue
+                if p.GetName() in fixtures:
+                    UsdPhysics.RigidBodyAPI(p).CreateKinematicEnabledAttr(True)
+                else:
+                    PhysxSchema.PhysxRigidBodyAPI.Apply(p).CreateMaxDepenetrationVelocityAttr(dep)
+        return prim
+    sc.spawn = sc.spawn.replace(func=spawn)
 
 # --------------------------------------------------------------------------- task family registry
 TASKS: dict[str, dict] = {
@@ -704,6 +750,118 @@ GRIPPER_OPENING_M = (0.0018, 0.085)         # pad-to-pad distance closed on noth
 # The arm is a Franka Emika Panda (panda_joint*, the Panda's position limits, not an FR3's): its datasheet's rated joint velocity
 # (rad/s) and torque (N m), reported next to the limits the simulator enforces
 PANDA_RATED = {f"panda_joint{i}": (2.175, 87.0) if i <= 4 else (2.61, 12.0) for i in range(1, 8)}
+# Simulation state check (Session.divergence, DivergenceGuard below). Session checks the state after every control
+# step and ends the episode at the first broken state (a simulation error). A broken state is any of:
+#   - a non-finite value in the robot's joint positions / velocities / root pose or in a rigid object's pose;
+#   - an arm joint more than JOINT_EXCESS_TOL (1 rad) past ARM_ABS_LIMITS (|q|; the Panda's position limits, rounded up:
+#     the drives' targets are clamped inside them, so only a broken articulation goes that far past). A smaller excess
+#     beyond JOINT_EXCURSION_TOL (0.05 rad) is only noted (DivergenceGuard.excursion) and ends nothing;
+#   - the robot base (a fixed base) moving more than ROBOT_BASE_SHIFT_MAX_M, or a FIXTURES body (the table) more than
+#     FIXTURE_SHIFT_MAX_M from where the episode started, only if it is a kinematic rigid object (Session._guard_fixtures),
+#     which contact cannot move. The scene USDs leave the table a dynamic body wherever it is a rigid object (the arm
+#     can push it; a kinematic one is not a rigid object at all), so the rule holds a table only under "stabilize",
+#     which makes it kinematic. A dynamic table is checked like any other object (teleport, workspace);
+#   - a rigid object that started inside WORKSPACE_BOX jumping more than OBJECT_STEP_MAX_M in one control step (a
+#     teleport: > 7.5 m/s) or leaving the box (thrown away or through the floor). Objects the frozen instance parks
+#     outside the box (hidden distractors) are not tracked.
+# RCB_DIVERGENCE_GUARD=0 turns the guard off (the state is still read; nothing ends the episode).
+DIVERGENCE_GUARD = os.environ.get("RCB_DIVERGENCE_GUARD", "1") != "0"
+ARM_ABS_LIMITS = (2.9, 1.77, 2.9, 3.08, 2.9, 3.76, 2.9)
+JOINT_EXCESS_TOL = 1.0
+JOINT_EXCURSION_TOL = 0.05
+ROBOT_BASE_SHIFT_MAX_M = 0.01
+FIXTURES = ("table",)
+FIXTURE_SHIFT_MAX_M = 0.10
+OBJECT_STEP_MAX_M = 0.5
+WORKSPACE_BOX = ((-3.0, 3.0), (-3.0, 3.0), (-2.0, 3.0))   # env-local x, y, z bounds (m) around the robot base
+
+
+def _num(x) -> float | None:
+    """A JSON-safe float: None for NaN / inf."""
+    x = float(x)
+    return round(x, 5) if math.isfinite(x) else None
+
+
+def _in_box(p) -> bool:
+    p = np.asarray(p, dtype=np.float64)
+    return bool(np.all(np.isfinite(p)) and all(lo <= v <= hi for v, (lo, hi) in zip(p[:3], WORKSPACE_BOX)))
+
+
+class DivergenceGuard:
+    """The divergence check of one episode (numpy only; Session feeds it the state after every control step). update()
+    returns the first divergence's evidence (a JSON-safe dict) once, and None before and after it; `event` keeps it.
+    `max_joint_excess` is the largest |q| - limit seen over the arm joints (evidence, also below the tolerance)."""
+
+    def __init__(self, objects: dict, base_pos, fixtures=FIXTURES):
+        self.start = {n: np.asarray(p, dtype=np.float64)[:3] for n, p in objects.items()}
+        self.tracked = sorted(n for n, p in self.start.items() if _in_box(p))
+        self.fixtures = [n for n in fixtures if n in self.tracked]
+        self.prev = dict(self.start)
+        self.base0 = np.asarray(base_pos, dtype=np.float64)[:3]
+        self.limits = np.asarray(ARM_ABS_LIMITS, dtype=np.float64)
+        self.max_joint_excess = 0.0
+        self.event: dict | None = None
+        self.excursion: dict | None = None      # the first joint excess past JOINT_EXCURSION_TOL (a warning only)
+
+    def summary(self) -> dict:
+        return {"diverged": self.event is not None, "max_joint_excess_rad": _num(self.max_joint_excess), "divergence": self.event,
+                "sim_excursion": self.excursion is not None, "excursion": self.excursion}
+
+    def update(self, step: int, q_arm, objects: dict, base_pos, finite: dict | None = None) -> dict | None:
+        """step: control steps run; q_arm: the 7 arm joint positions; objects: name -> position (3; more is ignored);
+        base_pos: the robot root position; finite: other state arrays that must be finite (name -> array)."""
+        if self.event is not None:
+            return None
+        q = np.asarray(q_arm, dtype=np.float64).reshape(-1)[:7]
+        ev = None
+        bad = [k for k, v in (finite or {}).items() if not np.all(np.isfinite(np.asarray(v, dtype=np.float64)))]
+        if not np.all(np.isfinite(q)):
+            bad.insert(0, "arm_joint_pos")
+        bad += [f"object:{n}" for n in self.tracked if n in objects and not np.all(np.isfinite(np.asarray(objects[n], dtype=np.float64)))]
+        if not np.all(np.isfinite(np.asarray(base_pos, dtype=np.float64))):
+            bad.append("robot_base")
+        if bad:
+            ev = {"kind": "non_finite", "detail": f"non-finite state: {', '.join(bad[:8])}", "non_finite": bad[:20]}
+        if ev is None:
+            ex = np.abs(q) - self.limits
+            j = int(np.argmax(ex))
+            self.max_joint_excess = max(self.max_joint_excess, float(ex[j]))
+            if ex[j] > JOINT_EXCURSION_TOL and self.excursion is None:
+                self.excursion = {"kind": "joint_excursion", "joint": j + 1, "value_rad": _num(q[j]), "excess_rad": _num(ex[j]),
+                                  "control_step": int(step)}
+            if ex[j] > JOINT_EXCESS_TOL:
+                ev = {"kind": "joint_limit", "joint": j + 1, "value_rad": _num(q[j]), "limit_rad": float(self.limits[j]),
+                      "excess_rad": _num(ex[j]), "detail": f"panda_joint{j + 1} = {q[j]:.3f} rad, {ex[j]:.3f} rad past its limit "
+                                                            f"+-{self.limits[j]:.2f}"}
+        if ev is None:
+            shift = float(np.linalg.norm(np.asarray(base_pos, dtype=np.float64)[:3] - self.base0))
+            if shift > ROBOT_BASE_SHIFT_MAX_M:
+                ev = {"kind": "robot_base_moved", "shift_m": _num(shift), "detail": f"the robot's fixed base moved {shift:.3f} m"}
+        if ev is None:
+            for n in self.tracked:
+                if n not in objects:
+                    continue
+                p = np.asarray(objects[n], dtype=np.float64)[:3]
+                jump = float(np.linalg.norm(p - self.prev[n]))
+                if n in self.fixtures and float(np.linalg.norm(p - self.start[n])) > FIXTURE_SHIFT_MAX_M:
+                    ev = {"kind": "fixture_moved", "object": n, "shift_m": _num(np.linalg.norm(p - self.start[n])),
+                          "detail": f"the fixture {n!r} moved {np.linalg.norm(p - self.start[n]):.3f} m from its start"}
+                elif jump > OBJECT_STEP_MAX_M:
+                    ev = {"kind": "object_teleport", "object": n, "jump_m": _num(jump),
+                          "detail": f"{n!r} moved {jump:.3f} m in one control step"}
+                elif not _in_box(p):
+                    ev = {"kind": "object_escape", "object": n, "detail": f"{n!r} left the workspace box"}
+                if ev is not None:
+                    ev.update({"from": [_num(v) for v in self.prev[n]], "to": [_num(v) for v in p]})
+                    break
+            for n in self.tracked:
+                if n in objects:
+                    self.prev[n] = np.asarray(objects[n], dtype=np.float64)[:3]
+        if ev is None:
+            return None
+        ev.update({"control_step": int(step), "arm_joint_pos": [_num(v) for v in q]})
+        self.event = ev
+        return ev
 
 _APP = None
 
@@ -959,6 +1117,8 @@ class Session:
             _log(f"episode_length_s raised to {cfg.episode_length_s:.1f} s so the {int(max_steps)}-step budget ends first")
         if self.physics.get("enhanced_determinism") and hasattr(cfg.sim.physx, "enable_enhanced_determinism"):
             cfg.sim.physx.enable_enhanced_determinism = True
+        if self.physics.get("stabilize"):
+            _stabilize_cfg(cfg)
         # RoboLab's own success term as upstream declares it (func, params), before the changes above: regrade.py evaluates it
         # with the one-finger contact ("gripper_left" = upstream's "gripper") to tell what the earlier verdict was
         self.upstream_term = (cfg.terminations.success.func, dict(cfg.terminations.success.params))
@@ -999,6 +1159,10 @@ class Session:
         atexit.register(self._log_end)
         self._ik = None
         self._ik_body = None
+        self._guard: DivergenceGuard | None = None
+        self.divergence: dict | None = None      # the first simulator divergence of this episode (DivergenceGuard evidence)
+        self._joint_trace: list | None = None    # trace_joints(): the 7 arm joint positions after every control step
+        self._fixtures: tuple | None = None       # _guard_fixtures(): the FIXTURES bodies the scene makes kinematic
 
         # canonical reset (RoboLab's evaluation loop resets twice before an episode), then the frozen state if given
         self.env.reset(); self._obs, _ = self.env.reset()
@@ -1020,6 +1184,7 @@ class Session:
                     raise RuntimeError(msg)
                 _log("WARNING:", msg)
         self._targets = self._current_targets()
+        self._guard_start()
         self._table_top = self._table_top_z()
         self._tool_setup()
         self._reset_ee_quat = self.ee_pose()[1]                 # the Franka's reset pose points the gripper straight down
@@ -1118,6 +1283,7 @@ class Session:
         self.term_now = False
         self._restore(self.initial_state)
         self._targets = self._current_targets()
+        self._guard_start()
 
     def _hide_success_term(self, term) -> None:
         """AGENT_END: the success term is evaluated as before at every control step, its value kept in term_now, and it
@@ -1149,17 +1315,112 @@ class Session:
         if not np.all(np.isfinite(a)):
             raise ValueError("action contains nan/inf")
         if self.episode_done:
-            raise PrimitiveError("episode is over (task terminated, or the runaway guard); call reset() before stepping again")
+            raise PrimitiveError("episode is over (task terminated, the runaway guard, or a simulation error); "
+                                 "call reset() before stepping again")
         if self._recording is not None:
             self._recording.append(a.copy())
         self._obs, _, term, trunc, _ = self.env.step(self.th.as_tensor(a, device=self.device).unsqueeze(0))
         self._targets = a.astype(np.float64)
         self.n_steps += 1
+        self._guard_step()
         if self._video is not None and self.n_steps % self._video["every"] == 0:
             self._video_add()
-        if bool(self.env.all_terminated) or self.n_steps >= self.max_steps:
+        if bool(self.env.all_terminated) or self.n_steps >= self.max_steps or self.divergence is not None:
             self.episode_done = True
         return self.episode_done
+
+    # ---- simulator divergence guard (DIVERGENCE_GUARD; reads the state, never changes it)
+    def _guard_state(self) -> tuple[np.ndarray, dict, np.ndarray, dict]:
+        d, origin = self.robot.data, self.env.scene.env_origins[0].detach().cpu().numpy().astype(np.float64)
+        q = d.joint_pos[0].detach().cpu().numpy().astype(np.float64)
+        qd = _tt(d.joint_vel)[0].detach().cpu().numpy().astype(np.float64)
+        root = (_tt(d.root_pose_w) if hasattr(d, "root_pose_w") else _tt(d.root_state_w)[:, :7])[0].detach().cpu().numpy().astype(np.float64)
+        objs, quats = {}, {}
+        for n, o in self.env.scene.rigid_objects.items():
+            objs[n] = o.data.root_pos_w[0].detach().cpu().numpy().astype(np.float64) - origin
+            quats[f"object_quat:{n}"] = o.data.root_quat_w[0].detach().cpu().numpy().astype(np.float64)
+        return q, objs, root[:3] - origin, {"joint_pos": q, "joint_vel": qd, "robot_root_quat": root[3:7], **quats}
+
+    def _fixture_kinematic(self, name: str) -> bool:
+        """True when the scene makes the rigid object `name` immovable by contact: its rigid body is kinematic (or its
+        rigid body is disabled). False for a dynamic body (the arm can push it) and for a name not in the scene."""
+        objs = self.env.scene.rigid_objects
+        if name not in objs:
+            return False
+        import re
+        import omni.usd
+        from pxr import Usd, UsdPhysics
+        stage = omni.usd.get_context().get_stage()
+        path = re.sub(r"env_\.\*", "env_0", str(objs[name].cfg.prim_path).replace("{ENV_REGEX_NS}", "/World/envs/env_0"))
+        prim = stage.GetPrimAtPath(path)
+        if not prim or not prim.IsValid():
+            raise KeyError(f"no prim at {path}")
+        for p in Usd.PrimRange(prim):
+            if p.HasAPI(UsdPhysics.RigidBodyAPI):
+                rb = UsdPhysics.RigidBodyAPI(p)
+                return bool(rb.GetKinematicEnabledAttr().Get()) or rb.GetRigidBodyEnabledAttr().Get() is False
+        raise KeyError(f"no rigid body under {path}")
+
+    def _guard_fixtures(self) -> tuple:
+        """The FIXTURES bodies the guard holds in place: only kinematic ones (a dynamic table is pushed by ordinary contact).
+        Read once per Session; a body whose kind cannot be read is no fixture."""
+        if getattr(self, "_fixtures", None) is None:
+            fx = []
+            for n in FIXTURES:
+                try:
+                    kin = self._fixture_kinematic(n)
+                except Exception as exc:  # noqa: BLE001 -- unknown: not held in place
+                    kin = False; _log(f"WARNING: fixture {n!r}: rigid body not read: {repr(exc)[:160]}")
+                if kin:
+                    fx.append(n)
+            self._fixtures = tuple(fx)
+            _log(f"state check: fixtures held in place: {list(self._fixtures) or 'none'}")
+        return self._fixtures
+
+    def _guard_start(self) -> None:
+        """A new episode's guard, from the state it starts in (the frozen instance after a reset)."""
+        self.divergence = None
+        if self._joint_trace is not None:
+            self._joint_trace = []
+        try:
+            _q, objs, base, _f = self._guard_state()
+            self._guard = DivergenceGuard(objs, base, fixtures=self._guard_fixtures())
+        except Exception as exc:  # noqa: BLE001 -- the guard never breaks a Session
+            self._guard = None; _log(f"WARNING: no divergence guard: {repr(exc)[:200]}")
+
+    def _guard_step(self) -> None:
+        if self._guard is None and self._joint_trace is None:
+            return
+        try:
+            q, objs, base, finite = self._guard_state()
+        except Exception as exc:  # noqa: BLE001
+            _log(f"WARNING: divergence guard: state not read: {repr(exc)[:200]}"); return
+        if self._joint_trace is not None:
+            self._joint_trace.append(q[self.arm_ids].astype(np.float32))
+        if self._guard is None:
+            return
+        ev = self._guard.update(self.n_steps, q[self.arm_ids], objs, base, finite)
+        if ev is not None and DIVERGENCE_GUARD:
+            self.divergence = ev
+            _log(f"episode ended: simulation error at control step {self.n_steps}")
+            _slog("divergence", task=self.task, control_step=self.n_steps, kind=ev["kind"])
+
+    def guard_summary(self) -> dict:
+        """The state check's record of this episode: whether it ended on a broken state and the evidence, the largest
+        joint excess, the first excursion, the fixtures held in place."""
+        if self._guard is None:
+            return {"diverged": False, "max_joint_excess_rad": None, "divergence": None, "sim_excursion": False, "excursion": None,
+                    "guard": False}
+        return {**self._guard.summary(), "diverged": self.divergence is not None, "divergence": self.divergence,
+                "fixtures": list(self._guard.fixtures)}
+
+    def trace_joints(self, on: bool = True) -> None:
+        """Keep the 7 arm joint positions after every control step of the episode (joint_trace()); reset() clears them."""
+        self._joint_trace = [] if on else None
+
+    def joint_trace(self) -> np.ndarray:
+        t = self._joint_trace or []
+        return np.stack(t).astype(np.float32) if t else np.zeros((0, 7), np.float32)
 
     def hold_action(self) -> np.ndarray:
         """The action that keeps the current joint targets and gripper command (what the robot does when idle)."""
@@ -1181,7 +1442,7 @@ class Session:
         except Exception:  # noqa: BLE001
             pass
         return {"success": bool(success), "progress": round(progress, 4), "sim_steps": int(self.n_steps), "resets": self._resets,
-                "state_sha": self.state_sha(), "terminated": bool(self.env.all_terminated)}
+                "state_sha": self.state_sha(), "terminated": bool(self.env.all_terminated), "sim_error": self.divergence is not None}
 
     # ---- recording / trajectories
     def record_start(self) -> None:
@@ -2113,7 +2374,9 @@ def cmd_replay(a) -> None:
     s = Session(a.task, instance=a.instance, strict=a.strict, depth=False)   # replays render no depth (faster; same physics)
     acts = np.asarray(traj["actions"], dtype=np.float32)
     t0 = time.time()
-    outs = []; video_ok = None
+    outs = []; video_ok = None; joints = None
+    if a.joint_log:
+        s.trace_joints(True)                    # the first replay's arm joints after every control step (--joint-log)
     for i in range(a.repeat):
         filming = False
         if a.video and i == 0:
@@ -2123,7 +2386,14 @@ def cmd_replay(a) -> None:
                 s.start_video(a.video, fps=a.fps, every=_video_every(len(acts), a.fps)); filming = True
             except Exception as exc:  # noqa: BLE001
                 s._video = None; video_ok = False; _log("video: not started:", repr(exc)[:200])
-        outs.append(s.replay(acts, settle=not getattr(a, "no_settle", False)))
+        outs.append({**s.replay(acts, settle=not getattr(a, "no_settle", False)), "sim_record": s.guard_summary()})   # the state check's record
+        if a.joint_log and i == 0:
+            joints = s.joint_trace(); s.trace_joints(False)
+            try:
+                np.savez_compressed(a.joint_log, arm_joint_pos=joints, arm_abs_limits=np.asarray(ARM_ABS_LIMITS, dtype=np.float32),
+                                    guard=json.dumps(s.guard_summary()))
+            except Exception as exc:  # noqa: BLE001 -- the log never changes the replay
+                _log("joint log: not written:", repr(exc)[:200])
         if filming:
             try:
                 video_ok = s.stop_video() is not None
@@ -2132,7 +2402,7 @@ def cmd_replay(a) -> None:
     out = {"n_actions": int(len(acts)), "instance_sha": s.instance_sha, "instance_matches": s.instance_matches,
            "instance_exact": s.instance_exact, "replays": outs, "all_success": all(o["success"] for o in outs),
            "deterministic": len({o["state_sha"] for o in outs}) == 1, "wall_s": round(time.time() - t0, 1), "video": a.video,
-           "video_ok": video_ok}
+           "video_ok": video_ok, **({"joint_log": a.joint_log, "joint_log_steps": int(len(joints))} if joints is not None else {})}
     print(json.dumps(out), flush=True)
     s.close()
 
@@ -2178,7 +2448,9 @@ def main() -> None:
     q.add_argument("--repeat", type=int, default=1, help="in-process repeats; only the first is fresh-process exact"); q.add_argument("--video", default=None); q.add_argument("--fps", type=int, default=15)
     q.add_argument("--strict", action="store_true", help="fail if the rebuilt frozen scene does not match instance.json (poses within tolerance)")
     q.add_argument("--no-settle", action="store_true", help="the rows only, without holding the last one for SETTLE_STEPS (the standard "
-                   "service's episodes, whose end already held it)"); q.set_defaults(fn=cmd_replay)
+                   "service's episodes, whose end already held it)")
+    q.add_argument("--joint-log", default=None, help="write the first replay's arm joint positions after every control step "
+                   "(arm_joint_pos, (T, 7) rad) and the state check's record to this .npz"); q.set_defaults(fn=cmd_replay)
     q = sub.add_parser("render"); q.add_argument("--task", required=True); q.add_argument("--instance", required=True); q.add_argument("--traj", required=True)
     q.add_argument("--out", required=True); q.add_argument("--every", type=int, default=1); q.add_argument("--fps", type=int, default=15)
     q.add_argument("--cameras", default=None); q.add_argument("--cols", type=int, default=3); q.set_defaults(fn=cmd_render)
