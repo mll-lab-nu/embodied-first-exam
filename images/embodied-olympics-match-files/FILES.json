@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.4.0@sha256:0d8eb42153dfb410f293e1ab6da62c5f3b7f08901fbb8c91f1d98e6729ebf88f",
+ "image": "ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.2@sha256:9ddd7d2bdf7763a903fb7cb1d23862ab8cc7ebb2f81f582d9ba5b49a4e4e49e8",
  "source": "embodied_first_exam/benchmarks/embodied-olympics-match",
  "files": {
   "privileged/environment/fullsim/bodies/franka_panda/body.toml": "737cf9aafadbeab31963ad73f968eed97ae8acadfe92e265097c4e3dad959a16",
@@ -145,11 +145,11 @@
   "privileged/environment/fullsim/sports/tabletennis/skill_api.py": "72feb955f97e0fc285b6d9d1333290e64ea57780e8de089e5a447c7a323e05ab",
   "privileged/environment/fullsim/sports/tabletennis/sport.toml": "e3cceb8b9ae28d409dd0c58181496d866c6e031140f3510b4ea3426417273dc7",
   "privileged/environment/fullsim/tools/fullsim/adapter.py": "3681ec05da711f6d6a63649c46a1cd6fbf5b79554a4e3d0d9c3a688b74989413",
-  "privileged/environment/fullsim/tools/fullsim/formal.py": "42c23cd2b4a93e18b01e5aae325c16fcd8cb39a91c6803fd2d73ff740fd23c00",
+  "privileged/environment/fullsim/tools/fullsim/formal.py": "73ce36732e9bf4325ea0fb1d631d8ccc5396545a39e80fe3b15dc1af128f0d86",
   "privileged/environment/fullsim/tools/fullsim/session.py": "09b382f0f2bd42b064adade5534962b399a4529f301878dccae6bc86e64074e7",
   "privileged/environment/fullsim/tools/fullsim/sports/badminton.py": "851b61fcfc70a7391447f9bed0fa872747905ec35c4d84ed72b01133b62e356a",
-  "privileged/environment/fullsim/tools/fullsim/worker.py": "d38461348c9f165e784e58b3a204823f1af6c82df5ec47ae33fefe76d6a061da",
-  "privileged/environment/fullsim/tools/tt_fullsim/formal.py": "375e96de41596c4fffde9ede93276fa65061bf92191c87881b654fa37cd31d7a",
+  "privileged/environment/fullsim/tools/fullsim/worker.py": "2dcfc9f6225009d0618ffa9f814f911ab20693467e9e3ffbcd8a8bc616d83d45",
+  "privileged/environment/fullsim/tools/tt_fullsim/formal.py": "a36b4e4b66126d58b09e2c7d8c971d3593fa1f22ceb614973154f5caff68504d",
   "privileged/environment/fullsim/tools/tt_fullsim/runner.py": "1a6d774cc232bd0e405e1eda65e6e16a16ab8461428b0c57776f27a965bd9538",
   "privileged/environment/fullsim/tools/tt_fullsim/session.py": "4537f9d5db218dd4f8715306fd24ec588f594d0187c548fe651aada2916abdf0",
   "privileged/environment/fullsim/tools/tt_fullsim/worker.py": "8ac56c88bae49dbcc634f479a976b53b41b638e15b954098aba55c7a59f0f3bb",

@@ -2,14 +2,16 @@
 # Unit tests of the repository's shared tooling, in two tiers.
 #  1. Standard library only: the runner's helpers (scripts/tests/), the usage gateway's raw log and budget stop, the
 #     runner's lane stop and infra rules (account_failure_check.py --selftest), and the EmbodiedSWE grader's rollout limit
-#     (a request outlasting it is a graded timeout, not infra; needs Landlock, skipped with a note otherwise).
+#     (a request outlasting it is a graded timeout, not infra; needs Landlock, skipped with a note otherwise), and the
+#     EmbodiedSWE and Embodied Olympics - Match privileged verifiers' isolation where uid 65534 is not mapped (issue
+#     #619: detection, the unchanged uid drop, fail closed, and the Landlock fallback for real where Landlock exists).
 #  2. numpy + requests (no simulator, no image, no GPU): the shared and the operations layers' selftests on a stub
 #     simulator (embodied_first_exam/standard/), the sidecar service's first-attempt record on a toy simulator (sidecar/), and
 #     the per-call image budget of the sidecar, shared and realtime layers (frames_selftest.py), the agent-ended episodes of
 #     the shared layer and of the sidecar service and realtime layer (agent_end/), and the robot's MCP tools on toy shared /
 #     realtime / operations services and a match seat
 #     (standard/mcp/tests/: the API path and the MCP path leave the same episode), and three graders' offline regression
-#     tests (MyoSuite table_tennis' lost rally, RoboWits' replay at the step cap, RoboPaint's stroke cap), and the
+#     tests (MyoSuite table_tennis' lost rally, RoboWits' replay at the step cap, RoboPaint's stroke cap, RoboLab's simulator divergence guard and graders), and the
 #     privileged graders' zip-bomb refusal (test_npz_member_size.py). Run when both modules can be imported, skipped with
 #     a note otherwise; `--all` makes a missing module a failure.
 # A benchmark's other tests live with its tasks (their tests/), not here. The resource monitor's tests are run by
@@ -46,6 +48,8 @@ done
 run 120 scripts/account_failure_check.py --selftest
 run 60 ci_checks/benchmarks/embodied-olympics-match/invariant-match-instance.py --selftest
 run 120 embodied_first_exam/benchmarks/embodiedswe/rollout_limit_selftest.py
+run 600 embodied_first_exam/benchmarks/embodiedswe/uid_fallback_selftest.py
+run 120 embodied_first_exam/benchmarks/embodied-olympics-match/uid_fallback_selftest.py
 if python3 -c "import numpy, requests" 2>/dev/null; then
   export PATH="$(dirname "$(command -v python3)"):$PATH"   # run.sh starts `python`: the same interpreter
   for t in embodied_first_exam/standard/selftest.py embodied_first_exam/standard/operations/selftest.py \
@@ -57,7 +61,9 @@ if python3 -c "import numpy, requests" 2>/dev/null; then
            embodied_first_exam/standard/mcp/tests/test_realtime.py embodied_first_exam/standard/mcp/tests/test_eo_match.py; do run 900 "$t"; done
   for t in embodied_first_exam/benchmarks/myosuite/privileged/environment/test_rcb_myosuite_table_tennis.py \
            embodied_first_exam/benchmarks/robowits/privileged/tests/test_rcb_robowits_step_cap.py \
-           embodied_first_exam/benchmarks/robopaint/test_rcb_brush_strict.py; do run 300 "$t"; done
+           embodied_first_exam/benchmarks/robopaint/test_rcb_brush_strict.py \
+           embodied_first_exam/benchmarks/robolab/test_divergence.py \
+           embodied_first_exam/benchmarks/robolab/test_divergence_service.py; do run 300 "$t"; done
   run 300 scripts/tests/test_npz_member_size.py
 elif [ $all -eq 1 ]; then
   echo "FAIL check-unit-tests.sh --all: numpy and requests are needed for the second tier (pip install numpy requests)"; rc=1
