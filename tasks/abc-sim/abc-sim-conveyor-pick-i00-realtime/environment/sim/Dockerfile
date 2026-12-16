@@ -9,3 +9,5 @@ COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb
      /blind_names.json \
      /realtime/rcb_realtime.py \
      /srv/
+# the sidecar service as the shared layer has it (blind replies): ahead of the base image's copy on the import path
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /sidecar/rcb_service.py /srv/rcb_service.py

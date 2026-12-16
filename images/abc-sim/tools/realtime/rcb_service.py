@@ -857,7 +857,7 @@ class Service:
             meta, parts = json.loads(body or b"{}"), {}
         if not isinstance(meta, dict):
             raise ValueError("the body must be a JSON object or an RCB1 frame")
-        return meta, parts
+        return blind.private(meta), parts            # the public names of blind_names.json back to the simulator's
 
     @staticmethod
     def _reply_json(code: int, obj: dict) -> tuple[int, str, bytes]:
@@ -871,7 +871,7 @@ class Service:
                     p[2].arrays.clear()
             parts = [p for p in parts if not p[0].startswith(("frames/", "depth/"))]
             meta = {**meta, "degraded": f"response over {MAX_RESPONSE} bytes: frames/ and depth/ dropped"}
-        return 200, "application/x-rcb1", rcb1.encode(blind.public(meta), parts)
+        return 200, "application/x-rcb1", rcb1.encode(blind.public(meta), blind.parts(parts))
 
     def _view(self, meta: dict, default_video: str) -> tuple[list[str], int, str, bool]:
         cams = meta.get("cameras") or list(self.sim.cameras)
