@@ -24,6 +24,13 @@ Differences from the RoboTwin service, all from the simulator:
 - the start state is checked before the agent is served: the rebuilt scene against the frozen instance's recorded state
   (instance.json `state_sha`, else every object pose and robot joint within the tooling's tolerance); a scene that matches
   neither ends the trial as an infrastructure failure (`instance_mismatch`, a give-up: nothing is served);
+- a simulator divergence (rcb_robolab.DivergenceGuard, checked after every control step: non-finite robot / object state,
+  an arm joint past its limit, an object teleported or out of the workspace, a kinematic table or the robot base moved) ends the
+  episode with reason "simulation_error" (all the agent sees): episode.json / final.json carry infra_error 1,
+  sim_diverged and the evidence (`divergence`, with the call and the command row that was running), and episode.jsonl
+  a "divergence" event. A simulator failure, never the agent's result. An arm joint 0.05-1 rad past its limit is an
+  excursion only: a "sim_excursion" event and episode.json sim_excursion / excursion, the episode goes on and the
+  result stands;
 - the video is filmed live (live_video.py): Isaac Lab renders every camera with each control step anyway, so a frame (the
   viewport cameras + the wrist camera, the tooling's own video frame) is kept every 3 control steps (5 per simulated
   second) as a JPEG file; the collect hook encodes live.mp4 after the verdict."""
@@ -43,6 +50,7 @@ TASK = os.environ.get("RCB_TASK", "banana_in_bowl"); INSTANCE = os.environ.get("
 OBS_CALIBRATION = os.environ.get("RCB_OBS_CALIBRATION", "1") == "1"
 CTRL_HZ = 15; SUBSTEPS = 8; ACTION_DIM = 8
 MAX_CHUNK_S = float(os.environ.get("RCB_MAX_CHUNK_S", "10"))
+DIVERGED = "simulation_error"   # the end reason of a simulator divergence (rcb_robolab.DivergenceGuard): an infrastructure failure
 LOCK = threading.Lock(); PID_FILE = os.path.join(DATA, "server.pid")
 E = {"ready": False, "step": 0, "calls": 0, "done": False, "reason": None, "success": False, "t0": time.time(), "error": None}
 EP = L.Episode(DATA, dim=ACTION_DIM, resume="exact", persist=AE.persist())
@@ -54,6 +62,16 @@ def ctrl_steps() -> int:
     return int(S.n_steps)                # = EP.rows: every step Session.step executes is journaled (a resume replays them)
 
 
+def divergence_fields() -> dict:
+    """episode.json / final.json: the divergence guard's record; a diverged episode is an infrastructure error."""
+    g = S.guard_summary() if "S" in globals() else {}
+    out = {"sim_diverged": bool(g.get("diverged")), "max_joint_excess_rad": g.get("max_joint_excess_rad"),
+           "sim_excursion": bool(g.get("sim_excursion")), **({"excursion": g["excursion"]} if g.get("excursion") else {})}
+    if g.get("diverged"):
+        out.update({"divergence": {**(g.get("divergence") or {}), **(E.get("divergence_at") or {})}, "infra_error": 1})
+    return out
+
+
 def write_final() -> None:
     if L.final_verdict(DATA):        # finalize.sh's verdict, or a give-up after crashes: never overwritten
         return
@@ -62,7 +80,7 @@ def write_final() -> None:
                   {"success": bool(E["success"]), "steps": E["step"], "calls": E["calls"], "control_steps": n, "physics_steps": n * SUBSTEPS,
                    "elapsed_s": round((E.get("t_end") or time.time()) - E["t0"], 1), "reason": E["reason"], "done": E["done"], "task": TASK,
                    "protocol": PROTOCOL, "finalized": False, "n_actions": E.get("n_actions"), "live_sha": E.get("live_sha"), **EP.final_fields(),
-                   **AE.final_fields(E, n)})
+                   **AE.final_fields(E, n), **divergence_fields()})
 
 
 def dump() -> None:
@@ -81,7 +99,7 @@ def dump() -> None:
                    "elapsed_s": round((E.get("t_end") or time.time()) - E["t0"], 1), "reason": E["reason"], "task": TASK, "protocol": PROTOCOL,
                    "n_actions": E.get("n_actions"), "live_sha": E.get("live_sha"), "settle_steps": E.get("settle_steps"),
                    **({"settle_error": E["settle_error"]} if E.get("settle_error") else {}), **INSTANCE_CHECK, **EP.final_fields(),
-                   **AE.final_fields(E, n)})
+                   **AE.final_fields(E, n), **divergence_fields()})
     write_final()
     VIDEO.last(ctrl_steps())  # after the verdict is on disk: a render that fails or hangs here never costs it
 
@@ -100,6 +118,8 @@ def finish(reason: str) -> None:
             while n < M.SETTLE_STEPS and not S.episode_done:
                 n += 1; S.step(hold); EP.journal(hold); VIDEO.offer(ctrl_steps())
             E["settle_steps"] = n
+            if S.divergence is not None:                   # the hold diverged: a simulator failure, not the state to judge
+                note_divergence({"type": "end_hold", "hold_step": n}); E["reason"] = reason = DIVERGED
         except Exception as exc:  # noqa: BLE001 -- a simulator error during the hold: recorded; judged as it stands
             traceback.print_exc(); E["settle_error"] = repr(exc)[:300]; log({"ev": "settle_error", "error": E["settle_error"]})
     E["episode_control_steps"] = ctrl_steps()
@@ -335,13 +355,28 @@ def clip_joint_row(row: np.ndarray, clipped: list, ri: int) -> np.ndarray:
     return r
 
 
+def note_divergence(at: dict) -> None:
+    """The first divergence of the episode: where it happened (the call, the command row that was running) into
+    E["divergence_at"] (episode.json's `divergence`) and an episode.jsonl "divergence" event."""
+    if E.get("divergence_at") is not None:
+        return
+    E["divergence_at"] = {"call": E["calls"], **at}
+    log({"ev": "divergence", **(S.divergence or {}), **E["divergence_at"]})
+
+
 def ctrl_step(a: np.ndarray, rec: L.Recorder) -> bool:
     """One recorded control step, journaled for crash recovery. True when the call must stop here: the episode is over
-    (RoboLab's success term also terminates it), or the service stops the call (max_call_wall_s, the client hung up)."""
+    (RoboLab's success term also terminates it; a simulator divergence ends it, reason "simulation_error"), or the service
+    stops the call (max_call_wall_s, the client hung up)."""
     a = np.asarray(a, dtype=np.float32)                    # the exact row Session.step executes (and records)
     over = S.step(a); stop = EP.journal(a); rec.tick(); VIDEO.offer(ctrl_steps())
     AE.hidden_success(E, S.term_now, log, ctrl_steps())   # the term only records the state's success (never shown)
-    if over: finish("step_limit" if S.n_steps >= S.max_steps else "failed")   # the runaway guard is the step limit
+    if not E.get("excursion_logged") and S.guard_summary().get("sim_excursion"):
+        E["excursion_logged"] = True                       # a warning: logged once, the episode goes on
+        log({"ev": "sim_excursion", "call": E["calls"], **(S.guard_summary().get("excursion") or {}), "at": E.get("cur_row")})
+    if S.divergence is not None:
+        note_divergence(dict(E.get("cur_row") or {}, command=[round(float(v), 5) for v in a])); finish(DIVERGED)
+    elif over: finish("step_limit" if S.n_steps >= S.max_steps else "failed")   # the runaway guard is the step limit
     return E["done"] or stop
 
 
@@ -350,6 +385,7 @@ def run_joint_position(A: np.ndarray, dt: float, interp: str, rec: L.Recorder, c
     q_prev = np.asarray(S.hold_action(), dtype=np.float64)
     for ri, row in enumerate(A):
         E["step"] += 1
+        E["cur_row"] = {"type": "joint_position", "row": ri, "row_values": [round(float(v), 6) for v in row]}
         target = clip_joint_row(row.astype(np.float64), clipped, ri)
         for k in range(1, steps_per_row + 1):
             a = target.copy() if interp == "hold" else q_prev + (target - q_prev) * (k / steps_per_row)
@@ -362,6 +398,7 @@ def run_ee_pose(A: np.ndarray, rec: L.Recorder, plan: list) -> None:
     speed, max_dq, tol = 0.25, 0.08, 0.006
     for ri, row in enumerate(A):
         E["step"] += 1
+        E["cur_row"] = {"type": "ee_pose", "row": ri, "row_values": [round(float(v), 6) for v in row]}
         p1 = np.asarray(row[0:3], dtype=np.float64); q1 = np.asarray(row[3:7], dtype=np.float64); q1 = q1 / max(1e-9, float(np.linalg.norm(q1)))
         grip = float(np.clip(row[7], 0.0, 1.0)); p0, _ = S.ee_pose()
         n_way = max(1, int(math.ceil(float(np.linalg.norm(p1 - p0)) / (speed / CTRL_HZ))))
@@ -375,6 +412,7 @@ def run_ee_pose(A: np.ndarray, rec: L.Recorder, plan: list) -> None:
                 st = "failed: planning failed"; break
             cur = np.asarray(S.hold_action(), dtype=np.float64); a = cur.copy()
             a[0:7] = cur[0:7] + np.clip(q_des - cur[0:7], -max_dq, max_dq); a[7] = grip
+            E["cur_row"]["ik_update"] = i
             if ctrl_step(a, rec): st = "episode over" if E["done"] else f"stopped ({EP.stop_reason or 'step limit'})"; break
             err = float(np.linalg.norm(S.ee_pose()[0] - p1))
             if i >= n_way and err < tol: st = "Success"; break
@@ -423,13 +461,22 @@ def do_submit(meta: dict, A: np.ndarray) -> tuple[dict, list]:
     rec = recorder(cams, fps, meta); clipped: list = []; plan: list = []
     E["calls"] += 1; step0 = E["step"]
     before = ctrl_steps(); rec.tick(force=True)
-    if typ == "joint_position": run_joint_position(A, dt, interp, rec, clipped)
-    else: run_ee_pose(A, rec, plan)
+    try:
+        if typ == "joint_position": run_joint_position(A, dt, interp, rec, clipped)
+        else: run_ee_pose(A, rec, plan)
+    except Exception as exc:  # noqa: BLE001 -- a simulator error: the submit is logged with its rows, then the layer's 500
+        log({"ev": "submit", "call": E["calls"], "type": typ, "rows": E["step"] - step0, "control_steps": ctrl_steps() - before,
+             "plan": plan[:50], "n_clipped": len(clipped), "error": repr(exc)[:300], "at": E.get("cur_row"),
+             "submitted": [[round(float(v), 6) for v in r] for r in A[:50]]})
+        raise
+    finally:
+        E["cur_row"] = None
     rec.tick(force=True, last=True)
     out = {**meta_common(cams), "chunk_id": E["calls"], "type": typ, "executed_rows": E["step"] - step0, "control_steps_chunk": ctrl_steps() - before,
            "physics_steps_chunk": (ctrl_steps() - before) * SUBSTEPS, "clipped": clipped[:200], "n_clipped": len(clipped), "plan": plan, "rejected": None, "ok": True,
            **({"frames_skipped": rec.skipped} if rec.skipped else {})}
     log({"ev": "submit", "call": E["calls"], "type": typ, "rows": E["step"] - step0, "dt": dt, "interpolate": interp, "cameras": cams, "note": note,
+         **({"submitted": [[round(float(v), 6) for v in r] for r in A[:50]]} if E["done"] and E["reason"] == DIVERGED else {}),
          "depth": rec.mode, **({"frames_skipped": rec.skipped} if rec.skipped else {}), "control_steps": ctrl_steps() - before, "n_clipped": len(clipped), "plan": plan[:50],
          **({"stopped": EP.stop_reason} if EP.stopping else {})})
     save_call_evidence(E["calls"], {k: v for k, v in out.items() if k != "cameras"}, rec)   # ctrl_step recorded the success
@@ -451,9 +498,10 @@ def do_observe(meta: dict) -> tuple[dict, list]:
     rec = recorder(cams, fps, meta); before = ctrl_steps()
     if seconds > 0 and not E["done"]:
         rec.tick(force=True)
-        hold = np.asarray(S.hold_action(), dtype=np.float64)
+        hold = np.asarray(S.hold_action(), dtype=np.float64); E["cur_row"] = {"type": "observe", "seconds": seconds}
         for _ in range(int(round(seconds * CTRL_HZ))):
             if ctrl_step(hold, rec): break
+        E["cur_row"] = None
         rec.tick(force=True, last=True)                    # ctrl_step recorded the state's success, nothing ends here
     else:
         rec.tick(force=True, last=True)                    # the current frames: no physics
