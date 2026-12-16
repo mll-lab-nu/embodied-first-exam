@@ -145,7 +145,6 @@ class AbcSim:
             },
             "depth": {"cameras": list(self.depth_cameras),
                       "units": "z-depth in metres, pixel for pixel with the camera's image; noise-free"},
-            "gl_backend": M.GL,
         }
 
     def interpolable(self, typ: str) -> bool:
