@@ -1932,7 +1932,14 @@
    <geom name="hex_key/g001" type="mesh" mesh="key_001" material="keysteel" class="part" />
   </body>
  </worldbody>
- <contact />
+ <contact>
+  <exclude body1="left/link0" body2="left/link1" />
+  <exclude body1="world" body2="left/link0" />
+  <exclude body1="world" body2="left/link1" />
+  <exclude body1="right/link0" body2="right/link1" />
+  <exclude body1="world" body2="right/link0" />
+  <exclude body1="world" body2="right/link1" />
+ </contact>
  <equality>
   <joint joint1="left/finger_joint1" joint2="left/finger_joint2" solimp="0.95 0.99 0.001" solref="0.005 1" name="left/finger_coupling" />
   <joint joint1="right/finger_joint1" joint2="right/finger_joint2" solimp="0.95 0.99 0.001" solref="0.005 1" name="right/finger_coupling" />
