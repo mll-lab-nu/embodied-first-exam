@@ -1,4 +1,4 @@
-# DexToolBench · blue brush · sweep_forward (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

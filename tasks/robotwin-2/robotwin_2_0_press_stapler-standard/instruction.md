@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · press_stapler (standard)
+# A robot task (standard)
 
 ## Task
 Press down on the top of the stapler with one gripper.
@@ -15,8 +15,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A dual-arm ALOHA-AgileX robot at a table (RoboTwin 2.0, SAPIEN / PhysX). The robot runs as a service you reach through
-its client or its MCP tools, as if it were real hardware: one live episode.
+A dual-arm ALOHA-AgileX robot at a table. The robot runs as a service you reach through its client or its MCP tools, as
+if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -34,8 +34,8 @@ obs = r.hold(2.0)                             # hold the last command for 2 s of
 obs = r.get_obs(last_s=1.0)                   # the frames recorded over the last 1 s (reading moves no time)
 
 res = r.submit("joint_position", A, dt=0.05)  # A: (T, 14) rows dt seconds apart; streamed at 250 Hz with linear interpolation
-res = r.submit("ee_pose", P)                  # P: (T, 16) end-effector targets; CuRobo plans each row (table-only collision)
-res.meta["done"], res.meta["reason"], res.meta["plan"], res.meta["clipped"], res.meta["physics_steps_chunk"]
+res = r.submit("ee_pose", P)                  # P: (T, 16) end-effector targets; a motion planner plans each row (table-only collision)
+res.meta["done"], res.meta["reason"], res.meta["plan"], res.meta["clipped"], res.meta["control_steps_chunk"]
 res.video["head_camera"]                      # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
 res.frames["head_camera"]                     # uint8 (N,240,320,3) at video_fps if requested
 res.last["left_camera"]; res.proprio          # last frame per camera; float32 (N, 82) proprio at each video frame
@@ -65,9 +65,9 @@ res.last["left_camera"]; res.proprio          # last frame per camera; float32 (
   `obs.meta["proprio"]["now"][:14]` as the starting row to move smoothly. Optionally append 14 velocity feed-forward
   columns (rad/s, rows of 28); otherwise the service derives the feed-forward from your targets.
 - `ee_pose` (16): left `x y z qw qx qy qz gripper`, right the same; world frame (the table centre at the origin, +z up,
-  the robot at y = −0.65 facing +y, the table top at z ≈ 0.74 m); quaternions wxyz. CuRobo plans each row against the
-  table only; it does not know about objects. If a plan fails, that arm holds and the failure is reported in
-  `meta["plan"]`. The `ee` point is not the fingertip. It is RoboTwin's end-effector frame, 0.12 m behind the gripper
+  the robot at y = −0.65 facing +y, the table top at z ≈ 0.74 m); quaternions wxyz. A motion planner plans each row
+  against the table only; it does not know about objects. If a plan fails, that arm holds and the failure is reported in
+  `meta["plan"]`. The `ee` point is not the fingertip. It is the robot's end-effector frame, 0.12 m behind the gripper
   centre along the approach axis. The proprio end-effector poses use the same convention, so an observed pose is a valid
   target. At most 50 rows per submit.
 
@@ -91,7 +91,7 @@ res.last["left_camera"]; res.proprio          # last frame per camera; float32 (
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 3 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1,4 +1,4 @@
-# ManiGuard · stack_retrieve task 8 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

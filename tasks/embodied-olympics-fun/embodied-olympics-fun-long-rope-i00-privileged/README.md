@@ -1,4 +1,4 @@
-# Embodied Olympics · long rope (privileged)
+# Long rope (privileged)
 
 | | |
 |---|---|

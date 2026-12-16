@@ -1,4 +1,4 @@
-# Embodied Olympics · discus (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

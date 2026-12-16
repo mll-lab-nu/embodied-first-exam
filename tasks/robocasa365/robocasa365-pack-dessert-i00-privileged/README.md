@@ -1,4 +1,4 @@
-# RoboCasa365 · PackDessert (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

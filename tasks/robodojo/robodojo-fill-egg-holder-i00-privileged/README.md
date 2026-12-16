@@ -1,4 +1,4 @@
-# RoboDojo · fill_egg_holder (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

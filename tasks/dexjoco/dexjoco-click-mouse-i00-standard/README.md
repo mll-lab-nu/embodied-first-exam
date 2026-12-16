@@ -1,4 +1,4 @@
-# DexJoCo · click_mouse (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

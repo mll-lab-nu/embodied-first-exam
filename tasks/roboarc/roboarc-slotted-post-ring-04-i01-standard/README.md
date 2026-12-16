@@ -1,4 +1,4 @@
-# RoboARC · slotted_post_ring (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

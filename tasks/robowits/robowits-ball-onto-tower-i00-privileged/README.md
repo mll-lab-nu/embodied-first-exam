@@ -1,4 +1,4 @@
-# RoboWits · ball_onto_tower (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

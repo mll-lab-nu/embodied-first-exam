@@ -1,4 +1,4 @@
-# DexHand · Replace the battery of a TV remote (privileged)
+# Replace the battery of a TV remote (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MyoSuite · dex_cylinder_pass (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

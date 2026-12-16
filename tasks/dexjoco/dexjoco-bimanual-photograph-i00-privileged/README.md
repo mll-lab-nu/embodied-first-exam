@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_photograph (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

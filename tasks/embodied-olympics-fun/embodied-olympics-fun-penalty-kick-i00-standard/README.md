@@ -1,4 +1,4 @@
-# Embodied Olympics · penalty kick (standard)
+# Penalty kick (standard)
 
 | | |
 |---|---|

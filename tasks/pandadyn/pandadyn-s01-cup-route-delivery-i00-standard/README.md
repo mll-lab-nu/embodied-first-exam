@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Cup catch, route pour, rebound recatch and cart delivery (S01) (standard)
+# Cup catch, route pour, rebound recatch and cart delivery (S01) (standard)
 
 | | |
 |---|---|

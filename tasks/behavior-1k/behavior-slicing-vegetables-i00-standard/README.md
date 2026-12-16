@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · slicing_vegetables (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

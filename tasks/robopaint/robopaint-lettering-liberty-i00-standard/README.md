@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Liberty. (standard)
+# Lettering · Liberty. (standard)
 
 | | |
 |---|---|

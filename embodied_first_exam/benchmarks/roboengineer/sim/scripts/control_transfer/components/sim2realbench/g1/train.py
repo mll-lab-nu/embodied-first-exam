@@ -10,7 +10,7 @@ from .contract import BASELINE, validate
 
 def train(config, out, seed=0, gpu=0, iterations=10000, num_envs=256, checkpoint=None, initial_actor=None):
     verify()
-    from control_public.g1_training import train as run
+    from robot_api.humanoid_training import train as run
 
     return run(
         UPSTREAM,

@@ -1,4 +1,4 @@
-# VLABench · hammer_nail_and_hang_picture (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

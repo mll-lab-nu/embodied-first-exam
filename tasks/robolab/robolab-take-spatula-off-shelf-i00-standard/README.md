@@ -1,4 +1,4 @@
-# RoboLab · take_spatula_off_shelf (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

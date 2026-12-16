@@ -1,4 +1,4 @@
-# ManiGuard · dusty_transfer task 25 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BiGym 2.0 · dishwasher-close (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

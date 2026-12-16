@@ -1,4 +1,4 @@
-# RoboCasa365 · PrepMarinatingMeat (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

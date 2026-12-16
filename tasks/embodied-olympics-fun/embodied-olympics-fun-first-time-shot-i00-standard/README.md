@@ -1,4 +1,4 @@
-# Embodied Olympics · first-time shot (standard)
+# First-time shot (standard)
 
 | | |
 |---|---|

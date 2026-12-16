@@ -1,4 +1,4 @@
-# EmbodiedSWE · install two RAM sticks, Franka (privileged)
+# Install two RAM sticks, Franka (privileged)
 
 | | |
 |---|---|

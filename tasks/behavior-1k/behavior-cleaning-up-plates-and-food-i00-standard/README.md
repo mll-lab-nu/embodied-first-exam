@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cleaning_up_plates_and_food (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

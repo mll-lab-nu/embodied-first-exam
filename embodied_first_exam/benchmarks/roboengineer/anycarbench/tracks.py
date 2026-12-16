@@ -140,7 +140,7 @@ def route_budget(name):
     metadata = route_metadata(name)
     horizon_bound = math.ceil(metadata["horizon_s"]) + 1
     return dict(
-        schema="anycar-lap-budget/1",
+        schema="lap-budget/1",
         track_id=resolve_track(name),
         horizon_upper_bound_s=horizon_bound,
         control_steps_upper_bound=horizon_bound * 50,
@@ -168,7 +168,7 @@ def compact_route_budget(name):
     layout = resolve_track(name)
     if layout not in compact_catalog()["routes"]:
         raise ValueError("Unavailable compact layout")
-    return dict(schema="anycar-lap-budget/1", track_id=layout, route_revision="compact-30s/1",
+    return dict(schema="lap-budget/1", track_id=layout, route_revision="compact-30s/1",
                 horizon_upper_bound_s=30, control_steps_upper_bound=1500,
                 telemetry_rows_upper_bound=301, decoded_frames_upper_bound=301,
                 render_wall_time_estimate_s=120,

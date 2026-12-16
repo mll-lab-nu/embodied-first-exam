@@ -1,5 +1,5 @@
 {
- "task_text": "Move the apple along MyoDex's recorded lift motion. The reference is the apple's pose over 57 control steps, from GRAB motion capture (TCDM / MyoDex), and the episode lasts exactly those 57 steps. At the last control step and at nine in ten or more of all control steps, the apple's centre of mass must have moved since the start to within about 3 cm of how the reference has moved since its start. That position error must never go above about 5 cm. The episode ends early in failure, by MyoDex's own termination rule, if the apple gets more than about 25 cm from the reference or from the wrist.",
+ "task_text": "Move the apple along a recorded lift motion. The reference is the apple's pose over 57 control steps, from human motion capture, and the episode lasts exactly those 57 steps. At the last control step and at nine in ten or more of all control steps, the apple's centre of mass must have moved since the start to within about 3 cm of how the reference has moved since its start. That position error must never go above about 5 cm. The episode ends early in failure, if the apple gets more than about 25 cm from the reference or from the wrist.",
  "default_cameras": [
   "center_cam"
  ],

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · organizing_school_stuff (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · table tennis return (standard)
+# Table tennis return (standard)
 
 | | |
 |---|---|

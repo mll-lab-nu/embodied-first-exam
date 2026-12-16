@@ -1,4 +1,4 @@
-# LabUtopia · open_door (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

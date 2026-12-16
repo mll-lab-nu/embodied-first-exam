@@ -117,9 +117,9 @@ class Session:
         self.reset()
         if "task_view" in self.instance and not np.allclose(
                 self.model.cam_pos[self.model.camera("task_view").id], self.instance["task_view"]["position"]):
-            raise RuntimeError("KinDER no longer builds task_view from its task config: the instance's camera is ignored")
+            raise RuntimeError("the environment no longer builds task_view from its task config: the instance's camera is ignored")
         if self.instance.get("scene_sha") and self.state_sha() != self.instance["scene_sha"]:
-            raise RuntimeError(f"seed {self.seed} no longer builds this instance's scene: KinDER has drifted")
+            raise RuntimeError(f"seed {self.seed} no longer builds this instance's scene: the environment has drifted")
 
     # ------------------------------------------------------------------ simulation
     def reset(self) -> np.ndarray:

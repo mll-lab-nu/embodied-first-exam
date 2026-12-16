@@ -1,4 +1,4 @@
-# Embodied Olympics · dunk between the legs (standard)
+# Dunk between the legs (standard)
 
 | | |
 |---|---|

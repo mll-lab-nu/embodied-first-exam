@@ -1,4 +1,4 @@
-# Embodied Olympics · robot soccer 2 v 2 at the joint level (CPU + GPU tier), match against level 5 (privileged)
+# Robot soccer 2 v 2 at the joint level (CPU + GPU tier), match against level 5 (privileged)
 
 | | |
 |---|---|

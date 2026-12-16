@@ -1,4 +1,4 @@
-# Embodied Olympics · volley shot (standard)
+# Volley shot (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · robot badminton at the low level, match against level 2 (privileged)
+# Robot badminton at the low level, match against level 2 (privileged)
 
 ## Task
 Win a game of singles badminton to 11 points against the scripted opponent, with a stroke skill you write yourself
@@ -28,13 +28,13 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 Robot singles badminton on a small court: the BWF court's lengths × 0.4, with the net at its full height. Each player is
 a Franka Panda arm with a racket, held to the real Panda's limits, on an x-y gantry base. The shuttle has the real
 shuttle's high drag and does not bounce. You are seat `A` against the scripted level-2 opponent, seed 8: the same fixed
-match as the realtime twin (`embodied-olympics-match-badminton-matchlow-i01-realtime`), with the same robot, actions,
-rules, limits and opponent. The world runs at 1/20 of real speed. The low level: the twin's skill in the loop without
-its plumbing. Your program returns the robot's low-level commands (`traj`, `move`, `toss`, `none`) itself; there is no
-act skill and no skill server (what the twin's skill computes, your program computes). The toolkit is under
-`sports/badminton/seat/`. `from tools.fullsim.session import Session`; `Session("badminton", level=2, seed=8)` gives
-`state()`, `world`, `spec()`, `act(command)`, `step(n)`, `ready()` and `reset()`. You have the full simulator to develop
-with; you hand in a program that plays the match.
+match as the realtime twin, with the same robot, actions, rules, limits and opponent. The world runs at 1/20 of real
+speed. The low level: the twin's skill in the loop without its plumbing. Your program returns the robot's low-level
+commands (`traj`, `move`, `toss`, `none`) itself; there is no act skill and no skill server (what the twin's skill
+computes, your program computes). The toolkit is under `sports/badminton/seat/`.
+`from tools.fullsim.session import Session`; `Session("badminton", level=2, seed=8)` gives `state()`, `world`, `spec()`,
+`act(command)`, `step(n)`, `ready()` and `reset()`. You have the full simulator to develop with; you hand in a program
+that plays the match.
 
 ### Session
 ```python

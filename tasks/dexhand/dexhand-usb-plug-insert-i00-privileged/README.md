@@ -1,4 +1,4 @@
-# DexHand · Plug a USB cable into a hub port (privileged)
+# Plug a USB cable into a hub port (privileged)
 
 | | |
 |---|---|

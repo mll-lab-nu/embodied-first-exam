@@ -44,7 +44,7 @@ Episode commands, initial offsets, surface layouts and sensor noise vary; the ve
 
 ## Numeric artifact and feedback
 
-`control_public/anycar.py` defines `anycar-controller/1`: eight bounded finite scalar coefficients for position/heading/speed feedback, integral correction, drive/steering calibration, bias and preview. It rejects unknown fields, booleans, NaN/infinity, strings and out-of-bounds values. No arbitrary Python, pickle, ONNX graph or dynamic import crosses into deployment. Preview predicts the noisy measured pose to the previewed command time; it does not merely advance the target.
+`robot_api/car.py` defines `car-controller/1`: eight bounded finite scalar coefficients for position/heading/speed feedback, integral correction, drive/steering calibration, bias and preview. It rejects unknown fields, booleans, NaN/infinity, strings and out-of-bounds values. No arbitrary Python, pickle, ONNX graph or dynamic import crosses into deployment. Preview predicts the noisy measured pose to the previewed command time; it does not merely advance the target.
 
 The controller runs at 50 Hz using noisy estimated x/y, yaw, body-frame linear speed, yaw rate, four wheel encoders and steering encoder. Gaussian standard deviations are 0.008 m for x/y, 0.005 rad for yaw, 0.035/0.02 m/s for forward/lateral speed, 0.012 rad/s for yaw rate, 0.15 rad/s for wheel encoders and 0.002 rad for steering. These are synthetic independent estimator errors, not a full VIO/IMU estimator or calibrated sensor model.
 
@@ -64,12 +64,12 @@ Stationary, reverse, crawling and chord-cutting trajectories are negative tests.
 
 ## Integration contract
 
-- `control_public.anycar.validate(policy) -> bytes`: canonical numeric JSON. The generic adapter must not JSON-encode these bytes again.
+- `robot_api.car.validate(policy) -> bytes`: canonical numeric JSON. The generic adapter must not JSON-encode these bytes again.
 - `anycar_spec.make_spec(index) -> dict` (stdlib-only; also re-exported as `trusted.anycar.make_spec`): private instance specification with public description and separate case banks. Family identifier: `anycar`.
 - `trusted.anycar.rollout(policy_path, case, out, render) -> record`: record has `state_sha256`, numeric/boolean `metrics` including `success` and `score`, `feedback.telemetry`, operator-only `dynamics`, policy hash and backend metadata. It writes `record.json`, exact `feedback.json`, and `video.mp4` if rendering.
-- Preserve the public namespace under `/app/scripts/control_transfer/`: allowlist `control_public/anycar.py`, `control_public/anycar_nominal.py` and `components/anycarbench/{__init__,model,tracks}.py` and `components/anycarbench/circuits.json`, with empty package initializers or Python namespace packages. Do not package `trusted/anycar*.py` into the agent image. The nominal component has no private draws, case bank or private locations.
-- Supported nominal training command (working directory `/app`): `python -m scripts.control_transfer.control_public.anycar_nominal --out /app/output/nominal`. Optional `--policy /app/output/policy.json` loads a validated numeric controller. The output directory must be new; outputs are `nominal.npz` and canonical `policy.json`. The parent namespace makes the relative `..components.anycarbench.model` import resolve entirely within the public allowlist.
-- The duplicated `/app/control_public` alias also supports `python -m control_public.anycar_nominal`: an explicit package-name branch imports the same namespaced public components. No trusted import or exception-catching fallback is used.
+- Preserve the public namespace under `/app/scripts/tuning/`: allowlist `robot_api/car.py`, `robot_api/car_nominal.py` and `components/vehicle_model/{__init__,model,tracks}.py` and `components/vehicle_model/circuits.json`, with empty package initializers or Python namespace packages. Do not package `trusted/anycar*.py` into the agent image. The nominal component has no private draws, case bank or private locations.
+- Supported nominal training command (working directory `/app`): `python -m scripts.tuning.robot_api.car_nominal --out /app/output/nominal`. Optional `--policy /app/output/policy.json` loads a validated numeric controller. The output directory must be new; outputs are `nominal.npz` and canonical `policy.json`. The parent namespace makes the relative `..components.vehicle_model.model` import resolve entirely within the public allowlist.
+- The duplicated `/app/robot_api` alias also supports `python -m robot_api.car_nominal`: an explicit package-name branch imports the same namespaced public components. No trusted import or exception-catching fallback is used.
 - The reference fitting/iteration utility is installed only under `solution/` (`solution/reference.py`). Shared native `Client` retains exact HTTP bytes. Its `iterate` helper accepts that client.
 - Adapter feedback must allow only `t` plus 18 finite `values`, and fixed-schedule images. `public_feedback(record, folder)` in the reference module demonstrates the exact projection; copying the fitting code into the public image is not needed.
 - Evaluation dependencies: native `mujoco==3.5.0`, `numpy==2.3.1`, system OSMesa, FFmpeg. No Isaac, JAX, Torch or GPU runtime is imported by this family. Container packaging should set `CUDA_VISIBLE_DEVICES=''`, `MUJOCO_GL=osmesa`, `LIBGL_ALWAYS_SOFTWARE=1`, `GALLIUM_DRIVER=llvmpipe`, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `LP_NUM_THREADS=2`; FFmpeg uses one thread.
@@ -78,7 +78,7 @@ Stationary, reverse, crawling and chord-cutting trajectories are negative tests.
 
 The validation campaign runs separately on instances 0 and 1 to validate distinct persistent plants against one frozen source snapshot. Each campaign starts from the nominal policy and fits only its own adaptation feedback. The campaign writes three adaptation rounds, ten held-out rollouts with videos, ten fresh-process replays, two negative controller rollouts, policy/feedback history, a seal record and a validation summary outside the repository. All recorded video streams are fully decoded and checked for frame count and dimensions. This family-level test is **not a native Harbor/container isolation test or a real coding-agent evaluation**. The orchestrator owns those integration checks and shared resource declarations. Local videos and raw results must remain outside Git.
 
-Generation imports `scripts.control_transfer.anycar_spec.make_spec` directly; this module and its public constants import with the Python standard library alone (including under `python -S`). Compatibility re-exports remain in `trusted.anycar_spec` and `trusted.anycar`. The top-level spec contains private instance seed banks and must stay outside the public image allowlist. Include it in operator-side packaging and source hash snapshots.
+Generation imports `scripts.tuning.anycar_spec.make_spec` directly; this module and its public constants import with the Python standard library alone (including under `python -S`). Compatibility re-exports remain in `trusted.anycar_spec` and `trusted.anycar`. The top-level spec contains private instance seed banks and must stay outside the public image allowlist. Include it in operator-side packaging and source hash snapshots.
 
 ## Native integration acceptance
 
@@ -95,14 +95,14 @@ Routes scale uniformly, preserving aspect ratio. Scale is chosen from the sharpe
 The existing ellipse `make_spec(index)` remains unchanged. New **opt-in** stdlib hook `make_circuit_spec(index, track_id)` adds a resolved public route ID and `task_variant=circuit-sector/1`, with the existing persistent-plant banks and three feedback rounds. The shared generator registers it separately as `anycar-circuit-v1-<layout>`; all circuit tasks remain development-only with `oracle="none"`. Circuit feedback remains241 rows and25 images over24s. Each episode traverses a prescribed-time **sector**, not a full lap, at0.85m/s with a1s start ramp; start fraction varies by episode seed. Friction boundaries span the sector's x extent. Full-lap nominal training is separately available. Ordered oriented gates, corridor distance and time-indexed position/heading/speed replace ellipse-specific angle/radius scoring; safety and accuracy thresholds stay unchanged. A route's task geometry is public; plant, coefficients, seed bank and scorer remain private.
 
 ```bash
-python -m scripts.control_transfer.control_public.anycar_nominal --list-tracks
-python -m control_public.anycar_nominal --track zigzag --out /app/output/zigzag
-python -m control_public.anycar_nominal --track monaco --full-lap --out /app/output/monaco-lap
+python -m scripts.tuning.robot_api.car_nominal --list-tracks
+python -m robot_api.car_nominal --track zigzag --out /app/output/zigzag
+python -m robot_api.car_nominal --track monaco --full-lap --out /app/output/monaco-lap
 # Operator-only CPU evaluator preview (never package this module publicly):
-python -m scripts.control_transfer.trusted.anycar --track suzuka --policy policy.json --out preview
+python -m scripts.tuning.trusted.anycar --track suzuka --policy policy.json --out preview
 ```
 
-Public allowlist adds `components/anycarbench/tracks.py`, `circuits.json`, `LICENSE.f1db` and `NOTICE`; no converter or private bank belongs in the agent image. The agent image takes `circuits.json` and `compact_routes.json` (6.6 MB together) from roboEngineer's files-only image `ghcr.io/mll-lab-nu/efe:roboengineer-files-<version>` (`/anycarbench/`, with F1DB's `NOTICE` and `LICENSE.f1db` beside them; `images/roboengineer-files/FILES.json` pins it; public), copied by `COPY --from` lines in each task's `environment/Dockerfile`, at the same `/app` paths as the other public files; the trusted `sim` sidecar takes the same two files at the same `/srv` paths from the same image (its `environment/sim/Dockerfile`). After changing either file: bump `images/roboengineer-files/VERSION`, `python3 scripts/files_image.py build roboengineer-files`, push, `pin` the new digest. Runtime requires no extra dependency beyond existing NumPy/MuJoCo. The offline conversion (PyYAML, svgpathtools1.8.0 and svgwrite1.4.3) is kept outside this repository.
+Public allowlist adds `components/vehicle_model/tracks.py`, `circuits.json`, `LICENSE.f1db` and `NOTICE`; no converter or private bank belongs in the agent image. The agent image takes `circuits.json` and `compact_routes.json` (6.6 MB together) from roboEngineer's files-only image `ghcr.io/mll-lab-nu/efe:roboengineer-files-<version>` (`/vehicle_model/`, with F1DB's `NOTICE` and `LICENSE.f1db` beside them; `images/roboengineer-files/FILES.json` pins it; public), copied by `COPY --from` lines in each task's `environment/Dockerfile`, at the same `/app` paths as the other public files; the trusted `sim` sidecar takes the same two files at the same `/srv` paths from the same image (its `environment/sim/Dockerfile`). After changing either file: bump `images/roboengineer-files/VERSION`, `python3 scripts/files_image.py build roboengineer-files`, push, `pin` the new digest. Runtime requires no extra dependency beyond existing NumPy/MuJoCo. The offline conversion (PyYAML, svgpathtools1.8.0 and svgwrite1.4.3) is kept outside this repository.
 
 The all-venue validation executes one bend-focused24s CPU rollout per latest raced venue layout plus zigzag, alternating two plants, using the unadapted public nominal controller. Four videos are replayed and exact feedback preserved. This is broad implementation smoke coverage, **not** an all-layout/full-lap or multi-round agent acceptance result. The original two-instance ellipse evidence is historical and is never relabelled as circuit evaluation.
 
@@ -133,7 +133,7 @@ layout records smoothing sigma and widening factor in public metadata. The car's
 wheelbase, mass, steering, contact, controller bounds and hidden dynamics draws
 are unchanged. Existing sector and long-lap layouts/specs remain unchanged.
 
-New public allowlist asset: `components/anycarbench/compact_routes.json` alongside
+New public allowlist asset: `components/vehicle_model/compact_routes.json` alongside
 `tracks.py` and `circuits.json`. The offline builder is operator-only and
 not in this repository. The public trainer
 supports `--track NAME --compact-30s`; the trusted evaluator uses the same flags.
@@ -163,13 +163,13 @@ unfinished. This is prescribed-speed tracking, not fastest-lap optimization.
 Traction bands span the full circuit. Telemetry remains noisy at 10 Hz and video
 remains the exact 10 fps dual-view stream; neither contains private metrics.
 
-Operator CLI: `python -m scripts.control_transfer.trusted.anycar --track silverstone
+Operator CLI: `python -m scripts.tuning.trusted.anycar --track silverstone
 --full-lap --policy POLICY --out FRESH_DIRECTORY` (one shell line). Public training
-uses `python -m scripts.control_transfer.control_public.anycar_nominal --track
+uses `python -m scripts.tuning.robot_api.car_nominal --track
 silverstone --full-lap --out FRESH_DIRECTORY`.
 
 The stdlib-only `route_metadata(name)` / `route_metadata_catalog()` helpers in
-`components.anycarbench.tracks` load `route_lengths.json` without NumPy/MuJoCo.
+`components.vehicle_model.tracks` load `route_lengths.json` without NumPy/MuJoCo.
 The frozen metadata covers 159 runnable historical layouts plus zigzag and binds
 to the existing circuit catalog SHA-256. Every recorded length and horizon is
 checked against the unchanged physics Route implementation.
@@ -256,7 +256,7 @@ operator-only. Each task declares its smoothing and minor-axis widening, 45 m ro
 28 s target lap and hard 30 s horizon. These are **F1-inspired approximations, not exact
 scaled outlines**. Strong smoothing may reduce a complex circuit to a rounded loop and
 remove crossovers. The nominal command is
-`python -m scripts.control_transfer.control_public.anycar_nominal --track silverstone --compact-30s --out /app/output/nominal`.
+`python -m scripts.tuning.robot_api.car_nominal --track silverstone --compact-30s --out /app/output/nominal`.
 
 The numeric controller ABI, vehicle dynamics, hidden fixed-plant parameters, safety
 predicates and accuracy score are unchanged. The car must cross every ordered forward gate
@@ -288,7 +288,7 @@ Previous video artifacts remain unchanged; this visual revision produces new
 video bytes. Time-indexed target values remain available in noisy-feedback rows.
 
 
-Generated AnyCar packages now declare `observation_revision=anycar-reference-line/1`.
+Generated AnyCar packages now declare `observation_revision=reference-line/1`.
 This changes image observations; physical trajectories, noisy numeric feedback, policies,
 scoring and task geometry are unchanged. The line is computed from the public commanded
 route, with 257 points covering the loop, and drawn in both panels. Historical native
@@ -303,8 +303,8 @@ cylinders remain at their original positions, invisible, preserving contact
 dynamics. Dash spacing depends only on public route arc length. Earlier video
 artifacts are retained under their original observation revision.
 
-Generated packages now explicitly declare `anycar-dashed-cones/1`. The preceding
-`anycar-reference-line/1` denotes the continuous-line recordings. Both are image
+Generated packages now explicitly declare `dashed-cones/1`. The preceding
+`reference-line/1` denotes the continuous-line recordings. Both are image
 revisions: numeric feedback, case banks, vehicle physics and scoring are unchanged.
 The renderer reserves room for the complete model plus the public dash overlay,
 including the largest legacy route. Native/model acceptance of this appearance
@@ -341,11 +341,11 @@ approach departure fails. Successful quality is
 `100 * exp(-position_error/0.25 - heading_error/0.3)`; incomplete or unsafe is zero.
 These thresholds are fixed task definitions, not real-vehicle damage limits.
 
-The data-only `anycar-drift-controller/1` policy contains bounded approach,
+The data-only `drift-controller/1` policy contains bounded approach,
 steering-pulse, countersteering, brake and stop gains. A controller follows the
 public route using noisy pose estimates, initiates the slide, countersteers and
 brakes; it never observes private gate/drift/success flags. Nominal training is
-`python -m scripts.control_transfer.control_public.anycar_drift_nominal --out DIR`.
+`python -m scripts.tuning.robot_api.car_drift_nominal --out DIR`.
 Public feedback is only course geometry, noisy 10 Hz car telemetry, requested
 controls, and the exact 10 fps video (fixed overview plus noisy-position closeup).
 Hidden state, seeds, contact events, plant parameters and scores stay private.
@@ -359,10 +359,10 @@ position (±0.02 m), yaw (±0.01 rad) and observation noise. Noise is identical 
 the original AnyCar motion/wheel/steering channels.
 
 Integration: root registers `anycar-drift` separately and dispatches validation to
-`control_public.anycar_drift.validate` and evaluation to
+`robot_api.car_drift.validate` and evaluation to
 `trusted.anycar_drift.rollout(policy_path, case, out, render)`. Preserve
-`feedback.command`. Public allowlist adds `control_public/anycar_drift{,_nominal}.py`
-and `components/anycarbench/drift.py`, with the existing public `model.py`.
+`feedback.command`. Public allowlist adds `robot_api/car_drift{,_nominal}.py`
+and `components/vehicle_model/drift.py`, with the existing public `model.py`.
 Never install the spec, trusted monitor/evaluator or banks in the agent container.
 The renderer is family-local; the operator image also needs the existing trusted
 AnyCar parameter sampler. Shared registry,
@@ -386,7 +386,7 @@ remains `oracle=none`; these checks do not establish robust transfer or an LLM s
 
 The separate `anycar-drift-v3` family integrates worker source `16c269a352e5db4e49ce5aa97c610cca15c5ab8d` under versioned module names. The original `anycar-drift` task and ABI /1 remain intact. The new course has a nominal 0.69 × 0.43 m bay for a 0.49 × 0.27 m car and a 1 m approach. It additionally requires a net post-route turn of pi radians within 0.25 rad, with at least 120 degrees accumulated while sliding. Physical rear braking, collision predicates, containment and scoring remain those of the worker's tight-bay revision.
 
-The public entry point `control_public.anycar_drift_v3` accepts bounded numeric ABI /2 and /3. Its legacy constants remain /2; the stdlib spec and nominal trainer default to the /3 policy in `control_public.anycar_drift_feedback`. That controller uses early acceleration, bay-relative initiation, heading/rate preview and countersteering from the declared noisy sensors. No monitor flags or hidden plant parameters are inputs. Both public layouts include `anycar_drift_v3.py`, `anycar_drift_v3_nominal.py` and `anycar_drift_feedback.py`, plus the allowlisted `anycarbench/{model,drift_v3}.py` component. The spec and evaluator remain private.
+The public entry point `robot_api.car_drift_v3` accepts bounded numeric ABI /2 and /3. Its legacy constants remain /2; the stdlib spec and nominal trainer default to the /3 policy in `robot_api.car_drift_feedback`. That controller uses early acceleration, bay-relative initiation, heading/rate preview and countersteering from the declared noisy sensors. No monitor flags or hidden plant parameters are inputs. Both public layouts include `anycar_drift_v3.py`, `anycar_drift_v3_nominal.py` and `anycar_drift_feedback.py`, plus the allowlisted `vehicle_model/{model,drift_v3}.py` component. The spec and evaluator remain private.
 
 Generated IDs are `control-transfer-anycar-drift-v3-i{00,01}-standard`. There are three adaptation cases, ten held-out cases and three feedback rounds per persistent plant. The response includes the full public course, including `start_x`, `target_yaw` and the fixed `drift-park/3` revision, all 161 noisy rows and all 161 images at 10 Hz. The 50 fps presentation video is an additional operator replay, not the canonical agent video.
 

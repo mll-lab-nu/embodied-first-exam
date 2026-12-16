@@ -1,4 +1,4 @@
-# MetaWorld+ · sweep-into (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

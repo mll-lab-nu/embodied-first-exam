@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · blocks_ranking_size (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

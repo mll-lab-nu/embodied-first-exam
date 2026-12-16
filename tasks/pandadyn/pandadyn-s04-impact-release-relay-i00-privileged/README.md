@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Impact release, interception and passage relay (S04) (privileged)
+# Impact release, interception and passage relay (S04) (privileged)
 
 | | |
 |---|---|

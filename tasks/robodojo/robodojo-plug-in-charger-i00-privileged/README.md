@@ -1,4 +1,4 @@
-# RoboDojo · plug_in_charger (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

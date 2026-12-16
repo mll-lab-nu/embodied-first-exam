@@ -157,7 +157,7 @@ def manifest(task: pathlib.Path, folder: str, mode: str, protocol: str, resets: 
         return None
     if folder == EO:
         m = json.loads((HERE / "manifests/embodied-olympics-match.json").read_text())
-        m.update({"manifest": FORMAT, "task": task.name, "protocol": protocol,
+        m.update({"manifest": FORMAT, "protocol": protocol,
                   "realtime": eo_clock(task) == "realtime", "turn": eo_clock(task) == "turn"})
         m["tools"] = list(EO_TOOLS) + (list(EO_TEAM_TOOLS) if m.get("team") else [])   # = suites.tools_for (tests)
         return m
@@ -167,7 +167,9 @@ def manifest(task: pathlib.Path, folder: str, mode: str, protocol: str, resets: 
     if service_layer(task) in ("shared", "operations") and serves_kinematics(task, folder):
         tools.append("kinematics")
     tools.append("finish")
-    return {"manifest": FORMAT, "kind": "rcb", "suite": folder, "task": task.name, "protocol": protocol,
+    # no suite, benchmark or task name: the agent reads this file (/opt/tools/efe_mcp/manifest.json; the blind rule,
+    # embodied_first_exam/standard/blind.py)
+    return {"manifest": FORMAT, "kind": "rcb", "protocol": protocol,
             "realtime": mode == "realtime", "tools": tools}
 
 

@@ -1,4 +1,4 @@
-# MuJoCo Playground · Panda pick cube with orientation (privileged)
+# Panda pick cube with orientation (privileged)
 
 ## Task
 Pick up the green box and hold it at the see-through red box, tilted the same way.
@@ -16,14 +16,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka Panda arm (MuJoCo Playground's scene, in MuJoCo). The scene is one fixed instance. You have the full simulator
-to develop with; you hand in a trajectory of actuator targets.
+A Franka Panda arm. The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+trajectory of actuator targets.
 
 ### Session
 `/opt/tools/rcb_panda.py` (importable as `rcb_panda`):
 ```python
 import numpy as np, rcb_panda as rp
-s = rp.Session("/app/instance.json")    # the frozen instance; s.model / s.data are MuJoCo objects
+s = rp.Session("/app/instance.json")    # the frozen instance; s.model / s.data are the simulator's model and data
 st = s.state()      # qpos, qvel, targets, gripper_pos, gripper_mat, object_pos, object_quat_wxyz, target_pos,
                     #   target_quat_wxyz, plus the success check fields
 s.record_start()
@@ -34,8 +34,8 @@ s.reset()           # back to the start (as often as you like)
 img = s.render()                                    # RGB (240, 320, 3); s.render_grid() gives four views
 ```
 
-Everything in `s.model` / `s.data` is readable (privileged mode), e.g. for inverse kinematics with `mujoco.mj_jacSite`.
-`s.check()` checks success on the current state.
+Everything in `s.model` / `s.data` is readable (privileged mode), e.g. for inverse kinematics with the simulator's site
+Jacobians. `s.check()` checks success on the current state.
 
 ### Actions
 Actuators: `actuator1..7` = joint position targets (rad) for `joint1..joint7`, `actuator8` = finger opening (0 = closed

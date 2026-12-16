@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Catch, self-toss, recatch and deliver (S09) (realtime)
+# Catch, self-toss, recatch and deliver (S09) (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Cylinder rescue, guide route and oriented delivery (S11) (privileged)
+# Cylinder rescue, guide route and oriented delivery (S11) (privileged)
 
 | | |
 |---|---|

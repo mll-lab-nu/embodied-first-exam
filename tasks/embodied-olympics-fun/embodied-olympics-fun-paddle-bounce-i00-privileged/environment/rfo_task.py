@@ -832,7 +832,7 @@ class Task(TaskBase):
     deviations = [
         "2.4 (the racket): the blade is a rigid 15 cm square, 1.5 cm thick, on a straight handle {handle_length_m} m "
         "long, {handle_width_m} m wide and {handle_thickness_m} m thick, {paddle_mass_kg} kg in all (legal: the Laws "
-        "set no size, shape or weight); its covering is one contact law on both faces (Embodied Olympics' ball-paddle pair, "
+        "set no size, shape or weight); its covering is one contact law on both faces (a ball-paddle pair, "
         "hand-picked, not identified)",
         "2.5.5 (the hand carrying the racket): the hand is the G1's own Dex3-1 three-finger hand (a thumb, an index "
         "and a middle finger, at the device's joint torques), closed round the handle in a shakehand grip; the paddle "

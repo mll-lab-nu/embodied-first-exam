@@ -1,4 +1,4 @@
-# MyoSuite · bimanual (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

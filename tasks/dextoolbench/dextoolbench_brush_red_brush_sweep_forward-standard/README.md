@@ -1,4 +1,4 @@
-# DexToolBench · red brush · sweep_forward (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · adjust_bottle (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

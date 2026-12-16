@@ -1,4 +1,4 @@
-# EmbodiedSWE · draw and dose liquid with a syringe, two Frankas (privileged)
+# Draw and dose liquid with a syringe, two Frankas (privileged)
 
 | | |
 |---|---|

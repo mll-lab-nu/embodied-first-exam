@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · stack_blocks_two (privileged)
+# A robot task (privileged)
 
 ## Task
 Stack the green block on top of the red block, then let go.
@@ -16,9 +16,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A dual-arm ALOHA-AgileX robot at a table (RoboTwin 2.0, SAPIEN / PhysX). CuRobo plans the arms' motions. The scene is
-one fixed instance: the objects start the same way after every reset. You have the full simulator to develop with; you
-hand in one replayable trajectory of robot actions, not a general policy.
+A dual-arm ALOHA-AgileX robot at a table in a sandbox. CuRobo plans the arms' motions. The scene is one fixed instance:
+the objects start the same way after every reset. You have the full simulator to develop with; you hand in one
+replayable trajectory of robot actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_traj.py`, importable as `rcb_traj` (run `python` from any directory):
@@ -26,17 +26,16 @@ hand in one replayable trajectory of robot actions, not a general policy.
 from rcb_traj import Session
 s = Session("stack_blocks_two", instance="/app/instance.json")   # rebuilds the scene, loads the CuRobo planner (~1 min first time)
 s.reset()                          # back to the fixed start (as often as you like; each reset rebuilds the scene, a few seconds)
-env = s.env                        # the RoboTwin task env (envs/stack_blocks_two.py + envs/_base_task.py under /opt/RoboTwin)
-env.block1, env.block2             # red / green block (RoboTwin Actor: .get_pose(), .get_functional_point(i), .get_contact_point(i))
+env = s.env                        # the task env (envs/stack_blocks_two.py + envs/_base_task.py under /opt/RoboTwin)
+env.block1, env.block2             # red / green block (Actor: .get_pose(), .get_functional_point(i), .get_contact_point(i))
 env.robot                          # Robot: get_left_tcp_pose(), get_left_arm_jointState(), left_plan_path(pose), ...
 s.record_start(); ...; actions = s.record_stop()   # actions: (T, 34) rows, one per physics step (1/250 s); at most 200,000 rows are graded
 s.status()                         # {'success': bool, 'sim_steps': int, 'resets': int, 'state_sha': str}
 s.replay(actions)                  # resets, replays open-loop, returns status: use it to check yourself
 s.save_trajectory(actions, "/app/output/trajectory.npz")
 ```
-- RoboTwin's planning primitives on `env` (see `envs/_base_task.py`; read the docstrings):
-  `env.move(actions1, actions2=None)` executes action lists built by
-  `env.grasp_actor(actor, arm_tag, pre_grasp_dis, ...)`,
+- The planning primitives on `env` (see `envs/_base_task.py`; read the docstrings): `env.move(actions1, actions2=None)`
+  executes action lists built by `env.grasp_actor(actor, arm_tag, pre_grasp_dis, ...)`,
   `env.place_actor(actor, target_pose, arm_tag, functional_point_id, pre_dis, dis, ...)`,
   `env.move_by_displacement(arm_tag, x, y, z, ...)`, `env.move_to_pose(arm_tag, target_pose)`,
   `env.open_gripper(arm_tag)`, `env.close_gripper(arm_tag)`, `env.back_to_origin(arm_tag)`; `ArmTag("left"|"right")`

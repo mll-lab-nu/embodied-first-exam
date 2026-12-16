@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1Getup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

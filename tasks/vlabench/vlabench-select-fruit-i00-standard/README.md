@@ -1,4 +1,4 @@
-# VLABench · select_fruit (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

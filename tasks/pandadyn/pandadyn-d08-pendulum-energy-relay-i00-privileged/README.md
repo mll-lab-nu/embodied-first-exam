@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Pendulum energy relay (D08) (privileged)
+# Pendulum energy relay (D08) (privileged)
 
 | | |
 |---|---|

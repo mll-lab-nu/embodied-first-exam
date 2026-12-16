@@ -1,4 +1,4 @@
-# RoboARC · STEGESUND roll stand (standard)
+# STEGESUND roll stand (standard)
 
 | | |
 |---|---|

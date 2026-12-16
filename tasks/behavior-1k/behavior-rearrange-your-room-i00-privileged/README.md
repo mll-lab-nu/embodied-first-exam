@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · rearrange_your_room (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

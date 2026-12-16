@@ -1,4 +1,4 @@
-# Embodied Olympics · pitch target (standard)
+# Pitch target (standard)
 
 ## Task
 Pitch a strike: with a foot on the pitcher's plate, throw the baseball through the strike zone over home plate on the
@@ -35,8 +35,8 @@ The attempt fails at once if:
 - you fall before the call
 
 ## Robot Interface
-You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg; the Embodied Olympics simulator on
-MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
+You control a simulated Unitree H1-2 humanoid robot (27 joints, 1.78 m tall, 67 kg). The robot runs as a service you
+reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -175,8 +175,7 @@ Joint order everywhere (Unitree's SDK order): `left_hip_yaw`, `left_hip_pitch`, 
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: open. You may install packages and search for, download and use public tools, robot models and pretrained
-  controllers (say in your notes what you used); you may read anything in your container, the benchmark's source
-  included.
+  controllers (say in your notes what you used); you may read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 8192 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

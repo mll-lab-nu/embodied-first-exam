@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · store_batteries (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

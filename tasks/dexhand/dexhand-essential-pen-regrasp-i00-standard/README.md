@@ -1,4 +1,4 @@
-# DexHand · Paper Mate palm-to-tripod pen regrasp (standard)
+# Paper Mate palm-to-tripod pen regrasp (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · hanging_mug (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

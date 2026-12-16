@@ -1,4 +1,4 @@
-# RoboWits · stand_bulb (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

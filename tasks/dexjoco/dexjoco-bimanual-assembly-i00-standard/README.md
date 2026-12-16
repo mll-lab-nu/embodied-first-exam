@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_assembly (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

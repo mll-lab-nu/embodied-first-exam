@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · spraying_fruit_trees (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

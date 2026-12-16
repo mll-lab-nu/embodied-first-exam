@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 
-from .go2_data import (
+from .quadruped_data import (
     CHANNELS as CHANNELS,
     UNITS as UNITS,
     PARAMS as PARAMS,

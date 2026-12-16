@@ -1,4 +1,4 @@
-# MyoSuite · bimanual (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

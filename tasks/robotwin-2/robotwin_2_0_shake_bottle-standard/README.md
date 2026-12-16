@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · shake_bottle (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

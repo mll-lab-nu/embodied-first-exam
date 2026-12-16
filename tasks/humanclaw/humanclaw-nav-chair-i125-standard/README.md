@@ -1,4 +1,4 @@
-# HumanCLAW · go to the chair, i125 (standard)
+# Go to the chair, i125 (standard)
 
 | | |
 |---|---|

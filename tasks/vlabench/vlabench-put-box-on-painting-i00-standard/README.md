@@ -1,4 +1,4 @@
-# VLABench · put_box_on_painting (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

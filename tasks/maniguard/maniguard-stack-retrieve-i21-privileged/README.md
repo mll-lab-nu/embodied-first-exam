@@ -1,4 +1,4 @@
-# ManiGuard · stack_retrieve task 21 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

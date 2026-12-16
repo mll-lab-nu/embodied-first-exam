@@ -1,4 +1,4 @@
-# DexHand · Free-held cube layer reversal (standard)
+# Free-held cube layer reversal (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · stacking_wood (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

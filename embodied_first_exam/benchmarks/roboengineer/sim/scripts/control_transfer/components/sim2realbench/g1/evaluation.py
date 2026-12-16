@@ -1,6 +1,6 @@
 """Trusted G1 integration hook. The service owns admission, round limits, sealing and feedback filtering."""
 
-from control_public.g1 import validate
+from robot_api.humanoid import validate
 from .deploy import rollout as run
 from .terrain import make_spec
 

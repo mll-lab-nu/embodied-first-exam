@@ -1,4 +1,4 @@
-# Embodied Olympics · sweeper jump (standard)
+# Sweeper jump (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · canning_food (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

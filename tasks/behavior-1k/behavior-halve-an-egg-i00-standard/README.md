@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · halve_an_egg (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

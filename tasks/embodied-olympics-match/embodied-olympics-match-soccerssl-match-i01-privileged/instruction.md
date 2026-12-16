@@ -1,4 +1,4 @@
-# Embodied Olympics · wheeled robot soccer 5 v 5 (RoboCup SSL Division B), match against level 4 (privileged)
+# A robot task (privileged)
 
 ## Task
 Win a 5 v 5 wheeled robot soccer match against the yellow team.
@@ -26,9 +26,8 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 ## Robot Interface
 Wheeled robot soccer 5 v 5 under the RoboCup SSL rules (Division B): ten omnidirectional SSL robots and an orange golf
 ball on the 9 × 6 m field. You are seat `A` against the scripted level-4 opponent, seed 7: the same fixed match as the
-realtime twin (`embodied-olympics-match-soccerssl-match-i01-realtime`), with the same robot, actions, rules, limits and
-opponent. The world runs at 1/10 of real speed. You have the full simulator to develop with; you hand in a program that
-plays the match.
+realtime twin, with the same robot, actions, rules, limits and opponent. The world runs at 1/10 of real speed. You have
+the full simulator to develop with; you hand in a program that plays the match.
 
 ### Session
 ```python

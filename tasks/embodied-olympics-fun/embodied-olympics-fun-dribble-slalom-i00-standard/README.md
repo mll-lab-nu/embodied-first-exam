@@ -1,4 +1,4 @@
-# Embodied Olympics · dribble slalom (standard)
+# Dribble slalom (standard)
 
 | | |
 |---|---|

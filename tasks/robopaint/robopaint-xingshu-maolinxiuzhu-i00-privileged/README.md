@@ -1,4 +1,4 @@
-# RoboPaint · 行书 臨帖 · 茂林脩竹 (privileged)
+# 行书 臨帖 · 茂林脩竹 (privileged)
 
 | | |
 |---|---|

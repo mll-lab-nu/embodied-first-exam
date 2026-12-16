@@ -1,8 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "rcb",
- "suite": "dextoolbench",
- "task": "dextoolbench_eraser_handle_eraser_wipe_smile-standard",
  "protocol": "eai-standard/3.0",
  "realtime": false,
  "tools": [

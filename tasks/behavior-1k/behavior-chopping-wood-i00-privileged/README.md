@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · chopping_wood (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

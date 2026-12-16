@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · slicing_vegetables (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

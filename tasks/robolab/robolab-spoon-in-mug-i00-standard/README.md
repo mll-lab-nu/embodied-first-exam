@@ -1,4 +1,4 @@
-# RoboLab · spoon_in_mug (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_a_frozen_pie (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

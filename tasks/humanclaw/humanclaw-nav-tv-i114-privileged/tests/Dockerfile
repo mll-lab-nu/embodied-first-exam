@@ -174,8 +174,8 @@ WORKDIR /app
 # the frozen instance. Only the declared artifacts (/app/output/) come over from the agent's container.
 FROM humanclaw-base
 COPY instance.json test.sh /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:humanclaw-files-0.4.0@sha256:9c3f646a80200e47ef2502701cfd711469c3107e2540149b90e37a2b43f0595a /grade_privileged.py /tests/grade.py
-COPY --from=ghcr.io/mll-lab-nu/efe:humanclaw-files-0.4.0@sha256:9c3f646a80200e47ef2502701cfd711469c3107e2540149b90e37a2b43f0595a /hc_core.py /hc_tools.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:humanclaw-files-0.5.0@sha256:75abe6723ea520fab03572b90b293ff53e575cb3f1076e5478c134e9a108a7b8 /grade_privileged.py /tests/grade.py
+COPY --from=ghcr.io/mll-lab-nu/efe:humanclaw-files-0.5.0@sha256:75abe6723ea520fab03572b90b293ff53e575cb3f1076e5478c134e9a108a7b8 /hc_core.py /hc_tools.py /tests/
 RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests

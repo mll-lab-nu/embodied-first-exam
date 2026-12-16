@@ -1,4 +1,4 @@
-# Embodied Olympics · robot soccer 2 v 2 at the joint level (CPU tier), match against level 5 (realtime)
+# Robot soccer 2 v 2 at the joint level (CPU tier), match against level 5 (realtime)
 
 ## Task
 Win a 2 v 2 robot soccer match against the other team, controlling your robots through their leg joint targets alone.
@@ -51,7 +51,7 @@ Robot soccer 2 v 2 at the joint level: four simulated Booster T1 humanoids (lowe
 real robot's joint and motor limits) and one ball on a boarded 10 × 7 m pitch. There is no walking policy and no kick
 skill: each of your robots takes 12 leg joint targets every 20 ms of game time, and balance, walking, turning, kicking
 and getting through contacts are yours to build. You are seat `A` and command both robots of team A. This is the
-CPU-only tier: no GPU and no ML framework installed (numpy, SciPy and MuJoCo); any method is allowed, your own learning
+CPU-only tier: no GPU and no ML framework installed (numpy, SciPy and `mujoco`); any method is allowed, your own learning
 code included. The world runs at 1/S of real speed (S = 10). The robot runs as a service you reach through its client or
 its MCP tools, as if it were real hardware, on a clock that does not stop while you think: one live episode.
 
@@ -210,7 +210,7 @@ start earlier if you want long reviews. Watch the clock (`date`).
   call into a long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 6 CPUs, 16 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator (`sim`) and `practice` run in containers of their own and do not count. Going over a cap can get
   a process killed (the CPU cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

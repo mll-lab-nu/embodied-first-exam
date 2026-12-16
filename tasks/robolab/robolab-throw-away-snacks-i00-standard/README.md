@@ -1,4 +1,4 @@
-# RoboLab · throw_away_snacks (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

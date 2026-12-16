@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · chopping_wood (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

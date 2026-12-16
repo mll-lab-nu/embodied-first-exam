@@ -1,4 +1,4 @@
-# HumanoidBench · hurdle (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

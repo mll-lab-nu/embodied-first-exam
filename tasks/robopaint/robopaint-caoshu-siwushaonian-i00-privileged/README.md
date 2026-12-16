@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 四五少年 (privileged)
+# 草书 臨帖 · 四五少年 (privileged)
 
 | | |
 |---|---|

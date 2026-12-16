@@ -1,4 +1,4 @@
-# HumanoidBench · bookshelf_simple (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

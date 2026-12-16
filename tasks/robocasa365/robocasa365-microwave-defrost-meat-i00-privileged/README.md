@@ -1,4 +1,4 @@
-# RoboCasa365 · MicrowaveDefrostMeat (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

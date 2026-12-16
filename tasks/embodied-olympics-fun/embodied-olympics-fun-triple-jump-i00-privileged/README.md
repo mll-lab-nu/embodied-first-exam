@@ -1,4 +1,4 @@
-# Embodied Olympics · triple jump (privileged)
+# Triple jump (privileged)
 
 | | |
 |---|---|

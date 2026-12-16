@@ -1,4 +1,4 @@
-# RoboLab · food_packing3_cans (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -49,19 +49,19 @@ These are benchmark assumptions motivated by SPI-Active's mass/COM/inertia/motor
 
 ## Numeric policy and feedback boundary
 
-`control_public/go2.py` implements `validate(policy) -> bytes`: exact schema keys, finite bounded numbers, 12 gains per vector, 17×12 radian trajectory offsets and 12×6 feedback coefficients. No Python code, serialized objects, ONNX graphs or arbitrary array shapes cross into the evaluator. The worker also rejects policy files over 64 KiB. The controller consumes a 30-element sensor vector plus seven public command channels; it never receives `MjModel`, `MjData`, private contacts, seeds or plant parameters.
+`robot_api/quadruped.py` implements `validate(policy) -> bytes`: exact schema keys, finite bounded numbers, 12 gains per vector, 17×12 radian trajectory offsets and 12×6 feedback coefficients. No Python code, serialized objects, ONNX graphs or arbitrary array shapes cross into the evaluator. The worker also rejects policy files over 64 KiB. The controller consumes a 30-element sensor vector plus seven public command channels; it never receives `MjModel`, `MjData`, private contacts, seeds or plant parameters.
 
 Public feedback is `{"telemetry": [{"t": ..., "values": [...37 numbers...]}]}` at 20 Hz, plus shared-layer sampled images at 1 Hz. Channel names and units are declared in `make_spec(...)["public"]`. There is no global position/velocity or reward channel. The full 10 fps video, true state trace, contact events, plant values, policy digest and state replay hash are **operator-only** evidence. The shared service must project the exact telemetry/images allowlist and retain exact delivered bytes and per-round artifact versions. Short user-visible observation/change/prediction diagnoses belong to the shared round record; no private chain of thought is required.
 
-`control_public/go2_nominal.py` builds the editable nominal model from a caller-supplied public asset directory. `control_public/go2_train.py` is a runnable nominal CPU training rollout and numeric artifact exporter; it imports no hidden evaluator module and contains no private draw or asset path. Agents may implement their own parameter search or GPU training, exporting the same data-only controller artifact. This family currently supplies an analytic controller and bounded trajectory/feedback parameterization, not an unconstrained neural-network submission ABI.
+`robot_api/quadruped_nominal.py` builds the editable nominal model from a caller-supplied public asset directory. `robot_api/quadruped_train.py` is a runnable nominal CPU training rollout and numeric artifact exporter; it imports no hidden evaluator module and contains no private draw or asset path. Agents may implement their own parameter search or GPU training, exporting the same data-only controller artifact. This family currently supplies an analytic controller and bounded trajectory/feedback parameterization, not an unconstrained neural-network submission ABI.
 
 ## Integration hooks (orchestrator-owned packaging)
 
-- `scripts.control_transfer.trusted.go2.make_spec(index=0, task="attitude")`: accepts `weave`, `attitude`, `forward-jump`, `yaw-jump` or their `go2-` prefixes. Returns the shared instance structure with `family`, `name`, `public`, and a bank of 3 adaptation / 10 held-out cases. The shared service owns the three-round budget and seal/cutoff gating.
-- `scripts.control_transfer.trusted.go2.validate(policy) -> bytes`: canonical JSON artifact.
-- `scripts.control_transfer.trusted.go2.rollout(policy_path, case, out, render=True) -> record`: writes operator `record.json`, `states.json`, and `video.mp4`. The output directory must not already exist.
+- `scripts.tuning.trusted.go2.make_spec(index=0, task="attitude")`: accepts `weave`, `attitude`, `forward-jump`, `yaw-jump` or their `go2-` prefixes. Returns the shared instance structure with `family`, `name`, `public`, and a bank of 3 adaptation / 10 held-out cases. The shared service owns the three-round budget and seal/cutoff gating.
+- `scripts.tuning.trusted.go2.validate(policy) -> bytes`: canonical JSON artifact.
+- `scripts.tuning.trusted.go2.rollout(policy_path, case, out, render=True) -> record`: writes operator `record.json`, `states.json`, and `video.mp4`. The output directory must not already exist.
 - Record keys include `state_sha256`, `metrics.success`, `metrics.score`, `feedback.telemetry`, `dynamics`, frame times and runtime provenance. Shared feedback handling must register dimension **37** and image rate **1 Hz**, from full video rate **10 Hz**.
-- Shared packaging should copy only the explicitly listed public `control_public/go2*.py` files and prepared nominal Go2 assets into the agent image (only the required MJCF/meshes/license, without upstream README, screenshots or provenance manifests); private `trusted/go2.py`, quadruped evaluation components, private specs and reference evidence remain outside it. Do not make the repository's `components` tree reachable from the public training module.
+- Shared packaging should copy only the explicitly listed public `robot_api/quadruped*.py` files and prepared nominal Go2 assets into the agent image (only the required MJCF/meshes/license, without upstream README, screenshots or provenance manifests); private `trusted/go2.py`, quadruped evaluation components, private specs and reference evidence remain outside it. Do not make the repository's `components` tree reachable from the public training module.
 - Runtime: MuJoCo **3.5.0**, NumPy **2.3.1**, PyOpenGL supplied by MuJoCo, `ffmpeg`, and `libosmesa6`; no torch, CUDA, Isaac or GPU inference runtime. Set `MUJOCO_GL=osmesa`, `LIBGL_ALWAYS_SOFTWARE=1`, `LP_NUM_THREADS=4`, `OPENBLAS_NUM_THREADS=1`; omit all GPU device reservations. Assets use `CONTROL_ASSETS/go2` or operator `GO2_ASSET_DIR`.
 
 ## Reproduce local checks
@@ -69,12 +69,12 @@ Public feedback is `{"telemetry": [{"t": ..., "values": [...37 numbers...]}]}` a
 Prepare the pinned source outside the source repository, then prepare assets at build time (never during verification):
 
 ```bash
-python -m scripts.control_transfer.components.quadrupedbench.assets --out /path/to/control-assets/go2
+python -m scripts.tuning.components.quadrupedbench.assets --out /path/to/control-assets/go2
 export GO2_ASSET_DIR=/path/to/control-assets/go2
 export MUJOCO_GL=osmesa LIBGL_ALWAYS_SOFTWARE=1 CUDA_VISIBLE_DEVICES=''
 export OPENBLAS_NUM_THREADS=1 LP_NUM_THREADS=4
-python -m scripts.control_transfer.control_public.go2_train --assets "$GO2_ASSET_DIR" --task attitude --out /tmp/go2-nominal
-python -m scripts.control_transfer.components.quadrupedbench.simulation --policy /path/to/policy.json --case /path/to/private-case.json --out /tmp/go2-evaluation
+python -m scripts.tuning.robot_api.quadruped_train --assets "$GO2_ASSET_DIR" --task attitude --out /tmp/go2-nominal
+python -m scripts.tuning.components.quadrupedbench.simulation --policy /path/to/policy.json --case /path/to/private-case.json --out /tmp/go2-evaluation
 ```
 
 Native Harbor packaging, service admission/egress and final verifier isolation are shared integration work. Local successful rollouts and unit tests do not establish that container boundary. Development seed banks in the source are reproducible fixtures; a competition's private bank must be frozen separately before agent runs.
@@ -93,7 +93,7 @@ Archived MuJoCo 3.8.0 schema-v2 local validation (instance 0, same-plant bank) u
 
 ## Public training allowlist and private evaluation materials
 
-Public nominal files: `control_public/go2_data.py`, `control_public/go2.py`, `control_public/go2_nominal.py`, and `control_public/go2_train.py` (plus empty package initializers only as needed). Public nominal assets: pinned `go2.xml`, its referenced mesh files under `assets/`, and `LICENSE`. Do not copy upstream README, screenshots, scene/MJX variants, or `asset-manifest.json`. The training module constructs the nominal scene itself.
+Public nominal files: `robot_api/quadruped_data.py`, `robot_api/quadruped.py`, `robot_api/quadruped_nominal.py`, and `robot_api/quadruped_train.py` (plus empty package initializers only as needed). Public nominal assets: pinned `go2.xml`, its referenced mesh files under `assets/`, and `LICENSE`. Do not copy upstream README, screenshots, scene/MJX variants, or `asset-manifest.json`. The training module constructs the nominal scene itself.
 
 Private evaluator materials: `trusted/go2.py`; every `components/quadrupedbench/*` module including `simulation.py`, `assets.py`, `reference.py` and validation tools; the private prepared Go2 asset directory with its checksum manifest; generated adaptation/held-out banks; reference artifacts; true state/contact traces, rewards, runtime paths and raw operator records. Shared feedback must project only the declared noisy telemetry and sampled images. The nominal robot geometry is intentionally public; private draws and evaluator data are not.
 
@@ -103,7 +103,7 @@ Required-runtime acceptance was repeated on MuJoCo **3.5.0**, same frozen polici
 
 ## Stdlib-only static CI
 
-`trusted/go2_spec.py` provides `make_spec` without importing NumPy, MuJoCo or the numeric controller. The existing `trusted/go2.py` import remains compatible and loads physics only inside `rollout`. Public `control_public/go2_data.py` contains the shared pure-data constants, default artifact and JSON validator; include it in the public training allowlist alongside the existing three Go2 public modules. Keep `trusted/go2_spec.py` private because it generates seed banks.
+`trusted/go2_spec.py` provides `make_spec` without importing NumPy, MuJoCo or the numeric controller. The existing `trusted/go2.py` import remains compatible and loads physics only inside `rollout`. Public `robot_api/quadruped_data.py` contains the shared pure-data constants, default artifact and JSON validator; include it in the public training allowlist alongside the existing three Go2 public modules. Keep `trusted/go2_spec.py` private because it generates seed banks.
 
 Specs, default artifacts and task criteria remain identical to the pre-refactor version. Root may normalize the returned instance schema.
 

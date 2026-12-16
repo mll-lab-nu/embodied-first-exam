@@ -1,4 +1,4 @@
-# RoboDojo · sort_nesting_dolls_by_size_random (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

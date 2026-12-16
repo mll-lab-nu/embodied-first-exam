@@ -1,4 +1,4 @@
-# RoboWits · stand_bulb (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

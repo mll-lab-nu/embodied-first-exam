@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Irises (after van Gogh) (standard)
+# Oil painting from a reference · Irises (after van Gogh) (standard)
 
 | | |
 |---|---|

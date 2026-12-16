@@ -1,4 +1,4 @@
-# RoboCasa365 · SetUpCuttingStation (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

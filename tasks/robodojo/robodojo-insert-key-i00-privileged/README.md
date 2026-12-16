@@ -1,4 +1,4 @@
-# RoboDojo · insert_key (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

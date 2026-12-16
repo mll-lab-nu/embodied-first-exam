@@ -1,4 +1,4 @@
-# VLABench · select_drink (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

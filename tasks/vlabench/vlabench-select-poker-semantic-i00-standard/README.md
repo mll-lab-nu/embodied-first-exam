@@ -1,4 +1,4 @@
-# VLABench · select_poker_semantic (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

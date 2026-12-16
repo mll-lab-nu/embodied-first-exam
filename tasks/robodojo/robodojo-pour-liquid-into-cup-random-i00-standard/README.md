@@ -1,4 +1,4 @@
-# RoboDojo · pour_liquid_into_cup_random (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

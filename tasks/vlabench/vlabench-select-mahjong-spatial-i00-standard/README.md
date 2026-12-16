@@ -1,4 +1,4 @@
-# VLABench · select_mahjong_spatial (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

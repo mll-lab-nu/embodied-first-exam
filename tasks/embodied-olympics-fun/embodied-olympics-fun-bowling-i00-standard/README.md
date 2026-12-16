@@ -1,4 +1,4 @@
-# Embodied Olympics · bowling (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

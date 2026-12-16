@@ -1,4 +1,4 @@
-# VLABench · select_book_spatial (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboARC · LACK side table (privileged)
+# LACK side table (privileged)
 
 | | |
 |---|---|

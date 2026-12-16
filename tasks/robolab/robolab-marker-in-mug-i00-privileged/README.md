@@ -1,4 +1,4 @@
-# RoboLab · marker_in_mug (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

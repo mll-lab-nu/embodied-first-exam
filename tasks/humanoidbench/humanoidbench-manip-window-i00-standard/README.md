@@ -1,4 +1,4 @@
-# HumanoidBench · window (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · trapping the ball (standard)
+# Trapping the ball (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MuJoCo Playground · SpotGetup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

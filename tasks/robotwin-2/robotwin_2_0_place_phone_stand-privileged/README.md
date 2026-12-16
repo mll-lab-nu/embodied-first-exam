@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_phone_stand (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

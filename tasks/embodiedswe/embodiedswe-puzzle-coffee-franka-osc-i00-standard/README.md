@@ -1,4 +1,4 @@
-# EmbodiedSWE · make and serve a capsule coffee, Franka (standard)
+# Make and serve a capsule coffee, Franka (standard)
 
 | | |
 |---|---|

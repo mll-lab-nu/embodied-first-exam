@@ -1,4 +1,4 @@
-# Embodied Olympics · double dutch (standard)
+# Double dutch (standard)
 
 | | |
 |---|---|

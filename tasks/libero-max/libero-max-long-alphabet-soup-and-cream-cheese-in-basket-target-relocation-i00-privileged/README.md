@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_10 · target relocation (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

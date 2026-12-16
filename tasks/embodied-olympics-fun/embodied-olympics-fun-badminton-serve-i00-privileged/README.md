@@ -1,4 +1,4 @@
-# Embodied Olympics · badminton serve (privileged)
+# Badminton serve (privileged)
 
 | | |
 |---|---|

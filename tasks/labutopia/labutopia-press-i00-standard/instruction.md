@@ -1,4 +1,4 @@
-# LabUtopia · press (standard)
+# A robot task (standard)
 
 ## Task
 Press the red button on the instrument's front panel and hold it in for a second.
@@ -17,9 +17,9 @@ Rules:
   success signal.
 
 ## Robot Interface
-A Franka Panda arm (7 joints) with its two-finger gripper, fixed to a laboratory bench, in LabUtopia's simulated
-chemistry laboratory (NVIDIA Isaac Sim). The robot runs as a service you reach through its client or its MCP tools, as
-if it were real hardware: one live episode.
+A Franka Panda arm (7 joints) with its two-finger gripper, fixed to a laboratory bench, in a simulated chemistry
+laboratory. The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one
+live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -42,8 +42,8 @@ r.status()                                     # calls, control steps, done, rea
 ```
 
 Simulated time only advances with your commands (and `hold(s)`, which holds the last targets). The service needs 13 to
-27 minutes to come up (Isaac Sim prepares the stage for its renderer once; longer on a busy host): `Robot()` waits for
-it (it prints its progress to stderr), and that wait is part of your budget. If the service crashes, a call fails with a
+27 minutes to come up (the simulator prepares its renderer once; longer on a busy host): `Robot()` waits for it (it
+prints its progress to stderr), and that wait is part of your budget. If the service crashes, a call fails with a
 connection error. The service restarts and resumes the same episode (never a reset), in the state after the last call it
 completed. `r.wait_ready()` waits for it; then check `r.status()`. Ask only for the cameras you need; `video="none"`
 makes a chunk fastest. One call returns at most 1800 images; `video_fps` is up to 30, default 10.
@@ -96,7 +96,7 @@ gains, the gripper's command, the tool frame.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 8 CPUs, 32 GiB memory, 16384 processes and threads, 20 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

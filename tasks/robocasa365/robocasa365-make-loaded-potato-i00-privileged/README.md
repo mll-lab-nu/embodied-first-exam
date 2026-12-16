@@ -1,4 +1,4 @@
-# RoboCasa365 · MakeLoadedPotato (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

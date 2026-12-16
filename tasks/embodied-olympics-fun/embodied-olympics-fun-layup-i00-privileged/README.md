@@ -1,4 +1,4 @@
-# Embodied Olympics · layup (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

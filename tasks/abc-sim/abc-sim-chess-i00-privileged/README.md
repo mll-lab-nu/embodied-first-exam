@@ -1,4 +1,4 @@
-# ABC Sim · set up chess pieces (privileged)
+# Set up chess pieces (privileged)
 
 | | |
 |---|---|

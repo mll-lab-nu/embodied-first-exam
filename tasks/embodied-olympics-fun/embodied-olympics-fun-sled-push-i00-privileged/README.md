@@ -1,4 +1,4 @@
-# Embodied Olympics · sled push (privileged)
+# Sled push (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · juggling on the head (realtime)
+# Juggling on the head (realtime)
 
 | | |
 |---|---|

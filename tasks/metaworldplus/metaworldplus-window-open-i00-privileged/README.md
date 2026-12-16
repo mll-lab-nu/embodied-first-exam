@@ -1,4 +1,4 @@
-# MetaWorld+ · window-open (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

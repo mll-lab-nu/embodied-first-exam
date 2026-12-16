@@ -1,4 +1,4 @@
-# MyoSuite · dex_airplane_fly (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

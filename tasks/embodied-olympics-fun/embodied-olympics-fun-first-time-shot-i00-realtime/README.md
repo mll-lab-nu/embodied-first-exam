@@ -1,4 +1,4 @@
-# Embodied Olympics · first-time shot (realtime)
+# First-time shot (realtime)
 
 | | |
 |---|---|

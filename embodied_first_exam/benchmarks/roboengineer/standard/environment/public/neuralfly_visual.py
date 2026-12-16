@@ -9,7 +9,7 @@ PROFILE = 'skydio-x2/1'
 FILES = {'assets/X2_lowpoly.obj': '4d6df3d7b26676a6ade8cbc320599961321ac3e3c52474d7c98dd7adc8152411', 'assets/X2_lowpoly_texture_SpinningProps_1024.png': '24153733dd01f9ddd37a3c79fad5e24ac876228812e3a8e95f60ccd8cedb66e1', 'LICENSE': 'd42cae9a0f292b7a713597ba26e1e1e23d50df906c488f0d36fd3538af200bc1', 'README.md': '7b1b354ffdd2e9f243b211cc6ea9b5dab17614a13fc567378ded2b7676c13394'}
 
 def asset_directory():
-    return Path(os.environ.get('NEURALFLY_VISUAL_ASSETS', str(Path(os.environ.get('CONTROL_ASSETS', '/opt/control-assets')) / 'skydio_x2')))
+    return Path(os.environ.get('FLY_VISUAL_ASSETS', str(Path(os.environ.get('CONTROL_ASSETS', '/opt/control-assets')) / 'skydio_x2')))
 
 def load_assets(folder):
     result = {}
@@ -23,12 +23,12 @@ def load_assets(folder):
 def render_model(folder=None):
     import mujoco
     try:
-        from .control_public.fly import xml
+        from .robot_api.fly import xml
     except ImportError:
-        from control_public.fly import xml
+        from robot_api.fly import xml
     assets = load_assets(asset_directory() if folder is None else folder)
     root = ET.fromstring(xml())
-    root.set('model', 'Skydio visual only; Neural Fly surrogate dynamics')
+    root.set('model', 'Skydio visual only; flight-log surrogate dynamics')
     asset = ET.SubElement(root, 'asset')
     ET.SubElement(asset, 'mesh', name='skydio', file='assets/X2_lowpoly.obj', scale='0.01 0.01 0.01')
     ET.SubElement(asset, 'texture', name='skydio_texture', type='2d', file='assets/X2_lowpoly_texture_SpinningProps_1024.png')

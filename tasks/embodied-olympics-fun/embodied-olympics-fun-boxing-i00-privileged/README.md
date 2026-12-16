@@ -1,4 +1,4 @@
-# Embodied Olympics · boxing (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -243,7 +243,7 @@ SPEC = {
     "command_schedule": schedule_text(),
     **({"gait": {k: S.gait[k] for k in ("name", "frequency_hz", "foot_height_m", "phase0", "phase_dt")} | {
         "feet": FEET, "rule": "foot i's target height at control step t is get_rz(wrap(phase0[i] + t * phase_dt)) with "
-        "Playground's gait.get_rz (a cubic Bezier from 0 up to foot_height_m over the first half of the phase, then "
+        "the gait generator's get_rz (a cubic Bezier from 0 up to foot_height_m over the first half of the phase, then "
         "down); phases in rad, wrapped to [-pi, pi)"}} if S.gait else {}),
     "robot_spec": {"name": S.robot["name"], "joints": S.joint_names, "joint_limits": dict(zip(S.joint_names, LIMITS.tolist())),
                    "joint_order": S.robot["joint_text"], "home_pose": dict(zip(S.joint_names, S.home.tolist())),
@@ -685,7 +685,7 @@ def make_handler(svc: L.Service):
                         finish("error")
                     except Exception:  # noqa: BLE001
                         traceback.print_exc()
-                    err = (500, {"error": "simulator error", "detail": repr(exc)[:200]})
+                    err = (500, {"error": "simulator error", "detail": L.blind.error_text(exc)})
                 finally:
                     if out is not None or (err and err[0] == 500):
                         try:

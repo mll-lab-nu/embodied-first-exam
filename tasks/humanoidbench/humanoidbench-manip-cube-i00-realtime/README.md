@@ -1,4 +1,4 @@
-# HumanoidBench · cube (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

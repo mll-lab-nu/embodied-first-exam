@@ -1,4 +1,4 @@
-# RoboWits · stack_cubes (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

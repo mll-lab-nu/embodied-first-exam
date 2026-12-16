@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · handover_block (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

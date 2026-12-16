@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_a_patio (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

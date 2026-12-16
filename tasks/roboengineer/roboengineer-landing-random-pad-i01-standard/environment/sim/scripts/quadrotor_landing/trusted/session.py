@@ -161,7 +161,7 @@ class Session:
                 raise ValueError("Session closed")
             if operation == "describe" and arguments == {}:
                 result = {
-                    "schema": "landing-adaptation/2",
+                    "schema": "task-spec/2",
                     "task_version": TASK_VERSION,
                     "rendering": {
                         "style": STYLE,

@@ -1,4 +1,4 @@
-# DexHand · Carry a tray with two filled glasses around a bottle to the other counter (privileged)
+# Carry a tray with two filled glasses around a bottle to the other counter (privileged)
 
 | | |
 |---|---|

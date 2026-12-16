@@ -1,4 +1,4 @@
-# RoboLab · block_stacking_order_agnostic (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

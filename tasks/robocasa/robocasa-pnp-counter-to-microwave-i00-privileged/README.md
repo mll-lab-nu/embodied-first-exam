@@ -1,4 +1,4 @@
-# RoboCasa · PnPCounterToMicrowave (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# DexHand · Free-held cube layer reversal (privileged)
+# Free-held cube layer reversal (privileged)
 
 | | |
 |---|---|

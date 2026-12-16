@@ -1,4 +1,4 @@
-# DexToolBench · spoon spatula · flip_over (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

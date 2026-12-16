@@ -1,4 +1,4 @@
-# EmbodiedSWE · flip a slice of bread in the pan with a spatula, then serve it onto the plate, Franka (privileged)
+# Flip a slice of bread in the pan with a spatula, then serve it onto the plate, Franka (privileged)
 
 | | |
 |---|---|

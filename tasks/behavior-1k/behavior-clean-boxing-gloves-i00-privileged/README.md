@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_boxing_gloves (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

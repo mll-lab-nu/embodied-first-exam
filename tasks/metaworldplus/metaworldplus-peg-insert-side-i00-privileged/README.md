@@ -1,4 +1,4 @@
-# MetaWorld+ · peg-insert-side (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa · PnPCounterToMicrowave (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

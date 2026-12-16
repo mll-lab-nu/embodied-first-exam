@@ -1,4 +1,4 @@
-# Embodied Olympics · catch and shoot (realtime)
+# Catch and shoot (realtime)
 
 | | |
 |---|---|

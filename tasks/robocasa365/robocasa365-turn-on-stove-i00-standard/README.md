@@ -1,4 +1,4 @@
-# RoboCasa365 · TurnOnStove (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

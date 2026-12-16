@@ -1,4 +1,4 @@
-# Embodied Olympics · volley shot (privileged)
+# Volley shot (privileged)
 
 | | |
 |---|---|

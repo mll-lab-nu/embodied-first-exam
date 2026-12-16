@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · open_laptop (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

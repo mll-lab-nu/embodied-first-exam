@@ -54,7 +54,7 @@ The controller receives position (0.01 m noise standard deviation), velocity (0.
 
 `neuralfly_reference.py` is an **operator/reference solution** and belongs only under `solution/` in generated tasks. It observes noisy tracking errors, increases bounded observer/position/damping gains between rounds, and selects a round using those same permitted measurements. It does not inspect camera images and is not an LLM evaluation. Preserve the exact responses, policy snapshots, short diagnoses and selection record. Do not install this reference in the public agent image.
 
-`neuralfly_nominal.py`, `neuralfly_video.py` and `control_public/fly.py` provide public training. They contain no private draw functions, seed banks, evaluator scoring, asset paths or force coefficients. Never generate the nominal copy by textual substitution on `trusted/fly.py`.
+`fly_nominal.py`, `fly_video.py` and `robot_api/fly.py` provide public training. They contain no private draw functions, seed banks, evaluator scoring, asset paths or force coefficients. Never generate the nominal copy by textual substitution on `trusted/fly.py`.
 
 ## Score and verification
 
@@ -69,16 +69,16 @@ Owned entry points:
 | Purpose | Entry point |
 |---|---|
 | Frozen general bank and public contract | `neuralfly_spec.make_spec(index, revision="general-eight/1")`; omit revision only for legacy fixed-eight |
-| Numeric policy validation | `control_public.fly.validate(policy) -> normalized dict`; shared adapter serializes canonical JSON bytes |
+| Numeric policy validation | `robot_api.fly.validate(policy) -> normalized dict`; shared adapter serializes canonical JSON bytes |
 | Private deployment | `trusted.fly.rollout(policy_or_path, case, out, asset, render) -> record` |
-| Public nominal training | `neuralfly_nominal.rollout(policy, phase=..., center=..., initial_offset=..., noise_seed=..., out=..., render=...)` |
+| Public nominal training | `fly_nominal.rollout(policy, phase=..., center=..., initial_offset=..., noise_seed=..., out=..., render=...)` |
 | Reference adaptation | `neuralfly_reference.solve(client, out)` |
 
-The orchestrator owns the shared generator, protocol, task metadata, bank integration and native Harbor validation. It must copy `neuralfly_video.py` into the task-local private package and public root; copy `neuralfly_nominal.py` as public `nominal_fly.py`; and import this family's `make_spec` instead of the old case generator. Canonical policy submission still uses the shared adapter. No family module requires an evaluator GPU.
+The orchestrator owns the shared generator, protocol, task metadata, bank integration and native Harbor validation. It must copy `fly_video.py` into the task-local private package and public root; copy `fly_nominal.py` as public `nominal_fly.py`; and import this family's `make_spec` instead of the old case generator. Canonical policy submission still uses the shared adapter. No family module requires an evaluator GPU.
 
 The family checks (the evaluator's pinned Python 3.12, NumPy 2.3.1, MuJoCo 3.5.0 and SciPy 1.17.0 environment, `MUJOCO_GL=osmesa`, OSMesa and FFmpeg) cover randomized initialization, disjoint fixed-plant banks, analytic reference derivatives, numeric validation, observation-only adaptation, public/private separation, OSMesa enforcement and no-submission behavior. The local runner executes both complete held-out banks after three adaptation rounds, checks fresh-process replay, decodes every video and records source/runtime hashes. This is local integration evidence, **not a container-isolation proof, native Harbor certification or an LLM model score**. Final numeric results and any remaining gaps are retained in the external validation receipt and worker handoff; raw run artifacts are not committed to Git.
 
-The spec imports only standard-library code and `neuralfly_constants.py`, a public data-only source of `DEFAULT` and `BOUNDS` re-exported by the controller. Include this constants module both in the private package root and in the exported public root beside `nominal_fly.py`.
+The spec imports only standard-library code and `fly_constants.py`, a public data-only source of `DEFAULT` and `BOUNDS` re-exported by the controller. Include this constants module both in the private package root and in the exported public root beside `nominal_fly.py`.
 
 ## Historical fixed-eight native integration acceptance
 
@@ -102,14 +102,14 @@ At rate 0.8, six laps round to 2,356 ticks (47.12 s). Telemetry and video contai
 
 ## Optional Skydio visual profile
 
-`NEURALFLY_VISUAL_STYLE=skydio-x2/1` selects manufacturer-provided Skydio X2 mesh/texture assets from MuJoCo Menagerie commit `d7b481bac63d3d600ab404ee74f7474c5efe8a67`, Apache-2.0. This is **Skydio appearance with Neural Fly surrogate dynamics**, not calibrated Skydio physics. The visual model is a separate MjModel/MjData; only the physical pose is copied into it, with no stepping or writes back into physics. Camera output is 960×720 at 10 fps. The default `primitive` profile preserves existing tasks' videos; introducing the new appearance changes visual observations and must be recorded explicitly in task metadata/environment.
+`FLY_VISUAL_STYLE=skydio-x2/1` selects manufacturer-provided Skydio X2 mesh/texture assets from MuJoCo Menagerie commit `d7b481bac63d3d600ab404ee74f7474c5efe8a67`, Apache-2.0. This is **Skydio appearance with Neural Fly surrogate dynamics**, not calibrated Skydio physics. The visual model is a separate MjModel/MjData; only the physical pose is copied into it, with no stepping or writes back into physics. Camera output is 960×720 at 10 fps. The default `primitive` profile preserves existing tasks' videos; introducing the new appearance changes visual observations and must be recorded explicitly in task metadata/environment.
 
-Prepare the public assets outside Git with `python -m images/control-transfer/neuralfly_visual.py --out /path/to/skydio_x2`. Bake that directory, including LICENSE and README.md, into the existing public asset image at `/opt/control-assets/skydio_x2`; runtime never downloads anything. An explicit `NEURALFLY_VISUAL_ASSETS` directory overrides the default. All four source files are SHA-256 checked before model construction; absent or mismatched assets fail visibly instead of falling back. These are public visual assets, not hidden dynamics assets.
+Prepare the public assets outside Git with `python -m images/control-transfer/neuralfly_visual.py --out /path/to/skydio_x2`. Bake that directory, including LICENSE and README.md, into the existing public asset image at `/opt/control-assets/skydio_x2`; runtime never downloads anything. An explicit `FLY_VISUAL_ASSETS` directory overrides the default. All four source files are SHA-256 checked before model construction; absent or mismatched assets fail visibly instead of falling back. These are public visual assets, not hidden dynamics assets.
 
-Root packaging addition: copy `neuralfly_visual.py` alongside `neuralfly_video.py` into both repository-style and top-level public/private package layouts. Set the profile only on the intended new task revision, consistently for nominal and deployment video. No controller, mass, inertia, collision, motor or scoring changes are required. The helper is safe to export publicly; spec banks and reference modules remain private. Preserve the Apache license and pinned provenance when redistributing assets. Renderer enablement/image preparation remains orchestrator-owned.
+Root packaging addition: copy `fly_visual.py` alongside `fly_video.py` into both repository-style and top-level public/private package layouts. Set the profile only on the intended new task revision, consistently for nominal and deployment video. No controller, mass, inertia, collision, motor or scoring changes are required. The helper is safe to export publicly; spec banks and reference modules remain private. Preserve the Apache license and pinned provenance when redistributing assets. Renderer enablement/image preparation remains orchestrator-owned.
 
 The shared registry exposes the new appearance only as
-`neural-fly-general-skydio-v1` (observation revision `neuralfly-skydio/1`).
+`neural-fly-general-skydio-v1` (observation revision `skydio-visual/1`).
 Legacy fixed/general task packages retain their frozen primitive renderer and
 original image tags. A frozen `neuralfly_video_primitive.py` supplies those exact
 runtime bytes; changes to the new renderer cannot silently alter old observations.

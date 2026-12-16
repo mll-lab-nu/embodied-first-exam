@@ -1,4 +1,4 @@
-# MetaWorld+ · lever-pull (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

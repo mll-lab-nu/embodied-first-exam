@@ -1,4 +1,4 @@
-# RoboLab · recycle_cartons_vertical_crate (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

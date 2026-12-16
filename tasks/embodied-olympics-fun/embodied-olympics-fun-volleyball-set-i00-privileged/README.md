@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball set (privileged)
+# Volleyball set (privileged)
 
 | | |
 |---|---|

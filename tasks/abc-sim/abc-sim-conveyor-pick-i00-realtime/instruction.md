@@ -1,4 +1,4 @@
-# ABC Sim · conveyor pick (realtime)
+# Conveyor pick (realtime)
 
 ## Task
 Pick the three objects off the moving conveyor belt and put them in the bin.
@@ -17,10 +17,9 @@ Rules:
   openings, tool-frame poses): no object poses, no scene layout; no success signal.
 
 ## Robot Interface
-A bimanual robot in ABC Sim (MuJoCo): two I2RT YAM arms (6 revolute joints and a parallel two-finger gripper each) side
-by side at the near edge of a table, facing +x (the left arm is the one at +y). The robot runs as a service you reach
-through its client or its MCP tools, as if it were real hardware, on a clock that does not stop while you think: one
-live episode.
+A bimanual robot: two I2RT YAM arms (6 revolute joints and a parallel two-finger gripper each) side by side at the near
+edge of a table, facing +x (the left arm is the one at +y). The robot runs as a service you reach through its client or
+its MCP tools, as if it were real hardware, on a clock that does not stop while you think: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -57,11 +56,11 @@ recorded), `res.proprio` (proprioception rows). A malformed request raises `Valu
 Action type `joint_position` (14): 14 numbers per control step:
 `[left_joint1..6, left_gripper, right_joint1..6, right_gripper]` -- each arm's six joint position targets (rad) and its
 gripper opening (0 = closed, 1 = open, each finger 0.0475 m from closed; up to 1.042). The joints and grippers are
-position servos that track the targets (MuJoCo position actuators with damping and force limits). A target outside a
-joint's range is clamped to that range. The simulator rounds every command to float32. One control step = 17 physics
-steps of 2 ms = 0.034 s (29.4 Hz). Columns in `spec()["action_types"]["joint_position"]["layout"]` order; rows `dt`
-apart, `interpolate="linear"` (default: a straight line from the targets in force) or `"hold"`; the realtime client
-sends them as float64.
+position servos that track the targets (position actuators with damping and force limits). A target outside a joint's
+range is clamped to that range. The simulator rounds every command to float32. One control step = 17 physics steps of 2
+ms = 0.034 s (29.4 Hz). Columns in `spec()["action_types"]["joint_position"]["layout"]` order; rows `dt` apart,
+`interpolate="linear"` (default: a straight line from the targets in force) or `"hold"`; the realtime client sends them
+as float64.
 
 ### Observations
 Cameras: `top` (above and behind the arms, looking down at the table), `left` and `right` (wrist cameras on the arms),
@@ -112,7 +111,7 @@ the arms), in front = -x (nearer to them). No positions of the scene are given.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 8192 processes and threads, 20 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

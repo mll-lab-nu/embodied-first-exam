@@ -1,4 +1,4 @@
-# RoboLab · recycle_carton (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BiGym 2.0 · saucepan-to-hob (standard)
+# A robot task (standard)
 
 ## Task
 Take the saucepan out of the cabinet under the counter, set it on the hob and let go.
@@ -17,10 +17,10 @@ Rules:
   proprioception; not where any object is now, no success signal.
 
 ## Robot Interface
-A simulated Unitree G1 humanoid robot with two-finger grippers (BiGym 2.0, MuJoCo). NVIDIA's GR00T whole-body controller
-drives the legs and waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You
-command where it walks, how high its pelvis is, how far its torso leans forward, its arm joints and its grippers. The
-robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+A simulated Unitree G1 humanoid robot with two-finger grippers. A learned whole-body controller drives the legs and
+waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You command where it
+walks, how high its pelvis is, how far its torso leans forward, its arm joints and its grippers. The robot runs as a
+service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -49,12 +49,12 @@ call returns at most 3000 images. The answers are binary (RCB1) and come back de
 `reason`, `proprio["now"]`, `clipped`), `res.last[camera]` (the last frame), `res.frames` or `res.video` (what the
 cameras saw during the call), `res.proprio` (proprioception rows). Values outside the bounds are clipped, not refused,
 and `meta["clipped"]` reports them. A malformed request raises `ValueError` and runs nothing. The response of the call
-that ends the episode also carries `meta["outcome"]`, BiGym's own label of how it ended (`timeout` at the step cap,
-`fell`, `terminated`, `physics_error`). Standing still is the row with the current height, lean, arm and gripper targets
-and zero `vx`, `vy`, `wz`; `hold(s)` does that from your last row. Measured here: a control step costs about 14 ms of
-service time inside a `submit` (a 1 s chunk returns in about 0.7 s); `get_obs()` about 10 ms. The client's docstring
-explains the protocol with examples from another benchmark (`joint_position`, bounds [-1, 1], `imu`, `links`, `depth`).
-For this task, `spec()` is what counts.
+that ends the episode also carries `meta["outcome"]`, the service's own label of how it ended (`timeout` at the step
+cap, `fell`, `terminated`, `physics_error`). Standing still is the row with the current height, lean, arm and gripper
+targets and zero `vx`, `vy`, `wz`; `hold(s)` does that from your last row. Measured here: a control step costs about 14
+ms of service time inside a `submit` (a 1 s chunk returns in about 0.7 s); `get_obs()` about 10 ms. The client's
+docstring explains the protocol with examples from another benchmark (`joint_position`, bounds [-1, 1], `imu`, `links`,
+`depth`). For this task, `spec()` is what counts.
 
 ### MCP tools
 - The same service is also an MCP server, `efe-robot` (in your tool list), with one tool per endpoint: `spec`,
@@ -77,8 +77,8 @@ pitch, wrist yaw: absolute joint targets (rad), bounds shoulder pitch [-3.0892, 
 2.2515], shoulder yaw [-2.618, 2.618], elbow [-1.0472, 2.0944], wrist roll [-1.9722, 1.9722], wrist pitch [-1.6144,
 1.6144], wrist yaw [-1.6144, 1.6144] (the same for both arms); `left_gripper` (19) and `right_gripper` (20): 0 open .. 1
 closed, in [0, 1]. Values outside the bounds are clipped. The row that stands still at the start is all zeros except
-`height` 0.74, `left_gripper` 0.6 and `right_gripper` 0.6. `right_shoulder_roll_joint`'s bounds are BiGym's action
-bounds, not the joint's own range [-2.2515, 1.5882]: a command outside them is clipped.
+`height` 0.74, `left_gripper` 0.6 and `right_gripper` 0.6. `right_shoulder_roll_joint`'s bounds are the action bounds,
+not the joint's own range [-2.2515, 1.5882]: a command outside them is clipped.
 
 ### Observations
 Cameras: `head`, `left_wrist`, `right_wrist` (RGB, 84x84); `spec()["cameras"]` gives each camera's field of view and its
@@ -113,7 +113,7 @@ The episode also ends when the pelvis gets more than 10 m from the scene's origi
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

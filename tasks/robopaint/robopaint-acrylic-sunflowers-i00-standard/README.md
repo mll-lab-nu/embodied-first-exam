@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Sunflowers (after van Gogh) (standard)
+# Acrylic stroke copy · Sunflowers (after van Gogh) (standard)
 
 | | |
 |---|---|

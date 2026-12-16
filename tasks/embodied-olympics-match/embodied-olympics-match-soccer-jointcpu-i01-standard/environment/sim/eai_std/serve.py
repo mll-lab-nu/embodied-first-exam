@@ -22,11 +22,21 @@ import time
 from pathlib import Path
 
 from . import rcb1
-from .adapter import MAX_REQUEST_BYTES, Adapter, BadRequest
+from .adapter import BLIND_CORE_KEYS, MAX_REQUEST_BYTES, Adapter, BadRequest
 
 STD_GET = {"spec", "status", "team"}
 STD_POST = {"observe", "submit", "start", "ready", "say", "team"}
 NOT_OFFERED = {"finish", "reset", "kinematics"}
+
+
+
+def _without(v, keys):
+    """`v` without the keys `keys` in any dict, at any depth (a new object)."""
+    if isinstance(v, dict):
+        return {k: _without(x, keys) for k, x in v.items() if k not in keys}
+    if isinstance(v, list):
+        return [_without(x, keys) for x in v]
+    return v
 
 
 def install(srv, svc, seats, hosts):
@@ -43,6 +53,7 @@ def install(srv, svc, seats, hosts):
             path = self.path.partition("?")[0]
             bits = path.strip("/").split("/")
             if len(bits) == 2:                                   # /<SEAT>/<call>: the core's own API
+                self.seat_api = True                             # its answers without the core's versions (send)
                 return super().dispatch(post)
             ep = bits[0] if len(bits) == 1 else ""
             if ep in NOT_OFFERED or ep not in (STD_POST if post else STD_GET):
@@ -58,6 +69,13 @@ def install(srv, svc, seats, hosts):
                 self.std(ep, post)
             finally:
                 self.server.release(seat)
+
+        def send(self, code, value):
+            """The core's answers on the seat API name no code version (the blind rule: no revision, versions or
+            protocol of the match's own code; adapter.BLIND_CORE_KEYS, at any depth)."""
+            if getattr(self, "seat_api", False):
+                value = _without(value, BLIND_CORE_KEYS)
+            return super().send(code, value)
 
         def drain(self):
             try:

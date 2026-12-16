@@ -1,4 +1,4 @@
-# RoboPaint · 行书 臨帖 · 風 (privileged)
+# 行书 臨帖 · 風 (privileged)
 
 | | |
 |---|---|

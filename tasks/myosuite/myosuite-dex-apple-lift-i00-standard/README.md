@@ -1,4 +1,4 @@
-# MyoSuite · dex_apple_lift (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

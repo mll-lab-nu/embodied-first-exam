@@ -1,4 +1,4 @@
-# MuJoCo Playground · ALOHA hand-over (privileged)
+# ALOHA hand-over (privileged)
 
 | | |
 |---|---|

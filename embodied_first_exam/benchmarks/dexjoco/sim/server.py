@@ -152,6 +152,7 @@ def _quat(xmat) -> np.ndarray:
 
 # ------------------------------------------------------------------------------------------------- cameras
 CAMS = S.cameras()
+L.blind.cameras(CAMS)   # the blind rule: an undocumented camera gets a generic public name
 HAND_CAMS = [c for c in CAMS if c.startswith("handcam")]
 DEFAULT_CAMS = [S.default_camera()]
 GL2CV = np.diag([1.0, -1.0, -1.0, 1.0])
@@ -329,7 +330,7 @@ def _tcp_spec(a: str) -> dict:
     T[:3, :3] = R.reshape(3, 3)
     T[:3, 3] = MD.site_pos[s]
     return {"parent_link": MD.body(int(MD.site_bodyid[s])).name, "link_T_frame": T.tolist(),
-            "definition": "DexJoCo's attachment_site: the flange where the Allegro hand is mounted, the point its "
+            "definition": "attachment_site: the flange where the Allegro hand is mounted, the point its "
                           "operational-space controller drives to the ee_pose target (not the fingertips)"}
 
 
@@ -346,7 +347,7 @@ ROBOT_NAME = "franka-allegro-bimanual" if BIM else "franka-allegro"
 try:
     TASK_TEXT = open(TASK_TEXT_FILE).read().strip()
 except OSError:
-    TASK_TEXT = f"DexJoCo {TASK}"
+    TASK_TEXT = "Do the task in your instructions."   # the blind rule: no benchmark or task name
 SPEC = {
     "protocol": L.PROTOCOL,
     "simulator": "DexJoCo @ 8d23b0f on MuJoCo 3.4.0 (CPU physics, OSMesa rendering)",
@@ -369,7 +370,7 @@ SPEC = {
                      "16 Allegro joint targets (rad)",
             "frame": "world", "quaternion_order": "wxyz", "ee_frames": [TCP[a] for a in ARMS],
             "hand_limits": {j: ALIM[j] for a in ARMS for j in HAND_JOINTS[a]},
-            "semantics": "DexJoCo's own action row. The arm tracks the tcp target through DexJoCo's operational-space "
+            "semantics": "the robot's own action row. The arm tracks the tcp target through the operational-space "
                          "controller (it lags a moving target and stops where contact blocks it); the hand joints are "
                          "position-controlled. Rows are `dt` apart (a whole multiple of 1/50 s, at most 0.5 s); between rows "
                          "positions and joints move linearly and orientations by slerp (`linear`) or jump (`hold`); a row's "
@@ -381,7 +382,7 @@ SPEC = {
             "semantics": "per arm (right first): 7 Panda joint targets, then the 16 Allegro joint targets. The arm's "
                          "targets are turned into a tcp target by forward kinematics (as POST /kinematics fk) and the arm "
                          "tracks that pose through the same operational-space controller as ee_pose, whose null space "
-                         "pulls towards DexJoCo's home posture: the tcp reaches FK(q), the measured joints may differ from q "
+                         "pulls towards the home posture: the tcp reaches FK(q), the measured joints may differ from q "
                          "in the arm's redundant direction. Rows `dt` apart, `linear` (in joint space) or `hold`; values "
                          "outside the limits are clipped and reported.",
         },
@@ -390,7 +391,7 @@ SPEC = {
     "proprio_layout": PROPRIO_LAYOUT,
     "proprio_groups": PROPRIO_GROUPS,
     "static": {},
-    "world": {"frame": "DexJoCo's world frame: z up, metres; the robot" + ("s stand" if BIM else " stands")
+    "world": {"frame": "the scene's world frame: z up, metres; the robot" + ("s stand" if BIM else " stands")
                        + " at low x and reach" + ("" if BIM else "es") + " towards +x"
                        + (" (right arm at y < 0, left arm at y > 0)" if BIM else ""),
               "up": "+z", "units": {"length": "m", "angle": "rad", "time": "s"}, "quaternion_order": "wxyz",
@@ -408,7 +409,7 @@ SPEC = {
         "grippers": {},
         "controller": {"type": "arm: operational-space control of the tcp (torques); hand: joint position actuators",
                        "control_hz": CTRL_HZ, "physics_hz": CTRL_HZ * SUBSTEPS, "gains": GAINS,
-                       "note": "arm: DexJoCo's opspace controller drives attachment_site to the tcp target (position gains "
+                       "note": "arm: the operational-space controller drives attachment_site to the tcp target (position gains "
                                "400 N/m, damping ratio 4, gravity compensation, null space towards the home posture), "
                                "torques limited to effort_limit; hand: position actuators (stiffness N m/rad) on joints "
                                "with their own damping (N m s/rad)"},

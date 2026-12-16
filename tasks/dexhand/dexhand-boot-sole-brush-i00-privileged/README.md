@@ -1,4 +1,4 @@
-# DexHand · Brush the debris off a boot sole (privileged)
+# Brush the debris off a boot sole (privileged)
 
 | | |
 |---|---|

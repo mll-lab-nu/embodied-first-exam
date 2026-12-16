@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · composting_waste (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

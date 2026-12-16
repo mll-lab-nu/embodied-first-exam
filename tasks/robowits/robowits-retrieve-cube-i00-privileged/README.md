@@ -1,4 +1,4 @@
-# RoboWits · retrieve_cube (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

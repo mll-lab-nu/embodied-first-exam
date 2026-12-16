@@ -35,6 +35,10 @@ eight invariants H.1-H.8; no task value overrides them), `docs/protocol/tasks.md
   - `normalize` writes `RCB_AGENT_END` and the instruction's Finish line. `ci_checks/check-agent-end.py` checks them.
   - The layers that implement it: `sidecar/rcb_service.py` (sidecar), `realtime/rcb_realtime.py` (realtime),
     `agent_end/rcb_agent_end.py` (shared, operations), all under `embodied_first_exam/standard/`.
+- The blind rule: in standard and realtime mode nothing the agent reads names the simulator, a simulation parameter,
+  or the benchmark, suite or task. Every layer and own server sends through `blind.public()`
+  (`embodied_first_exam/standard/blind.py`, sidecar only; renames in `blind_names.json`).
+  `ci_checks/check-blind-spec.py` checks it.
 - Every standard and realtime task also offers its service as the `efe-robot` MCP server, one tool per agent-facing
   endpoint.
   - Source: `embodied_first_exam/standard/mcp/`. `normalize` writes each task's `environment/efe_mcp/manifest.json`,

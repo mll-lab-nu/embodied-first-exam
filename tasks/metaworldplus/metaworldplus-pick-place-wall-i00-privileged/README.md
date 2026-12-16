@@ -1,4 +1,4 @@
-# MetaWorld+ · pick-place-wall (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# ABC Sim · spell abc (privileged)
+# Spell abc (privileged)
 
 | | |
 |---|---|

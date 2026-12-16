@@ -1,4 +1,4 @@
-# Embodied Olympics · free kick over the wall (privileged)
+# Free kick over the wall (privileged)
 
 | | |
 |---|---|

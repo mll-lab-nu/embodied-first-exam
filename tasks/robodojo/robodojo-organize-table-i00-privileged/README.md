@@ -1,4 +1,4 @@
-# RoboDojo · organize_table (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

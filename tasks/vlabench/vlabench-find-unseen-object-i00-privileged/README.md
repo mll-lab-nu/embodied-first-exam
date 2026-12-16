@@ -1,4 +1,4 @@
-# VLABench · find_unseen_object (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

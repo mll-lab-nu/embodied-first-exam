@@ -174,10 +174,10 @@
     "image_interval_s": 1.0,
     "limitations": "Flight-data quadratic force surrogate and approximate rigid-body/actuator dynamics; not a learned aerodynamics model or flight-stack simulation. Fixed 50-degree command tilt envelope; 2.2 thrust-to-weight limit.",
     "max_rounds": 3,
-    "name": "neural-fly",
+    "name": "quadrotor",
     "policy_abi": "bounded JSON controller coefficients; optional observer_gain in [0,15], default 0",
     "protocol": "eai-policy/1.1",
-    "schema": "control-transfer/1",
+    "schema": "task-spec/1",
     "score": "Crash or escape: 0. Otherwise 100 exp(-max(0,RMSE_m-0.03)/0.25). Success requires the full horizon and RMSE<0.25 m; acquisition is included.",
     "telemetry_interval_s": 0.1,
     "training_backend": "nominal MuJoCo CPU"

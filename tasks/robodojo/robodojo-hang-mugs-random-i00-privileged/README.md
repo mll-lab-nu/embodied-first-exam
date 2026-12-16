@@ -1,4 +1,4 @@
-# RoboDojo · hang_mugs_random (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

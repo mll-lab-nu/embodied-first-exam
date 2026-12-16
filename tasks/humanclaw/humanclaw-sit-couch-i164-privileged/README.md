@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the couch, i164 (privileged)
+# Sit on the couch, i164 (privileged)
 
 | | |
 |---|---|

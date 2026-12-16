@@ -1,4 +1,4 @@
-# RoboARC · VESKEN shelf unit (standard)
+# VESKEN shelf unit (standard)
 
 | | |
 |---|---|

@@ -171,7 +171,7 @@ class Quadruped:
             out["gait"] = {k: s.gait[k] for k in ("name", "frequency_hz", "foot_height_m", "phase0", "phase_dt")} | {
                 "feet": list(s.robot["feet"]),
                 "rule": "foot i's target height at control step t is get_rz(wrap(phase0[i] + t * phase_dt)) with "
-                        "Playground's gait.get_rz (a cubic Bezier from 0 up to foot_height_m over the first half of the "
+                        "the gait generator's get_rz (a cubic Bezier from 0 up to foot_height_m over the first half of the "
                         "phase, then down); phases in rad, wrapped to [-pi, pi)"}
         return out
 

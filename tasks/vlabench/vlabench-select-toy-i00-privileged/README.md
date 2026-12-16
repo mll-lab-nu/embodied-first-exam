@@ -1,4 +1,4 @@
-# VLABench · select_toy (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

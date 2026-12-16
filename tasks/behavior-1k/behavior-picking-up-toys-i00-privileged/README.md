@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · picking_up_toys (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

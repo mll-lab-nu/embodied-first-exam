@@ -1,4 +1,4 @@
-# Embodied Olympics · balance beam (standard)
+# Balance beam (standard)
 
 | | |
 |---|---|

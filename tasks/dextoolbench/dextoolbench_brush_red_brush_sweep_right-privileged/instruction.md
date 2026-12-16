@@ -1,4 +1,4 @@
-# DexToolBench · red brush · sweep_right (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the brush and sweep it, following the green ghost brush through its poses in order.
@@ -17,15 +17,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a red brush on it
-(DexToolBench, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand in a
-trajectory of joint targets.
+A KUKA iiwa 14 arm with a 22-joint Sharpa HA4 dexterous hand stands next to a table with a red brush on it in a sandbox.
+The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of joint targets.
 
 ### Session
 `/opt/tools/rcb_dtb.py`, importable as `rcb_dtb`:
 ```python
 import numpy as np, rcb_dtb
-s = rcb_dtb.Session("/app/instance.json")      # builds the scene at the start state; s.model / s.data are MuJoCo objects
+s = rcb_dtb.Session("/app/instance.json")      # builds the scene at the start state; s.model / s.data are the simulator's model and data
 st = s.state()      # q, qd (29), targets, object_pos, object_quat_wxyz, goal_index, goal (x y z qx qy qz qw), palm_pos, time_s
 s.goals             # all 38 goal poses (x y z qx qy qz qw, world frame, metres)
 s.record_start()
@@ -46,8 +45,8 @@ index / middle / ring (`MCP_FE, MCP_AA, PIP, DIP` each), pinky (`CMC, MCP_FE, MC
 ### Scene
 World frame: metres, z up; goal poses are x y z qx qy qz qw. Hand bodies are named `palmworld`,
 `palmleft_<finger>_{PP,MP,DP}` (DP = fingertip); the tool body is `object`. The table top is at z = 0.53 m; the robot
-base is at (0, 0.8, 0). Everything in `s.model` / `s.data` is readable, e.g. for inverse kinematics with
-`mujoco.mj_jacBody`.
+base is at (0, 0.8, 0). Everything in `s.model` / `s.data` is readable, e.g. for inverse kinematics with the simulator's
+body Jacobians.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

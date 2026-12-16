@@ -1,4 +1,4 @@
-# Embodied Olympics · volleyball set (realtime)
+# Volleyball set (realtime)
 
 | | |
 |---|---|

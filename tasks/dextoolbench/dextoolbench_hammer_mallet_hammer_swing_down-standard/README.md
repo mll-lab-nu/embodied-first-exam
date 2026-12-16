@@ -1,4 +1,4 @@
-# DexToolBench · mallet hammer · swing_down (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

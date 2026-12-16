@@ -1,4 +1,4 @@
-# MolmoSpaces · pick (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

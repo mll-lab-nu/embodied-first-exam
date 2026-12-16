@@ -1,4 +1,4 @@
-# Embodied Olympics · boxing (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

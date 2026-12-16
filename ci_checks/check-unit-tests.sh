@@ -52,6 +52,7 @@ if python3 -c "import numpy, requests" 2>/dev/null; then
            embodied_first_exam/standard/sidecar/selftest.py embodied_first_exam/standard/frames_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_selftest.py \
            embodied_first_exam/standard/agent_end/agent_end_sidecar_selftest.py \
+           embodied_first_exam/standard/blind_selftest.py \
            embodied_first_exam/standard/mcp/tests/test_toy.py embodied_first_exam/standard/mcp/tests/test_oracle_shim.py \
            embodied_first_exam/standard/mcp/tests/test_realtime.py embodied_first_exam/standard/mcp/tests/test_eo_match.py; do run 900 "$t"; done
   for t in embodied_first_exam/benchmarks/myosuite/privileged/environment/test_rcb_myosuite_table_tennis.py \

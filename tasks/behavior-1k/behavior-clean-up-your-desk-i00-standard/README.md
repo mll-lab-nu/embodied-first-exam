@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_up_your_desk (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MetaWorld+ · stick-pull (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

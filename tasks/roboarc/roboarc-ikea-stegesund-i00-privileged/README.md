@@ -1,4 +1,4 @@
-# RoboARC · STEGESUND roll stand (privileged)
+# STEGESUND roll stand (privileged)
 
 | | |
 |---|---|

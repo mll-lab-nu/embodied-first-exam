@@ -1,4 +1,4 @@
-# RoboARC · horseshoe_ring (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

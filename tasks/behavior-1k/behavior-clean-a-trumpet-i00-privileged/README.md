@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_a_trumpet (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

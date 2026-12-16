@@ -1,4 +1,4 @@
-# MetaWorld+ · shelf-place (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

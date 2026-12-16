@@ -1,4 +1,4 @@
-# RoboDojo · align_blocks (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

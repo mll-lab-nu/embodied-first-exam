@@ -1,4 +1,4 @@
-# Embodied Olympics · 10 m platform dive (standard)
+# 10 m platform dive (standard)
 
 | | |
 |---|---|

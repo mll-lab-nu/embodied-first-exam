@@ -1,4 +1,4 @@
-# EmbodiedSWE · fill the pen holder with pencils, tips up, Franka (privileged)
+# Fill the pen holder with pencils, tips up, Franka (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboLab · reorient_red_mug (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

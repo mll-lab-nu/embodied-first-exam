@@ -1,4 +1,4 @@
-# MuJoCo Playground · Panda open cabinet (privileged)
+# Panda open cabinet (privileged)
 
 | | |
 |---|---|

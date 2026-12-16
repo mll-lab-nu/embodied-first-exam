@@ -1,4 +1,4 @@
-# Embodied Olympics · robot table tennis, duel against the built-in RL player (privileged)
+# Robot table tennis, duel against the built-in RL player (privileged)
 
 | | |
 |---|---|

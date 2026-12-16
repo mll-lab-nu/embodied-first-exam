@@ -1,4 +1,4 @@
-# RoboCasa365 · DisplayMeatVariety (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

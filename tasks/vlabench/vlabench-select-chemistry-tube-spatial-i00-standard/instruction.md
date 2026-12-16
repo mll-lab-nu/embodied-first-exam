@@ -1,4 +1,4 @@
-# VLABench · select_chemistry_tube_spatial (standard)
+# A robot task (standard)
 
 ## Task
 Take the fifth tube from the robot's left in the row nearest the robot out of the tube stand.
@@ -9,14 +9,14 @@ Success: the fifth tube from the robot's left in the row nearest the robot is ou
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 
 Rules:
-- **No cheating.** Do not search for, download or use any existing solution (published or reference solutions,
-  VLABench's expert solutions, trained policies); trials are reviewed.
+- **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, expert
+  solutions, trained policies); trials are reviewed.
 - One episode, no reset: what you knock over stays knocked over.
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka Panda arm at a table (VLABench on MuJoCo). The robot runs as a service you reach through its client or its MCP
-tools, as if it were real hardware: one live episode.
+A Franka Panda arm at a table. The robot runs as a service you reach through its client or its MCP tools, as if it were
+real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -57,9 +57,9 @@ camera image.
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- Action `joint_position` has 9 float64 values: absolute position targets for VLABench's own actuators, the 7 arm joints
-  (rad) and the 2 fingers (m, 0 closed … 0.04 open). Each row is held for its control steps (0.1 s, 100 physics steps
-  each). The model sets no arm joint limits; stay inside the Panda's own,
+- Action `joint_position` has 9 float64 values: absolute position targets for the robot's own actuators, the 7 arm
+  joints (rad) and the 2 fingers (m, 0 closed … 0.04 open). Each row is held for its control steps (0.1 s, 100 physics
+  steps each). The model sets no arm joint limits; stay inside the Panda's own,
   `spec()["action_types"]["joint_position"]["panda_joint_limits_rad"]`.
 
 ### Observations
@@ -85,7 +85,7 @@ error.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 5 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

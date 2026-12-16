@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_unlock_ipad (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

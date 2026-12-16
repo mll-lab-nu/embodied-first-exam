@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · dispose_of_glass (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

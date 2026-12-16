@@ -1,4 +1,4 @@
-# YAMLab · PutPotOnCooktop-v0 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

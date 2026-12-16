@@ -1,4 +1,4 @@
-# RoboCasa365 · TurnOnToasterOven (realtime)
+# A robot task (realtime)
 
 ## Task
 Turn on the toaster oven by setting its timer.
@@ -15,9 +15,9 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen (RoboCasa365, robosuite / MuJoCo).
-The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware, on a clock that
-does not stop while you think: one live episode.
+A Franka Panda arm on an Omron mobile base with a torso lift, in a simulated kitchen. The robot runs as a service you
+reach through its client or its MCP tools, as if it were real hardware, on a clock that does not stop while you think:
+one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -58,7 +58,7 @@ back decoded: `res.meta` (the counters, `done`, `reason`, `proprio["now"]`, `cli
   limits.
 
 ### Observations
-- Cameras: robot0_agentview_center, robot0_agentview_left, robot0_agentview_right, robot0_eye_in_hand (320 x 240,
+- Cameras: base_center_camera, base_left_camera, base_right_camera, hand_eye_camera (320 x 240,
   mounted on the robot; intrinsics in `spec()["cameras"]`). Each proprioception row ends with every camera's current
   pose, `cam_<camera>_x, _y, _z` (position, m) and `_r00 .. _r22` (the camera-to-world rotation, row by row; OpenGL
   axes: x right, y up, looking along -z).
@@ -96,7 +96,7 @@ back decoded: `res.meta` (the counters, `done`, `reason`, `proprio["now"]`, `cli
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 16 GiB memory, 8192 processes and threads, 20 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

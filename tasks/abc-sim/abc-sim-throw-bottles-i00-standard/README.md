@@ -1,4 +1,4 @@
-# ABC Sim · throw bottles in the bin (standard)
+# Throw bottles in the bin (standard)
 
 | | |
 |---|---|

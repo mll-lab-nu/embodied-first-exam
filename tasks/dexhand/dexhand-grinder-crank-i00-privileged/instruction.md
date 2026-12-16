@@ -1,4 +1,4 @@
-# DexHand · Operate a manual coffee grinder (privileged)
+# Operate a manual coffee grinder (privileged)
 
 ## Task
 Hold the coffee grinder steady with one hand, turn its crank by the knob two full turns clockwise (seen from above) with
@@ -31,8 +31,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (a wheeled base, legs, torso and two arms) with a dexterous hand on each arm, at a counter with a manual
-coffee grinder (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator to develop with; you hand
-in a trajectory of motor targets.
+coffee grinder in a sandbox. The scene is one fixed instance. You have the full simulator to develop with; you hand in a
+trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:
@@ -43,7 +43,7 @@ s = Session("grinder_crank", hand="wuji")    # explicit hand model
 s.hand, s.action_dim, s.actuator_names       # selected model, row width and exact row order
 s.hold_action()                              # current motor targets
 s.model.actuator_ctrlrange                   # native target limits
-s.model, s.data                              # privileged MuJoCo model and state
+s.model, s.data                              # privileged model and state
 s.status()                                   # success, done, reason, stage, crank angle, tilt, slide, contacts ...
 s.step(row)                                  # ten 2 ms physics substeps; a no-op once the episode is done
 s.snapshot(), s.restore(snap)                # save / restore the full integration and verdict state

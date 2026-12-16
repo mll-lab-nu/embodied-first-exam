@@ -1,4 +1,4 @@
-# HumanoidBench · powerlift (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

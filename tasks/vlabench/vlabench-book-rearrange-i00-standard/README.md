@@ -1,4 +1,4 @@
-# VLABench · book_rearrange (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
