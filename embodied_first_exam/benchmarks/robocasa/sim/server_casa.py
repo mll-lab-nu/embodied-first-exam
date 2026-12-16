@@ -1259,9 +1259,9 @@ class Hd(BaseHTTPRequestHandler):
             if E["done"] or E.get("finalizing"):
                 return self._json(409, {"error": "episode finished", "reason": E["reason"]})
             try:
-                req = _parse_kinematics(meta, SPEC["kinematics"])
-            except ValueError as exc:
-                return self._json(400, {"error": str(exc)[:500]})
+                req = _parse_kinematics(meta, SPEC["kinematics"])   # meta: public link names already private (_body)
+            except ValueError as exc:   # the parser's own words; the links it lists by their public names
+                return self._json(400, {"error": blind.refusal_text(str(exc))[:500]})
             except Exception:  # noqa: BLE001
                 return self._json(400, {"error": "malformed kinematics request (see spec kinematics)"})
             try:
@@ -1269,7 +1269,7 @@ class Hd(BaseHTTPRequestHandler):
             except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
                 traceback.print_exc()
                 log({"ev": "kinematics_error", "error": repr(exc)[:500]})
-                return self._json(500, {"error": "kinematics error"})
+                return self._json(500, {"error": "kinematics error", "detail": blind.error_text(exc)})
         if self.path == "/observe" and E["done"] and E["reason"] == "finished":
             return self._json(409, {"error": "episode finished", "reason": E["reason"]})  # after /finish: /spec, /status only
         if self.path == "/observe" and E.get("finalizing"):  # after the session's end (as rcb_service)

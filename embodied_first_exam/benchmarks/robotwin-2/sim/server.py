@@ -1220,16 +1220,16 @@ class H(BaseHTTPRequestHandler):
             finish("finished"); return self._json(200, {"ok": True, **_status()})
         if self.path == "/kinematics":
             try:
-                req = _parse_kinematics(meta, SPEC["kinematics"])
-            except ValueError as exc:
-                return self._json(400, {"error": str(exc)[:300]})
-            except Exception as exc:  # noqa: BLE001
+                req = _parse_kinematics(meta, SPEC["kinematics"])   # meta: public names already private (_body)
+            except ValueError as exc:   # the parser's own words, neutral
+                return self._json(400, {"error": blind.refusal_text(str(exc))[:300]})
+            except Exception:  # noqa: BLE001
                 return self._json(400, {"error": "malformed kinematics request (see spec kinematics)"})
             try:
                 return self._json(200, KIN.run(req))
             except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
                 traceback.print_exc(); log({"ev": "kinematics_error", "error": repr(exc)[:500]})
-                return self._json(500, {"error": "kinematics error"})
+                return self._json(500, {"error": "kinematics error", "detail": blind.error_text(exc)})
         try:   # the whole request is checked before any physics: whatever is wrong with it is a 400 and changes nothing
             q = parse_submit(meta, parts) if self.path == "/submit" else parse_observe(meta)
         except ValueError as exc:
