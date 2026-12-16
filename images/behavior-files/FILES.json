@@ -1,11 +1,11 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:behavior-files-0.10.0@sha256:342c636f279703da450da1b24ffa34356c449a1552eb0512059ca85f369d2d0d",
+ "image": "ghcr.io/mll-lab-nu/efe:behavior-files-0.11.0@sha256:9df40231aa19f470e995b362199719b94b4736c86f77ce6070e43f9e722e6412",
  "source": "embodied_first_exam/benchmarks/behavior-1k",
  "files": {
   "privileged/grade.py": "8df2a0df450288489c038b4771528fbef3b343d216475905f3109b225a258095",
   "r1pro_primitives_eval.yaml": "b47a29b68ad5a5600d129c639be5d9dd14b2a85929de2204adc23d5b979345f8",
   "rcb_behavior.py": "298d5286497ebaf983dfd1458a0556c721cd8879ce728eb1223585ae780615ff",
-  "sim/finalize.sh": "c9127b591877dff8038c4fccfd7de2f2f48b55dd22b6c3a25d737356f2b0914f",
+  "sim/finalize.sh": "2d290df253b265327595dc201185dac7d3d061bd1ef1d46cee1070d76b2480a5",
   "sim/server.py": "5934805f7ec7992147ab8092e933c57c0339d640e9623cfe6199ec2127cdd3da",
   "standard/grade.py": "20815f4df79fd1c039d79714c1fa5fa26a2c0d4d6357ccbba7514bb089e2fa0e"
  }

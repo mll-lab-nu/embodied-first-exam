@@ -1,12 +1,12 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.0@sha256:a9c1ca1483f599aab3df9c99cb18c5b935c0c58055e8ec1e86925347ac2121c1",
+ "image": "ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.7.0@sha256:60e03962a9883bb4871e908b8942cb9ae5d9d3891206c9ac981bb00be6a2ca7e",
  "source": "embodied_first_exam/benchmarks/embodiedswe",
  "files": {
   "esw_proxy.py": "c0b9a24fce224d113b4ff850ac13a2add983a1f6a532c86050f64514618391ea",
   "esw_submit.py": "076b47e8657568344ff571c628ac489872578128253e0b440ab02736fe41dc49",
   "rcb_embodiedswe.py": "2222062607afdf9ff02042e1a7e2fe140645585cdcbad5888f02d1a9ddbfd93c",
   "sim/esw_std.py": "3670cecfa792274ff4a99af17bf0739dacb6b55544710843a2512e691883742d",
-  "sim/finalize.sh": "25a1930dc574bf258f3ece24afc09ef819a509dd6c3d0af09a7d1ca0868e1ab8",
+  "sim/finalize.sh": "943814153d3a5c05248bc2fb83d950841a6a29a737c9b5a55afaf4fef8cf96c5",
   "sim/server.py": "3f38bc2982109712991bbe9af1de7c377f6210a5361923adab5e785957a981f8"
  }
 }

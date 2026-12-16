@@ -4,7 +4,7 @@
 FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-0.2.1
 COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/tasks/paddle_bounce.py /srv/rfo_task.py
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f \
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.14.0@sha256:4b75224256b20d076e8d8ae6db886d860a5c9145171cd88a93301e3dfededc81 \
      /rcb1.py \
      /blind.py \
      /blind_names.json \
@@ -14,7 +14,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b71
      /rcb_rfo.py \
      /standard/server.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f /sidecar/rcb_service.py /srv/rcb_service.py
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.14.0@sha256:4b75224256b20d076e8d8ae6db886d860a5c9145171cd88a93301e3dfededc81 /sidecar/rcb_service.py /srv/rcb_service.py
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef \
      /rfo/__init__.py \
      /rfo/looks.py \

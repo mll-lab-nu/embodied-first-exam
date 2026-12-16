@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.16.0@sha256:5ccd86c85be977adfc4931ff72642c44432d00137f9b1001916074bc5b7cf67b",
+ "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.17.0@sha256:e9b7947cd9950ddfebda285d17ae3e5ce232f27d5f407cfd814a8925e8f35a24",
  "source": "embodied_first_exam/benchmarks/dexhand",
  "files": {
   "privileged/environment/arm_rig.py": "a36cb88a056658c8bf833932619918c2d05dace08c518a7e833467854de54d19",
@@ -596,7 +596,7 @@
   "sim/essential_cube_layer_scene.py": "f401df79c0f6a0945bc5b60bb1fd459edebc02ced7d79f4d145ba7b91d1b8774",
   "sim/essential_cube_reorient_scene.py": "a03a96e1045180abb910370a51888fcdbb1232a52a447acef0bbf4760ff2dff4",
   "sim/essential_registry.json": "8b1b515e7d3a40be186af32ed34e85abd91fd22b985fc2a41aba311bbdc182b7",
-  "sim/finalize.py": "63262b7b3b1619c14b69d7b76ebb8d2f3a5a1fda38f912a7076dc943cc81134f",
+  "sim/finalize.py": "2cae2a56367201fa449b4ca59898e11c8f9a009e8b959142f1257b7f56b50b5e",
   "sim/finalize.sh": "7c347b83c53411c1c010b8a3fb5c2b27869ec597b5231ca125ebb72702a4ef38",
   "sim/rcb_dexhand.py": "3e1bd8364414fa26e2b83710665c44152a6c7d199851f6fab361a31aeb3b9742",
   "sim/server.py": "9704bdafdcb9ba471c6780940a6aef90df504821fe4f3e453ed03796097770fa",
