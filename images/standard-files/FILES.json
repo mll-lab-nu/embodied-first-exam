@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.12.0@sha256:432db3838ca899bb1258bddc0407e10a9f20e72535a9ca5ca323bbced44a128f",
+ "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.13.0@sha256:444dc1dfb5df97fc0a4aa02df90f82e7c1322da229f39007fc755ff789c5ba2d",
  "source": "embodied_first_exam/standard",
  "files": {
   "agent_end/rcb_agent_end.py": "009ecddbc8d9755912698144ff2d8493c8d0694428ea7dfa26f9abe2d6010198",
@@ -25,6 +25,6 @@
   "sidecar/clients/robocasa/rcb_client.py": "15bc8f6124766bfdc302e52ab5672397fc595776f506ea57c3cd5b0d287c1316",
   "sidecar/grade.py": "acab587053e10e6b1ded175d653855dd14d56da0e9c0f3647d8dbb7d6c031b4c",
   "sidecar/rcb_client.py": "cff2d61ef321e0c41037d98ec0fe61d83ab82821682233209457a8ec007265ac",
-  "sidecar/rcb_service.py": "f8248f083246e717825347e898ae7e6996d12452061dde46ca3b80870e84865e"
+  "sidecar/rcb_service.py": "0ef70e4c972678d8273e304c487cc864520899142bd480d331f6d07c84545cfc"
  }
 }

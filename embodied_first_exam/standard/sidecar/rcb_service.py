@@ -881,7 +881,7 @@ class Service:
                 return self._reply_json(err.code, err.body)
             try:
                 with bad_request():
-                    raw = json.loads(body or b"{}")
+                    raw = blind.private(json.loads(body or b"{}"))   # public link names back to the simulator's
                     req = _parse_kinematics(raw, self.spec["kinematics"])
                 return self._reply_json(200, self.sim.kinematics(req))
             except Refused as exc:
@@ -889,7 +889,7 @@ class Service:
             except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
                 traceback.print_exc()
                 self.log("error", path=path, error=repr(exc)[:500])
-                return self._reply_json(500, {"error": "kinematics error"})
+                return self._reply_json(500, {"error": "kinematics error", "detail": blind.error_text(exc)})
         routes = {"/submit": self._submit, "/observe": self._observe}
         if self.reset_budget:
             routes["/reset"] = self._reset

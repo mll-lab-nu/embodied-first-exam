@@ -257,7 +257,7 @@ class KinToy(Toy):
     def spec(self):
         return {**super().spec(), "kinematics": {
             "endpoint": "/kinematics", "joint_names": ["j1", "j2"], "frame": "world",
-            "quaternion_order": "wxyz", "links": ["tcp"], "tcp_frames": ["tcp"],
+            "quaternion_order": "wxyz", "links": ["tcp", "agentview"], "tcp_frames": ["tcp"],
             "ee_frames": ["tcp"], "ik_targets": ["tcp"],
         }}
 
@@ -387,6 +387,12 @@ def test_v3_more(S, tag) -> None:
         code, m, _ = post("/kinematics", {"op": "ik", "targets": {"tcp": [0.3, 0.4, 0.5, 1.0, 0.0, 0.0, 0.0]}})
         check(code == 200 and m["ok"] and m["q"] == [0.3, 0.4], f"{tag}: /kinematics ik: {code} {m}")
         check(svc.calls == 0 and svc.status()["control_steps"] == 0, f"{tag}: /kinematics must not advance steps/calls")
+        code, m, _ = post("/kinematics", {"op": "fk", "q": [0.0, 0.0], "links": ["third_person_camera"]})
+        check(code == 200 and list(m["poses"]) == ["third_person_camera"],
+              f"{tag}: /kinematics takes and answers a camera link by its public name (blind.py): {code} {m}")
+        code, m, _ = post("/kinematics", {"op": "fk", "q": [0.0, 0.0], "links": ["nope"]})
+        check(code == 400 and "third_person_camera" in m["error"] and "agentview" not in m["error"],
+              f"{tag}: a /kinematics refusal lists links by their public names: {code} {m}")
         for bad in ({"op": "bad"}, {"op": "fk", "q": [0.0]}, {"op": "fk", "q": [0.0, 0.0], "links": ["nope"]},
                     {"op": "ik", "targets": {"nope": [0, 0, 0, 1, 0, 0, 0]}},
                     {"op": "fk", "q": [0.0, 0.0], "base_pose": [0, 0, 0, 1, 0, 0, 0]}):
