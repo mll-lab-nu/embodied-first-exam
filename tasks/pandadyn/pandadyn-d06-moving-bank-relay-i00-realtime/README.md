@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Moving bank relay (D06) (realtime)
+# Moving bank relay (D06) (realtime)
 
 | | |
 |---|---|

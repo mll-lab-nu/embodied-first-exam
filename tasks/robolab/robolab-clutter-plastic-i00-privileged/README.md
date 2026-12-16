@@ -1,4 +1,4 @@
-# RoboLab · clutter_plastic (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

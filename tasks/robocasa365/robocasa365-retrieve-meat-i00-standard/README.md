@@ -1,4 +1,4 @@
-# RoboCasa365 · RetrieveMeat (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

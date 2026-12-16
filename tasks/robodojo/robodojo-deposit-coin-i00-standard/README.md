@@ -1,4 +1,4 @@
-# RoboDojo · deposit_coin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

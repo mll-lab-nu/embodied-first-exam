@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Reciprocal two-cup air relay (D01) (realtime)
+# Reciprocal two-cup air relay (D01) (realtime)
 
 | | |
 |---|---|

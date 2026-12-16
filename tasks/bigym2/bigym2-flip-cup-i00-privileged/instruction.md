@@ -1,4 +1,4 @@
-# BiGym 2.0 · flip-cup (privileged)
+# A robot task (privileged)
 
 ## Task
 Turn the upside-down cup the right way up on the counter and let go.
@@ -21,11 +21,10 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree G1 humanoid robot with two-finger grippers (BiGym 2.0, MuJoCo). NVIDIA's GR00T whole-body controller
-drives the legs and waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You
-command where it walks, how high its pelvis is, how far its torso leans forward, its arm joints and its grippers. The
-scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of whole-body
-commands.
+A simulated Unitree G1 humanoid robot with two-finger grippers. NVIDIA's GR00T whole-body controller drives the legs and
+waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You command where it
+walks, how high its pelvis is, how far its torso leans forward, its arm joints and its grippers. The scene is one fixed
+instance. You have the full simulator to develop with; you hand in a trajectory of whole-body commands.
 
 ### Session
 `rcb_bigym2` (installed; run `python` from any directory):
@@ -37,21 +36,21 @@ row = s.hold_row()                     # stand still: your last command with zer
 done = s.step(row)                     # one control step (50 Hz); True once the episode is over
 s.status()                             # success, done, outcome, fell, steps, horizon, state_sha
 s.reset()                              # back to the frozen instance (unlimited; under a second, a new Session ~3 s)
-s.task                                 # BiGym's task env: its props (s.task.cup, ...) and s.task.robot
-s.env, s.tools, s.model, s.data        # the env wrapper steps go through, BiGym's EnvTools, MuJoCo model and data
-s.tools.ik(left_pos=p, right_pos=q)    # BiGym's IK: 14 arm targets (left 7, right 7) putting each gripper's
+s.task                                 # the task env: its props (s.task.cup, ...) and s.task.robot
+s.env, s.tools, s.model, s.data        # the env wrapper steps go through, the env's EnvTools, model and data
+s.tools.ik(left_pos=p, right_pos=q)    # the env's IK: 14 arm targets (left 7, right 7) putting each gripper's
                                        # *_end_effector site (the point between its finger pads) at a world point
 s.image("head", 256, 256)              # an onboard camera's RGB image (head, left_wrist, right_wrist); 84x84 by
                                        # default, up to 640x640
-s.held(s.task.cup)                     # BiGym's "held", per gripper: {"left": bool, "right": bool}; BiGym's own call
+s.held(s.task.cup)                     # "held", per gripper: {"left": bool, "right": bool}; the env's own call
                                        # takes the keys of s.task.robot.grippers (HandSide), not strings
 s.replay(rows)                         # replays from the start, as graded: {"success", "state_sha", ...}
 s.save_trajectory(rows)                # writes the scored file /app/output/trajectory.npz; pass another path to explore
 ```
 
 The simulator is deterministic on the CPU: the same rows from the frozen instance give the same state, so a trajectory
-you generate closed-loop replays exactly. The BiGym package (`bigym`) is installed; its documentation and source are in
-the package.
+you generate closed-loop replays exactly. The package `bigym` is installed; its documentation and source are in the
+package.
 
 ### Actions
 Action type `whole_body`: rows of 21 floats in physical units, one per control step (0.02 s), in this order: `vx` (0):
@@ -63,13 +62,12 @@ pitch, wrist yaw: absolute joint targets (rad), bounds shoulder pitch [-3.0892, 
 2.2515], shoulder yaw [-2.618, 2.618], elbow [-1.0472, 2.0944], wrist roll [-1.9722, 1.9722], wrist pitch [-1.6144,
 1.6144], wrist yaw [-1.6144, 1.6144] (the same for both arms); `left_gripper` (19) and `right_gripper` (20): 0 open .. 1
 closed, in [0, 1]. Values outside the bounds are clipped. The row that stands still at the start is all zeros except
-`height` 0.74, `left_gripper` 0.6 and `right_gripper` 0.6. `right_shoulder_roll_joint`'s bounds are BiGym's action
-bounds, not the joint's own range [-2.2515, 1.5882]: a command outside them is clipped.
+`height` 0.74, `left_gripper` 0.6 and `right_gripper` 0.6. `right_shoulder_roll_joint`'s bounds are the action bounds,
+not the joint's own range [-2.2515, 1.5882]: a command outside them is clipped.
 
 ### Observations
-`s.status()`, `s.task` (BiGym's task env: its props and `s.task.robot`), `s.model` / `s.data` (MuJoCo) and
-`s.held(prop)` read the full state; `s.image(camera, w, h)` renders an onboard camera (`head`, `left_wrist`,
-`right_wrist`).
+`s.status()`, `s.task` (the task env: its props and `s.task.robot`), `s.model` / `s.data` and `s.held(prop)` read the
+full state; `s.image(camera, w, h)` renders an onboard camera (`head`, `left_wrist`, `right_wrist`).
 
 ### Notes
 The episode also ends when the pelvis gets more than 10 m from the scene's origin, on a physics error, and after 1850
@@ -84,8 +82,8 @@ control steps (37 s at 50 Hz).
   the robot balanced but does not stop it from walking into things.
 - To check a trajectory the way it is graded, replay it from the command line:
   `python /opt/tools/rcb_bigym2.py replay --instance /app/instance.json --traj /app/output/trajectory.npz --out /tmp/r.json`.
-- On the G1, BiGym's `pinch_position` (a gripper's "pinch site") is the wrist link's origin, 0.148 m behind the finger
-  pads; the point between the pads is the `left_end_effector` / `right_end_effector` site (`wrist_position`).
+- On the G1, `pinch_position` (a gripper's "pinch site") is the wrist link's origin, 0.148 m behind the finger pads; the
+  point between the pads is the `left_end_effector` / `right_end_effector` site (`wrist_position`).
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

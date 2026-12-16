@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_dual_shoes (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

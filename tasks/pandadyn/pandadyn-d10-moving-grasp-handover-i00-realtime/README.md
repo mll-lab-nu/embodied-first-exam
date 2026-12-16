@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Moving grasp handover (D10) (realtime)
+# Moving grasp handover (D10) (realtime)
 
 | | |
 |---|---|

@@ -18,15 +18,15 @@ class Video:
         if gl_context.GLContext.__module__ != "mujoco.osmesa":
             raise RuntimeError("MuJoCo was initialized with a non-OSMesa context")
         self.model = model
-        self.visual_style = os.environ.get("NEURALFLY_VISUAL_STYLE", "primitive")
+        self.visual_style = os.environ.get("FLY_VISUAL_STYLE", "primitive")
         if self.visual_style not in ("primitive", "skydio-x2/1"):
-            raise ValueError("Unknown Neural Fly visual profile")
+            raise ValueError("Unknown visual profile")
         self.visual_data = None
         if self.visual_style == "skydio-x2/1":
             try:
-                from .neuralfly_visual import COMMIT, FILES, render_model
+                from .fly_visual import COMMIT, FILES, render_model
             except ImportError:
-                from neuralfly_visual import COMMIT, FILES, render_model
+                from fly_visual import COMMIT, FILES, render_model
             model = render_model()
             self.visual_data = mujoco.MjData(model)
             Path(path).with_suffix(".visual.json").write_text(
@@ -35,7 +35,7 @@ class Video:
                         "profile": self.visual_style,
                         "source_commit": COMMIT,
                         "asset_sha256": FILES,
-                        "description": "Skydio appearance; Neural Fly surrogate physics unchanged",
+                        "description": "Skydio appearance; flight-log surrogate physics unchanged",
                         "resolution": [960, 720],
                         "fps": 10,
                     },

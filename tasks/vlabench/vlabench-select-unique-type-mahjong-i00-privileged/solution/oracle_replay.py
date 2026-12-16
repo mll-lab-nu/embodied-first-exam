@@ -1,5 +1,6 @@
 """Oracle (privileged): VLABench's own expert for this task (its scripted skill sequence), recorded as control steps on
-this frozen instance up to the task's success, replayed with the task's tooling and handed in."""
+this frozen instance, then a recorded release (lower or move the object, open the gripper, lift the hand, wait) up to
+the task's success with the instance's efe_success term; replayed with the task's tooling and handed in."""
 
 import os
 from pathlib import Path

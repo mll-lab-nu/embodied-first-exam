@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Spring gate switchyard (D07) (standard)
+# Spring gate switchyard (D07) (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PnPCupToDrawerClose (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

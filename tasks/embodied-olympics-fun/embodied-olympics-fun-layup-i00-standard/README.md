@@ -1,4 +1,4 @@
-# Embodied Olympics · layup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `layup`, seed 0 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make a layup: with at most two steps, jump and let go of the ball close to the ring so that it drops into the basket.

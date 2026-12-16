@@ -1,4 +1,4 @@
-# RoboCasa365 · ClearFoodWaste (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

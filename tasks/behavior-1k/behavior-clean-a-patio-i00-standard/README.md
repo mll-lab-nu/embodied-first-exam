@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_a_patio (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `clean_a_patio`, seed 301 |
 | Time limit | 2 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Clean all the mud off the garden floor.

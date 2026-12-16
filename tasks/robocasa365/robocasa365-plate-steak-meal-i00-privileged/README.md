@@ -1,4 +1,4 @@
-# RoboCasa365 · PlateSteakMeal (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

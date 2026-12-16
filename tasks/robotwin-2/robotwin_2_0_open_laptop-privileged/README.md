@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · open_laptop (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

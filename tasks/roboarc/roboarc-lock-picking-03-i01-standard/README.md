@@ -1,4 +1,4 @@
-# RoboARC · lock_picking (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

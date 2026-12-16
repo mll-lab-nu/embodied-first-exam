@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_away_toys (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 四五少年 (privileged)
+# 草书 臨帖 · 四五少年 (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_caoshu_siwushaonian`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the characters 四五少年 (cursive script, 草书) in `/app/target.png` onto the main sheet with brush and ink, in at most 8

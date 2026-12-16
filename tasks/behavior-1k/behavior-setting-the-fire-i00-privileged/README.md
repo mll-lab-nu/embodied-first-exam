@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · setting_the_fire (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

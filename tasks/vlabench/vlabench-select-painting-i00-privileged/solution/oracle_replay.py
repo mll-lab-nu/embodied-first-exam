@@ -1,5 +1,6 @@
-"""Oracle (privileged): VLABench's own expert for this task (its scripted skill sequence), recorded as control steps on
-this frozen instance up to the task's success, replayed with the task's tooling and handed in."""
+"""Oracle (privileged): a scripted press recorded as control steps on this frozen instance (the gripper closed, the hand
+straight down over the target button, lowered in 5 mm steps until the press counts), up to the task's success; replayed
+with the task's tooling and handed in."""
 
 import os
 from pathlib import Path

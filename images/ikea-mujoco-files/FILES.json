@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.8.1@sha256:460a7cf59a8199fccfe10d5fcee63c9866ee6e9b75507bc85b9e792d4355760a",
+ "image": "ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.10.0@sha256:232455ff90fbdfb3d01c54e1a0a1aec744d692d7341a70a4bd811bc4b5d764a8",
  "source": "embodied_first_exam/benchmarks/roboarc/ikea",
  "files": {
   "privileged/environment/rcb_ikea.py": "9e86f1bec24dc24769dfcb4ea4298fbc30a195eaadc44f4fe8e8dea83aafb210",
@@ -9,7 +9,7 @@
   "sim/ikea_nyx.py": "356ff25e89494122966137e9398bf10e8f0bb9a5e9b99cc17b4f064e3ddfa795",
   "sim/ikea_rig.py": "980a1eb5996ea7762490087a8be02875e0e8da613fab80dcb4b8113e16a26310",
   "sim/rig.json": "705cbc9ff625602ffaebff7ab11d2f9594e15862bc70a92d1c9f5d7afcba3c8d",
-  "sim/server.py": "be0543d713e0323c824a4540abc5d2c484a761f01fae67f1a53a9bc23dc961e8",
+  "sim/server.py": "e60d83bfb6b3ef7c0d2ccec8f3eab61085cb333947d6872cdd220fcf5c24e121",
   "standard/tests/grade.py": "df6cf5c053dba6a2460998157b24a1efc44fd49c7aabc7f0f663a41d97ded3d1"
  }
 }

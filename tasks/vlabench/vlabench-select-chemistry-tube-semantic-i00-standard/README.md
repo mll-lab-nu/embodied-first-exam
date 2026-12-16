@@ -1,4 +1,4 @@
-# VLABench · select_chemistry_tube_semantic (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

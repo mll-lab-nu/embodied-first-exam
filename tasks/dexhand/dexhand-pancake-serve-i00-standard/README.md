@@ -1,4 +1,4 @@
-# DexHand · Serve a pancake from a frying pan with a spatula (standard)
+# Serve a pancake from a frying pan with a spatula (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MetaWorld+ · basketball (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

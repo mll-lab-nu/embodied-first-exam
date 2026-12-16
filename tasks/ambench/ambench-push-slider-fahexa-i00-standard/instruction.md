@@ -1,4 +1,4 @@
-# AM-Bench · ambench-push-slider-fahexa-i00 (standard)
+# A robot task (standard)
 
 ## Task
 Push the red knob along the rail all the way to its right end, as seen from you.
@@ -17,10 +17,9 @@ Rules:
   is frozen.
 
 ## Robot Interface
-A simulated aerial manipulator in AM-Bench (Isaac Lab). It is a fully actuated hexarotor: six tilted rotors let it hold
-any attitude while hovering. It carries a small arm with four joints (three pitch joints and a roll joint) and a
-two-finger gripper. The robot runs as a service you reach through its client or its MCP tools, as if it were real
-hardware: one live episode.
+A simulated aerial manipulator. It is a fully actuated hexarotor: six tilted rotors let it hold any attitude while
+hovering. It carries a small arm with four joints (three pitch joints and a roll joint) and a two-finger gripper. The
+robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -28,7 +27,7 @@ hardware: one live episode.
 `/opt/tools/rcb_client.py` (protocol `eai-standard/3.0`):
 ```python
 from rcb_client import Robot
-r = Robot()                                   # connects: waits while Isaac Sim starts and builds the scene (see below)
+r = Robot()                                   # connects: waits while the simulator starts and builds the scene (see below)
 spec = r.spec()                               # the action, cameras, proprio layout, budget, robot spec, kinematics
 
 obs = r.get_obs()                             # current frames: obs.last[cam] -> uint8 (384, 384, 3), cam in ee_camera, base_camera
@@ -45,7 +44,7 @@ res.last["ee_camera"]; res.proprio            # last frame per camera; float32 (
 res.save("/app/runs/003")                     # meta.json, <cam>.mp4, frames/<cam>/NNN.jpg, last/<cam>.jpg, proprio.npy
 ```
 
-The service's first start in a trial compiles Isaac's shaders: `Robot()` can wait ~2-12 min (it prints its progress to
+The service's first start in a trial compiles its shaders: `Robot()` can wait ~2-12 min (it prints its progress to
 stderr once a minute). After 3600 s (`Robot(timeout=...)`) it gives up with
 `RuntimeError("sim service unavailable ...")`. Then call it again: nothing has happened in the episode yet. Your wall
 clock runs from the start of the trial.
@@ -69,7 +68,7 @@ Optional inputs (ask only for what you need):
   tcp_pose, gripper_opening, gripper_cmd, joint_effort, base_pose, base_vel, ee_cmd).
 - `r.fk(q4, base_pose=base7)` -> poses of `spec["kinematics"]["links"]`, in the airframe frame without `base_pose` and
   in the world frame with it. `r.ik({"tcp": pose7}, seed=q4, base_pose=base7)` -> `{"ok", "q", "error"}`. Both use a
-  stateless model of the arm on its airframe (no physics, no simulated time); `q4` = the arm's four joints. AM-Bench's
+  stateless model of the arm on its airframe (no physics, no simulated time); `q4` = the arm's four joints. The robot's
   own controller moves the airframe too (below): this model is the arm alone, for reasoning about reach and camera
   poses.
 
@@ -89,9 +88,9 @@ Optional inputs (ask only for what you need):
   action, the proprio poses, the camera extrinsics and `r.fk` with `base_pose` all use this frame. Quaternions are wxyz.
 - At the start the airframe hovers level, facing +x, with the arm at its zero joint configuration and the gripper
   closed.
-- `ee_pose` (8 per row): `x y z qw qx qy qz gripper` — AM-Bench's own action. The target pose of the tool frame `tcp`,
+- `ee_pose` (8 per row): `x y z qw qx qy qz gripper` — the robot's own action. The target pose of the tool frame `tcp`,
   and the gripper command (-1 = closed .. +1 = open). `tcp` is the end-effector link, the frame of proprio `tcp_pose`;
-  its position is in metres in the world frame, its orientation wxyz. Every control step, AM-Bench's whole-body
+  its position is in metres in the world frame, its orientation wxyz. Every control step, the robot's whole-body
   controller turns the target into an airframe pose (its floating-base inverse kinematics). A PID turns the airframe
   pose into the six rotor thrusts, and the arm joints become targets for their drives. You command where the end
   effector should be; the airframe follows.
@@ -125,7 +124,7 @@ One episode lasts 26 s of simulated time.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

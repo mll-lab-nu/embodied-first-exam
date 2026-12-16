@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · bringing_water (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

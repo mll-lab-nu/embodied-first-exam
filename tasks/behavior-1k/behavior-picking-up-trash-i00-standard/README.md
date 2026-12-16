@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · picking_up_trash (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

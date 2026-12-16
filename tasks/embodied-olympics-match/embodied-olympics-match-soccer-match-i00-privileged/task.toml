@@ -18,9 +18,8 @@ source_task = "roboolympics/soccer-match-wallclock-program-standard"
 exporter = "Embodied Olympics full-simulator exporter"
 official = false
 expert_time_estimate_hours = 1.0
-oracle = "partial"
-oracle_evidence = "full-state reference program (solution/): the screening's truth reference (the frozen scripted coach at the reference level: both robots go for the ball, in-walk kick) as a program reading the declared truth; in step timing it reproduces the in-world truth reference bit for bit; its results at levels 2 and 3 and on this instance are in the Embodied Olympics privileged report (soccer section); not reproduced in this repository: the owner waived the oracle runs on 2026-10-17 (validated = false)"
-validated = false
+oracle = "full"
+oracle_evidence = "Reference (model-recorded): the final policy program of a successful model trial, handed in as it was; on this task's files the reference scored 1 in 2 of 2 oracle trials and nop scored 0. The previous reference program (replaced by this one): full-state reference program (solution/): the screening's truth reference (the frozen scripted coach at the reference level: both robots go for the ball, in-walk kick) as a program reading the declared truth; in step timing it reproduces the in-world truth reference bit for bit; its results at levels 2 and 3 and on this instance are in the Embodied Olympics privileged report (soccer section); not reproduced in this repository: the owner waived the oracle runs on 2026-10-17 (validated = false)"
 
 [metadata.seeds]
 # the seeds a runner may draw from (a list, { from = A, to = B } or "any") and the ones the reference solution

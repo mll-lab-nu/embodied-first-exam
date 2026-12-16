@@ -1,4 +1,4 @@
-# MetaWorld+ · box-close (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

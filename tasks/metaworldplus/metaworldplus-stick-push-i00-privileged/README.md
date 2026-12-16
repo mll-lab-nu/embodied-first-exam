@@ -1,4 +1,4 @@
-# MetaWorld+ · stick-push (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

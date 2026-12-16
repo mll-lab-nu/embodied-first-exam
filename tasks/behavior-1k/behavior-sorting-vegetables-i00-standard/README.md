@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sorting_vegetables (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

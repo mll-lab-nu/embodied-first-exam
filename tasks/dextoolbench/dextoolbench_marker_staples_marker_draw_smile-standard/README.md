@@ -1,4 +1,4 @@
-# DexToolBench · staples marker · draw_smile (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

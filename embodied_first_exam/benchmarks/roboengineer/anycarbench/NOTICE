@@ -1,6 +1,6 @@
 This component's wheel, suspension, steering and actuator mechanism is derived from
 LeCAR-Lab/anycar at commit 20fc50a60d3dfff5e6e002a9cdbbb02d604d1b1f.
-The upstream README declares Apache License 2.0. See LICENSE.anycar.
+The upstream README declares Apache License 2.0. See LICENSE.vehicle_model.
 
 Source: car_dynamics/car_dynamics/envs/mujoco_sim/models/cars/base_car/turbo_boingg.xml
 SHA-256: 0b12cb5dacebdf3ee623ebae3a38bee56ebc9178a66673c7ec09f3fcdcd4f750

@@ -1,4 +1,4 @@
-# BiGym 2.0 · wall-cupboard-open (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `wall-cupboard-open`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Open both doors of the wall cabinet all the way.

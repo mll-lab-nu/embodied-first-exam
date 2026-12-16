@@ -1,4 +1,4 @@
-# Embodied Olympics · goalkeeper save (standard)
+# Goalkeeper save (standard)
 
 | | |
 |---|---|

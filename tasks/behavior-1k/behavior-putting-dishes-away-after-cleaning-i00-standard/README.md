@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_dishes_away_after_cleaning (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

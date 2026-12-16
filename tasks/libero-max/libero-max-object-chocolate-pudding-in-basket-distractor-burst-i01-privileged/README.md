@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_object · distractor burst (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

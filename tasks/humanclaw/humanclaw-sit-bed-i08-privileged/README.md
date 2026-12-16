@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the bed, i08 (privileged)
+# Sit on the bed, i08 (privileged)
 
 | | |
 |---|---|

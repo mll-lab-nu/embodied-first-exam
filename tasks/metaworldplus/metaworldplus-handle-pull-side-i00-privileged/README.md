@@ -1,4 +1,4 @@
-# MetaWorld+ · handle-pull-side (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,0 +1,1 @@
+{"source": "upstream's reference demonstration of this instance (house_single_floor_task_mental_rotation_carving_knife_0_0_template-demo.hdf5, HF kmy17518/ispatialgym-eval-data@v1.0 ispatialgym-eval-demos, MIT): data/demo_0/action, 136 control steps at 30 Hz", "action": "joint_position", "action_dim": 23, "control_hz": 30, "control_steps": 136, "interpolate": "hold"}

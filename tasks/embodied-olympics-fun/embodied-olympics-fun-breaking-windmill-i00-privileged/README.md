@@ -1,4 +1,4 @@
-# Embodied Olympics · breaking windmill (privileged)
+# Breaking windmill (privileged)
 
 | | |
 |---|---|

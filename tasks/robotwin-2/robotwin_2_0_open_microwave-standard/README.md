@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · open_microwave (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

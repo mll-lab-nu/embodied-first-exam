@@ -1,4 +1,4 @@
-# RoboARC · blanket_flatten (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

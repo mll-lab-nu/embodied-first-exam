@@ -1,4 +1,4 @@
-# ABC Sim · conveyor pick (privileged)
+# Conveyor pick (privileged)
 
 | | |
 |---|---|

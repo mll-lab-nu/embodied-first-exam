@@ -1,4 +1,4 @@
-# ManiGuard · cabinet_pickup task 22 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

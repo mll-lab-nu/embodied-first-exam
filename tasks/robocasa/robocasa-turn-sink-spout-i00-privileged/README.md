@@ -1,4 +1,4 @@
-# RoboCasa · TurnSinkSpout (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

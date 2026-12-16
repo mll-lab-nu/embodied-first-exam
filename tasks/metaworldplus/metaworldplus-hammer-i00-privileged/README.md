@@ -1,4 +1,4 @@
-# MetaWorld+ · hammer (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

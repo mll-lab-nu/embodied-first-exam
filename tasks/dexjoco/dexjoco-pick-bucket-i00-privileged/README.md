@@ -1,4 +1,4 @@
-# DexJoCo · pick_bucket (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

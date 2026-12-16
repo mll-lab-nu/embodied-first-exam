@@ -1,4 +1,4 @@
-# RoboCasa365 · AssembleCookingArray (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

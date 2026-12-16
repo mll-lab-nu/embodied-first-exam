@@ -1,4 +1,4 @@
-# ABC Sim · conveyor pick (standard)
+# Conveyor pick (standard)
 
 | | |
 |---|---|

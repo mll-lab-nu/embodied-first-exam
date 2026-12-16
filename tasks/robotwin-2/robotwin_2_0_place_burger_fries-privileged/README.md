@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_burger_fries (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

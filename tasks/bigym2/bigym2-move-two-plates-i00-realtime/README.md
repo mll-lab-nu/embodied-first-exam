@@ -1,4 +1,4 @@
-# BiGym 2.0 · move-two-plates (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `move-two-plates`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move both plates from the left dish rack into slots of the right dish rack, standing on edge and facing the same way as

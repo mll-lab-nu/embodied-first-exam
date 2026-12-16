@@ -1,4 +1,4 @@
-# Embodied Olympics · rugby conversion (privileged)
+# Rugby conversion (privileged)
 
 | | |
 |---|---|

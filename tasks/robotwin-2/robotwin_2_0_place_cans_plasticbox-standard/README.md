@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_cans_plasticbox (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

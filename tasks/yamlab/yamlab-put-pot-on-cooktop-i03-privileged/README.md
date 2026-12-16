@@ -1,4 +1,4 @@
-# YAMLab · PutPotOnCooktop-v0 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

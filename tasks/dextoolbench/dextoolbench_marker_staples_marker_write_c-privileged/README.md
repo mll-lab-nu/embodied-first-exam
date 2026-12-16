@@ -1,4 +1,4 @@
-# DexToolBench · staples marker · write_c (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `dextoolbench/marker/staples_marker/write_c`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Pick up the marker and write a letter C, following the green ghost marker through its poses in order.

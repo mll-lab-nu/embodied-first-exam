@@ -1,6 +1,6 @@
 """Stdlib-only operator-owned AnyCar instance hook; never copy into the agent image."""
 
-from .control_public.anycar import CHANNELS, UNITS, DEFAULT, BOUNDS
+from .robot_api.car import CHANNELS, UNITS, DEFAULT, BOUNDS
 
 
 def make_spec(index):
@@ -11,7 +11,7 @@ def make_spec(index):
         return [dict(plant_seed=plant_seed, episode_seed=base + start + i) for i in range(n)]
 
     public = dict(
-        schema="control-transfer/1",
+        schema="task-spec/1",
         protocol="eai-policy/1.1",
         name="anycar",
         goal="Drive the car round one timed lap of the oval track, over ground whose grip changes from patch to patch, keeping up with the moving target that sets the pace, without hitting a barrier or leaving the track.",
@@ -21,7 +21,7 @@ def make_spec(index):
         held_out_cases=10,
         training_backend="nominal MuJoCo CPU",
         evaluation_backend="native MuJoCo CPU + OSMesa + NumPy CPU",
-        policy_abi="anycar-controller/1 bounded numeric JSON",
+        policy_abi="car-controller/1 bounded numeric JSON",
         default_policy=DEFAULT,
         bounds=BOUNDS,
         channels=CHANNELS,
@@ -42,7 +42,7 @@ def make_spec(index):
 
 def make_circuit_spec(index, track_id="zigzag", revision="circuit-sector/1"):
     """Versioned circuit-sector bank; legacy ellipse instances remain unchanged."""
-    from .components.anycarbench.tracks import resolve_track
+    from .components.vehicle_model.tracks import resolve_track
 
     if revision not in ("circuit-sector/1", "circuit-lap/2", "circuit-compact-lap/3"):
         raise ValueError(f"Unknown circuit revision: {revision}")
@@ -59,7 +59,7 @@ def make_circuit_spec(index, track_id="zigzag", revision="circuit-sector/1"):
         geometry="Planar SVG-derived schematic, smoothed and uniformly scaled for RC steering; no elevation/bridge reconstruction.",
     )
     if revision == "circuit-lap/2":
-        from .components.anycarbench.tracks import route_metadata, route_budget
+        from .components.vehicle_model.tracks import route_metadata, route_budget
 
         metadata = route_metadata(layout)
         for bank in spec["bank"].values():
@@ -76,7 +76,7 @@ def make_circuit_spec(index, track_id="zigzag", revision="circuit-sector/1"):
             goal="Track one complete lap of a scaled circuit at the prescribed speed; cross every ordered gate and finish line, avoiding collisions/offtrack. Record actual finish-crossing time.",
         )
     if revision == "circuit-compact-lap/3":
-        from .components.anycarbench.tracks import compact_catalog, compact_route_budget
+        from .components.vehicle_model.tracks import compact_catalog, compact_route_budget
 
         row = compact_catalog()["routes"][layout]
         for bank in spec["bank"].values():

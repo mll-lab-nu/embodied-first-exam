@@ -1,4 +1,4 @@
-# RoboLab · food_packing2_cans (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

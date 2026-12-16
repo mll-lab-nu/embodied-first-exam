@@ -822,7 +822,7 @@ def make_handler(svc: L.Service):
                         finish("error")
                     except Exception:  # noqa: BLE001
                         traceback.print_exc()
-                    err = (500, {"error": "simulator error", "detail": repr(exc)[:200]})
+                    err = (500, {"error": "simulator error", "detail": L.blind.error_text(exc)})
                 finally:
                     if out is not None or (err and err[0] == 500):
                         try:

@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 文 (standard)
+# 草书 臨帖 · 文 (standard)
 
 | | |
 |---|---|

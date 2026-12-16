@@ -1,4 +1,4 @@
-# DexToolBench · handle eraser · wipe_smile (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

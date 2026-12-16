@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · rearranging_kitchen_furniture (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

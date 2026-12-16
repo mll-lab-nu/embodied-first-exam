@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PosttrainPnPNovelFromTrayToPlateSplitA (standard)
+# A robot task (standard)
 
 ## Task
 Put the cupcake from the tray on the plate, and move both hands away.
@@ -17,8 +17,8 @@ Rules:
 
 ## Robot Interface
 A Fourier GR1 humanoid (arms, waist and two dexterous six-command Fourier hands, on a fixed base), at a simulated
-kitchen counter (RoboCasa GR1 tabletop, robosuite / MuJoCo). The robot runs as a service you reach through its client or
-its MCP tools, as if it were real hardware: one live episode.
+kitchen counter. The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware:
+one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -28,7 +28,7 @@ its MCP tools, as if it were real hardware: one live episode.
 from rcb_client import Robot
 r = Robot()                                   # connects (waits while the service starts: about a minute)
 spec = r.spec()                               # control_dt, action layout + limits + kinds, cameras, proprio layout, budget
-cams = list(spec["cameras"])                  # robot0_agentview_center, robot0_agentview_left, robot0_agentview_right, egoview, robot0_eye_in_right_hand, robot0_eye_in_left_hand
+cams = list(spec["cameras"])                  # base_center_camera, base_left_camera, base_right_camera, head_rgb_camera, right_hand_eye_camera, left_hand_eye_camera
 obs = r.get_obs(cameras=cams, include_depth=True)   # obs.last[cam] -> uint8 (240, 320, 3); obs.depth[cam] -> metres
 obs.meta["proprio"]                           # {"layout": [...], "now": [...]}: joints, end effector, last command
 obs.meta["cameras"]                           # per camera: intrinsic_cv, cam2world_gl (OpenGL: looks along -z), current
@@ -88,7 +88,7 @@ fingertips. The four small pink spheres beside each hand are part of the robot m
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 3 CPUs, 16 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

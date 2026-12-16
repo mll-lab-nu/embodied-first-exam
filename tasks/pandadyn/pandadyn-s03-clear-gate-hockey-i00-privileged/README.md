@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Clear the blocker, recover and bank into the goal (S03) (privileged)
+# Clear the blocker, recover and bank into the goal (S03) (privileged)
 
 | | |
 |---|---|

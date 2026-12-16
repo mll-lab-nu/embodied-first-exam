@@ -1,4 +1,4 @@
-# RoboLab · mustard_in_left_bin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

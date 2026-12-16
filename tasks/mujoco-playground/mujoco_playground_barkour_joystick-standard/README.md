@@ -1,4 +1,4 @@
-# MuJoCo Playground · BarkourJoystick (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

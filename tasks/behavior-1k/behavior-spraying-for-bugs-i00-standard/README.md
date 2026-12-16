@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · spraying_for_bugs (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

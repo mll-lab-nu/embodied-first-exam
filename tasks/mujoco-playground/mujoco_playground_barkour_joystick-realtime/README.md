@@ -1,4 +1,4 @@
-# MuJoCo Playground · BarkourJoystick (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

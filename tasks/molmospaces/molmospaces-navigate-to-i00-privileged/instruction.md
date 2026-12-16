@@ -1,4 +1,4 @@
-# MolmoSpaces · navigate-to (privileged)
+# A robot task (privileged)
 
 ## Task
 Go to one of the two table lamps and stop close by, with the lamp in view of the head camera.
@@ -19,9 +19,9 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 A Rainbow Robotics RB-Y1 mobile manipulator (holonomic base, 6-joint torso, two 7-joint arms with parallel grippers,
-head camera) in a simulated house (Ai2's MolmoSpaces, MuJoCo). The episode is one fixed instance: the house, every
-object and the robot start the same way after every reset. You have the full simulator to develop with; you hand in one
-open-loop trajectory of robot actions, not a general policy.
+head camera) in a simulated house. The episode is one fixed instance: the house, every object and the robot start the
+same way after every reset. You have the full simulator to develop with; you hand in one open-loop trajectory of robot
+actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_molmospaces.py`, importable as `rcb_molmospaces` (run `python` from any directory):
@@ -31,8 +31,8 @@ s = Session("/app/instance.json")    # builds the episode (10-40 s: the Franka s
 s.layout; row = s.hold_row()         # the row layout; the row that keeps every controller at its current target
 s.step(row)                          # one control step = one simulator Task.step; False once the episode is over
 s.done; s.status()                   # the simulator's is_done(); {"success", "done", "steps", "horizon", "state_sha", "resets"}
-s.state()                            # {"bodies": {name: [x y z qw qx qy qz]}, "joints": {name: [qpos]}, "task", "time", "mujoco"}
-s.model, s.data                      # the live MuJoCo model and data (read them; changing them is not part of the replay)
+s.state()                            # {"bodies": {name: [x y z qw qx qy qz]}, "joints": {name: [qpos]}, "task", "time"}
+s.model, s.data                      # the live model and data (read them; changing them is not part of the replay)
 s.render(cam); s.render_depth(cam)   # uint8 (H, W, 3); float32 (H, W) depth in m. Cameras: s.cameras
 s.camera_info(cam)                   # intrinsic_cv, extrinsic_cv (world -> camera, OpenCV axes), cam2world_gl, mount
 s.proprio(); s.robot_spec()          # joint pos / vel / effort, gripper openings, tcp poses; joints, limits, commands
@@ -56,12 +56,12 @@ s.save_trajectory(rows, "/app/output/trajectory.npz")
   `right_arm_3`, `right_arm_4`, `right_arm_5`, `right_arm_6`, `left_gripper`, `right_gripper` (base_x, base_y in m and
   base_theta in rad (world frame); torso, arm joints in rad; grippers: the finger motor's force, -100 .. 100 (positive
   closes, negative opens, 0 exerts none)).
-- One control step is 0.2 s of simulated time (MuJoCo steps of 2 ms); a row holds until the next one, and `s.hold_row()`
-  keeps every controller at its current target.
+- One control step is 0.2 s of simulated time (physics steps of 2 ms); a row holds until the next one, and
+  `s.hold_row()` keeps every controller at its current target.
 
 ## Others
 - `s.state()["task"]`: `pickup_obj_candidates` are the two table lamps.
-- Physics is MuJoCo on the CPU: the same rows from the same start give the same result every time.
+- Physics runs on the CPU: the same rows from the same start give the same result every time.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

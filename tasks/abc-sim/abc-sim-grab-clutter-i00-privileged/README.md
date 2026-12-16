@@ -1,4 +1,4 @@
-# ABC Sim · grab from clutter (privileged)
+# Grab from clutter (privileged)
 
 | | |
 |---|---|

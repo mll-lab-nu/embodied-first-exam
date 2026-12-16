@@ -1,4 +1,4 @@
-# Embodied Olympics · first-time shot (privileged)
+# First-time shot (privileged)
 
 | | |
 |---|---|

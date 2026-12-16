@@ -1,4 +1,4 @@
-# HumanoidBench · balance_hard (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `balance_hard`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Stand on the balance board and keep your balance on it, upright and still.

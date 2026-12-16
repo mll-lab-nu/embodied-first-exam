@@ -1,4 +1,4 @@
-# VLABench · find_unseen_object (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

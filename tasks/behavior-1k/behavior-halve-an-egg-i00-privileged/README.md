@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · halve_an_egg (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · robot epee fencing, bout against level 2 (privileged)
+# Robot epee fencing, bout against level 2 (privileged)
 
 ## Task
 Win an epee bout to 15 touches against the scripted fencer.
@@ -25,9 +25,8 @@ copy of the simulator at `/opt/dev` for its own predictions, never the copy that
 ## Robot Interface
 Two simulated Unitree G1 humanoids fence one epee bout, phrase by phrase: before each phrase each fencer chooses one of
 nine tactical intentions. You are seat `A` against the scripted level-2 fencer, seed 35: the same fixed bout as the
-standard twin (`embodied-olympics-match-fencing-bout-i02-standard`), with the same robot, actions, rules, limits and
-opponent. It is turn-based: the bout waits for your decision. You have the full simulator to develop with; you hand in a
-program that plays the bout.
+standard twin, with the same robot, actions, rules, limits and opponent. It is turn-based: the bout waits for your
+decision. You have the full simulator to develop with; you hand in a program that plays the bout.
 
 ### Session
 ```python

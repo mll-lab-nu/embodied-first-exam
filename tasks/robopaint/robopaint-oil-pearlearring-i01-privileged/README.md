@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Girl with a Pearl Earring (after Vermeer) (privileged)
+# Oil painting from a reference · Girl with a Pearl Earring (after Vermeer) (privileged)
 
 | | |
 |---|---|

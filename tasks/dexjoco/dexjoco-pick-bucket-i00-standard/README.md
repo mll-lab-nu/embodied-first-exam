@@ -1,4 +1,4 @@
-# DexJoCo · pick_bucket (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

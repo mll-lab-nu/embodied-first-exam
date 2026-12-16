@@ -1,4 +1,4 @@
-# EmbodiedSWE · install a graphics card in a PC case, Franka (standard)
+# Install a graphics card in a PC case, Franka (standard)
 
 | | |
 |---|---|

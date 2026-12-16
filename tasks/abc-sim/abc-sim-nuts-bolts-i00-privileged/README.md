@@ -1,4 +1,4 @@
-# ABC Sim · sort nuts and bolts (privileged)
+# Sort nuts and bolts (privileged)
 
 | | |
 |---|---|

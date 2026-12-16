@@ -87,8 +87,9 @@ INSTANCE_CHECK = {k: START[k] for k in ("instance_sha", "instance_ok", "instance
 INSTANCE_CHECK["instance_exact"] = bool(START["instance_ok"]); INSTANCE_CHECK["instance_expected_sha"] = INST["state_sha"]
 if START["instance_mismatch"]:
     L._write_json(os.path.join(DATA, "final.json"), {"task": PRESET, "protocol": PROTOCOL, **INSTANCE_CHECK})
-    EP.give_up(f"instance_mismatch: the rebuilt scene (state {START['instance_sha']}) is not the frozen instance "
-               f"({INST['state_sha']}) on the GPU model that froze it", infra=True)   # never returns
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the rebuilt scene (state {START['instance_sha']}) is not the frozen instance "
+               f"({INST['state_sha']}) on the GPU model that froze it"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)   # never returns
 RIG = X.make_rig(env)
 assert RIG.native_dim == NATIVE_DIM, (RIG.native_dim, NATIVE_DIM)
 CTRL_HZ = RIG.ctrl_hz; SUBSTEPS = RIG.substeps; DIM = RIG.dim
@@ -203,10 +204,10 @@ SPEC = {
                                   "slerped) or hold (`interpolate`); the first row starts from the target in force. Each control step hands "
                                   "the robot's own controller the target of that step: " + RIG.controller_text() + ". The last row stays in "
                                   "force after the call (a watch holds it). Joint targets go to the position drives as given (not clipped, "
-                                  "as in EmbodiedSWE): a target past a joint's limit presses the joint against that limit (a firmer grip)."),
+                                  "as the robot's controller takes them): a target past a joint's limit presses the joint against that limit (a firmer grip)."),
                     "joint_limits": RIG.action_limits()},
         "not_yet": ["joint_position", "joint_delta", "joint_velocity", "ee_delta", "joint_torque"],
-        "note": "joint_position is not offered: these robots are driven through EmbodiedSWE's own task-space controllers (operational-space "
+        "note": "joint_position is not offered: these robots are driven through their own task-space controllers (operational-space "
                 "torque control, Pink IK), and a joint-position mode would be another controller; use /kinematics to plan in joint space"},
     "proprio_layout": PLAY, "proprio_groups": PGROUPS,
     "static": {},

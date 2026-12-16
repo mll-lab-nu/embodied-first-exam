@@ -58,6 +58,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blind  # noqa: E402  (the blind rule: nothing served names the simulator, its parameters or the task)
 import rcb1  # noqa: E402
 
 PROTOCOL = "eai-standard/3.0"
@@ -1013,7 +1014,7 @@ class Hd(BaseHTTPRequestHandler):
         pass
 
     def _json(self, code, obj):
-        b = json.dumps(obj).encode()
+        b = json.dumps(blind.public(obj)).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(b)))
@@ -1027,7 +1028,7 @@ class Hd(BaseHTTPRequestHandler):
                     p[2].arrays.clear()
             parts = [p for p in parts if not (p[0].startswith("frames/") or p[0].startswith("depth/"))]
             meta = {**meta, "degraded": "frames/depth dropped (response too large)"}
-        body = rcb1.encode(meta, parts)
+        body = rcb1.encode(blind.public(meta), blind.parts(parts))
         self.send_response(200)
         self.send_header("Content-Type", "application/x-rcb1")
         self.send_header("Content-Length", str(len(body)))
@@ -1035,6 +1036,10 @@ class Hd(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self):
+        meta, parts = self._body_raw()
+        return blind.private(meta), parts   # the public names of blind_names.json back to the simulator's
+
+    def _body_raw(self):
         raw = self.rfile.read(self._n) if self._n else b""
         if raw[:4] == rcb1.MAGIC:
             return rcb1.decode(raw)
@@ -1104,7 +1109,7 @@ class Hd(BaseHTTPRequestHandler):
             traceback.print_exc()
             log({"ev": "error", "error": repr(exc)})
             finish("error")  # protocol v1.0 §4.6: a simulator error ends the episode
-            return self._json(500, {"error": "simulator error", "detail": repr(exc)[:200]})
+            return self._json(500, {"error": "simulator error", "detail": blind.error_text(exc)})
         return self._rcb1(out, blobs)
 
 
@@ -1123,10 +1128,12 @@ def _check_start() -> None:
     want = os.environ.get("RCB_INSTANCE_SHA")
     got = str(getattr(S, "instance_sha", ""))
     if want and got != want:
-        _give_up(f"instance_mismatch: the instance's SHA-256 is {got[:16]}, the frozen one's {want[:16]}", infra=True)
+        log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the instance's SHA-256 is {got[:16]}, the frozen one's {want[:16]}"})   # the hashes stay in the log (blind rule)
+        _give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)
     want = os.environ.get("RCB_START_SHA")
     if want and S.state_sha() != want:
-        _give_up(f"instance_mismatch: the scene started at {S.state_sha()[:16]}, the frozen instance at {want[:16]}",
+        log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the scene started at {S.state_sha()[:16]}, the frozen instance at {want[:16]}"})   # the hashes stay in the log (blind rule)
+        _give_up("instance_mismatch: the rebuilt scene is not the frozen instance",
                  infra=True)
 
 

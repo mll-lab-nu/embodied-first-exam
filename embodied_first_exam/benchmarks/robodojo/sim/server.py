@@ -82,7 +82,7 @@ def write_final() -> None:
 
 def step_fields() -> dict:
     """final.json / episode.json: where the step limit comes from (nothing without one; AE.final_fields has the numbers)."""
-    return {"step_limit_source": "RoboDojo step_lim"} if AE.STEP_LIMIT is not None else {}
+    return {"step_limit_source": "the task's own step limit"} if AE.STEP_LIMIT is not None else {}
 
 
 def dump() -> None:
@@ -126,8 +126,9 @@ INSTANCE_CHECK = {"instance_sha": S.instance_sha, "instance_expected_sha": (S.in
                   "instance_exact": bool(S.instance_exact), "instance_checked": not VERDICT}
 if not VERDICT and not S.instance_exact:
     L._write_json(os.path.join(DATA, "final.json"), {"task": TASK, "protocol": PROTOCOL, "instance_mismatch": True, **INSTANCE_CHECK})
-    EP.give_up(f"instance_mismatch: the rebuilt layout's state {S.instance_sha} is not the frozen instance's "
-               f"{INSTANCE_CHECK['instance_expected_sha']}", infra=True)   # never returns
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the rebuilt layout's state {S.instance_sha} is not the frozen instance's "
+               f"{INSTANCE_CHECK['instance_expected_sha']}"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)   # never returns
 
 
 def live_frame():
@@ -170,7 +171,7 @@ KIN = {"endpoint": "/kinematics", "joint_names": [f"{a}_{j}" for a in ARMS for j
        "requests": {"fk": {"op": "fk", "q": "12 joint angles: left joint1..6, right joint1..6"},
                     "ik": {"op": "ik", "targets": {"left_link6": "[x y z qw qx qy qz]", "right_link6": "(either or both)"},
                            "seed": "12 joint angles (optional; default: the current targets)"}},
-       "model": "numpy models of both arms from RoboDojo's ARX X5 URDF at their base poses (no physics, no simulated time)"}
+       "model": "numpy models of both arms from the ARX X5 URDF at their base poses (no physics, no simulated time)"}
 STEP_GUARD = int(S.step_lim)
 # Agent-ended episodes (docs/protocol/tasks.md#modes; RCB_STEP_LIMIT in the task's sim service): the episode's step limit is
 # the task's own RoboDojo step_lim (Session: env.step_lim; RCB_STEP_LIMIT must equal it), one step = one 25 Hz action (one
@@ -187,9 +188,9 @@ SPEC = {
     "default_cameras": list(CAMS),
     "action_types": {
         "joint_position": {"dim": ACTION_DIM, "layout": LAYOUT,
-                           "units": "rad for <arm>_joint1..6; <arm>_gripper: RoboDojo's normalised gripper command, 1 = fully open .. 0 = closed",
+                           "units": "rad for <arm>_joint1..6; <arm>_gripper: normalised gripper command, 1 = fully open .. 0 = closed",
                            "limits": LIMITS,
-                           "semantics": "RoboDojo's own action: absolute joint targets, one row per 25 Hz action, RoboDojo's controller moving each "
+                           "semantics": "the robot's own action: absolute joint targets, one row per 25 Hz action, the robot's controller moving each "
                                         "arm to the targets over the action's 10 physics steps; rows `dt` apart (a multiple of 1/25 s, at most "
                                         "0.5 s; anything else is rejected, never rounded), hold or linear interpolation between rows; "
                                         "out-of-limit values are clipped and reported"},
@@ -199,7 +200,7 @@ SPEC = {
                                  "seeded with the current targets) and executed as a joint move at most 0.25 m/s; `dt` is ignored; an arm "
                                  "whose solution misses its target by more than 1 cm, or ends more than 1 cm off, is reported in plan[]; "
                                  "the grippers take the row's commands (0..1) at the row's first action",
-                    "note": "the pose is the arm's link6 frame, the end-effector frame RoboDojo reports; same frame as the proprio tcp columns"},
+                    "note": "the pose is the arm's link6 frame, the end-effector frame the robot reports; same frame as the proprio tcp columns"},
         "not_yet": ["joint_delta", "joint_velocity", "ee_delta", "joint_torque"]},
     "proprio_layout": PROPRIO_LAYOUT,
     "proprio_groups": {
@@ -211,7 +212,7 @@ SPEC = {
                                    "something stops above 0"],
         "joint_effort": [46, 12, "applied torques of left joint1..6 then right joint1..6 (N m): they grow when an arm pushes on something"]},
     "static": {},
-    "world": {"frame": "RoboDojo's scene frame: x to the right as seen from behind the arms, y forward from the arm bases towards the "
+    "world": {"frame": "the scene's world frame: x to the right as seen from behind the arms, y forward from the arm bases towards the "
                        "far side of the table, z up; the arm bases and every link are in it (spec.robot_spec)",
               "up": "+z", "units": {"length": "m", "angle": "rad", "time": "s"}, "quaternion_order": "wxyz",
               "camera_axes": "intrinsic_cv / extrinsic_cv: OpenCV camera axes (x right, y down, z forward); cam2world_gl: OpenGL axes (x right, y up, z back)"},
@@ -219,7 +220,7 @@ SPEC = {
     # docs/protocol/eai-standard.md#post-reset-reset-capability: no step budget, but a technical cap is stated here. The tooling's runaway guard ends the episode after
     # STEP_GUARD actions (reason "step_guard"): 10 min of simulated time.
     "max_control_steps": STEP_GUARD,
-    "episode": (f"one episode, no reset, with a step limit of {STEP_GUARD:,} steps (RoboDojo's own limit for this task; one step = one "
+    "episode": (f"one episode, no reset, with a step limit of {STEP_GUARD:,} steps (the task's own limit; one step = one "
                 f"25 Hz action, 1/25 s of simulated time; meta control_steps / steps_left): it ends at the limit (reason \"step_limit\", "
                 f"graded as it stands), when a check fails for good, when your time is up, on a simulator error, or at POST /finish"
                 if STEP_LIMIT else

@@ -1,4 +1,4 @@
-# Embodied Olympics · long rope (realtime)
+# Long rope (realtime)
 
 | | |
 |---|---|

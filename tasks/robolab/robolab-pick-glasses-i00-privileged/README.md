@@ -1,4 +1,4 @@
-# RoboLab · pick_glasses (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

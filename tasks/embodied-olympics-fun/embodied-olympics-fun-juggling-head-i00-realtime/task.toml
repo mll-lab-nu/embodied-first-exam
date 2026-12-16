@@ -33,8 +33,8 @@ dynamics = "dynamic"              # scene dynamics (docs/protocol/tasks.md): the
 protocol = "eai-standard/3.0"
 instance_seed = 0
 expert_time_estimate_hours = 14.0
-oracle = "none"
-oracle_evidence = "no reference solution; the referee is tested: positive by injection (after each touch the ball reset to 3.5 m/s up over the head: ten headers); a two-wheel football machine 1 m in front lobs the ball (exit 4.8 m/s, 76 deg) onto the top of the head, 3.5 m/s down and 1.1 m/s towards the robot; a real controller (a squat timed to the ball) makes the first header, 3.55 to 3.45 m/s (0.97, the bar is 0.95); negatives: nop (one passive bounce at 0.85, then the ground), a still head, weak touches, carried, hand, chest, shoulder, nine then the ground, touching the machine before the feed, the ball onto the machine, out of the grid, a fall; human review in the pull request that adds the benchmark (docs/protocol/tasks.md#grading)"
+oracle = "full"
+oracle_evidence = "Reference (model-recorded): the sim rows of a successful model trial's episode (in the privileged twin) as the client's typed rows (one row per control step, interpolate = hold), planned into the attempt at the control steps where they ran, as in the suite's other realtime references; on this task's files the reference scored 1 in 2 of 2 oracle trials and nop scored 0. Before it: the referee is tested: positive by injection (after each touch the ball reset to 3.5 m/s up over the head: ten headers); a two-wheel football machine 1 m in front lobs the ball (exit 4.8 m/s, 76 deg) onto the top of the head, 3.5 m/s down and 1.1 m/s towards the robot; a real controller (a squat timed to the ball) makes the first header, 3.55 to 3.45 m/s (0.97, the bar is 0.95); negatives: nop (one passive bounce at 0.85, then the ground), a still head, weak touches, carried, hand, chest, shoulder, nine then the ground, touching the machine before the feed, the ball onto the machine, out of the grid, a fall"
 
 [verifier]
 timeout_sec = 900.0

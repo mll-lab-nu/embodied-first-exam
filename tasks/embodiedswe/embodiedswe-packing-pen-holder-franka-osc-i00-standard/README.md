@@ -1,4 +1,4 @@
-# EmbodiedSWE · fill the pen holder with pencils, tips up, Franka (standard)
+# Fill the pen holder with pencils, tips up, Franka (standard)
 
 | | |
 |---|---|

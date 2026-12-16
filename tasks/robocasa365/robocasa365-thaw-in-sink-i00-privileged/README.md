@@ -1,4 +1,4 @@
-# RoboCasa365 · ThawInSink (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

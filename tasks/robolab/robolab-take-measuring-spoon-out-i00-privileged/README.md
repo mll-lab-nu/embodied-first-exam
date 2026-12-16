@@ -1,4 +1,4 @@
-# RoboLab · take_measuring_spoon_out (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

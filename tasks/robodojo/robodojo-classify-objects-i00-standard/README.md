@@ -1,4 +1,4 @@
-# RoboDojo · classify_objects (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

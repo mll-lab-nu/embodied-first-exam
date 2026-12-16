@@ -1,4 +1,4 @@
-# HumanoidBench · room (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

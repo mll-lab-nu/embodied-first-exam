@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Supported cube flip relay (D13) (privileged)
+# Supported cube flip relay (D13) (privileged)
 
 | | |
 |---|---|

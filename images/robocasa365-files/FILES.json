@@ -1,9 +1,9 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:robocasa365-files-0.9.0@sha256:a7e0352831048cfa5b8c37042609e1970b0fd342ed5aae58dcdeebd04a116ec9",
+ "image": "ghcr.io/mll-lab-nu/efe:robocasa365-files-0.10.0@sha256:8630b08ef69cfee0e822fead9b21591ff5aa30ae22a2b9f064a5c071aa638c52",
  "source": "embodied_first_exam/benchmarks/robocasa365",
  "files": {
-  "privileged/environment/casa_tool.py": "a60e99889af2e515e6f7fd30ecf6058c62b0f233f9d9fec48f82f2eaa35b1299",
+  "privileged/environment/casa_tool.py": "5dc571191cfb1f5cad3e42386e0432a77f9837ea949342be85045cc62567c857",
   "sim/finalize.sh": "5d962167951ecc53bf38fe3f2e0636ddeff12c967dc82e0218836a152a811595",
-  "sim/server_casa.py": "cb1c9be1526401d5bb1ad0e9dcbc73c94802e7818e1c82b174597c9e80587fac"
+  "sim/server_casa.py": "7aad32564d83fe42a88f9464382ea23cc8a9874fb74889ded301209b5034c714"
  }
 }

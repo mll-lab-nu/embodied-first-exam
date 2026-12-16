@@ -1,4 +1,4 @@
-# BiGym 2.0 · flip-cup (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

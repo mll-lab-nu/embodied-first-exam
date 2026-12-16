@@ -1,4 +1,4 @@
-# RoboLab · clutter_pumpkin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

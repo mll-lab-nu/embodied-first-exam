@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · canning_food (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

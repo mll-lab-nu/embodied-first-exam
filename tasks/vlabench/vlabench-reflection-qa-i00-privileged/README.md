@@ -1,4 +1,4 @@
-# VLABench · reflection_qa (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

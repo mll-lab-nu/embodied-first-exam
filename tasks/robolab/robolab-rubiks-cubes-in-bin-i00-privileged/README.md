@@ -1,4 +1,4 @@
-# RoboLab · rubiks_cubes_in_bin (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

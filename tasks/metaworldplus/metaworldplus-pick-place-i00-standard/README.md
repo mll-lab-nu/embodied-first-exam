@@ -1,4 +1,4 @@
-# MetaWorld+ · pick-place (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

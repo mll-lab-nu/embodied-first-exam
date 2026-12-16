@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · handover_mic (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

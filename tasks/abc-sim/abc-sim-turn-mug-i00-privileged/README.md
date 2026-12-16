@@ -1,4 +1,4 @@
-# ABC Sim · turn a mug right side up (privileged)
+# Turn a mug right side up (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1Footstand (privileged)
+# Go1Footstand (privileged)
 
 ## Task
 Make the robot stand up on its hind legs, nose up and front legs in the air, and balance there for 2 s.
@@ -16,9 +16,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-The Unitree Go1 quadruped (MuJoCo Playground's scene, in MuJoCo), driven by 12 joint position actuators: there is no
-walking or balance controller. The scene is one fixed instance. You have the full simulator to develop with; you hand in
-a trajectory of joint targets.
+The Unitree Go1 quadruped, driven by 12 joint position actuators: there is no walking or balance controller. The scene
+is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of joint targets.
 
 ### Session
 `rcb_quadruped` (installed; run `python` from any directory):
@@ -30,8 +29,8 @@ s.home                               # the standing pose (its `home` keyframe), 
 s.step(row)                          # one control step: 12 joint targets, 5 physics steps of 0.004 s; returns s.check()
 s.check()                            # the task's check on the steps so far
 s.state()                            # qpos, qvel, IMU (local_linvel, gyro, gravity, accelerometer, pose), feet, contacts
-s.sensor(name); s.gravity()          # one MuJoCo sensor; gravity's direction in the IMU frame
-s.model, s.data                      # the live MuJoCo model and data (read them; changing them is not part of the replay)
+s.sensor(name); s.gravity()          # one sensor; gravity's direction in the IMU frame
+s.model, s.data                      # the live model and data (read them; changing them is not part of the replay)
 s.render(cam); s.cameras             # uint8 (240, 320, 3) from cameras that follow the robot: `track`, `side`, `back`, `top` (they follow the robot)
 s.reset()                            # back to t = 0
 s.replay(rows)                       # reset, run the rows, return the check and the final state's hash
@@ -49,7 +48,7 @@ step 0.02 s (5 physics steps). A row holds until the next one.
 
 ### Observations
 `s.state()`: qpos, qvel, the IMU (`local_linvel`, `gyro`, `gravity`, `accelerometer`, pose), the feet and their
-contacts; `s.sensor(name)` reads one MuJoCo sensor. The cameras follow the robot.
+contacts; `s.sensor(name)` reads one sensor. The cameras follow the robot.
 
 ### World frame
 The world frame is z up, in metres; quaternions wxyz. The IMU frame is the trunk's: x forward, y left, z up.

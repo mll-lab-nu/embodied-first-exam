@@ -1,4 +1,4 @@
-# MetaWorld+ · stick-pull (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

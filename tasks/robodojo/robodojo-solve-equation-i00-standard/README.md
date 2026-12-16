@@ -1,4 +1,4 @@
-# RoboDojo · solve_equation (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

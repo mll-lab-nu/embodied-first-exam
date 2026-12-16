@@ -1,4 +1,4 @@
-# iSpatialGym · make the scene look like a picture (standard)
+# Make the scene look like a picture (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `alignment_axial`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Make the scene look like the goal image /app/goal.png, the head camera's view once the task is done; the robot itself

@@ -1,5 +1,5 @@
 {
- "task_text": "Score a goal within 10 s: kick the ball past the goalkeeper so that its centre crosses the goal line between the posts and under the bar, as MyoChallenge 2025 Soccer P1 judges it. The episode ends in failure if you fall, with your pelvis dropping below about 20 cm, or at the time limit.",
+ "task_text": "Score a goal within 10 s: kick the ball past the goalkeeper so that its centre crosses the goal line between the posts and under the bar. The episode ends in failure if you fall, with your pelvis dropping below about 20 cm, or at the time limit.",
  "default_cameras": [
   "agent_view"
  ],

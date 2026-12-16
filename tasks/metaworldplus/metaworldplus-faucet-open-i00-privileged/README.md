@@ -1,4 +1,4 @@
-# MetaWorld+ · faucet-open (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa365 · PlateSteakMeal (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

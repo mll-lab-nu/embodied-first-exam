@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · make_pizza (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

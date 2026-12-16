@@ -1,4 +1,4 @@
-# MolmoSpaces · pick (privileged)
+# A robot task (privileged)
 
 ## Task
 Pick up the pie and hold it up.
@@ -18,10 +18,9 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Franka FR3 arm with a Robotiq 2F-85 gripper on a fixed base (the DROID setup) in a simulated house (Ai2's MolmoSpaces,
-MuJoCo). The episode is one fixed instance: the house, every object and the robot start the same way after every reset.
-You have the full simulator to develop with; you hand in one open-loop trajectory of robot actions, not a general
-policy.
+A Franka FR3 arm with a Robotiq 2F-85 gripper on a fixed base in a simulated house. The episode is one fixed instance:
+the house, every object and the robot start the same way after every reset. You have the full simulator to develop with;
+you hand in one open-loop trajectory of robot actions, not a general policy.
 
 ### Session
 `/opt/tools/rcb_molmospaces.py`, importable as `rcb_molmospaces` (run `python` from any directory):
@@ -31,8 +30,8 @@ s = Session("/app/instance.json")    # builds the episode (10-40 s: the Franka s
 s.layout; row = s.hold_row()         # the row layout; the row that keeps every controller at its current target
 s.step(row)                          # one control step = one simulator Task.step; False once the episode is over
 s.done; s.status()                   # the simulator's is_done(); {"success", "done", "steps", "horizon", "state_sha", "resets"}
-s.state()                            # {"bodies": {name: [x y z qw qx qy qz]}, "joints": {name: [qpos]}, "task", "time", "mujoco"}
-s.model, s.data                      # the live MuJoCo model and data (read them; changing them is not part of the replay)
+s.state()                            # {"bodies": {name: [x y z qw qx qy qz]}, "joints": {name: [qpos]}, "task", "time"}
+s.model, s.data                      # the live model and data (read them; changing them is not part of the replay)
 s.render(cam); s.render_depth(cam)   # uint8 (H, W, 3); float32 (H, W) depth in m. Cameras: s.cameras
 s.camera_info(cam)                   # intrinsic_cv, extrinsic_cv (world -> camera, OpenCV axes), cam2world_gl, mount
 s.proprio(); s.robot_spec()          # joint pos / vel / effort, gripper openings, tcp poses; joints, limits, commands
@@ -53,12 +52,12 @@ s.save_trajectory(rows, "/app/output/trajectory.npz")
 - A row (`s.layout`) has 8 entries, the targets of the robot's joint-position controllers, in this order: `fr3_joint1`,
   `fr3_joint2`, `fr3_joint3`, `fr3_joint4`, `fr3_joint5`, `fr3_joint6`, `fr3_joint7`, `gripper` (fr3_joint1..7 in rad;
   gripper: the Robotiq command, 0 = open .. 255 = closed). At t = 0 the gripper is open and its target is 0.
-- One control step is 0.066 s of simulated time (MuJoCo steps of 2 ms). A row holds until the next one. `s.hold_row()`
+- One control step is 0.066 s of simulated time (physics steps of 2 ms). A row holds until the next one. `s.hold_row()`
   keeps every controller at its current target.
 
 ## Others
 - `s.state()["task"]`: `pickup_obj_name` is the pie.
-- Physics is MuJoCo on the CPU: the same rows from the same start give the same result every time.
+- Physics runs on the CPU: the same rows from the same start give the same result every time.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

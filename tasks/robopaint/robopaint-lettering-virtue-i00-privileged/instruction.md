@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Virtue. (privileged)
+# Lettering · Virtue. (privileged)
 
 ## Task
 Copy the flourished word "Virtue." (English round hand) in `/app/target.png` onto the main sheet with pen and ink, in at
@@ -74,7 +74,7 @@ python /opt/tools/rcb_brush.py replay --instance /app/instance.json --traj /app/
 ```
 
 ### Actions
-An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), ManiSkill's `pd_joint_pos` controller;
+An action is 7 values: panda_joint1..7 absolute joint-position targets (rad), a `pd_joint_pos` controller;
 `s.hold_action()` is the no-op. Control runs at 20 Hz (physics 100 Hz). World frame: z up, table top z = 0, the robot's
 base at (-0.615, 0, 0), x forward (away from the base), y to the robot's left. Quaternions are WXYZ. At the start the
 pen points straight down (`s.tip_pose()` gives the tip's position).

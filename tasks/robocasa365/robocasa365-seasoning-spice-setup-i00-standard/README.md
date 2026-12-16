@@ -1,4 +1,4 @@
-# RoboCasa365 · SeasoningSpiceSetup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BiGym 2.0 · dishwasher-load-plates (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `dishwasher-load-plates`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Move both plates from the dish rack into the dishwasher's lower rack, standing on edge and facing left or right as seen

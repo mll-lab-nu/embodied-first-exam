@@ -1,4 +1,4 @@
-# RoboCasa365 · PreRinseStation (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

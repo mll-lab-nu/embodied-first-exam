@@ -1,4 +1,4 @@
-# BiGym 2.0 · reach-target-dual (realtime)
+# A robot task (realtime)
 
 ## Task
 Put your left gripper in the red sphere and your right gripper in the green sphere at the same time, with the gap
@@ -19,12 +19,11 @@ Rules:
   proprioception; not where any object is now, no success signal.
 
 ## Robot Interface
-A simulated Unitree G1 humanoid robot with two-finger grippers (BiGym 2.0, MuJoCo). Like real hardware, it does not wait
-for you: once the episode is running, the robot moves in real time while you think. NVIDIA's GR00T whole-body controller
-drives the legs and waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You
-command where it walks, how high its pelvis is, its arm joints and its grippers. The robot runs as a service you reach
-through its client or its MCP tools, as if it were real hardware, on a clock that does not stop while you think: one
-live episode.
+A simulated Unitree G1 humanoid robot with two-finger grippers. Like real hardware, it does not wait for you: once the
+episode is running, the robot moves in real time while you think. A learned whole-body controller drives the legs and
+waist and keeps the robot balanced. It is a learned policy that runs inside every control step. You command where it
+walks, how high its pelvis is, its arm joints and its grippers. The robot runs as a service you reach through its client
+or its MCP tools, as if it were real hardware, on a clock that does not stop while you think: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -69,7 +68,7 @@ roll, shoulder yaw, elbow, wrist roll, wrist pitch, wrist yaw: absolute joint ta
 [-1.9722, 1.9722], wrist pitch [-1.6144, 1.6144], wrist yaw [-1.6144, 1.6144] (the same for both arms); `left_gripper`
 (18) and `right_gripper` (19): 0 open .. 1 closed, in [0, 1]. Values outside the bounds are clipped. The row that stands
 still at the start is all zeros except `height` 0.74, `left_gripper` 0.6 and `right_gripper` 0.6.
-`right_shoulder_roll_joint`'s bounds are BiGym's action bounds, not the joint's own range [-2.2515, 1.5882]: a command
+`right_shoulder_roll_joint`'s bounds are the action bounds, not the joint's own range [-2.2515, 1.5882]: a command
 outside them is clipped.
 
 ### Observations
@@ -136,7 +135,7 @@ The episode also ends when the pelvis gets more than 10 m from the scene's origi
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

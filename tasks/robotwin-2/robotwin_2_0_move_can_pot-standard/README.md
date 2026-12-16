@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · move_can_pot (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

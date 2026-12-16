@@ -1,4 +1,4 @@
-# MetaWorld+ · plate-slide (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

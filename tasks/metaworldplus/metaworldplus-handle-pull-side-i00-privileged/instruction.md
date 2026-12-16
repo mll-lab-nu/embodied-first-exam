@@ -1,4 +1,4 @@
-# MetaWorld+ · handle-pull-side (privileged)
+# A robot task (privileged)
 
 ## Task
 Pull the handle up.
@@ -7,28 +7,28 @@ Pull the handle up.
 Success: the handle is pulled up to the target point. Your trajectory is replayed from the fixed start. What counts is
 the state after its last action.
 
-Deliverable: `/app/output/trajectory.npz` with key `actions`: Meta-World's native actions, shape `(T, 4)` with 1 ≤ T ≤
-500 (Meta-World's episode length), one row per control step (1/80 s). Write it with `s.save_trajectory()` so the format
-is right. The grader reads a plain `.npz` of at most 2 MB that holds only arrays (no pickled objects, at most 64
-members). Anything else is graded as an invalid trajectory. Leave the script that produced it at `/app/output/gen.py`.
-Save a valid one early and overwrite it when you have a better one.
+Deliverable: `/app/output/trajectory.npz` with key `actions`: native actions, shape `(T, 4)` with 1 ≤ T ≤ 500 (the
+episode length), one row per control step (1/80 s). Write it with `s.save_trajectory()` so the format is right. The
+grader reads a plain `.npz` of at most 2 MB that holds only arrays (no pickled objects, at most 64 members). Anything
+else is graded as an invalid trajectory. Leave the script that produced it at `/app/output/gen.py`. Save a valid one
+early and overwrite it when you have a better one.
 
-Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions,
-Meta-World's scripted policies, trained policies); trials are reviewed.
+Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
+env's scripted policies, trained policies); trials are reviewed.
 
 ## Robot Interface
-A Sawyer arm at a table (Meta-World, MuJoCo). The scene is one fixed instance. You have the full simulator to develop
-with; you hand in a trajectory of robot actions.
+A Sawyer arm at a table in a sandbox. The scene is one fixed instance. You have the full simulator to develop with; you
+hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/mw_tool.py`, importable as `mw_tool`:
 ```python
 import numpy as np, mw_tool
-s = mw_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the Meta-World env, s.model / s.data MuJoCo
+s = mw_tool.Session("/app/instance.npz")  # the frozen instance; s.env is the env, s.model / s.data its model and data
 st = s.state()        # tcp, gripper_opening, mocap_pos, target_pos, object_pos / object_quat_wxyz, object2_*,
-                      #   observation (Meta-World's 39-d), qpos, qvel, bodies {name: pos, quat_wxyz}, success
+                      #   observation (39-d), qpos, qvel, bodies {name: pos, quat_wxyz}, success
 r = s.step([dx, dy, dz, grip])   # one control step -> {"success": ..., "control_steps": ..., ...}
-s.check()             # Meta-World's success check on the current state
+s.check()             # the success check on the current state
 s.save_trajectory()   # the actions since the last reset -> /app/output/trajectory.npz
 s.replay(A)           # reset, then replay A (as the grader does) -> {"success": ..., "state_sha": ...}
 s.reset()             # back to the frozen start, as often as you like
@@ -43,7 +43,7 @@ The target point that Goal names is `s.state()["target_pos"]` (world frame).
   constraint. `grip` drives the two fingers (+1 closes, -1 opens). The wrist does not rotate.
 - World frame: metres; x to the robot's right, y forward (away from the robot's base), z up; the table top is at z = 0.
   Quaternions are w x y z.
-- Everything in `s.env`, `s.model` and `s.data` is readable (privileged mode), including Meta-World's source.
+- Everything in `s.env`, `s.model` and `s.data` is readable (privileged mode), including the env's source.
 
 ## Limits
 - Time: 1800 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

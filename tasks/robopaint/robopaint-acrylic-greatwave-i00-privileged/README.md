@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · The Great Wave off Kanagawa (after Hokusai) (privileged)
+# Acrylic stroke copy · The Great Wave off Kanagawa (after Hokusai) (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `robopaint_acrylic_greatwave`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Katsushika Hokusai's The Great Wave off Kanagawa) onto the main sheet in

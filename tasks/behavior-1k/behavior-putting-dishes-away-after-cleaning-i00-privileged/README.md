@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_dishes_away_after_cleaning (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

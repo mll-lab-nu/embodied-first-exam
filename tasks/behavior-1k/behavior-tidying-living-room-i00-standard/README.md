@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · tidying_living_room (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

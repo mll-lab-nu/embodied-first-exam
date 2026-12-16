@@ -1,4 +1,4 @@
-# AM-Bench · ambench-push-slider-fahexa-i00 (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

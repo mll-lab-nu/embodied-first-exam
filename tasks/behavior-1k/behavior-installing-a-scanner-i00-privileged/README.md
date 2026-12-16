@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · installing_a_scanner (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

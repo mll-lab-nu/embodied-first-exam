@@ -1,4 +1,4 @@
-# DexJoCo · fold_glasses (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

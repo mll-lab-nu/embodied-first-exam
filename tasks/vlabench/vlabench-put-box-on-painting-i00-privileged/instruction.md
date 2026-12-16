@@ -1,4 +1,4 @@
-# VLABench · put_box_on_painting (privileged)
+# A robot task (privileged)
 
 ## Task
 Put the box on the painting “Dinner and Love on the River”.
@@ -14,22 +14,22 @@ that produced the trajectory; it should run and reproduce `trajectory.npz` from 
 `/app/output/NOTES.md`: at most 20 lines on your final approach and why it works, and what you tried that failed. Save a
 valid trajectory early and overwrite it when you have a better one.
 
-Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions,
-VLABench's expert solutions, trained policies); trials are reviewed. VLABench's general skills are allowed.
+Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
+environment's expert solutions, trained policies); trials are reviewed. The environment's general skills are allowed.
 
 ## Robot Interface
-A Franka Panda arm at a table (VLABench on MuJoCo). The scene is one fixed instance. You have the full simulator to
-develop with; you hand in a trajectory of robot actions.
+A Franka Panda arm at a table in a sandbox. The scene is one fixed instance. You have the full simulator to develop
+with; you hand in a trajectory of robot actions.
 
 ### Session
 `/opt/tools/vlb_tool.py`, importable as `vlb_tool`:
 ```python
 import numpy as np, vlb_tool
-s = vlb_tool.Session("/app/instance.json")  # the frozen instance; s.env is the VLABench (dm_control) environment
+s = vlb_tool.Session("/app/instance.json")  # the frozen instance; s.env is the environment
 st = s.state()           # entities {name: category, position, quaternion_wxyz, grasp keypoints / place point where
                          #   defined, joint_positions if articulated}, robot {joint, finger and tcp state}, success
 s.step(a)                # one control step (0.1 s) -> {"success", "done", "control_steps", "state_sha"}
-s.skill("pick", target_entity_name="...")   # VLABench's general skills (vlb_tool.SKILLS) as planning primitives;
+s.skill("pick", target_entity_name="...")   # the environment's general skills (vlb_tool.SKILLS) as planning primitives;
                                             #   the control steps they execute are recorded like any other
 s.ik(position, quaternion_wxyz)             # inverse kinematics for the hand -> {"success", "joint_positions"}
 s.actions                # every control step since the last reset (what save_trajectory() writes)
@@ -42,18 +42,18 @@ o = s.observe("forward") # rgb, depth_m, intrinsic_cv, cam2world_gl; cameras for
 `s.step()` and `s.status()` report `success` and `done`.
 
 ### Actions
-- An action is 9 absolute position targets for VLABench's own actuators: the 7 arm joints (rad) and the 2 fingers (m, 0
+- An action is 9 absolute position targets for the robot's own actuators: the 7 arm joints (rad) and the 2 fingers (m, 0
   closed … 0.04 open). Each action is held for one control step (0.1 s, 100 physics steps). The model sets no arm joint
   limits; the Panda's own are [-2.90, 2.90], [-1.76, 1.76], [-2.90, 2.90], [-3.07, -0.07], [-2.90, 2.90], [-0.02, 3.75],
   [-2.90, 2.90] rad.
 - World frame: metres; the robot's base is at (0, -0.4, 0.78) facing +y: x to the robot's right, y forward (across the
   table), z up; quaternions are w x y z.
-- Everything in `s.env` and `s.physics` is readable (privileged mode). VLABench's expert solutions for its tasks are not
-  in this image.
+- Everything in `s.env` and `s.physics` is readable (privileged mode). The environment's expert solutions for its tasks
+  are not in this image.
 
 ## Others
 - Labels in `s.state()`: `target_box` (the box).
-- `s.state()["instruction"]` holds VLABench's own wording of the task; the Task and Goal here say what counts.
+- `s.state()["instruction"]` holds the task's original wording; the Task and Goal here say what counts.
 
 ## Limits
 - Time: 1800 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

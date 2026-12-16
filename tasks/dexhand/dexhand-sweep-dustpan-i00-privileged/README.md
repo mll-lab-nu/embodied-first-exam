@@ -1,4 +1,4 @@
-# DexHand · Sweep debris into a held dustpan (privileged)
+# Sweep debris into a held dustpan (privileged)
 
 | | |
 |---|---|

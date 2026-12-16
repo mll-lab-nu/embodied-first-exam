@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1Getup (privileged)
+# Go1Getup (privileged)
 
 | | |
 |---|---|

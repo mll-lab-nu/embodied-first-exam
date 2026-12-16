@@ -1,4 +1,4 @@
-# BiGym 2.0 · put-cups (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | realtime, slowdown 1 |
 | Instance | `put-cups`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Put both cups from the counter on the bottom shelf of the wall cabinet and let go.

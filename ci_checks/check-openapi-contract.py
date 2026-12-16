@@ -687,6 +687,8 @@ def stage(work: pathlib.Path, std: pathlib.Path, name: str, layer: str) -> pathl
     shutil.copy2(std / "agent_end/rcb_agent_end.py", d / "rcb_agent_end.py")
     shutil.copy2(std / layer, d / "rcb_limited.py")
     shutil.copy2(std / "rcb1.py", d / "rcb1.py")
+    for f in ("blind.py", "blind_names.json"):          # the blind rule: the layers import blind (sidecar only)
+        shutil.copy2(std / f, d / f)
     (d / "launch_toy.py").write_text(LAUNCH_TOY)
     return d
 

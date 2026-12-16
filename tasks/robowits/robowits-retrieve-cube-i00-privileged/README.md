@@ -1,4 +1,4 @@
-# RoboWits · retrieve_cube (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `retrieve_cube`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Take the small cube out of the container and put it on the green target area.

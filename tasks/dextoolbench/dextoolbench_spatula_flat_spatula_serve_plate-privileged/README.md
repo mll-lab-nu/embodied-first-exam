@@ -1,4 +1,4 @@
-# DexToolBench · flat spatula · serve_plate (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

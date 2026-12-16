@@ -1,4 +1,4 @@
-# EmbodiedSWE · install a graphics card and two RAM sticks, Franka (privileged)
+# Install a graphics card and two RAM sticks, Franka (privileged)
 
 | | |
 |---|---|

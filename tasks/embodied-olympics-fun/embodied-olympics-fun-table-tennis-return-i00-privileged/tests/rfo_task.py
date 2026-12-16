@@ -873,7 +873,7 @@ class Task(TaskBase):
     deviations = [
         "2.6.1-2.6.3 (the service): there is no server and no toss: a table-tennis ball machine behind the server's end "
         "line throws the service from the server's strike point at about {serve_time_s} s, aimed to reproduce a legal "
-        "service of Embodied Olympics' serve library (a service a Franka arm made under its real limits; entry "
+        "service of a serve library (a service a Franka arm made under its real limits; entry "
         "{serve_index}, the draw of this instance's seed, not chosen for being returnable): the same bounces, its "
         "own spin; the task is one return, not a match",
         "2.1.3 (the table's bounce): the playing surface is Google DeepMind's system-identified table, on which a ball "
@@ -887,7 +887,7 @@ class Task(TaskBase):
         "at nearly its speed, where a real net would take up most of it",
         "2.4 (the racket): the blade is a rigid 15 cm square, 1.5 cm thick, on a straight handle {handle_length_m} m "
         "long, {handle_width_m} m wide and {handle_thickness_m} m thick, {paddle_mass_kg} kg in all (legal: the Laws "
-        "set no size, shape or weight); its covering is one contact law on both faces (Embodied Olympics' ball-paddle pair, "
+        "set no size, shape or weight); its covering is one contact law on both faces (a ball-paddle pair, "
         "hand-picked, not identified)",
         "2.5.5 (the racket hand, the hand carrying the racket): the hand is the G1's own Dex3-1 three-finger hand "
         "(a thumb, an index and a middle finger, at the device's joint torques), closed round the handle in a "

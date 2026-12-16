@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · setting_mousetraps (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

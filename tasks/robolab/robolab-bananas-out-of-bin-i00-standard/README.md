@@ -1,4 +1,4 @@
-# RoboLab · bananas_out_of_bin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

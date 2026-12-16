@@ -1,4 +1,4 @@
-# RoboCasa · PreSoakPan (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MetaWorld+ · shelf-place (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

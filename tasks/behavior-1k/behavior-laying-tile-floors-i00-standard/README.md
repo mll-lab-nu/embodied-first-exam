@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · laying_tile_floors (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

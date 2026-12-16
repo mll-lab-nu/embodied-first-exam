@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · lift_pot (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

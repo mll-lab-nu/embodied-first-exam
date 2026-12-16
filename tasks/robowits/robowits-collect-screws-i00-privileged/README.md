@@ -1,4 +1,4 @@
-# RoboWits · collect_screws (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

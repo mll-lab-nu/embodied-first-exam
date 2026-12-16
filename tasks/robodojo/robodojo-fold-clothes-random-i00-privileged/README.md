@@ -1,4 +1,4 @@
-# RoboDojo · fold_clothes_random (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

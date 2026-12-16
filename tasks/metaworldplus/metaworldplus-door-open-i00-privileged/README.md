@@ -1,4 +1,4 @@
-# MetaWorld+ · door-open (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

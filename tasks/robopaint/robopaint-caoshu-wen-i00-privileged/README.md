@@ -1,4 +1,4 @@
-# RoboPaint · 草书 臨帖 · 文 (privileged)
+# 草书 臨帖 · 文 (privileged)
 
 | | |
 |---|---|

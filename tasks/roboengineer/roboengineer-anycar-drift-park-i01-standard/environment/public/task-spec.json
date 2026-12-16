@@ -1,5 +1,5 @@
 {
-  "schema": "control-transfer/1",
+  "schema": "task-spec/1",
   "protocol": "eai-policy/1.1",
   "name": "Drift to Park",
   "goal": "Drive the car round the U-bend, then drift sideways into the parking space between the two parked cars and stop there.",
@@ -7,9 +7,9 @@
   "adaptation_cases": 3,
   "held_out_cases": 10,
   "horizon_s": 16.0,
-  "policy_abi": "anycar-drift-controller/1 bounded numeric JSON",
+  "policy_abi": "drift-controller/1 bounded numeric JSON",
   "default_policy": {
-    "schema": "anycar-drift-controller/1",
+    "schema": "drift-controller/1",
     "route_speed": 1.2,
     "entry_speed": 2.632360684649053,
     "trigger_x": -1.66,

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · assembling_gift_baskets (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

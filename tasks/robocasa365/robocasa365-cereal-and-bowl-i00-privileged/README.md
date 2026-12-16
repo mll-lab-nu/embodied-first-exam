@@ -1,4 +1,4 @@
-# RoboCasa365 · CerealAndBowl (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

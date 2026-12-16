@@ -1,4 +1,4 @@
-# MetaWorld+ · peg-unplug-side (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

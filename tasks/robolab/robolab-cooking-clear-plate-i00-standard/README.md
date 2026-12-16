@@ -1,4 +1,4 @@
-# RoboLab · cooking_clear_plate (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

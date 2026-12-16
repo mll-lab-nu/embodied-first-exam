@@ -1,7 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "eo-match",
- "suite": "embodied-olympics-match",
  "url": "http://localhost:8000",
  "url_env": "SIM_URL",
  "seat": "A",

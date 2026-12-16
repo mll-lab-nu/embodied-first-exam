@@ -127,6 +127,9 @@ calls, a failed resume or a missing verdict are infrastructure failures (`infra_
 Each row is one task in both modes (`-privileged`, `-standard`). Goals: the number of goal poses. Reference: the goals
 reached by SimToolReal's pretrained policy, replayed in this scene (`solution/`, also in each task.toml's
 `oracle_evidence`); a task whose reference reaches every goal has `oracle = "full"`, the others `oracle = "partial"`.
+Where that reference falls short, a task directory may instead carry a model-recorded positive that reaches every goal
+as its `solution/` (`oracle = "full"`; its `oracle_evidence` says so); the reference column still shows the policy's
+replay.
 
 | task | category | object | demonstration | goals | reference |
 |---|---|---|---|---|---|

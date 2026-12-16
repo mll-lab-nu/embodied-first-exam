@@ -1,4 +1,4 @@
-# HumanoidBench · cube (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `cube`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Turn the two cubes on your palms until each sits the same way round as the see-through cube floating above your hands,

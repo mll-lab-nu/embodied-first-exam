@@ -1,4 +1,4 @@
-# iSpatialGym · make the scene look like a picture (standard)
+# Make the scene look like a picture (standard)
 
 ## Task
 Make the scene look like the goal image /app/goal.png, the head camera's view once the task is done; the robot itself
@@ -20,8 +20,8 @@ Rules:
   signal.
 
 ## Robot Interface
-An R1Pro mobile robot with two arms, in a simulated house (iSpatialGym on BEHAVIOR-1K's OmniGibson). The robot runs as a
-service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+An R1Pro mobile robot with two arms, in a simulated house. The robot runs as a service you reach through its client or
+its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -29,7 +29,7 @@ service you reach through its client or its MCP tools, as if it were real hardwa
 `/opt/tools/rcb_client.py`, protocol `eai-standard/3.0`:
 ```python
 from rcb_client import Robot
-r = Robot()                                   # connects: waits while Isaac Sim starts and loads the scene
+r = Robot()                                   # connects: waits while the simulator starts and loads the scene
                                               # (5-6 min; the first start in a container is the slowest)
 spec = r.spec()                               # actions, cameras, robot_spec, world, kinematics, budget
 
@@ -87,8 +87,8 @@ arm (7), right gripper (1). Rows are `dt` apart. `dt` must be a multiple of the 
   what the finger pads touch, and the hand lets go only at 1.
 
 ### Observations
-- Cameras: `robot_r1:zed_link:Camera:0` (head: the goal image's camera; it moves with the base and the trunk),
-  `robot_r1:left_realsense_link:Camera:0` and `robot_r1:right_realsense_link:Camera:0` (wrists), 1080×1080 RGB each, no
+- Cameras: `head_view` (head: the goal image's camera; it moves with the base and the trunk),
+  `left_wrist_view` and `right_wrist_view` (wrists), 1080×1080 RGB each, no
   depth. They all move, so always use the calibration that arrived with the image. While the robot moves, a frame shows
   the scene as it was 2 control steps (67 ms) before the step it is reported at. The camera pose that comes with a frame
   is the pose it was rendered with.
@@ -104,7 +104,7 @@ command at 0, because the base keeps its last command until the next row. Then s
 `r.hold(s)`, which holds the last command.
 
 ### Goal image
-`/app/goal.png` is what the robot's head camera (`robot_r1:zed_link:Camera:0`) sees once the task is done. It is the
+`/app/goal.png` is what the robot's head camera (`head_view`) sees once the task is done. It is the
 same camera, resolution and intrinsics as the robot's own head camera.
 
 ## Limits
@@ -114,7 +114,7 @@ same camera, resolution and intrinsics as the robot's own head camera.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 8 CPUs, 5 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

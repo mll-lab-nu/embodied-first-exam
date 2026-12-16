@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PnPBottleToCabinetClose (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

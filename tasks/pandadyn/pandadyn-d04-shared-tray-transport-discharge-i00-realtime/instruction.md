@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Shared tray transport and discharge (D04) (realtime)
+# Shared tray transport and discharge (D04) (realtime)
 
 ## Task
 Hold the tray with the ball in it between the two forks and carry it through the two waypoints. When the ball gets
@@ -34,11 +34,10 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-Two simulated Franka Panda arms on a table (ManiSkill 3 / SAPIEN, rigid-body physics at 1000 Hz). `panda-0` is on the
-left and `panda-1` on the right; each has its standard hand and the task's tool where it has one. The robot runs as a
-service you reach through its client or its MCP tools, as if it were real hardware, on a clock that does not stop while
-you think. Slowdown: S = 4: the world runs at 1/S of real speed, one control step (10 ms of robot time) every 40 ms of
-wall-clock time (`spec()["timing"]["slowdown"]`).
+Two simulated Franka Panda arms on a table. `panda-0` is on the left and `panda-1` on the right; each has its standard
+hand and the task's tool where it has one. The robot runs as a service you reach through its client or its MCP tools, as
+if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 4: the world runs at 1/S of real
+speed, one control step (10 ms of robot time) every 40 ms of wall-clock time (`spec()["timing"]["slowdown"]`).
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -185,7 +184,7 @@ the same speed, acceleration and jerk limits.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

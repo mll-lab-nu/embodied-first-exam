@@ -1,4 +1,4 @@
-# DexHand · Install a desktop DDR4 RAM module (standard)
+# Install a desktop DDR4 RAM module (standard)
 
 | | |
 |---|---|

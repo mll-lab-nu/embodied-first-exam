@@ -1,4 +1,4 @@
-# MyoSuite · pen_twirl (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

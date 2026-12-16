@@ -1,4 +1,4 @@
-# RoboCasa365 · OpenDishwasher (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

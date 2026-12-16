@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Business makes a Man respected. (standard)
+# Lettering · Business makes a Man respected. (standard)
 
 | | |
 |---|---|

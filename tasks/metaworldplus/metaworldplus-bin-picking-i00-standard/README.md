@@ -1,4 +1,4 @@
-# MetaWorld+ · bin-picking (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

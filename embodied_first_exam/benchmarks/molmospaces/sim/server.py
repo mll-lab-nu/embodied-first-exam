@@ -59,6 +59,7 @@ ROWS: list = []  # every executed row (a resume replays them first): trajectory.
 CTRL_HZ = 1.0 / S.dt
 SUBSTEPS = int(round(S.dt / float(S.env.current_model.opt.timestep)))
 CAMS = S.agent_cameras
+L.blind.cameras(CAMS)   # the blind rule: an undocumented camera gets a generic public name
 CAM0 = {c: S.camera_info(c) for c in CAMS}
 LIMITS = S.command_limits()
 GROUPS = [

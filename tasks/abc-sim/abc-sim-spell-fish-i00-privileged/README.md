@@ -1,4 +1,4 @@
-# ABC Sim · spell fish (privileged)
+# Spell fish (privileged)
 
 | | |
 |---|---|

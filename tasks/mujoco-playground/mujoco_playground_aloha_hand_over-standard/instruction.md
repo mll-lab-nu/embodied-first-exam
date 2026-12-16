@@ -1,4 +1,4 @@
-# MuJoCo Playground · ALOHA hand-over (standard)
+# ALOHA hand-over (standard)
 
 ## Task
 Pick up the red box with the left arm, pass it to the right arm, and hold it at the see-through target box. Then take
@@ -17,9 +17,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-An ALOHA 2 bimanual robot (two ViperX 300s arms facing each other across a table; MuJoCo Playground's scene, in MuJoCo).
-The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live
-episode.
+An ALOHA 2 bimanual robot (two ViperX 300s arms facing each other across a table). The robot runs as a service you reach
+through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -77,7 +76,7 @@ also carries one pose per frame, `res.raw["cam2world_gl/<cam>"]["data"]`, float6
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 16 GiB memory, 8192 processes and threads, 20 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

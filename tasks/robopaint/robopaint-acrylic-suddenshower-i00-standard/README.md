@@ -1,4 +1,4 @@
-# RoboPaint · acrylic stroke copy · Sudden Shower over Shin-Ohashi Bridge and Atake (after Hiroshige) (standard)
+# Acrylic stroke copy · Sudden Shower over Shin-Ohashi Bridge and Atake (after Hiroshige) (standard)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | standard |
 | Instance | `robopaint_acrylic_suddenshower`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | Pipeline check only |
+| Reference solution | Included |
 
 ## Task
 Copy the painting in `/app/target.png` (after Utagawa Hiroshige's Sudden Shower over Shin-Ohashi Bridge and Atake) onto

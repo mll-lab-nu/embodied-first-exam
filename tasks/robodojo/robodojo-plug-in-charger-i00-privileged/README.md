@@ -1,4 +1,4 @@
-# RoboDojo · plug_in_charger (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Mode | privileged |
 | Instance | `plug_in_charger`, seed 0 |
 | Time limit | 1 h |
-| Reference solution | None |
+| Reference solution | Included |
 
 ## Task
 Plug the charger into the power strip, upright and pushed all the way in. Then move both arms back to where they

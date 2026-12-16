@@ -1,4 +1,4 @@
-# EmbodiedSWE · stack the blocks, Unitree G1 (privileged)
+# Stack the blocks, Unitree G1 (privileged)
 
 | | |
 |---|---|
