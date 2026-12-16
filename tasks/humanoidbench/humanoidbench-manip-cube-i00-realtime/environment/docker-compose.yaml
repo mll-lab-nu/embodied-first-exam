@@ -44,6 +44,7 @@ services:
       RCB_IMAGE_HW: "512"                              # every camera at 512×512, not upstream's 256: at 256 a
                                                        # cube in room_camera is 15-35 px across
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

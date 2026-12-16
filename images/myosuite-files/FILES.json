@@ -1,10 +1,10 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:myosuite-files-0.11.0@sha256:b166db9312881dab1aba43116240adecac244215578815ddbd8f8038974148c0",
+ "image": "ghcr.io/mll-lab-nu/efe:myosuite-files-0.12.0@sha256:7f0badcf0637e36fc9cc776963847279e07cb689e393a3b38d7416ae963c7657",
  "source": "embodied_first_exam/benchmarks/myosuite",
  "files": {
   "privileged/environment/rcb_myosuite.py": "adcd267774d67b19f32f86d93e535e25b383ae231037a2ccdbc72f030353cd42",
   "privileged/tests/grade.py": "dea3625597c775b30da847ecd9f78952289d2fa8427f273a0f44ed15d1325af1",
-  "sim/finalize.sh": "cd8f01df0897ec0b92179f264d0c524ebc627dee25cc766988defb17a60c9745",
+  "sim/finalize.sh": "aaacb3bf10e43f5c683959070e01299d059a7c6dfd1f2868c4734fc25b508c6a",
   "sim/server.py": "8812078f99616d770a2440a0fe9624d2b6750c43c0ada5c4569bf76a2ec543c9",
   "sim/task.json": "08c0b4456dcfc8095c2c574554771ac3225b3de4e09ba78e01eb784f037578ee",
   "sim/video.py": "3c91ab66932205353f68341b2f5172861d88678c3516b0bf8f548ccaba9c656d",
