@@ -116,7 +116,7 @@ def run(blow_at, blow_dq=40.0):
         srv, data = tmp / "srv", tmp / "data"
         srv.mkdir(); data.mkdir()
         shutil.copy(HERE / "sim" / "server.py", srv / "server.py")
-        for f in ("rcb_limited.py", "rcb1.py", "live_video.py", "agent_end/rcb_agent_end.py"):
+        for f in ("rcb_limited.py", "rcb1.py", "live_video.py", "agent_end/rcb_agent_end.py", "blind.py", "blind_names.json"):
             shutil.copy(STANDARD / f, srv / Path(f).name)
         (srv / "rcb_robolab.py").write_text(STUB)
         obs = srv / "robolab" / "core" / "observations"; obs.mkdir(parents=True)
