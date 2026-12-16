@@ -887,7 +887,8 @@ class Service:
                 return self._reply_json(exc.code, exc.body)
             except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
                 traceback.print_exc()
-                return self._reply_json(500, {"error": "kinematics error", "detail": repr(exc)[:200]})
+                self.log("error", path=path, error=repr(exc)[:500])
+                return self._reply_json(500, {"error": "kinematics error"})
         routes = {"/submit": self._submit, "/observe": self._observe}
         if self.reset_budget:
             routes["/reset"] = self._reset

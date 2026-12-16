@@ -339,7 +339,7 @@ class Session:
             "ee_frames": ["tcp"],
             "ik_targets": ["tcp"],
             "ik": {
-                "solver": "damped least squares on the Panda MuJoCo model (mj_kinematics + mj_jacSite)",
+                "solver": "damped least squares on the arm's kinematic model",
                 "seed": "the robot's current joint positions (or the request's `seed`)",
                 "tol_pos_m": 0.005,
                 "tol_rot_rad": 0.05,
@@ -348,7 +348,7 @@ class Session:
         }
 
     def kinematics(self, req: dict) -> dict:
-        """Stateless forward/inverse kinematics on a private MjData copy (never modifies live physics state)."""
+        """Stateless forward/inverse kinematics on a private copy of the physics data (never modifies the live state)."""
         m, d = self._mj()
         kd = self._kin_data(m)
         robot = self.env.robots[0]
