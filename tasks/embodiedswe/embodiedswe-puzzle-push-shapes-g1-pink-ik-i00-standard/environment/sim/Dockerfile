@@ -2,10 +2,10 @@
 # (the task's instance, grader and text), and at their paths under /srv the shared files, from pinned files-only images.
 FROM ghcr.io/mll-lab-nu/efe-private:embodiedswe-0.3.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.0@sha256:a9c1ca1483f599aab3df9c99cb18c5b935c0c58055e8ec1e86925347ac2121c1 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.1@sha256:341673fe2b04fefd7d426b2acd60f53745c1c87a861de30bb7cb623445e0a543 \
      /rcb_embodiedswe.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.0@sha256:a9c1ca1483f599aab3df9c99cb18c5b935c0c58055e8ec1e86925347ac2121c1 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.1@sha256:341673fe2b04fefd7d426b2acd60f53745c1c87a861de30bb7cb623445e0a543 \
      /sim/esw_std.py \
      /sim/finalize.sh \
      /sim/server.py \

@@ -8,10 +8,12 @@ submitted code as nobody in a separate process, inside a no-network verifier.
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -20,6 +22,7 @@ from pathlib import Path
 from core.realtime import RealtimeService
 from core.sport import Refused
 from tools.fullsim.adapter import load
+from tools.fullsim.isolation import FALLBACK, UID_DROP, Fallback, uid_mapped
 from tools.fullsim.program import Program, end_uid_processes, sanitize
 from tools.fullsim.session import FROZEN, ROOT, match_config, plain, plugin, plugin_path
 
@@ -162,6 +165,8 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
     scratch_ready = False
     stage = "program"   # sanitize: the submission's own files
     refusals = calls = 0
+    isolation = "unsafe-local" if unsafe_local else None
+    fallback = None
     public = Path(tempfile.mkdtemp(prefix="tt-policy-"))
     public.chmod(0o755)
     try:
@@ -170,7 +175,23 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
         scratch.mkdir(mode=0o700)
         scratch_ready = True
         if not unsafe_local:
-            os.chown(scratch, 65534, 65534)
+            # issue #619: uid 65534 may not exist (rootless, one uid mapped). Decided here, by the verifier, from its
+            # own uid_map and its own chown, before the program starts; mapped: exactly the uid drop as before
+            isolation = UID_DROP if uid_mapped(65534) else FALLBACK
+            if isolation == UID_DROP:
+                try:
+                    os.chown(scratch, 65534, 65534)
+                except OSError as exc:
+                    if exc.errno != errno.EINVAL:
+                        raise
+                    isolation = FALLBACK
+            if isolation == FALLBACK:   # no Landlock ABI >= 4 / seccomp notification: SandboxUnavailable (infra)
+                fallback = Fallback(landlock=dict(
+                    read_exec=[sys.base_prefix, sys.prefix, sys.base_exec_prefix, sys.exec_prefix,
+                               os.path.dirname(os.path.realpath(sys.executable)), dev_root],
+                    read=[public / "policy"], write=[scratch], protect=[ROOT, out, "/tests", "/logs"],
+                    shared=["/dev/shm"]),   # nobody had it (multiprocessing semaphores); no verifier file
+                    nproc=256)              # worker.py NPROC: the program's own tasks, as for nobody
         stage = "trusted"   # #282 review round 4: what fails from here to the program's load is infra
         cfg = match_config(ad, level, seed, slowdown)
         service = FullSimService(
@@ -192,9 +213,10 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
             out,
             {"spec": plain(spec), "setting": "fullsim-program/1", "max_commands": ad.MAX_COMMANDS},
             worker_root=dev_root,
-            identity=None if unsafe_local else 65534,
+            identity=None if unsafe_local or fallback is not None else 65534,
             workdir=scratch,
             cpu_s=int(wall_limit) + 30,  # RLIMIT_CPU: the match cutoff (+ load)
+            sandbox=fallback,
         )
         service.ready("A", {"why": "submitted program loaded", "plan": "closed-loop policy"})
         next_at = 0
@@ -266,7 +288,10 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
                 program.close()
             except Exception:  # noqa: BLE001 -- the sweep below ends whatever is left
                 pass
-        if not unsafe_local:
+        if fallback is not None:   # every process with the fallback's mark (below this one), not kill(-1) as root
+            leftover = not fallback.end_processes(rounds=50, min_s=30.0, keep=(program.p.pid,) if program else ())
+            fallback.close()
+        elif not unsafe_local:
             leftover = not end_uid_processes(65534)  # a survivor: the program's 0 (it evaded the sweep), never a crash
         if service is not None and service.phase != "over":
             service.collect()
@@ -294,6 +319,7 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
         "slowdown": slowdown,
         "replays": 0,
         "isolation_checked": int(not unsafe_local),
+        "isolation_fallback": int(isolation == FALLBACK),   # issue #619: the program ran without uid 65534
         "processes_left": int(leftover),
     }
     diagnostics = {
@@ -304,6 +330,7 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
         "timing": "original core.realtime.RealtimeService; full-state/no-render adapter",
         "wall_s": time.monotonic() - started,
         "unsafe_local": unsafe_local,
+        "isolation": fallback.describe() if fallback is not None else isolation,   # uid-drop / landlock-fallback
     }
     try:
         if service is not None:
@@ -356,7 +383,8 @@ def evaluate(policy, out, *, sport, level, seed, slowdown=None, wall_limit=None,
         diagnostics["trusted_failure"] = trusted_failure
     if leftover:   # the program's processes outlived the sweep (RLIMIT_NPROC, kill(-1) rounds): its 0, not a retry
         result.update(success=0, valid=0)
-        diagnostics["verification_error"] = "processes of the program's user survived kill(-1)"
+        diagnostics["verification_error"] = ("processes of the program survived the fallback's sweep"
+                                             if fallback is not None else "processes of the program's user survived kill(-1)")
     (out / "reward.txt").write_text(str(result["success"]) + "\n")
     (out / "reward.json").write_text(json.dumps(result, indent=2))
     (out / "diagnostics.json").write_text(json.dumps(diagnostics, indent=2))

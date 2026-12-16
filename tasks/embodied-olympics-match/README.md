@@ -160,7 +160,9 @@ verifier is CPU-only in both.
   the match is one continuous live record and a resumed match would not be the recorded one.
 - **Privileged.** `tests/grade.py` runs the formal match (`tools.fullsim.formal.evaluate`) after the agent's session
   in a verifier container without network. The program runs as `nobody` in its own process, on the original clock (the
-  turn-based bout: the original turns and chess clock). Success = a valid match (reason `match_over`, the core's
+  turn-based bout: the original turns and chess clock). Where the container maps no uid 65534 (rootless, one uid), it
+  runs as the verifier's uid without capabilities, in a Landlock domain and a seccomp filter
+  (`tools/fullsim/isolation.py`); `reward.json` `isolation_fallback` and `diagnostics.json` `isolation` say which. Success = a valid match (reason `match_over`, the core's
   fresh-process replay agreeing, no program error) won by the program's side. A program error, a call over its limit,
   not one command response per observation, the wall cutoff, or a process left behind scores 0. A failure of the
   verifier or of the trusted service, or a replay that disagrees, is an infrastructure failure. G1 table tennis uses
