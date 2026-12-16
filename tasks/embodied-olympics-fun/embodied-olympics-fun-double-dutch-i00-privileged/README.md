@@ -1,4 +1,4 @@
-# Embodied Olympics · double dutch (privileged)
+# Double dutch (privileged)
 
 | | |
 |---|---|

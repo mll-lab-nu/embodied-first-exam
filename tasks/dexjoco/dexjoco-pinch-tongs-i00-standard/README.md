@@ -1,4 +1,4 @@
-# DexJoCo · pinch_tongs (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

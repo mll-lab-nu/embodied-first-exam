@@ -1,4 +1,4 @@
-# RoboCasa365 · CandleCleanup (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · toes to bar (privileged)
+# Toes to bar (privileged)
 
 | | |
 |---|---|

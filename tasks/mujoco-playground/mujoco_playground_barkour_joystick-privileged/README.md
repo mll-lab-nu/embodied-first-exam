@@ -1,4 +1,4 @@
-# MuJoCo Playground · BarkourJoystick (privileged)
+# BarkourJoystick (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboWits · move_cube (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

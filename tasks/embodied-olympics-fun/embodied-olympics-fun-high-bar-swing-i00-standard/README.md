@@ -1,4 +1,4 @@
-# Embodied Olympics · high bar giant swing (standard)
+# High bar giant swing (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_spatial · visual-theme switch (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

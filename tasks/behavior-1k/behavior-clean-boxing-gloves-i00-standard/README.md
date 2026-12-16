@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_boxing_gloves (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

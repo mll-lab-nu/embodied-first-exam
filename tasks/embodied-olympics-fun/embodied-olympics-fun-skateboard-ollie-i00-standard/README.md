@@ -1,4 +1,4 @@
-# Embodied Olympics · skateboard ollie (standard)
+# Skateboard ollie (standard)
 
 | | |
 |---|---|

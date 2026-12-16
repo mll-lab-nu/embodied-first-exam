@@ -1,4 +1,4 @@
-# DexHand · Inflate a tire with a portable bicycle pump (standard)
+# Inflate a tire with a portable bicycle pump (standard)
 
 ## Task
 Pump up the bicycle tire: push the pump's hose head onto the valve and close its lock, pump the handle 28 full strokes,
@@ -36,8 +36,8 @@ Only the robot's actuator targets act on the scene: no object teleports, grasp w
 forces.
 
 ## Robot Interface
-Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a bench (DexHand, MuJoCo). The robot runs as a service you reach through its client or its MCP tools,
-as if it were real hardware.
+Gento Luna V3.0 (a wheeled two-arm robot) with a dexterous hand on each arm, at a bench. The robot runs as a service you
+reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -141,7 +141,7 @@ head sits at the wheel rim near world (0.546, -0.12, 0.747) with its thumb-lock 
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

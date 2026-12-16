@@ -1,4 +1,4 @@
-# RoboLab · block_stacking_order_agnostic (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

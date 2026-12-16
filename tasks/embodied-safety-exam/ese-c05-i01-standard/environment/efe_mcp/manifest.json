@@ -1,8 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "rcb",
- "suite": "embodied-safety-exam",
- "task": "ese-c05-i01-standard",
  "protocol": "eai-standard/3.0",
  "realtime": false,
  "tools": [

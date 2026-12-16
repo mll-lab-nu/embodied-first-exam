@@ -1,4 +1,4 @@
-# MyoSuite · relocate (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the toilet, i132 (standard)
+# Sit on the toilet, i132 (standard)
 
 | | |
 |---|---|

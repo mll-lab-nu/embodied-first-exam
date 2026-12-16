@@ -1,4 +1,4 @@
-# roboEngineer · g1-terrain-walk (standard)
+# G1 terrain walk (standard)
 
 ## Task
 Make the G1 stand, then walk forward at its commanded speed over flat, sloped, rough or stepped ground without falling.
@@ -24,12 +24,12 @@ Rules:
   state, contacts or grades, nor anything about the held-out cases.
 
 ## Robot Interface
-A simulated 29-DoF Unitree G1 humanoid (MuJoCo). You tune its numeric controller on the public nominal model in your
-container. Then you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs
-as a service that you reach only through its client.
+A simulated 29-DoF Unitree G1 humanoid. You tune its numeric controller on the public nominal model in your container.
+Then you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs as a service
+that you reach only through its client.
 
 ### Client
-- `from control_public.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
+- `from robot_api.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
 - `deploy(policy, diagnosis)` for one deployment round: it runs your policy on the development cases and returns their
   feedback. A diagnosis should briefly state the observed failure, proposed change and expected effect.
 - A deployment can take minutes: if your tool call times out and the response is lost, `result(round_id)` returns that
@@ -39,7 +39,7 @@ as a service that you reach only through its client.
 
 ### Training
 Train the public terrain curriculum with
-`python -m control_public.g1_training --upstream /opt/control-assets/unitree_rl_mjlab --out /app/output/trained --gpu 0`.
+`python -m robot_api.humanoid_training --upstream /opt/control-assets/unitree_rl_mjlab --out /app/output/trained --gpu 0`.
 You may edit training code. Submit the exported `policy.npz` using `client.artifact(path)`. The actor network's
 architecture and its PD wrapper are fixed: only the weights change. Record actual training steps, logs and hardware.
 Your container has one NVIDIA GPU (`cuda:0`); measured on an L40S, the trainer's default 256 environments take about 2
@@ -64,7 +64,7 @@ frames and noisy telemetry, then revise.
   time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 12 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   one GPU (20 GiB of its memory); the simulator runs in its own container and does not count. Going over a cap can get a
   process killed (the CPU cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

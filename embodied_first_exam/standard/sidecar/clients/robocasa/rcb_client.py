@@ -3,7 +3,7 @@
     from rcb_client import Robot, EpisodeOver
     r = Robot()            # finds the service (SIM_URL, http://sim:8000, http://localhost:8000), waits until it is ready
 
-This docstring describes the RoboCasa-series service (RoboCasa, RoboCasa365, RoboCasa-GR1); spec() is the authority.
+This docstring describes the mobile-manipulator kitchen service; spec() is the authority.
 
 Calls (each is one HTTP request; every answer that carries data is an RCB1 frame, decoded into a Result):
     r.spec()                                 GET /spec, fetched when connecting: the robot's facts. "control_dt"

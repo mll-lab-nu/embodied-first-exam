@@ -1,4 +1,4 @@
-# MyoSuite · dex_hammer_use (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

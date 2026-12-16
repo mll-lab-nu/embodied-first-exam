@@ -1,4 +1,4 @@
-# HumanoidBench · room (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · fly-ball catch (realtime)
+# Fly-ball catch (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · bowling (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

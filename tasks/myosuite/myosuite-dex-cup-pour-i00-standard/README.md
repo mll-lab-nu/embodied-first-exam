@@ -1,4 +1,4 @@
-# MyoSuite · dex_cup_pour (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

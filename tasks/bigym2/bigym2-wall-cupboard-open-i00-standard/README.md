@@ -1,4 +1,4 @@
-# BiGym 2.0 · wall-cupboard-open (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

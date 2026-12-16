@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_away_toys (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

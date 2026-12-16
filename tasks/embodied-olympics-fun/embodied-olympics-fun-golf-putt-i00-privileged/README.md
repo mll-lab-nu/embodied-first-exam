@@ -1,4 +1,4 @@
-# Embodied Olympics · golf putt (privileged)
+# Golf putt (privileged)
 
 | | |
 |---|---|

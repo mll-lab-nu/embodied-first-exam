@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · rotate_qrcode (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

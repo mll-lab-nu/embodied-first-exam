@@ -1,4 +1,4 @@
-# HumanoidBench · bookshelf_simple (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

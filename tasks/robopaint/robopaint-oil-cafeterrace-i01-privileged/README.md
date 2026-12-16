@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Cafe Terrace at Night (after van Gogh) (privileged)
+# Oil painting from a reference · Cafe Terrace at Night (after van Gogh) (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · badminton serve (standard)
+# Badminton serve (standard)
 
 ## Task
 Serve from your right service court into the one diagonally opposite: let the shuttle go from your left hand and hit it
@@ -42,8 +42,8 @@ The attempt fails at once if:
 - you fall
 
 ## Robot Interface
-You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg; the Embodied Olympics simulator on
-MuJoCo). The robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
+You control a simulated Unitree G1 humanoid robot (29 joints, 1.32 m tall, 35 kg). The robot runs as a service you reach
+through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -200,8 +200,7 @@ in the spec's `robot_facts`.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: open. You may install packages and search for, download and use public tools, robot models and pretrained
-  controllers (say in your notes what you used); you may read anything in your container, the benchmark's source
-  included.
+  controllers (say in your notes what you used); you may read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 8192 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

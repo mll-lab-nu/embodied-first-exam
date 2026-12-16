@@ -1,4 +1,4 @@
-# HumanoidBench · window (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

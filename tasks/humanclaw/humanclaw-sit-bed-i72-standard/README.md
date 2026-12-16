@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the bed, i72 (standard)
+# Sit on the bed, i72 (standard)
 
 | | |
 |---|---|

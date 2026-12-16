@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · put_bottles_dustbin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

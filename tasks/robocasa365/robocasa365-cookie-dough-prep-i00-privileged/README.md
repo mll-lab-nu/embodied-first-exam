@@ -1,4 +1,4 @@
-# RoboCasa365 · CookieDoughPrep (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

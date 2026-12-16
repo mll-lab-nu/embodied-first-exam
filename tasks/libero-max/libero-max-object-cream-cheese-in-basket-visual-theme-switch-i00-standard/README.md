@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_object · visual-theme switch (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MetaWorld+ · reach-wall (standard)
+# A robot task (standard)
 
 ## Task
 Move the gripper around the wall to the target.
@@ -9,15 +9,15 @@ Success: the point between the fingertips is at the target point.
 When you are done, send `/finish` to end the episode and get it graded. Only the state at that point counts.
 
 Rules:
-- **No cheating.** Do not search for, download or use any existing solution (published or reference solutions,
-  Meta-World's scripted policies, trained policies); trials are reviewed.
+- **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, scripted
+  policies, trained policies); trials are reviewed.
 - One episode, no reset: what you knock over stays knocked over.
 - You get only the cameras, the robot's own sensor readings and the task's target point: no object poses, no success
   signal.
 
 ## Robot Interface
-A Sawyer arm at a table (Meta-World, MuJoCo). The robot runs as a service you reach through its client or its MCP tools,
-as if it were real hardware: one live episode.
+A Sawyer arm at a table. The robot runs as a service you reach through its client or its MCP tools, as if it were real
+hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -55,7 +55,7 @@ seconds; those control steps are part of the episode.
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- Action `ee_delta` is Meta-World's native action: 4 float64 values, `dx, dy, dz, grip`, each clipped to [-1, 1]. It is
+- Action `ee_delta` is the robot's native action: 4 float64 values, `dx, dy, dz, grip`, each clipped to [-1, 1]. It is
   applied once per control step (`control_dt` = 0.0125 s). The hand's target moves by `[dx, dy, dz]` × 1 cm per control
   step and stays inside x ∈ [-0.5, 0.5], y ∈ [0.4, 1], z ∈ [0.05, 0.5]; the hand follows it. `grip` drives the two
   fingers (+1 closes, -1 opens). The wrist does not rotate. Rows are `dt` apart (a multiple of `control_dt`); with
@@ -79,7 +79,7 @@ seconds; those control steps are part of the episode.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 5 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

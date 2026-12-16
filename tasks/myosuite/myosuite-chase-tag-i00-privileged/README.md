@@ -1,4 +1,4 @@
-# MyoSuite · chase_tag (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

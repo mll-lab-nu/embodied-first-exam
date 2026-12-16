@@ -1,4 +1,4 @@
-# Embodied Olympics · vertical jump (standard)
+# Vertical jump (standard)
 
 | | |
 |---|---|

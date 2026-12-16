@@ -1,4 +1,4 @@
-# MyoSuite · dex_bunny_inspect (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

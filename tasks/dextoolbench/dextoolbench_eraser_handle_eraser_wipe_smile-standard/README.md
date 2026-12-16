@@ -1,4 +1,4 @@
-# DexToolBench · handle eraser · wipe_smile (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

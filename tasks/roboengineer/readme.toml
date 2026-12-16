@@ -4,20 +4,20 @@
 #   verdict    embodied_first_exam/benchmarks/roboengineer/standard/tests/grade.py verdict() (Control Transfer) and
 #              .../standard/tests/variants/9e936dca4e/grade.py verdict() (Neural Landing): success = every held-out case
 #              succeeded, replay_verified, scores finite in [0, 100]; final_reward = mean case score.
-#   selection  environment/sim/scripts/control_transfer/trusted/session.py finalize() L243-301 (the sealed round, else
+#   selection  environment/sim/scripts/tuning/trusted/session.py finalize() L243-301 (the sealed round, else
 #              the latest round completed before the cutoff; each held-out case in two fresh processes, unrendered,
 #              metrics + feedback + state hash must match, else infra_error); quadrotor_landing/native/service.py
 #              select_submission() L36-43 and trusted/grade.py (two replays per case).
 #   families   go2-*: sim/quadrupedbench/simulation.py score() L137-208, jump_metrics() L97-135, episode() L42-60,
 #              rollout() L282-336 (contacts, divergence, `enabled`);
 #              anycar tracking and compact laps: trusted/anycar.py score_trajectory() L182-261, rollout() L263-320;
-#              anycarbench/model.py L166-181 (barriers), L285-294 (collision, body contact); control_public/anycar.py
-#              DT = 0.02, HORIZON = 24; anycarbench/compact_routes.json (45 m loops, 30 s horizon);
+#              vehicle_model/model.py L166-181 (barriers), L285-294 (collision, body contact); robot_api/car.py
+#              DT = 0.02, HORIZON = 24; vehicle_model/compact_routes.json (45 m loops, 30 s horizon);
 #              anycar-drift-park: trusted/anycar_drift.py Monitor.step()/metrics() L101-193, episode_parameters()
-#              L195-204; anycarbench/drift.py DEFAULT_COURSE; control_public/anycar_drift.py HORIZON = 16;
+#              L195-204; vehicle_model/drift.py DEFAULT_COURSE; robot_api/car_drift.py HORIZON = 16;
 #              anycar-tight-drift-park: trusted/anycar_drift_v3.py Monitor (same lines, plus the rotation checks),
-#              episode_parameters() L217-225; anycarbench/drift_v3.py DEFAULT_COURSE;
-#              neuralfly-*: trusted/fly.py rollout() L94-200; control_public/fly.py DURATION = 6 * 2 pi, DT = 0.02,
+#              episode_parameters() L217-225; vehicle_model/drift_v3.py DEFAULT_COURSE;
+#              neuralfly-*: trusted/fly.py rollout() L94-200; robot_api/fly.py DURATION = 6 * 2 pi, DT = 0.02,
 #              Vehicle.step() contact L183-201;
 #              landing-random-pad: quadrotor_landing/trusted/simulation.py L150-255, trusted/scoring.py SettlingTimer;
 #              public/model.py (DT 0.01, HORIZON 16, SETTLE_TIME 1, PAD_RADIUS 0.45);
@@ -35,7 +35,7 @@ commit = "b2280d8"                  # the commit that added tasks/roboengineer/ 
 text = """
 roboEngineer is an original suite of Embodied First Exam. Its components carry their own terms: AnyCar's car mechanism
 ([LeCAR-Lab/anycar](https://github.com/LeCAR-Lab/anycar) @ `20fc50a`, Apache License 2.0 as its README declares) and
-F1DB's circuit outlines ([f1db/f1db](https://github.com/f1db/f1db) @ `7cf634e`, CC BY 4.0; `anycarbench/NOTICE`);
+F1DB's circuit outlines ([f1db/f1db](https://github.com/f1db/f1db) @ `7cf634e`, CC BY 4.0; `vehicle_model/NOTICE`);
 the Unitree G1 model and training task of [unitreerobotics/unitree_rl_mjlab](https://github.com/unitreerobotics/unitree_rl_mjlab)
 @ `1425b15` (Apache License 2.0); MuJoCo Menagerie's Unitree Go2 (BSD 3-Clause, Unitree Robotics) and Skydio X2
 (Apache License 2.0) models. The Neural Fly force fit is made from the flight logs of

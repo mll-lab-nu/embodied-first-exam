@@ -1,4 +1,4 @@
-# RoboCasa365 · PrepForSanitizing (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

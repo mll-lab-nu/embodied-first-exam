@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · moving_boxes_to_storage (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

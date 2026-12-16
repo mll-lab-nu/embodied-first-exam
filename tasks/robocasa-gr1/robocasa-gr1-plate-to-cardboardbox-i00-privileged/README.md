@@ -1,4 +1,4 @@
-# RoboCasa-GR1 · PosttrainPnPNovelFromPlateToCardboardboxSplitA (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

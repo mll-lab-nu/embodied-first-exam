@@ -1,4 +1,4 @@
-# EmbodiedSWE · carry the wheel to the basket, Unitree G1 (standard)
+# Carry the wheel to the basket, Unitree G1 (standard)
 
 | | |
 |---|---|

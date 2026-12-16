@@ -1,4 +1,4 @@
-# RoboDojo · insert_tubes (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · paddle bounce (standard)
+# Paddle bounce (standard)
 
 | | |
 |---|---|

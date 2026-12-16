@@ -142,8 +142,8 @@ class Result:
 class Robot:
     def __init__(self, base: str | None = None, timeout: float = 3600.0):
         """Connect to the sim service and wait until it answers GET /spec. `timeout` (seconds) is how long to wait for a
-        service that is still starting: the default outlasts every task's start-up watchdog (the longest is 2400 s; an
-        Isaac Sim start on a busy host takes 10-30 minutes), so the first Robot() returns when the simulator is up. The
+        service that is still starting: the default outlasts every task's start-up watchdog (the longest is 2400 s; a
+        slow simulator start on a busy host takes 10-30 minutes), so the first Robot() returns when the simulator is up. The
         wait is part of your wall-clock budget; progress is printed to stderr once a minute."""
         cands = [base or os.environ.get("SIM_URL"), "http://sim:8000", "http://localhost:8000"]
         t0 = time.time(); last = None; told = t0

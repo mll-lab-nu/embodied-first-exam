@@ -1,4 +1,4 @@
-# RoboCasa365 · ClearFoodWaste (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

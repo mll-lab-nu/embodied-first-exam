@@ -1,4 +1,4 @@
-# HumanoidBench · door (privileged)
+# A robot task (privileged)
 
 ## Task
 Open the door by pressing the handle and pulling it towards you, then walk through the doorway.
@@ -27,8 +27,8 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-A simulated Unitree H1 humanoid (HumanoidBench, MuJoCo). The scene is one fixed instance. You have the full simulator to
-develop with; you hand in a trajectory of servo targets.
+A simulated Unitree H1 humanoid in a sandbox. The scene is one fixed instance. You have the full simulator to develop
+with; you hand in a trajectory of servo targets.
 
 ### Session
 `/opt/tools/rcb_hb.py`, importable as `rcb_hb` (installed; run `python` from any directory):
@@ -40,7 +40,7 @@ obs = s.obs()                      # (55,) = qpos(28) + qvel(27), robot + door +
 obs, r, done = s.step(action)      # action: (19,) normalised joint-position targets in [-1, 1], 50 Hz
                                    # r is None here (see Goal)
 s.max_steps                        # 1000 — the episode limit, and the longest trajectory accepted
-s.low                              # the raw HumanoidBench env (s.low.model / s.low.data) for closed-loop control
+s.low                              # the raw env (s.low.model / s.low.data) for closed-loop control
 
 with s.recording() as rec:         # capture every action you step
     ...
@@ -68,8 +68,8 @@ stable under gravity and contact.
   software rendering (~130 ms/frame) otherwise.
 
 ## Others
-- The trajectory is replayed open-loop, but MuJoCo on the CPU repeats exactly, so actions recorded from a feedback
-  controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
+- The trajectory is replayed open-loop, but the simulation on the CPU repeats exactly, so actions recorded from a
+  feedback controller reproduce when replayed. You can snapshot and restore `s.low.data` to branch rollouts.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including the simulator's start-up.

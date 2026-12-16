@@ -1,4 +1,4 @@
-# MuJoCo Playground · BarkourJoystick (standard)
+# A robot task (standard)
 
 ## Task
 Make the robot follow the joystick's commands for the whole schedule without falling over, even when it gets pushed.
@@ -20,9 +20,8 @@ Rules:
   contacts): no world positions, no success signal.
 
 ## Robot Interface
-Google's Barkour vB quadruped (MuJoCo Playground's scene, in MuJoCo), driven by 12 joint position actuators: there is no
-walking or balance controller. The robot runs as a service you reach through its client or its MCP tools, as if it were
-real hardware.
+Google's Barkour vB quadruped, driven by 12 joint position actuators: there is no walking or balance controller. The
+robot runs as a service you reach through its client or its MCP tools, as if it were real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -100,7 +99,7 @@ horizontal directions).
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 4 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

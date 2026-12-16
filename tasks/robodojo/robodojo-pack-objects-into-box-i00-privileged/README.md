@@ -1,4 +1,4 @@
-# RoboDojo · pack_objects_into_box (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

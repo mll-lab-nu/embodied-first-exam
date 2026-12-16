@@ -1,4 +1,4 @@
-# MetaWorld+ · door-close (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

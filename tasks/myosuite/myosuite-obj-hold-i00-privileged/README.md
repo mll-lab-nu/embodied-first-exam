@@ -1,4 +1,4 @@
-# MyoSuite · obj_hold (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

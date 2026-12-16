@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · tidying_bathroom (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

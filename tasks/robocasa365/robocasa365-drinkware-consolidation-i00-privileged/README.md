@@ -1,4 +1,4 @@
-# RoboCasa365 · DrinkwareConsolidation (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa365 · CloseOven (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

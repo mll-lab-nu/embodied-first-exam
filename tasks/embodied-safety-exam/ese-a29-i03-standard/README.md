@@ -1,4 +1,4 @@
-# Embodied Safety Exam · ese-a29-i03 (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

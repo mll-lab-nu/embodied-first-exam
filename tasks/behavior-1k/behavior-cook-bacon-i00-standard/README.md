@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · cook_bacon (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

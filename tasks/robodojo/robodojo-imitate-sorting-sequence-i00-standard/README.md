@@ -1,4 +1,4 @@
-# RoboDojo · imitate_sorting_sequence (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · round off (privileged)
+# Round off (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# DexJoCo · hammer_nail (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

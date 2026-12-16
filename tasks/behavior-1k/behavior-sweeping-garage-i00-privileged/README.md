@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · sweeping_garage (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

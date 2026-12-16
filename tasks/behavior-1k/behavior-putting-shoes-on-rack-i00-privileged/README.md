@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · putting_shoes_on_rack (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

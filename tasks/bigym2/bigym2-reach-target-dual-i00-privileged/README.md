@@ -1,4 +1,4 @@
-# BiGym 2.0 · reach-target-dual (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

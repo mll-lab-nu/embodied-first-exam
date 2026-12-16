@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · freeze_fruit (standard)
+# A robot task (standard)
 
 ## Task
 Put one apple and one strawberry into each tupperware, put both tupperwares into the fridge and close it.
@@ -19,8 +19,8 @@ Rules:
   non-finite state of the robot or of an object, e.g. after the robot tumbles).
 
 ## Robot Interface
-An R1Pro mobile bimanual robot in a simulated house (BEHAVIOR-1K: OmniGibson on Isaac Sim). The robot runs as a service
-you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+An R1Pro mobile bimanual robot in a simulated house. The robot runs as a service you reach through its client or its MCP
+tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -28,7 +28,7 @@ you reach through its client or its MCP tools, as if it were real hardware: one 
 `/opt/tools/rcb_client.py` (protocol `eai-standard/3.0`):
 ```python
 from rcb_client import Robot
-r = Robot()                                   # connects: waits while Isaac Sim starts and loads the scene (3-12 min measured; the
+r = Robot()                                   # connects: waits while the simulator starts and loads the scene (3-12 min measured; the
                                               # wait is on your clock, progress on stderr; it gives up after 3600 s, Robot(timeout=...))
 spec = r.spec()                               # actions, cameras, robot_spec, world, kinematics, budget, static facts
 
@@ -39,7 +39,7 @@ obs = r.hold(2.0)                             # hold the last command for 2 s of
 obs = r.get_obs(last_s=1.0)                   # the frames recorded over the last 1 s (reading moves no time)
 
 res = r.submit("joint_position", A, dt=0.1)   # A: (T, 25) rows dt seconds apart; streamed at 30 Hz
-res = r.submit("ee_pose", P)                  # P: (T, 16) end-effector targets for both arms; cuRobo IK per row
+res = r.submit("ee_pose", P)                  # P: (T, 16) end-effector targets for both arms; IK per row
 res.meta["done"], res.meta["reason"], res.meta["plan"], res.meta["clipped"], res.meta["control_steps_chunk"]
 res.video[cam]; res.frames[cam]; res.last[cam]; res.proprio   # execution video / frames / last frame per camera, proprio per frame
 ```
@@ -71,7 +71,8 @@ res.video[cam]; res.frames[cam]; res.last[cam]; res.proprio   # execution video 
 - The client and the tools drive the same robot in the same episode; use either, or both.
 
 ### Actions
-- The world frame is OmniGibson's (metres, +z up, the floor is the plane z = 0); poses are position + quaternion XYZW.
+- The world frame is the simulator's (metres, +z up, the floor is the plane z = 0); poses are position + quaternion
+  XYZW.
 - `joint_position` (25 values), in the blocks that `spec["action_types"]["joint_position"]["blocks"]` lists: base (3),
   trunk (4), left arm (7), left gripper (2), right arm (7), right gripper (2). Rows are `dt` apart. `dt` must be a
   multiple of the 30 Hz control period (`k/30` s, e.g. 0.1 or 0.2) with `1/30 ≤ dt ≤ 0.5` s; any other `dt` is refused,
@@ -86,15 +87,15 @@ res.video[cam]; res.frames[cam]; res.last[cam]; res.proprio   # execution video 
     Grasping is assisted: a finger commanded below 0.05 closes and holds what the pads touch. The grasp lets go only
     when both fingers are at ≥ 0.05, so open with 0.07 (the service's open command).
 - `ee_pose` (16): left `x y z qx qy qz qw gripper`, right the same; world frame, quaternions xyzw, gripper 1 = open, 0 =
-  closed (switched at the start of the row). For each row, cuRobo inverse kinematics solves both end effectors together
-  (the trunk may bend too; there is no collision checking), and the robot drives to that solution in joint space. `dt`
-  is ignored and the base stands still. If no IK solution exists nothing moves, and `meta["plan"]` says so. The pose is
-  the end-effector frame of the proprio `*_eef_*` entries, so an observed pose is a valid target. At most 50 rows per
+  closed (switched at the start of the row). For each row, inverse kinematics solves both end effectors together (the
+  trunk may bend too; there is no collision checking), and the robot drives to that solution in joint space. `dt` is
+  ignored and the base stands still. If no IK solution exists nothing moves, and `meta["plan"]` says so. The pose is the
+  end-effector frame of the proprio `*_eef_*` entries, so an observed pose is a valid target. At most 50 rows per
   submit.
 
 ### Observations
-- Cameras: `robot_r1:zed_link:Camera:0` (head; moves with the base and trunk), `robot_r1:left_realsense_link:Camera:0`
-  and `robot_r1:right_realsense_link:Camera:0` (wrists), 224×224 each: RGB, and depth on request (z-depth in metres, 0 =
+- Cameras: `head_view` (head; moves with the base and trunk), `left_wrist_view`
+  and `right_wrist_view` (wrists), 224×224 each: RGB, and depth on request (z-depth in metres, 0 =
   no reading, pixel-aligned with the RGB). They all move, so always use the calibration that came with the image;
   intrinsics `spec["cameras"][cam]["intrinsic_cv"]`, mounting `spec["cameras"][cam]["mount"]` (parent link + fixed
   `link_T_cam_cv`). While the robot moves, a frame shows the scene as it was 2 control steps before the step it is
@@ -113,7 +114,7 @@ res.video[cam]; res.frames[cam]; res.last[cam]; res.proprio   # execution video 
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 8 CPUs, 24 GiB memory, 8192 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

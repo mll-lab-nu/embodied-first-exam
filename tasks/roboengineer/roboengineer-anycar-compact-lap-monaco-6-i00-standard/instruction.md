@@ -1,4 +1,4 @@
-# roboEngineer · anycar-compact-lap-monaco-6 (standard)
+# Car compact lap, monaco-6 (standard)
 
 ## Task
 Drive the car round one lap of the small F1-style track, keeping up with the moving target that sets the pace, without a
@@ -25,12 +25,12 @@ Rules:
   state, contacts or grades, nor anything about the held-out cases.
 
 ## Robot Interface
-A simulated AnyCar racing car (an RC car; MuJoCo). You tune its numeric controller on the public nominal model in your
-container. Then you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs
-as a service that you reach only through its client.
+A simulated racing car (an RC car). You tune its numeric controller on the public nominal model in your container. Then
+you deploy it to a hidden evaluator whose dynamics differ in ways you are not told. The evaluator runs as a service that
+you reach only through its client.
 
 ### Client
-- `from control_public.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
+- `from robot_api.client import Client, artifact`; `Client().describe()` provides the public defaults and bounds.
 - `deploy(policy, diagnosis)` for one deployment round: it runs your policy on the development cases and returns their
   feedback. A diagnosis should briefly state the observed failure, proposed change and expected effect.
 - A deployment can take minutes: if your tool call times out and the response is lost, `result(round_id)` returns that
@@ -41,8 +41,8 @@ as a service that you reach only through its client.
 ### Training
 Use the public nominal model and write fitting/optimization code locally. Submit the documented numeric controller
 parameters. You can change only the controller's numeric parameters, not its code. Run
-`python -m scripts.control_transfer.control_public.anycar_nominal --out /app/output/nominal` for local nominal rollouts.
-The controller's interface is in `control_public.anycar`. Use `--track monaco-6 --compact-30s` for nominal training. The
+`python -m scripts.tuning.robot_api.car_nominal --out /app/output/nominal` for local nominal rollouts.
+The controller's interface is in `robot_api.car`. Use `--track monaco-6 --compact-30s` for nominal training. The
 public route is a compact 45 m F1-inspired approximation, targeted at a 28 s lap with a hard 30 s episode.
 
 ### Feedback
@@ -60,7 +60,7 @@ the returned video frames and noisy telemetry, then revise.
   time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 2 CPUs, 6 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

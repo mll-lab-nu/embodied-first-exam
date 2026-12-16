@@ -79,7 +79,7 @@ def adapter(drop_finish: bool = False, variant: str | None = None) -> str:
         assert s.count(old) == 1, f"toy_server.py changed: update the selftest's VARIANT {variant}"
         s = s.replace(old, new)
     open(os.path.join(d, "toy_server.py"), "w").write(s)
-    for f in ("rcb_limited.py", "rcb1.py"):
+    for f in ("rcb_limited.py", "rcb1.py", "blind.py", "blind_names.json"):
         shutil.copy(os.path.join(STD, f), d)
     shutil.copy(os.path.join(HERE, "rcb_agent_end.py"), d)
     return d

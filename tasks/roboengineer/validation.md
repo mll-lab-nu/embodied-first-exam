@@ -192,7 +192,7 @@ multi-round, native Harbor or coding-agent campaign.
 ## Explicit Skydio appearance revision
 
 `neural-fly-general-skydio-v1` adds two tasks with observation revision
-`neuralfly-skydio/1`. All 1,512 files in the preceding 20 Control Transfer task
+`skydio-visual/1`. All 1,512 files in the preceding 20 Control Transfer task
 directories remain byte-identical, including their primitive renderer and image
 references. The new tasks use 0.1.1 image tags and explicitly enable the same
 Skydio profile in nominal training and private deployment. Pinned Apache-2.0 mesh,
@@ -280,7 +280,7 @@ runtime checks were run separately in the pinned MuJoCo 3.5 environment above.
 
 Worker commit `be58433a0cec3af93c838952bd39425bdcbbbaeb` replaces the target dot with a
 continuous cyan commanded centerline in both AnyCar camera panels. All generated AnyCar
-packages explicitly declare `anycar-reference-line/1`. The overlay depends only on public
+packages explicitly declare `reference-line/1`. The overlay depends only on public
 route geometry, not robot state. Numeric feedback, physical trajectories, task geometry,
 policies and scoring are unchanged; image observations intentionally change.
 
@@ -303,7 +303,7 @@ Chromium lacks H.264 support; original artifact bytes remain unchanged. Private 
 dynamics and true-state records are excluded from the website export.
 
 Earlier native reference evidence predates this image revision. Native/model acceptance
-of `anycar-reference-line/1` remains pending; no new isolation or coding-agent score is claimed.
+of `reference-line/1` remains pending; no new isolation or coding-agent score is claimed.
 
 ## Dashed centerline and traffic-cone observation revision
 
@@ -312,7 +312,7 @@ route overlay and cosmetic scenery. Both views show fixed spatial dashes and
 tapered orange-and-white traffic cones with black bases. The visible cone geoms
 have zero mass and disabled collision masks; the original collision cylinders
 remain unchanged and invisible. No hidden state is used to draw the route.
-Generated AnyCar packages explicitly declare `anycar-dashed-cones/1`.
+Generated AnyCar packages explicitly declare `dashed-cones/1`.
 
 The generated compact Silverstone i00 first held-out spot-check produces a
 byte-identical physical record and noisy trajectory relative to the preceding

@@ -1,4 +1,4 @@
-# Embodied Olympics · robot badminton, duel against the built-in RL player (privileged)
+# Robot badminton, duel against the built-in RL player (privileged)
 
 | | |
 |---|---|

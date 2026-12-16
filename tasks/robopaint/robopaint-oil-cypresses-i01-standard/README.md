@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · Wheat Field with Cypresses (after van Gogh) (standard)
+# Oil painting from a reference · Wheat Field with Cypresses (after van Gogh) (standard)
 
 | | |
 |---|---|

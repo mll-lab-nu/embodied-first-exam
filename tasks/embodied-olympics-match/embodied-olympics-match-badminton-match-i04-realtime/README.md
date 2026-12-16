@@ -1,4 +1,4 @@
-# Embodied Olympics · robot badminton, match against level 5 (realtime)
+# Robot badminton, match against level 5 (realtime)
 
 | | |
 |---|---|

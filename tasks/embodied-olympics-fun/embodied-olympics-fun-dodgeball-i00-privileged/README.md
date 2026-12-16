@@ -1,4 +1,4 @@
-# Embodied Olympics · dodgeball (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboCasa365 · TurnOnMicrowave (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

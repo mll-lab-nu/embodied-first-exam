@@ -1,4 +1,4 @@
-# DexJoCo · bimanual_microwave_cook (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

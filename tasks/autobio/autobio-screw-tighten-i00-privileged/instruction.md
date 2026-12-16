@@ -1,4 +1,4 @@
-# AutoBio · screw_tighten (privileged)
+# A robot task (privileged)
 
 ## Task
 Screw the cap that lies on the bench onto the 50 mL tube in the rack.
@@ -17,8 +17,8 @@ benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
 Two ALOHA arms (`arm1` and `arm2`; 6 joints and a parallel gripper each), fixed to the bench on either side of the rack,
-in AutoBio's simulated biology laboratory (MuJoCo). The scene is one fixed instance. You have the full simulator to
-develop with; you hand in a trajectory of robot actions.
+in a simulated biology laboratory. The scene is one fixed instance. You have the full simulator to develop with; you
+hand in a trajectory of robot actions.
 
 ### Session
 `rcb_autobio` (installed; run `python` from any directory):
@@ -27,7 +27,7 @@ from rcb_autobio import Session
 s = Session(instance="/app/instance.json")   # a few seconds
 s.reset()                          # back to the frozen initial state (unlimited)
 s.state()                          # privileged view: qpos, qvel, ctrl, the targets in effect, tool poses, gripper openings, score
-s.task, s.model, s.data            # AutoBio's task object (its scene helpers and check()), MuJoCo model / data: read them freely
+s.task, s.model, s.data            # the task object (its scene helpers and check()), model / data: read them freely
 s.actuators()                      # the 14 controlled actuators in action order: name, unit, range, kp, kv, force range
 s.command()                        # the targets in effect (after reset: the ones that hold the initial pose)
 s.step(a)                          # one control step (2 ms) with 14 targets; s.step(a, n=25) holds them 25 steps; False once the episode is over
@@ -41,12 +41,12 @@ s.render_frame("table_cam_front")   # RGB uint8 (480, 640, 3); cameras: table_ca
 s.render_video(actions, "/app/output/check.mp4", cameras=["table_cam_front"])
 s.close()                          # release the renderer when you are done with a Session
 ```
-There are no ready-made motions: AutoBio's scripted experts are not in this image. The rest of AutoBio's code is there,
-under `/opt/AutoBio/autobio` (importable once a Session exists): the scene helpers that `s.task` is built from, its
-inverse kinematics (`kinematics.py`) and its path timing (`topp.py`). One control step is one physics step, 2 ms: a row
-is executed for exactly one step, so a motion lasting 1 s is 500 rows (repeat a row to hold a target). Your wall-clock
-time is the budget (the reference replays at about 900 control steps/s here); a trajectory has at most 600,000 rows
-(1200 s of simulated time).
+There are no ready-made motions: the scripted experts are not in this image. The rest of the task code is there, under
+`/opt/AutoBio/autobio` (importable once a Session exists): the scene helpers that `s.task` is built from, its inverse
+kinematics (`kinematics.py`) and its path timing (`topp.py`). One control step is one physics step, 2 ms: a row is
+executed for exactly one step, so a motion lasting 1 s is 500 rows (repeat a row to hold a target). Your wall-clock time
+is the budget (the reference replays at about 900 control steps/s here); a trajectory has at most 600,000 rows (1200 s
+of simulated time).
 
 ### Actions
 - An action has 14 position targets per control step, in this order: `arm1_waist`, `arm1_shoulder`, `arm1_elbow`,

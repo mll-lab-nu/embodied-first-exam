@@ -1,4 +1,4 @@
-# EmbodiedSWE · dice the food with a chef knife, Franka (standard)
+# Dice the food with a chef knife, Franka (standard)
 
 ## Task
 Pick up the knife and dice the tomato along its scored lines, keeping every piece on the chopping board.
@@ -15,8 +15,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka Panda arm with its parallel gripper, under EmbodiedSWE's operational-space (torque) controller. The robot runs
-as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+A Franka Panda arm with its parallel gripper, under an operational-space (torque) controller. The robot runs as a
+service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -60,7 +60,7 @@ Cameras (RGB 640×480, depth on request): `front`, `overview` (static) and `wris
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 8 CPUs, 24 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

@@ -1,4 +1,4 @@
-# Embodied Olympics · goalkeeper save (realtime)
+# Goalkeeper save (realtime)
 
 | | |
 |---|---|

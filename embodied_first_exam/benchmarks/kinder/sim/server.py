@@ -454,7 +454,7 @@ class Kinova(_Robot):
         mag, cfg = self.base_step, self.env.config
         z = 2 * np.asarray(cfg.end_effector_viz_half_extents) * 100
         return {
-            "simulator": "kinder", "robot": "TidyBot++-style mobile manipulator, kinematic (PyBullet): base, Kinova "
+            "simulator": "kinder", "robot": "TidyBot++-style mobile manipulator, kinematic: base, Kinova "
                                             "Gen3 7-DoF arm, Robotiq 2F-85 gripper",
             "task_text": self.task_text,
             "episode": EPISODE_AGENT_END.format(n=self.max_control_steps),

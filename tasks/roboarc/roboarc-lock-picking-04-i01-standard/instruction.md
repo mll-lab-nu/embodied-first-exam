@@ -1,4 +1,4 @@
-# RoboARC · lock_picking (standard)
+# A robot task (standard)
 
 ## Task
 Pick up the two-tab key from its rest and push it through all three rotor plates and the END plate, passing its tabs
@@ -20,8 +20,8 @@ Rules:
   no scene layout, no success signal.
 
 ## Robot Interface
-A 7-DoF Franka Panda arm with a Robotiq 2F-85 parallel gripper on a fixed base, at a table (RoboARC, MuJoCo). The robot
-runs as a service you reach through its client or its MCP tools, as if it were real hardware: one live episode.
+A 7-DoF Franka Panda arm with a Robotiq 2F-85 parallel gripper on a fixed base, at a table. The robot runs as a service
+you reach through its client or its MCP tools, as if it were real hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -42,8 +42,8 @@ obs = r.get_obs(last_s=1.0)                   # the frames recorded over the las
 res = r.submit("joint_position", A, dt=0.1)   # A: (T, 8) rows dt seconds apart; streamed at 40 Hz with linear interpolation
 res = r.submit("ee_pose", P)                  # P: (T, 8) tool-frame targets; inverse kinematics per row
 res.meta["done"], res.meta["reason"], res.meta["plan"], res.meta["clipped"], res.meta["control_steps_chunk"]
-res.video["agentview"]                          # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
-res.frames["agentview"]                         # uint8 (N,480,848,3) at video_fps if requested
+res.video["third_person_camera"]                          # mp4 bytes of the execution (video="mp4" | "frames" | "both" | "none")
+res.frames["third_person_camera"]                         # uint8 (N,480,848,3) at video_fps if requested
 res.last["wrist"]; res.proprio              # last frame per camera; float32 (N, 40) proprio, one row per frame
 res.frame_step, res.frame_time_s              # per frame: control steps since the episode start, simulated time (s)
 res.extrinsic_cv["wrist"]                    # (N,3,4) world -> camera at every frame
@@ -110,7 +110,7 @@ r.ik({"arm_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q", 
   gripper lower is stopped at that height and listed in `meta["clipped"]`.
 
 ### Observations
-- Cameras: `agentview` (static); `front_oblique` (static); `wrist` (on the robot link `hand`; it moves, so use the pose
+- Cameras: `third_person_camera` (static); `front_oblique` (static); `wrist` (on the robot link `hand`; it moves, so use the pose
   that comes with each frame). Resolution 848×480. `spec["cameras"][cam]` gives the intrinsics and the mounting. The
   mounting is either a static pose, or the parent link and the fixed offset (world_T_cam = FK(link) · `link_T_cam_cv`).
   A point (X, Y, Z) in a camera's OpenCV frame (x right, y down, z forward) appears at u = fx·X/Z + cx, v = fy·Y/Z + cy;
@@ -160,7 +160,7 @@ r.ik({"arm_tcp": pose}, seed=q)             # inverse kinematics -> {"ok", "q", 
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 16 GiB memory, 4096 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

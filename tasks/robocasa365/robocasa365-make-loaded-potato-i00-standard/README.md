@@ -1,4 +1,4 @@
-# RoboCasa365 · MakeLoadedPotato (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

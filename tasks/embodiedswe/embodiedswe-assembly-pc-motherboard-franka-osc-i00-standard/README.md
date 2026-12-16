@@ -1,4 +1,4 @@
-# EmbodiedSWE · drive the seven motherboard bolts with an allen key, Franka (standard)
+# Drive the seven motherboard bolts with an allen key, Franka (standard)
 
 | | |
 |---|---|

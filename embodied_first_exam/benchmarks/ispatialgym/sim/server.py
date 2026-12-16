@@ -69,7 +69,8 @@ FAMILY_TEXT = {
 }
 TASK_TEXT = FAMILY_TEXT.get((getattr(S, "up", None) or {}).get("task_family"), TASK_TEXT)
 if not S.instance_ok:                   # before the agent is served: the episode must start from the frozen instance
-    EP.give_up(f"instance_mismatch: the frozen start state did not rebuild here (start {S.start_sha}, frozen {S.facts['start_sha']})", infra=True)
+    log({"ev": "instance_mismatch", "detail": f"instance_mismatch: the frozen start state did not rebuild here (start {S.start_sha}, frozen {S.facts['start_sha']})"})   # the hashes stay in the log (blind rule)
+    EP.give_up("instance_mismatch: the rebuilt scene is not the frozen instance", infra=True)
 assert S.action_dim == DIM, (S.action_dim, DIM)
 IDX = {k: [int(i) for i in M._np(v).tolist()] for k, v in S.robot.controller_action_idx.items()}
 LAYOUT = [""] * DIM
@@ -88,6 +89,7 @@ for blk, ii in IDX.items():
             LIMITS[LAYOUT[i]] = [float(S.robot.joint_lower_limits[j]), float(S.robot.joint_upper_limits[j])]
 LIM_ARR = np.array([LIMITS[n] for n in LAYOUT], dtype=np.float64)
 CAMS = S.cameras()
+L.blind.cameras(CAMS)   # the blind rule: an undocumented camera gets a generic public name
 MOUNT = {c: ("head (moves with the base and trunk)" if "zed" in c else "left wrist" if "left" in c else "right wrist" if "right" in c else "on the robot") for c in CAMS}
 PROPRIO, GROUPS = S.proprio_layout()
 RSPEC, KSPEC = S.robot_spec(), S.kinematics_spec()
@@ -214,7 +216,7 @@ SPEC = {
                 "(error); reaching the goal does not end it, and the state it ends in is judged"),
     "robot_spec": RSPEC,
     "kinematics": KSPEC,
-    "depth": {"modes": ["none"], "default": "none", "note": "RGB only, as iSpatialGym's evaluation renders it"},
+    "depth": {"modes": ["none"], "default": "none", "note": "RGB only, as the task's evaluation renders it"},
 }
 
 

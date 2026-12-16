@@ -1,4 +1,4 @@
-# RoboCasa365 · CloseDrawer (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

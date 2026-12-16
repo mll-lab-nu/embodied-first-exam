@@ -1,4 +1,4 @@
-# RoboCasa365 · DisplayMeatVariety (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

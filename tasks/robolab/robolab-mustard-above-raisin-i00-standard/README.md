@@ -1,4 +1,4 @@
-# RoboLab · mustard_above_raisin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

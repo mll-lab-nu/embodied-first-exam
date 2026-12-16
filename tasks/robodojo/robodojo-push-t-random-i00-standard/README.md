@@ -1,4 +1,4 @@
-# RoboDojo · push_T_random (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

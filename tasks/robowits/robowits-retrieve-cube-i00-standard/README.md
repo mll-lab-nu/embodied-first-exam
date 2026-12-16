@@ -1,4 +1,4 @@
-# RoboWits · retrieve_cube (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

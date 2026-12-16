@@ -1,4 +1,4 @@
-# RoboWits · ball_into_bottle (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

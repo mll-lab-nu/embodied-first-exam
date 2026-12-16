@@ -1,4 +1,4 @@
-# HumanCLAW · go to the TV, i139 (privileged)
+# Go to the TV, i139 (privileged)
 
 | | |
 |---|---|

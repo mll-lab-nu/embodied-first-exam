@@ -1,4 +1,4 @@
-# Embodied Olympics · clean and jerk (privileged)
+# Clean and jerk (privileged)
 
 | | |
 |---|---|

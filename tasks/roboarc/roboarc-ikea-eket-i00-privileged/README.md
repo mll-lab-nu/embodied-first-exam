@@ -1,4 +1,4 @@
-# RoboARC · EKET cabinet (privileged)
+# EKET cabinet (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · oil painting from a reference · The Fighting Temeraire (after Turner) (privileged)
+# Oil painting from a reference · The Fighting Temeraire (after Turner) (privileged)
 
 | | |
 |---|---|

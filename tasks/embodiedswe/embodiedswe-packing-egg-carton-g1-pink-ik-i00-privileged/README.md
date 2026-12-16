@@ -1,4 +1,4 @@
-# EmbodiedSWE · put three eggs in the carton and close the lid, Unitree G1 (privileged)
+# Put three eggs in the carton and close the lid, Unitree G1 (privileged)
 
 | | |
 |---|---|

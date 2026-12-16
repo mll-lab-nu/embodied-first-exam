@@ -1,4 +1,4 @@
-# VLABench · texas_holdem (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

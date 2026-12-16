@@ -1,4 +1,4 @@
-# VLABench · select_poker (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

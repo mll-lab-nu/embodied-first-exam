@@ -61,7 +61,7 @@ WORKDIR /app
 # Everything task-specific is copied here.
 FROM robolab-base
 COPY instance.json /app/instance.json
-COPY --from=ghcr.io/mll-lab-nu/efe:robolab-files-0.10.2@sha256:4e3cf0a06582b3ac8e52a04c1425e20b95ef05f5a0036bc9bad14b16efd39150 /rcb_robolab.py /opt/tools/rcb_robolab.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robolab-files-0.11.0@sha256:39e84afedc394dd55de36afb1afc6b39b2dcd15100d4954f63cff61f1fdba2df /rcb_robolab.py /opt/tools/rcb_robolab.py
 ENV PYTHONPATH=/opt/tools
 RUN mkdir -p /app/output
 WORKDIR /app

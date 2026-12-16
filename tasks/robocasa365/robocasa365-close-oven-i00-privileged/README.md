@@ -1,4 +1,4 @@
-# RoboCasa365 · CloseOven (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

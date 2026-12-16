@@ -1,4 +1,4 @@
-# VLABench · select_chemistry_tube_common_sense (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

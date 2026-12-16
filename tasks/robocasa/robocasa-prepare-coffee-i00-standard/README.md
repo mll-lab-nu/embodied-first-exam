@@ -1,4 +1,4 @@
-# RoboCasa · PrepareCoffee (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

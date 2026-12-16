@@ -1,4 +1,4 @@
-# ABC Sim · sort LEGO blocks (standard)
+# Sort LEGO blocks (standard)
 
 | | |
 |---|---|

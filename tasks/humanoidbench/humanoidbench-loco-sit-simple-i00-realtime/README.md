@@ -1,4 +1,4 @@
-# HumanoidBench · sit_simple (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · place_fan (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

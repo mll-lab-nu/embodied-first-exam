@@ -1,4 +1,4 @@
-# DexHand · Independent walnut rotation and selective release (privileged)
+# Independent walnut rotation and selective release (privileged)
 
 ## Task
 Keep the wrist still. Holding walnut A in the fingers, turn it a quarter turn so that its top moves toward the
@@ -36,8 +36,8 @@ forces.
 
 ## Robot Interface
 Gento Luna V3.0 (wheeled base, two arms, a dexterous hand on each), locked in place at a bench, its right hand holding
-two walnuts, A and B, above a catch tray (DexHand, MuJoCo). The scene is one fixed instance. You have the full simulator
-to develop with; you hand in a trajectory of motor targets.
+two walnuts, A and B, above a catch tray in a sandbox. The scene is one fixed instance. You have the full simulator to
+develop with; you hand in a trajectory of motor targets.
 
 ### Session
 `/opt/tools/rcb_dexhand.py`, importable as `rcb_dexhand`:

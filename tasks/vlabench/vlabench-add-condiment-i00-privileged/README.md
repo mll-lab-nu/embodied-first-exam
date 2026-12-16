@@ -1,4 +1,4 @@
-# VLABench · add_condiment (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

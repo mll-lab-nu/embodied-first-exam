@@ -1,4 +1,4 @@
-# HumanoidBench · cube (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · play_stacking_toy (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

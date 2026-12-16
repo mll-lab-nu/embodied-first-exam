@@ -1,4 +1,4 @@
-# ABC Sim · sort LEGO blocks (privileged)
+# Sort LEGO blocks (privileged)
 
 | | |
 |---|---|

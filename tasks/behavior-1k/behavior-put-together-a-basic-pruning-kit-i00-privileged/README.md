@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · put_together_a_basic_pruning_kit (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# Embodied Olympics · high bar giant swing (privileged)
+# High bar giant swing (privileged)
 
 | | |
 |---|---|

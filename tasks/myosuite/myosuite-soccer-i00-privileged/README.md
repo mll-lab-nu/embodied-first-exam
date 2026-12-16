@@ -1,4 +1,4 @@
-# MyoSuite · soccer (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

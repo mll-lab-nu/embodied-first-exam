@@ -1,4 +1,4 @@
-# Embodied Olympics · skateboard ollie (privileged)
+# Skateboard ollie (privileged)
 
 | | |
 |---|---|

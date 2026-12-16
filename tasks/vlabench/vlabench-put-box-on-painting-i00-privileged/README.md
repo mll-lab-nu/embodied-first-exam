@@ -1,4 +1,4 @@
-# VLABench · put_box_on_painting (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

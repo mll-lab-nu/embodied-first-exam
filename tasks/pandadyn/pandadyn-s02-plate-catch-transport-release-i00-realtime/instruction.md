@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Plate catch, transport and release (S02) (realtime)
+# Plate catch, transport and release (S02) (realtime)
 
 ## Task
 Catch the ball on the flat plate and settle it in the middle. Carry it through the two waypoints without letting it roll
@@ -30,10 +30,10 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-One simulated Franka Panda arm (7 joints, its standard hand, and the task's tool where it has one) on a table (ManiSkill
-3 / SAPIEN, rigid-body physics at 1000 Hz). The robot runs as a service you reach through its client or its MCP tools,
-as if it were real hardware, on a clock that does not stop while you think. Slowdown: S = 2: the world runs at 1/S of
-real speed, one control step (10 ms of robot time) every 20 ms of wall-clock time (`spec()["timing"]["slowdown"]`).
+One simulated Franka Panda arm (7 joints, its standard hand, and the task's tool where it has one) on a table. The robot
+runs as a service you reach through its client or its MCP tools, as if it were real hardware, on a clock that does not
+stop while you think. Slowdown: S = 2: the world runs at 1/S of real speed, one control step (10 ms of robot time) every
+20 ms of wall-clock time (`spec()["timing"]["slowdown"]`).
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -174,7 +174,7 @@ the same speed, acceleration and jerk limits.
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 10 GiB memory, 1024 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

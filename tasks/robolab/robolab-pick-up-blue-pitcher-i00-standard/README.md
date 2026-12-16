@@ -1,4 +1,4 @@
-# RoboLab · pick_up_blue_pitcher (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

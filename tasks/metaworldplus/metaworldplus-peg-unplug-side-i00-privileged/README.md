@@ -1,4 +1,4 @@
-# MetaWorld+ · peg-unplug-side (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MetaWorld+ · plate-slide-side (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

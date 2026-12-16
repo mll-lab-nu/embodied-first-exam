@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_10 · receptacle relocation (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

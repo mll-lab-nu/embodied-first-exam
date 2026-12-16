@@ -1,4 +1,4 @@
-# RoboDojo · build_tower (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

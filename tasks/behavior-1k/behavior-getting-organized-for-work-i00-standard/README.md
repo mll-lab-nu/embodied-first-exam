@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · getting_organized_for_work (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

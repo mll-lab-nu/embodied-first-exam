@@ -1,4 +1,4 @@
-# EmbodiedSWE · pack three tools into their drawers, Franka (standard)
+# Pack three tools into their drawers, Franka (standard)
 
 | | |
 |---|---|

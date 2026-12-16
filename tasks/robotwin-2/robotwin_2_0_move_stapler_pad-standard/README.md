@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · move_stapler_pad (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -71,7 +71,7 @@ class VLABench:
         try:
             self.s = vlb_tool.Session(instance)
         except (RuntimeError, ValueError) as exc:   # the scene does not rebuild the frozen instance (vlb_tool's checks)
-            refused = ("differs from the frozen instance", "another VLABench commit", "solved at the start")
+            refused = ("differs from the frozen instance", "another VLABench commit", "solved at the start")   # blind: not served
             if any(k in str(exc) for k in refused):
                 raise InstanceMismatch(str(exc)) from exc
             raise
@@ -118,7 +118,7 @@ class VLABench:
                     "panda_joint_limits_rad": PANDA_LIMITS,
                     "dtype": "float64",
                     "semantics": (
-                        "absolute position targets for VLABench's own position actuators, applied for one control "
+                        "absolute position targets for the robot's own position actuators, applied for one control "
                         "step (0.1 s, 100 physics substeps); clipped to [lower, upper]. The model enforces no arm joint limits: stay "
                         "inside panda_joint_limits_rad"
                     ),

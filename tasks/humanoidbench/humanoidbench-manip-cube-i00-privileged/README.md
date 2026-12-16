@@ -1,4 +1,4 @@
-# HumanoidBench · cube (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

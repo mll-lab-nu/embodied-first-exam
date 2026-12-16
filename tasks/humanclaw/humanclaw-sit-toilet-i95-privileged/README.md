@@ -1,4 +1,4 @@
-# HumanCLAW · sit on the toilet, i95 (privileged)
+# Sit on the toilet, i95 (privileged)
 
 | | |
 |---|---|

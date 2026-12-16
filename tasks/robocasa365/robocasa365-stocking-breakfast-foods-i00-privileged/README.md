@@ -1,4 +1,4 @@
-# RoboCasa365 · StockingBreakfastFoods (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

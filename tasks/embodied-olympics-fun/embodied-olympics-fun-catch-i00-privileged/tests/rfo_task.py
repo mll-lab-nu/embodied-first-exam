@@ -794,7 +794,7 @@ class Task(TaskBase):
         "{launch_speed_m_s} m/s, about {launch_elevation_deg} degrees above the horizon, about {launch_time_s} s "
         "after the start, with the little spin its wheels give it; where it comes down (within {land_within_m} m of "
         "where you stand) is this instance's draw.",
-        "Flight: quasi-steady aerodynamics (MuJoCo's ellipsoid fluid model: drag and Magnus lift), still air.",
+        "Flight: quasi-steady aerodynamics (an ellipsoid fluid model: drag and Magnus lift), still air.",
     ]
     time_limit_s = 9.0
     start = (0.0, 0.0, 0.0)

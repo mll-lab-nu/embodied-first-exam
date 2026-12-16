@@ -1,4 +1,4 @@
-# DexToolBench · spoon spatula · flip_over (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MolmoSpaces · navigate-to (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboPaint · 楷书 臨帖 · 麟鳳龜龍 (privileged)
+# 楷书 臨帖 · 麟鳳龜龍 (privileged)
 
 | | |
 |---|---|

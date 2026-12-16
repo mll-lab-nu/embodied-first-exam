@@ -1,4 +1,4 @@
-# RoboCasa · TurnOnMicrowave (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

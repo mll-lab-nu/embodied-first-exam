@@ -1,4 +1,4 @@
-# DexHand · Place a two-handle pot into a shelf (privileged)
+# Place a two-handle pot into a shelf (privileged)
 
 | | |
 |---|---|

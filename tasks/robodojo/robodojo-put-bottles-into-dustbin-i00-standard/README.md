@@ -1,4 +1,4 @@
-# RoboDojo · put_bottles_into_dustbin (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

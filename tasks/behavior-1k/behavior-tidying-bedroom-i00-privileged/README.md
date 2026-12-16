@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · tidying_bedroom (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

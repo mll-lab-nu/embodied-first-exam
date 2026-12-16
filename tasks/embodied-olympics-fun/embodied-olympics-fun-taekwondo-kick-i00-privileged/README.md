@@ -1,4 +1,4 @@
-# Embodied Olympics · taekwondo kick (privileged)
+# Taekwondo kick (privileged)
 
 | | |
 |---|---|

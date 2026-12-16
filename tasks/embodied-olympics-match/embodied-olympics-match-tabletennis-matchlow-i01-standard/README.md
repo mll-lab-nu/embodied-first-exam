@@ -1,4 +1,4 @@
-# Embodied Olympics · robot table tennis at the low level, match against level 1 (standard)
+# Robot table tennis at the low level, match against level 1 (standard)
 
 | | |
 |---|---|

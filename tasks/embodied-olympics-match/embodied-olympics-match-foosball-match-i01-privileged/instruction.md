@@ -1,4 +1,4 @@
-# Embodied Olympics · foosball, game against level 3 (privileged)
+# Foosball, game against level 3 (privileged)
 
 ## Task
 Win a game of foosball to 5 goals against the computer team.
@@ -25,10 +25,9 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 
 ## Robot Interface
 Table football on a physical table: you drive the four motorised rods of one team by slide and angle targets. You are
-seat `A` against the scripted level-3 team, seed 7: the same fixed game as the realtime twin
-(`embodied-olympics-match-foosball-match-i01-realtime`), with the same robot, actions, rules, limits and opponent. The
-world runs at 1/20 of real speed. You have the full simulator to develop with; you hand in a program that plays the
-game.
+seat `A` against the scripted level-3 team, seed 7: the same fixed game as the realtime twin, with the same robot,
+actions, rules, limits and opponent. The world runs at 1/20 of real speed. You have the full simulator to develop with;
+you hand in a program that plays the game.
 
 ### Session
 ```python

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · turning_on_radio (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

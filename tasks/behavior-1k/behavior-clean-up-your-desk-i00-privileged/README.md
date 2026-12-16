@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · clean_up_your_desk (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

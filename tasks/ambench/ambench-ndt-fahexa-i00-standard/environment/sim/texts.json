@@ -1,4 +1,4 @@
 {
  "task_text": "Hold the end effector at the inspection point (Robot Interface), in front of the taped rectangle high up on the warehouse wall ahead, for almost a second.",
- "episode": "one episode, no reset: it ends at the first control step where AM-Bench's success check holds, when the task's episode length of 20 s of simulated time runs out (AM-Bench's time-out, at control step 2399), when your time is up, or on a simulator error; the simulated clock advances only with the control steps you run"
+ "episode": "one episode, no reset: it ends at the first control step where the task's success check holds, when the task's episode length of 20 s of simulated time runs out (the task's time-out, at control step 2399), when your time is up, or on a simulator error; the simulated clock advances only with the control steps you run"
 }

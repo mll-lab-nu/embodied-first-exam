@@ -1,8 +1,6 @@
 {
  "manifest": "efe-mcp-manifest/1",
  "kind": "rcb",
- "suite": "robodojo",
- "task": "robodojo-store-laptop-and-headphones-i00-standard",
  "protocol": "eai-standard/3.0",
  "realtime": false,
  "tools": [

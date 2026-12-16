@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · polishing_shoes (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

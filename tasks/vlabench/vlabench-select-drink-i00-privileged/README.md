@@ -1,4 +1,4 @@
-# VLABench · select_drink (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

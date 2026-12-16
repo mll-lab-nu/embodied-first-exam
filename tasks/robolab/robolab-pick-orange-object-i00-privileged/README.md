@@ -1,4 +1,4 @@
-# RoboLab · pick_orange_object (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

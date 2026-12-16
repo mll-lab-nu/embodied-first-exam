@@ -1,4 +1,4 @@
-# MuJoCo Playground · Panda pick cube with orientation (standard)
+# Panda pick cube with orientation (standard)
 
 ## Task
 Pick up the green box and hold it at the see-through red box, tilted the same way.
@@ -15,8 +15,8 @@ Rules:
 - You get only the cameras and the robot's own sensor readings: no object poses, no scene layout, no success signal.
 
 ## Robot Interface
-A Franka Panda arm (MuJoCo Playground's scene, in MuJoCo). The robot runs as a service you reach through its client or
-its MCP tools, as if it were real hardware: one live episode.
+A Franka Panda arm. The robot runs as a service you reach through its client or its MCP tools, as if it were real
+hardware: one live episode.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -70,7 +70,7 @@ every stack. Depth is the distance along the viewing axis, in metres. The four c
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 16 GiB memory, 8192 processes and threads, 20 GiB disk (new files under `/app`, `/tmp`, `/root`),
   no GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

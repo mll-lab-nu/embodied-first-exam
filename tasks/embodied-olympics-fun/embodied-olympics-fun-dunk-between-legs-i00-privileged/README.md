@@ -1,4 +1,4 @@
-# Embodied Olympics · dunk between the legs (privileged)
+# Dunk between the legs (privileged)
 
 | | |
 |---|---|

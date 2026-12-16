@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_goal · camera shift (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# MuJoCo Playground · Go1Handstand (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

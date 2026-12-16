@@ -1,4 +1,4 @@
-# KinDER · constrained-cupboard (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

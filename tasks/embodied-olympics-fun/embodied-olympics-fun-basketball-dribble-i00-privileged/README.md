@@ -1,4 +1,4 @@
-# Embodied Olympics · basketball dribble (privileged)
+# Basketball dribble (privileged)
 
 | | |
 |---|---|

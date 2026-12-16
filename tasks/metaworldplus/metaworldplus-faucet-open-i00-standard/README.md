@@ -1,4 +1,4 @@
-# MetaWorld+ · faucet-open (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

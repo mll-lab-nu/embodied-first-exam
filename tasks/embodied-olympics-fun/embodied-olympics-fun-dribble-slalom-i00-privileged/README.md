@@ -1,4 +1,4 @@
-# Embodied Olympics · dribble slalom (privileged)
+# Dribble slalom (privileged)
 
 | | |
 |---|---|

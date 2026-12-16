@@ -1,4 +1,4 @@
-# MyoSuite · osl_run (standard)
+# A robot task (standard)
 
 ## Task
 Run 30 m down the track to the finish, staying on your feet and near the middle of the track.
@@ -20,10 +20,10 @@ Rules:
 
 ## Robot Interface
 The MyoLeg + OSL, a free-standing musculoskeletal model of a human whose right leg is an Open-Source Leg knee-ankle
-prosthesis (MyoSuite, MuJoCo), driven only through its actuators (54 muscles and 2 other actuators): there is no
-joint-level controller. The prosthesis's knee and ankle (`osl_knee_angle_r`, `osl_ankle_angle_r`) are driven by its own
-controller, so you command only the 54 muscles. The robot runs as a service you reach through its client or its MCP
-tools, as if it were real hardware.
+prosthesis, driven only through its actuators (54 muscles and 2 other actuators): there is no joint-level controller.
+The prosthesis's knee and ankle (`osl_knee_angle_r`, `osl_ankle_angle_r`) are driven by its own controller, so you
+command only the 54 muscles. The robot runs as a service you reach through its client or its MCP tools, as if it were
+real hardware.
 
 `POST /finish` (client `r.finish()`, MCP tool `finish`): ends the episode; it is graded right away.
 
@@ -74,18 +74,18 @@ actuators. A muscle's command a maps to its excitation u = 1 / (1 + exp(-5 (a - 
 0.0006, a = 0.5: 0.5, a = 1: 0.92, a = 2: 0.9994). Activation follows excitation with a first-order delay (~10 ms up,
 ~40 ms down). Muscles only pull, and one muscle can cross several joints. A muscle's force also depends on its length
 and velocity. The non-muscle actuators: `osl_knee_torque_actuator` (index 54): ignored: the prosthesis's own impedance
-controller (MyoSuite's OSL state machine) sets it; `osl_ankle_torque_actuator` (index 55): ignored: the prosthesis's own
-impedance controller (MyoSuite's OSL state machine) sets it. Columns in `spec["action_types"]["actuators"]["layout"]`
-order. Rows are `dt` apart (a whole multiple of the 5 ms control period, at most 0.5 s; a chunk covers at most 10 s),
-`interpolate="linear"` (default, from the previous command) or `"hold"`; the client sends them as float32. The control
-rate is 200 Hz (5 physics substeps); there is no step budget.
+controller (the prosthesis's state machine) sets it; `osl_ankle_torque_actuator` (index 55): ignored: the prosthesis's
+own impedance controller (the prosthesis's state machine) sets it. Columns in
+`spec["action_types"]["actuators"]["layout"]` order. Rows are `dt` apart (a whole multiple of the 5 ms control period,
+at most 0.5 s; a chunk covers at most 10 s), `interpolate="linear"` (default, from the previous command) or `"hold"`;
+the client sends them as float32. The control rate is 200 Hz (5 physics substeps); there is no step budget.
 
 ### Observations
 Cameras: `topview`, `side_view`, `agent_view` (640x480; default `side_view`). `spec["cameras"]` gives each camera's
-mounting (static, fixed to a body, or a MuJoCo tracking camera that follows one) and intrinsics, and every response
-carries each frame's pose. Proprioception (`spec["proprio_groups"]`): `joint_pos` (`q_<joint>`), `joint_vel`
-(`qd_<joint>`), `muscle_activation` (`act_<muscle>`), `muscle_length` (`len_<muscle>`, m), `joint_effort`
-(`effort_<joint>`, the actuators' generalized force on each joint), `root_pose`, `root_vel`.
+mounting (static, fixed to a body, or a tracking camera that follows one) and intrinsics, and every response carries
+each frame's pose. Proprioception (`spec["proprio_groups"]`): `joint_pos` (`q_<joint>`), `joint_vel` (`qd_<joint>`),
+`muscle_activation` (`act_<muscle>`), `muscle_length` (`len_<muscle>`, m), `joint_effort` (`effort_<joint>`, the
+actuators' generalized force on each joint), `root_pose`, `root_vel`.
 
 ## Limits
 - Time: 3600 s of wall-clock time from the start of your session. Everything counts, including waiting for the service.
@@ -94,7 +94,7 @@ carries each frame's pose. Proprioception (`spec["proprio_groups"]`): `joint_pos
   long-running process can block for its whole wait time. Use short waits or one-shot scripts.
 - Tokens: no separate limit.
 - Network: your model's API and the package registries (PyPI, Debian / Ubuntu archives) only. You may install packages
-  and read anything in your container, including the simulator's and the benchmark's source.
+  and read anything in your container.
 - Resources: 4 CPUs, 7 GiB memory, 2048 processes and threads, 10 GiB disk (new files under `/app`, `/tmp`, `/root`), no
   GPU; the simulator runs in its own container and does not count. Going over a cap can get a process killed (the CPU
   cap only slows you down). Usage: `/run/rcb-limits/usage.json`.

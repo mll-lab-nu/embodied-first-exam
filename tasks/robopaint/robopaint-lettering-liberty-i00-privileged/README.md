@@ -1,4 +1,4 @@
-# RoboPaint · lettering · Liberty. (privileged)
+# Lettering · Liberty. (privileged)
 
 | | |
 |---|---|

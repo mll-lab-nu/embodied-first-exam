@@ -1,4 +1,4 @@
-# MetaWorld+ · pick-out-of-hole (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

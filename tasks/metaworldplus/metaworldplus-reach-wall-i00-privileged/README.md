@@ -1,4 +1,4 @@
-# MetaWorld+ · reach-wall (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

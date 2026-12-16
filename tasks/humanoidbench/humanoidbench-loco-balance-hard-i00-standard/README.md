@@ -1,4 +1,4 @@
-# HumanoidBench · balance_hard (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

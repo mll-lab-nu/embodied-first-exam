@@ -1,4 +1,4 @@
-# LIBERO-MAX · libero_goal · receptacle relocation (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

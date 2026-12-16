@@ -1,4 +1,4 @@
-# VLABench · book_rearrange (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

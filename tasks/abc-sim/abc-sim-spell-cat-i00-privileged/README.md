@@ -1,4 +1,4 @@
-# ABC Sim · spell cat (privileged)
+# Spell cat (privileged)
 
 | | |
 |---|---|

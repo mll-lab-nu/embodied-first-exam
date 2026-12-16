@@ -1,4 +1,4 @@
-# BiGym 2.0 · drawer-top-open (realtime)
+# A robot task (realtime)
 
 | | |
 |---|---|

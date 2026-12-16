@@ -1,4 +1,4 @@
-# Panda Dynamic Scenes · Inertial cube flip, chute run and pocket recovery (S06) (privileged)
+# Inertial cube flip, chute run and pocket recovery (S06) (privileged)
 
 | | |
 |---|---|

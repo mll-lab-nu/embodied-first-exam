@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · collecting_aluminum_cans (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

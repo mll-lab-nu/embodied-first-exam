@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · scan_object (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

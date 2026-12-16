@@ -1,4 +1,4 @@
-# MuJoCo Playground · ALOHA hand-over (privileged)
+# ALOHA hand-over (privileged)
 
 ## Task
 Pick up the red box with the left arm, pass it to the right arm, and hold it at the see-through target box. Then take
@@ -18,15 +18,14 @@ Rules: **No cheating.** Do not search for, download or use any existing solution
 benchmark's demonstrations, trained policies); trials are reviewed.
 
 ## Robot Interface
-An ALOHA 2 bimanual robot (two ViperX 300s arms facing each other across a table; MuJoCo Playground's scene, in MuJoCo).
-The scene is one fixed instance. You have the full simulator to develop with; you hand in a trajectory of actuator
-targets.
+An ALOHA 2 bimanual robot (two ViperX 300s arms facing each other across a table). The scene is one fixed instance. You
+have the full simulator to develop with; you hand in a trajectory of actuator targets.
 
 ### Session
 `/opt/tools/rcb_aloha.py` (importable as `rcb_aloha`):
 ```python
 import numpy as np, rcb_aloha as ra
-s = ra.Session("/app/instance.json")    # the frozen instance; s.model / s.data are MuJoCo objects
+s = ra.Session("/app/instance.json")    # the frozen instance; s.model / s.data are the simulator's model and data
 st = s.state()      # qpos, qvel, targets, box_pos, box_quat_wxyz, target_pos, sites (box_top, box_bottom,
                     #   left/gripper, right/gripper), plus the success check fields
 s.record_start()
@@ -37,8 +36,8 @@ s.reset()           # back to the start (as often as you like)
 img = s.render("overhead_cam")                      # also teleoperator_pov, collaborator_pov, worms_eye_cam, wrist_cam_left/right
 ```
 
-Everything in `s.model` / `s.data` is readable (privileged mode), e.g. for inverse kinematics with `mujoco.mj_jacSite`
-on the `left/gripper` / `right/gripper` sites. `s.check()` checks success on the current state.
+Everything in `s.model` / `s.data` is readable (privileged mode), e.g. for inverse kinematics with the simulator's site
+Jacobians on the `left/gripper` / `right/gripper` sites. `s.check()` checks success on the current state.
 
 ### Actions
 Actuators `rcb_aloha.ACTUATOR_NAMES`: per arm (`left/`, `right/`)

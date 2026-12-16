@@ -1,4 +1,4 @@
-# Embodied Olympics · balance board (privileged)
+# Balance board (privileged)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboDojo · press_by_number (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

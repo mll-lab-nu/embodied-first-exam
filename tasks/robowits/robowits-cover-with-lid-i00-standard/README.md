@@ -1,4 +1,4 @@
-# RoboWits · cover_with_lid (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

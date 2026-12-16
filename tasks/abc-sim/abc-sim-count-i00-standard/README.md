@@ -1,4 +1,4 @@
-# ABC Sim · count into a box: a colour and a shape (standard)
+# Count into a box: a colour and a shape (standard)
 
 | | |
 |---|---|

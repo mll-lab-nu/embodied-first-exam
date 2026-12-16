@@ -1,4 +1,4 @@
-# RoboLab · put_two_mugs_on_shelf (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

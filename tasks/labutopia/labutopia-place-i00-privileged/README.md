@@ -1,4 +1,4 @@
-# LabUtopia · place (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

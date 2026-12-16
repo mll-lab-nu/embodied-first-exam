@@ -1,4 +1,4 @@
-# DexHand · Align and staple three paper sheets (standard)
+# Align and staple three paper sheets (standard)
 
 | | |
 |---|---|

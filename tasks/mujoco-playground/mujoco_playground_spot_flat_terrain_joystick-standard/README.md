@@ -1,4 +1,4 @@
-# MuJoCo Playground · SpotFlatTerrainJoystick (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

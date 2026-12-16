@@ -1,4 +1,4 @@
-# RoboARC · VARIERA shelf insert (standard)
+# VARIERA shelf insert (standard)
 
 | | |
 |---|---|

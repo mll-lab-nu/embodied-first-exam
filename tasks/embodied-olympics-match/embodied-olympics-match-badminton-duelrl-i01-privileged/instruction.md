@@ -1,4 +1,4 @@
-# Embodied Olympics · robot badminton, duel against the built-in RL player (privileged)
+# Robot badminton, duel against the built-in RL player (privileged)
 
 ## Task
 Win a game of singles badminton to 11 points against the built-in RL player, the same robot as yours with a learned shot
@@ -28,10 +28,9 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 Robot singles badminton on a small court: the BWF court's lengths × 0.4, with the net at its full height. Each player is
 a Franka Panda arm with a racket, held to the real Panda's limits, on an x-y gantry base. The shuttle has the real
 shuttle's high drag and does not bounce. You are seat `A` against the built-in RL player (seat `B`), seed 1001: the same
-fixed match as the realtime twin (`embodied-olympics-match-badminton-duelrl-i01-realtime`), with the same robot,
-actions, rules, limits and opponent. The world runs at 1/20 of real speed. Seat `B` is the twin's built-in player
-(`builtin_players.RLOpponent`), in the service process; its code is in your copy of the simulator. You have the full
-simulator to develop with; you hand in a program that plays the match.
+fixed match as the realtime twin, with the same robot, actions, rules, limits and opponent. The world runs at 1/20 of
+real speed. Seat `B` is the twin's built-in player (`builtin_players.RLOpponent`), in the service process; its code is
+in your copy of the simulator. You have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Session
 ```python

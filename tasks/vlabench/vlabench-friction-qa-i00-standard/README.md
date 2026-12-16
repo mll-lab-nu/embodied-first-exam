@@ -1,4 +1,4 @@
-# VLABench · friction_qa (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# RoboLab · stack_yellow_on_red (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

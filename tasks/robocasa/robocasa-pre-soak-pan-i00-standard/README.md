@@ -1,4 +1,4 @@
-# RoboCasa · PreSoakPan (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

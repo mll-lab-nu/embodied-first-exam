@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:roboarc-files-0.8.1@sha256:b0bad2448350e29ec8ed5a07286b0fd02100302592939bcc9c26158d89667832",
+ "image": "ghcr.io/mll-lab-nu/efe:roboarc-files-0.10.0@sha256:691bbf8505f1976a0433062bf9530c4527a915c00da886940ce2022457dca29a",
  "source": "embodied_first_exam/benchmarks/roboarc",
  "files": {
   "nyx_direct.py": "4809c45a7a5cd7725f95f9e49e55a1dc9d184d2b2b59e780aac19cdaf98fac20",
@@ -8,6 +8,6 @@
   "sim/run.sh": "ca027ba6e723544e80cd53f903730c608a744ef8c8190e5de1bc3b33f11b1261",
   "standard/sim/finalize.sh": "dc2e053daaeff5a1b0a678e1e7cbefffedad0c09647ef10b8c1137d03be136a4",
   "standard/sim/replay.py": "e47113baefede32dcd1ce0a72b08037e9e634de243849718ac03d57786404741",
-  "standard/sim/server.py": "7519e6c16790b1aab55b774e0e7686aefffa90cde548018feb956eebdd5a374a"
+  "standard/sim/server.py": "0405c5334300465dded5544d17f3cb98e8e32f2ddec39c05613e816c4f944ac7"
  }
 }

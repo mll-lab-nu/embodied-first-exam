@@ -1,4 +1,4 @@
-# MetaWorld+ · disassemble (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

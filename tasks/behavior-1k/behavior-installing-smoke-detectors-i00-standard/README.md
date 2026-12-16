@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · installing_smoke_detectors (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

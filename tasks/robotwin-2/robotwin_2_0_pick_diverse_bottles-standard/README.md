@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · pick_diverse_bottles (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

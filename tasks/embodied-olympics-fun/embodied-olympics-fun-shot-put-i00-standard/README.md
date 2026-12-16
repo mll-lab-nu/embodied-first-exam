@@ -1,4 +1,4 @@
-# Embodied Olympics · shot put (standard)
+# Shot put (standard)
 
 | | |
 |---|---|

@@ -615,7 +615,7 @@
     "name": "go2-attitude",
     "policy_abi": "go2-controller/1 bounded JSON; validated numeric parameters, 17x12 offsets and 12x6 feedback gains",
     "protocol": "eai-policy/1.1",
-    "schema": "control-transfer/1",
+    "schema": "task-spec/1",
     "score": "Success requires full horizon, roll/pitch RMSE <0.08 rad, base drift <0.25 m, supported fraction >=0.95, and no body-ground collision; unsuccessful score capped at 49.",
     "training_backend": "nominal MuJoCo CPU; GPU training may export the same bounded numeric artifact",
     "units": [

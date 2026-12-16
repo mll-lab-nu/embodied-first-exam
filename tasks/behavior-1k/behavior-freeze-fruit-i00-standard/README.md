@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · freeze_fruit (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

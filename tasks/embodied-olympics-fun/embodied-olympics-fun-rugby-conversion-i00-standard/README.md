@@ -1,4 +1,4 @@
-# Embodied Olympics · rugby conversion (standard)
+# Rugby conversion (standard)
 
 | | |
 |---|---|

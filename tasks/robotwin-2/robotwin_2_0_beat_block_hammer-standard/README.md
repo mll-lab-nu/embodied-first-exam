@@ -1,4 +1,4 @@
-# RoboTwin 2.0 · beat_block_hammer (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

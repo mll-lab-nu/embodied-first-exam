@@ -1,4 +1,4 @@
-# Embodied Olympics · keepie-uppie (privileged)
+# A robot task (privileged)
 
 | | |
 |---|---|

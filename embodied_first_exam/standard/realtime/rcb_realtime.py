@@ -813,6 +813,7 @@ class RealtimeService(Service):
     def _prepare(self, path: str, body: bytes):
         try:
             meta, actions = self._decode_rt(body)
+            meta = rcb_service.blind.private(meta)   # the public names of blind_names.json back to the simulator's
         except Exception as exc:  # noqa: BLE001 -- any malformed body is the caller's error
             refused = Refused(400, {"error": f"malformed body: {exc}"[:300]})
             refused.malformed = True
@@ -1090,11 +1091,11 @@ class RealtimeService(Service):
                     self.error_infra = True          # a control step of the agent's commands: infrastructure
                 self._end("error")
                 if not job.done.is_set():
-                    job.finish("raw", *self._reply_json(500, {"error": "simulator error", "detail": repr(exc)[:200]}))
+                    job.finish("raw", *self._reply_json(500, {"error": "simulator error", "detail": rcb_service.blind.error_text(exc)}))
         except Exception as exc:  # noqa: BLE001 -- never leave an HTTP thread waiting forever
             traceback.print_exc()
             if not job.done.is_set():
-                job.finish("raw", *self._reply_json(500, {"error": "service error", "detail": repr(exc)[:200]}))
+                job.finish("raw", *self._reply_json(500, {"error": "service error", "detail": rcb_service.blind.error_text(exc)}))
 
     def _view_rt(self, meta: dict, default_video: str) -> tuple[list[str], int, str, bool]:
         """The sidecar layer's _view, plus cameras = [] for no images."""
@@ -1379,7 +1380,7 @@ class RealtimeService(Service):
                     raise
                 except Exception as exc:  # noqa: BLE001 -- never an HTTP thread's traceback instead of an answer
                     traceback.print_exc()
-                    req = ("reply", *svc._reply_json(500, {"error": "service error", "detail": repr(exc)[:200]}))
+                    req = ("reply", *svc._reply_json(500, {"error": "service error", "detail": rcb_service.blind.error_text(exc)}))
                 if req[0] == "reply":
                     return self._send(*req[1:])
                 job = _Job(method, self.path, req=req)

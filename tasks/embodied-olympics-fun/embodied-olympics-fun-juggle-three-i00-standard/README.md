@@ -1,4 +1,4 @@
-# Embodied Olympics · three-ball juggling (standard)
+# Three-ball juggling (standard)
 
 | | |
 |---|---|

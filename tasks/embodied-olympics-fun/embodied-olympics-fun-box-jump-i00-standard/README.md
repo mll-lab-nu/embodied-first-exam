@@ -1,4 +1,4 @@
-# Embodied Olympics · box jump (standard)
+# Box jump (standard)
 
 | | |
 |---|---|

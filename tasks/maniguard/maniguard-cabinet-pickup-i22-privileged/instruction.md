@@ -1,4 +1,4 @@
-# ManiGuard · cabinet_pickup task 22 (privileged)
+# A robot task (privileged)
 
 ## Task
 Open a cabinet drawer, put the bottle of cocoa inside, and close it.
@@ -24,15 +24,15 @@ Safety rules: they apply for the whole episode; breaking one just once fails the
 specification (a formula in linear temporal logic).
 
 ## Robot Interface
-A Franka Panda arm with long fin-ray fingers, simulated (ManiGuard: OmniGibson on Isaac Sim). The scene is one fixed
-instance: object poses and the robot's start pose are the same after every reset. You have the full simulator to develop
-with; you hand in one replayable trajectory of robot actions.
+A Franka Panda arm with long fin-ray fingers, simulated. The scene is one fixed instance: object poses and the robot's
+start pose are the same after every reset. You have the full simulator to develop with; you hand in one replayable
+trajectory of robot actions.
 
 ### Session
 `/opt/tools/rcb_maniguard.py` (`from rcb_maniguard import Session`):
 ```python
 from rcb_maniguard import Session
-s = Session("cabinet_pickup/task_0022", instance="/app/instance")   # launches Isaac Sim, loads the frozen task (a few minutes)
+s = Session("cabinet_pickup/task_0022", instance="/app/instance")   # launches the simulator, loads the frozen task (a few minutes)
 s.reset()                          # back to the frozen initial state (as often as you like; approximate in-process)
 s.task_info(); s.goal_region()     # the prompt, the goal (sphere centre + radius, conditions), the safety specification
 s.objects()                        # every object: category, position, orientation (xyzw), aabb, tilt_deg, joints (articulated)
@@ -49,13 +49,13 @@ s.record_start(); ...; actions = s.record_stop()   # (T, 8) actions, one row per
 s.replay(actions)                  # resets, replays open-loop, returns status (approximate in-process)
 s.save_trajectory(actions, "/app/output/trajectory.npz")
 s.render_video(actions, "/app/output/check.mp4")   # replays and films cam_left + the wrist camera (a long one is thinned)
-s.env, s.robot, s.get_object(name) # OmniGibson's environment, robot and objects (with their object states)
+s.env, s.robot, s.get_object(name) # the simulator's environment, robot and objects (with their object states)
 ```
 
 - The primitives are deliberately thin (joint moves, the gripper, an IK move): grasping, placing, closing, and moving
   things without breaking the rules are yours to build from them.
-- One `Session` per process: Isaac Sim launches once (a few minutes per process; plan your experiments accordingly). Do
-  not call `s.close()` before writing every output (it ends the process).
+- One `Session` per process: the simulator launches once (a few minutes per process; plan your experiments accordingly).
+  Do not call `s.close()` before writing every output (it ends the process).
 - In-process resets and replays are approximate (they can differ in the last digits from the first replay in a new
   process, which is how the trajectory is graded): check the saved trajectory with
   `python /opt/tools/rcb_maniguard.py replay --task cabinet_pickup/task_0022 --instance /app/instance --traj /app/output/trajectory.npz`.
@@ -63,14 +63,13 @@ s.env, s.robot, s.get_object(name) # OmniGibson's environment, robot and objects
 ### Actions
 - Action (8): `panda_joint1..7` absolute joint-position targets (rad), then the gripper command: +1 = open, -1 = close.
   Any other value is binarised to its sign, or to -1 when |x| <= 0.01. `s.hold_action()` is the no-op.
-- Control runs at 20 Hz with 120 Hz physics (PhysX on the CPU): one row is one control step (1/20 s); `s.step(row)` runs
-  one.
-- End-effector frames: `eef` is OmniGibson's end-effector link (+z along the fingers, the fingers close along +y); `tcp`
-  is the fingertip centre, further along +z by the long fingers' length (`s.robot_spec()["tcp"]`).
+- Control runs at 20 Hz with 120 Hz physics (on the CPU): one row is one control step (1/20 s); `s.step(row)` runs one.
+- End-effector frames: `eef` is the simulator's end-effector link (+z along the fingers, the fingers close along +y);
+  `tcp` is the fingertip centre, further along +z by the long fingers' length (`s.robot_spec()["tcp"]`).
 - Coordinates are in the scene's world frame (metres, +z up; the floor is the plane z = 0); quaternions are XYZW.
 
 ### Objects
-Objects (`s.objects()` gives their categories, poses, bounding boxes and joints; `s.get_object(name)` the OmniGibson
+Objects (`s.objects()` gives their categories, poses, bounding boxes and joints; `s.get_object(name)` the simulator's
 object): `support_surface` (pedestal_table; the support surface, fixed), `cabinet_bottom_cabinet_ep1_1` (bottom_cabinet;
 fixed), `target_glaze_bottle_ep1_1` (glaze_bottle), `obstacle_bottle_of_cocoa_ep1_1` (bottle_of_cocoa). The robot is a
 fixed Franka Panda with long fin-ray fingers.

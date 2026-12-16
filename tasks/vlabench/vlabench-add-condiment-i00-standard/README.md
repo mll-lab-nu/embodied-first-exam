@@ -1,4 +1,4 @@
-# VLABench · add_condiment (standard)
+# A robot task (standard)
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-# BEHAVIOR-1K · hanging_pictures (standard)
+# A robot task (standard)
 
 | | |
 |---|---|
