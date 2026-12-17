@@ -17,8 +17,8 @@ source_task = "roboolympics/badminton-match-wallclock-program-standard"
 exporter = "Embodied Olympics full-simulator exporter"
 official = false
 expert_time_estimate_hours = 1.0
-oracle = "full"
-oracle_evidence = "Reference (model-recorded): the final policy program of a successful model trial, handed in as it was; on this task's files the reference scored 1 in 2 of 2 oracle trials and nop scored 0. The previous reference program (replaced by this one): full-state reference program (solution/): the camera-only reference player (builtin_players.Reference) with the shuttle's true state in place of the cameras; the twin's opponent is the top tier (level 5), which the camera-only reference rarely beats; a local Harbor oracle run lost 2:11 (valid, replay identical); the nop (no program) scores 0"
+oracle = "partial"
+oracle_evidence = "Reference (model-recorded): the final policy program of a successful model trial, handed in as it was; it keeps a private copy of the match in step with the formal one, its execution scatter included. Before issue #631 it scored 1 in 2 of 2 oracle trials and nop scored 0; since the formal match draws the scatter with a salt only the verifier holds (issue #631) it lost 7:11 in 2 of 2 local formal runs (valid), and won 11:0 with the salt removed, so it stays a pipeline check. The previous reference program (replaced by this one): full-state reference program (solution/): the camera-only reference player (builtin_players.Reference) with the shuttle's true state in place of the cameras; the twin's opponent is the top tier (level 5), which the camera-only reference rarely beats; a local Harbor oracle run lost 2:11 (valid, replay identical); the nop (no program) scores 0"
 
 [metadata.seeds]
 # the seeds a runner may draw from (a list, { from = A, to = B } or "any") and the ones the reference solution

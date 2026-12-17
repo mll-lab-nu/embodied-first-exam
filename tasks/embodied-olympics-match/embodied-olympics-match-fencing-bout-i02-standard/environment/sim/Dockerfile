@@ -3,16 +3,16 @@
 # FILES.json, scripts/files_image.py). .dockerignore keeps the build's own two files out of /srv.
 FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-0.1.0
 COPY . /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /sim/metering/ /srv/metering/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /privileged/environment/fullsim/renderers/ /srv/renderers/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /sim/bodies/hands/ /srv/bodies/hands/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /sim/sport/phrases/ /srv/sport/phrases/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /sim/bodies/unitree_g1/meshes/ /srv/bodies/unitree_g1/meshes/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /sim/bodies/unitree_g1/meshes_25k/ /srv/bodies/unitree_g1/meshes_25k/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /sim/bodies/unitree_g1/policy/ /srv/bodies/unitree_g1/policy/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /shared/tests/grade.py /srv/core/grading.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /standard/tests/sport_grade.py /srv/sport/grade.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /sim/metering/ /srv/metering/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /privileged/environment/fullsim/renderers/ /srv/renderers/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /sim/bodies/hands/ /srv/bodies/hands/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /sim/sport/phrases/ /srv/sport/phrases/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /sim/bodies/unitree_g1/meshes/ /srv/bodies/unitree_g1/meshes/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /sim/bodies/unitree_g1/meshes_25k/ /srv/bodies/unitree_g1/meshes_25k/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /sim/bodies/unitree_g1/policy/ /srv/bodies/unitree_g1/policy/
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /shared/tests/grade.py /srv/core/grading.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /standard/tests/sport_grade.py /srv/sport/grade.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /sim/bodies/__init__.py \
      /sim/bodies/assembly.py \
      /sim/variants/c44ee09420/bodies/configuration.json \
@@ -22,7 +22,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:42
      /privileged/environment/fullsim/bodies/servo.py \
      /privileged/environment/fullsim/bodies/sources.py \
      /srv/bodies/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /sim/bodies/unitree_g1/LICENSE \
      /sim/core/metering/__init__.py \
      /sim/bodies/unitree_g1/agile.py \
@@ -32,7 +32,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:42
      /sim/bodies/unitree_g1/kick.py \
      /sim/bodies/unitree_g1/model.xml \
      /srv/bodies/unitree_g1/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /sim/variants/d9beace13e/core/README.md \
      /sim/variants/601a295b38/core/__init__.py \
      /privileged/environment/fullsim/core/channel.py \
@@ -60,29 +60,29 @@ COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:42
      /privileged/environment/fullsim/core/turn.py \
      /privileged/environment/fullsim/core/workers.py \
      /srv/core/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /sim/core/metering/__init__.py \
      /privileged/environment/fullsim/core/metering/api_errors.py \
      /privileged/environment/fullsim/core/metering/think_clock.py \
      /srv/core/metering/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /privileged/environment/fullsim/core/tests/fixture/plugin.py \
      /sim/core/tests/fixture/sport.toml \
      /srv/core/tests/fixture/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /privileged/environment/fullsim/core/tests/fixture_images/plugin.py \
      /sim/core/tests/fixture_images/sport.toml \
      /srv/core/tests/fixture_images/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /privileged/environment/fullsim/core/tests/fixture_turn/plugin.py \
      /sim/core/tests/fixture_turn/sport.toml \
      /srv/core/tests/fixture_turn/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /sim/variants/1152f6097a/core/tests/test_core.py \
      /privileged/environment/fullsim/core/tests/test_diagnose.py \
      /srv/core/tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /privileged/environment/fullsim/spectator/broadcast_log.py /srv/spectator/broadcast_log.py
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 \
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d /privileged/environment/fullsim/spectator/broadcast_log.py /srv/spectator/broadcast_log.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d \
      /sim/sport/bout.py \
      /sim/variants/af9f8435de/sport/builtin_players.py \
      /sim/sport/cameras.py \

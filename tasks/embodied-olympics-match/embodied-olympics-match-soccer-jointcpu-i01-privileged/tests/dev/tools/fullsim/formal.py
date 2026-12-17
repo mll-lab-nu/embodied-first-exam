@@ -125,6 +125,16 @@ class FullSimService(RealtimeService):
                 self.inflight[seat] -= 1
                 self.cond.notify_all()
 
+    def observe(self, seat, body=None):
+        """The realtime observation without its wall-clock fields (obs_id, obs_age_wall_s, render_wall_s): in lockstep
+        they carry no information, and a built-in player that reads them (an act's arrival step estimated from the
+        frame's age) would make the match depend on the host's speed. Without an obs_id a built-in player plays as in
+        process (core/local.py)."""
+        code, out = super().observe(seat, body)
+        if isinstance(out, dict) and isinstance(out.get("observation"), dict):
+            out["observation"] = {k: v for k, v in out["observation"].items() if k != "obs_id" and "wall" not in k}
+        return code, out
+
     def wait(self, seat, body):
         """A built-in seat's `wait {dt}`: the world may advance up to dt game seconds for it (core/lockstep.py)."""
         try:

@@ -10,7 +10,7 @@
 #               fexam_reward.py (duels: success = valid_trial and A_won; infra_error = technical_failure or
 #               grader_error); each task's environment/docker-compose.yaml (RO_VERDICT_REPLAY=0: graded live).
 #   privileged  B/privileged/tests/grade.py (tools.fullsim.formal.evaluate; a verifier failure -> infra_error) and
-#               B/privileged/environment/fullsim/tools/fullsim/formal.py evaluate() L338-606 (the program as nobody in
+#               B/privileged/environment/fullsim/tools/fullsim/formal.py evaluate() L348-616 (the program as nobody in
 #               its own process, a fresh match in lockstep, issue #631; success = valid (valid_trial, reason match_over,
 #               the core's fresh-process replay agreeing, no program error) and match_winner A; a program error, a
 #               call over 5 s, not one command response per observation, the wall cutoff, a process left behind -> 0;

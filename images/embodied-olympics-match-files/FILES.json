@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049",
+ "image": "ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.4@sha256:ae0570234c22ab9ca735b854dfeefdada6dde1d9d1973af24e5535db32288f1d",
  "source": "embodied_first_exam/benchmarks/embodied-olympics-match",
  "files": {
   "privileged/environment/fullsim/bodies/franka_panda/body.toml": "737cf9aafadbeab31963ad73f968eed97ae8acadfe92e265097c4e3dad959a16",
@@ -145,7 +145,7 @@
   "privileged/environment/fullsim/sports/tabletennis/skill_api.py": "72feb955f97e0fc285b6d9d1333290e64ea57780e8de089e5a447c7a323e05ab",
   "privileged/environment/fullsim/sports/tabletennis/sport.toml": "e3cceb8b9ae28d409dd0c58181496d866c6e031140f3510b4ea3426417273dc7",
   "privileged/environment/fullsim/tools/fullsim/adapter.py": "3681ec05da711f6d6a63649c46a1cd6fbf5b79554a4e3d0d9c3a688b74989413",
-  "privileged/environment/fullsim/tools/fullsim/formal.py": "87aab4075bf602f855c73980a9f0639f1a0562f94d62f037d10b808c9b9e76bf",
+  "privileged/environment/fullsim/tools/fullsim/formal.py": "4375ac9c99b09ff459fdba56abab3230882c548d651f59702df651a0294e1c50",
   "privileged/environment/fullsim/tools/fullsim/session.py": "09b382f0f2bd42b064adade5534962b399a4529f301878dccae6bc86e64074e7",
   "privileged/environment/fullsim/tools/fullsim/sports/badminton.py": "851b61fcfc70a7391447f9bed0fa872747905ec35c4d84ed72b01133b62e356a",
   "privileged/environment/fullsim/tools/fullsim/worker.py": "2dcfc9f6225009d0618ffa9f814f911ab20693467e9e3ffbcd8a8bc616d83d45",
