@@ -5,6 +5,7 @@ step and is dropped when it comes; a program that dies, or breaks the protocol, 
 match (its own 0, never a retry)."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import select
@@ -45,12 +46,19 @@ class Isolated:
             self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=open(os.devnull, "wb"), env=env, cwd=cwd, start_new_session=True)
         else:
-            sandbox.start()
+            from .isolation import SandboxUnavailable
+            try:
+                sandbox.start()
+            except SandboxUnavailable:
+                raise
+            except Exception as exc:  # noqa: BLE001 -- e.g. socketpair EMFILE: the verifier's, never the program's
+                sandbox.close()
+                raise SandboxUnavailable(errno.EPERM, f"landlock fallback: start failed: {type(exc).__name__}: {exc}")                     from exc
             try:
                 self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                           stderr=open(os.devnull, "wb"), env=env, cwd=cwd, start_new_session=True,
                                           preexec_fn=sandbox.preexec())
-            except subprocess.SubprocessError as exc:
+            except (subprocess.SubprocessError, OSError) as exc:   # the preexec refused, or no pipe / fork / exec
                 raise sandbox.spawn_failed(exc) from None
             try:
                 sandbox.spawned()
