@@ -70,6 +70,14 @@ environment where it changes the core's behaviour, so the core keeps its upstrea
   would end it `collected` (no valid trial). Both duels patch `core/service.py` `abandon_single` to leave built-in
   seats out: the side that leaves loses `abandoned`, a valid 0. `tests/test.sh` writes success 0 with
   `grader_error = infra_error = 1` if `fexam_reward.py` (which adds the duel's `A_won`) fails.
+- **Table tennis duel, realtime: the built-in seat's own swing off the world thread.** The built-in player's own
+  swing (`sport/rl/fast_swing.py`, candidate swings rehearsed on a robot-only twin) costs 0.1 s to over 10 s of CPU.
+  Upstream computes it at the effect boundary under the world lock, so the clock fell seconds behind and the agent's
+  requests waited. `sport/plugin.py` (realtime task only, `RLTT_SWING_BUDGET_S = 0.2` in the compose file) computes it
+  in a worker process of its own from the seat's state copied at the boundary, and the world thread waits at most
+  0.2 s for it: a swing back in time is installed unchanged (the same code on the same inputs); a later one is dropped
+  and that act takes the platform's stroke, every high-level seat's, at the same boundary (`rl_swing` in the seat's
+  reply). Without the variable (standard and privileged modes) the swing is computed inline, as upstream.
 - **Low-level matches: the skill served from the agent's own container.** Upstream runs the player's skill in a
   trusted per-seat container that mounts the agent's output, adds capabilities and has no network of its own. Here no
   agent code runs in the sim: the agent starts its own skill server in its own container
@@ -176,7 +184,8 @@ copy (`/opt/dev`) leave them out, and there the robots the world itself moves do
   verifier or of the trusted service, or a replay that disagrees, is an infrastructure failure. G1 table tennis uses
   `tests/formal.py`: the program plays seat A with the sport's in-process runner (`core/local.py`); the world waits for
   it at every control step, 0.5 s a call and 1800 s of program time in all, and the core's fresh-process replay must
-  agree with the match. In its standard and realtime tasks the judge (`tests/eo_judge`) voids the trial as infrastructure on any failure of the world,
+  agree with the match; where the container maps no uid 65534 its program gets the same fallback
+  (`tools/g1tt_priv/isolation.py`, `reward.json` `isolation_fallback`, `match_result.json` `isolation`). In its standard and realtime tasks the judge (`tests/eo_judge`) voids the trial as infrastructure on any failure of the world,
   the match service or the platform, a simulator error included, and on a match the wall-clock cap stops.
 - **Joint-level soccer (standard and realtime).** A win is replayed and checked for the released Booster walking
   policy (`environment/sim/audit/policy_fingerprint.py`, `tests/fexam_reward.py`). For a sample of each robot's joint

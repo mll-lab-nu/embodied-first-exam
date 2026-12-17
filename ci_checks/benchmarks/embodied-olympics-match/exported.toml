@@ -139,8 +139,10 @@ source_commits = ["13f5e0981a99"]
 patched = ["instruction.md", "environment/sim/core/service.py", "tests/test.sh",
            "environment/sim/core/grading.py", "tests/grade.py", "environment/docker-compose.yaml", "task.toml", "README.md",
            "environment/sim/core/realtime.py",
-           "environment/sim/eai_std/", "environment/Dockerfile"]   # the start window and its forfeit stated in the instruction
+           "environment/sim/eai_std/", "environment/Dockerfile",
+           "environment/sim/sport/plugin.py"]   # the start window and its forfeit stated in the instruction
            # a duel against a built-in seat: leaving after the start is a valid loss (`abandoned`, core/service.py abandon_single), stated in the instruction with the opponent's true-state reads; test.sh fails closed if fexam_reward.py fails
+           # the built-in seat's own swing in a worker process within RLTT_SWING_BUDGET_S (sport/plugin.py; the benchmark README)
 
 [[tasks]]
 name = "embodied-olympics-match-badminton-duelrl-i01-realtime"
