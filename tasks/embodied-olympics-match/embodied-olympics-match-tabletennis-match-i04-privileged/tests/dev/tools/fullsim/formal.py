@@ -219,6 +219,9 @@ class FullSimService(RealtimeService):
                         self.cond.wait(min(wait, .02))
                         continue
                     self.last_step = time.monotonic()
+                    # the acts of one boundary in a fixed order (seat, entity), not in the order their threads queued
+                    # them: the record (commands_sha) is then the same on every run too
+                    self.pending = dict(sorted(self.pending.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))))
                     try:                                # Embodied First Exam: the control step itself
                         self.apply_pending()
                         events = self.m.step()
