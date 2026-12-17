@@ -3445,6 +3445,14 @@
       </body>
     </body>
   </worldbody>
+  <contact>
+    <exclude body1="left/link0" body2="left/link1" />
+    <exclude body1="world" body2="left/link0" />
+    <exclude body1="world" body2="left/link1" />
+    <exclude body1="right/link0" body2="right/link1" />
+    <exclude body1="world" body2="right/link0" />
+    <exclude body1="world" body2="right/link1" />
+  </contact>
 <tendon><fixed name="left/split">
       <joint joint="left/finger_joint1" coef="0.5" />
       <joint joint="left/finger_joint2" coef="0.5" />

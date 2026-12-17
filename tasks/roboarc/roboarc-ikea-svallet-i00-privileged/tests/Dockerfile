@@ -1,7 +1,7 @@
 # Separate verifier sandbox (docs/protocol/tasks.md#grading): the same image with the verifier's own copies of the tooling and the scene's
 # binding. Harbor uploads only the declared artifacts (/app/output/), so nothing the agent changed in its container
 # reaches the verdict.
-FROM ghcr.io/mll-lab-nu/efe:ikea-mujoco-0.3.0
+FROM ghcr.io/mll-lab-nu/efe:ikea-mujoco-0.4.0
 # Replay video (docs/protocol/tasks.md#grading; evidence only): MuJoCo's renderer on CPU software OpenGL (OSMesa) and ffmpeg.
 # --no-deps: the physics packages (mujoco, numpy) stay the base image's, unchanged (the grader checks the runtime binding).
 RUN apt-get update && apt-get install -y --no-install-recommends libosmesa6=25.0.7-2+deb13u1 && rm -rf /var/lib/apt/lists/*  && pip install --no-cache-dir --no-deps PyOpenGL==3.1.10 imageio==2.37.0 imageio-ffmpeg==0.6.0 pillow==12.3.0

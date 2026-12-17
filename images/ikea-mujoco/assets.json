@@ -839,7 +839,7 @@
    }
   },
   "stegesund": {
-   "digest": "4e0cbabcd4c7f692a36f30c40fc028298dd6426c7f8680919d8c3ae628507bef",
+   "digest": "ae0a57a06ad1eeee00e2b7bbd8b27850e1bbc83ea6ab856fe3be54ff83157c36",
    "files": {
     "assets/panda/LICENSE": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
     "assets/panda/finger_0.obj": "215098c0fcdf7192f6c503a37cf49e3efecf8a9e1320f02b17c5584d89cc5b2c",
@@ -911,7 +911,7 @@
     "assets/panda/link7_7.obj": "426c3db8a19373f3dc73d4bec672e948121b2914c10e2e7b9c7ea80643a19e54",
     "ikea_runtime.py": "5e924c14a18595411b8d5e987681a05dad7758fe507836bc00069390ea35d8a3",
     "scene.py": "4e2a4df1dacc33c792ba82f301660851491f64c3a3df3e3e6bd75540a3dddc4c",
-    "scene.xml": "8d70a3641fe78f443d3758da4f828a4c21f6f72f46a967991e5b8e8bc1c2a9a2",
+    "scene.xml": "1dfa912a800e46d91ba7f389541e6261e6ea657e821f72f2cd09a43d5cb60796",
     "seat_weld.py": "db90bbc6822adc2817accf7146c209f3bf3b6ca4972bc6c2eec800a564dcfe68",
     "stegesund_mech.py": "a6e2904ecb1d9bcd9ba96a80dc1a0a5274777e95f84ccec5b9472f8da9ab7d14",
     "success.py": "f273b4c25a390383a4104e093c226e1f7215b305ff7b5e3fc72b8d0e13dbb3e0",
@@ -1157,7 +1157,7 @@
    }
   },
   "uppsta": {
-   "digest": "a7743b1de9a7bc5533686bbb64baad9698a55a62441419f86a046bed84b536ef",
+   "digest": "fbf8f46af2b61a58566e53189159d1b814d3aec4ca3fb665584ee161db0a3c35",
    "files": {
     "assets/panda/LICENSE": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
     "assets/panda/finger_0.obj": "215098c0fcdf7192f6c503a37cf49e3efecf8a9e1320f02b17c5584d89cc5b2c",
@@ -1229,7 +1229,7 @@
     "assets/panda/link7_7.obj": "426c3db8a19373f3dc73d4bec672e948121b2914c10e2e7b9c7ea80643a19e54",
     "ikea_runtime.py": "5e924c14a18595411b8d5e987681a05dad7758fe507836bc00069390ea35d8a3",
     "scene.py": "cd9b0fb6068a81011eb79a46e5435e353cf333d67597c99257325711d66296fd",
-    "scene.xml": "6b5140ee201c5881566f359cb3cc3618df0cf5f9edb3f7797434004edc7f88f1",
+    "scene.xml": "4bd25ba63bc4d0269ff98e330af84238c73f3bfc321935d90e47e45714e82f06",
     "seat_weld.py": "db90bbc6822adc2817accf7146c209f3bf3b6ca4972bc6c2eec800a564dcfe68",
     "success.py": "db809001f972c7d85293e1aeee661642c1215e9106fd97f3f33f7bac2d6cf1aa",
     "task.json": "bad3bb6cf87ed6c9b2275f4d619f698ec8143284fc8ecf6c6f1a4c1bd6d5b8ad",
