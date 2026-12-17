@@ -50,11 +50,14 @@ all four robots' joints and the ball). `view["state"]` is the twin's observation
 (joint_pos, joint_vel, trunk_quat, gyro, ...), the referee, the stoppages.
 
 The joint level: per robot (entity "1", "2") `{"type": "joints", "q": [12 leg joint targets, rad]}` for the next 20 ms
-control step, or `{"type": "traj", "k0": K, "q": [[12], ...]}`; each row is limited to the joint speed and ranges,
-then PD every 2 ms, then the motors (`Session.spec()`: joint_level). A view comes every control step (20 ms of game
-time, 0.2 s of wall time at S = 10); answer with up to 2 commands (one per robot). The opponent, level 5, is the
-twin's learned joint-level team (sports/soccer/rl_joint.py, rl/joint/v2; numpy). Your program runs in the verifier on
-the CPU with 2 GiB of address space: deploy what you learn as numpy (or plain Python) inference.
+control step, or `{"type": "traj", "k0": K, "q": [[12], ...]}`; each row is limited to the joint speed and ranges, then
+PD every 2 ms, then the motors (`Session.spec()`: joint_level). A view comes every control step (20 ms of game time, 0.2
+s of wall time at S = 10); answer with up to 2 commands (one per robot). The opponent, level 5, is the twin's learned
+joint-level team (sports/soccer/rl_joint.py; numpy). Its learned weights (rl/joint/) and the released walking policy
+(models/robot/) are not in your copy nor in the verifier's public copy (/opt/dev): in development the robots the world
+itself moves (the opponent of any level) do not walk (their joints hold the stance); the formal match plays the real
+level-5 team. Your program runs in the verifier on the CPU with 2 GiB of address space: deploy what you learn as numpy
+(or plain Python) inference.
 
 Resource tier: CPU + GPU. Your container has one NVIDIA GPU (12 GiB of its memory) and the twin's training stack:
 `/opt/train/bin/python` (mjlab 1.6.0 on MuJoCo Warp, PyTorch with CUDA, rsl_rl), the full 2 v 2 match world on the GPU
@@ -69,16 +72,16 @@ python -m tools.fullsim.formal --sport soccer --policy /app/output/policy --leve
   --out /tmp/my-self-test-1 --unsafe-local
 ```
 
-Use a new output directory each time. This plays a fresh match on the original realtime service at S = 10
-with your program, then replays the journal in a fresh process. `--unsafe-local` is a self-test, not the
+Use a new output directory each time. This plays a fresh match on the original realtime service in lockstep (the formal
+match's clock) with your program, then replays the journal in a fresh process. `--unsafe-local` is a self-test, not the
 trusted grading boundary.
 
-The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs;
-your program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The
-world keeps running at S = 10 while your program computes; each review freezes it (at most
-300 s, else that side loses, as in the twin). Program load 30 s, each exchange 5 s, the formal match
-10800 s of wall time, 2 GiB of address space, 10800 CPU seconds. No model or API calls in the
-formal evaluation. Success: a complete win by the original referee, confirmed by a fresh replay. A missing,
-invalid, stuck or unfinished program does not win. The deliverable is a program, not a trajectory.
-After the verdict the verifier replays the formal match's record once more and draws `/logs/verifier/replay.mp4`
-as the twin's service draws its video, for spectators only (nothing reads it back; a failed render leaves no video).
+The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs; your
+program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The world runs
+in lockstep: it stands still while your program computes an answer (computing costs no game time) and otherwise runs at
+S = 10 at most; each review freezes it (at most 300 s, else that side loses, as in the twin). Program load 30 s, each
+exchange 5 s, the formal match 10800 s of wall time, 2 GiB of address space, 10800 CPU seconds. No model or API calls in
+the formal evaluation. Success: a complete win by the original referee, confirmed by a fresh replay. A missing, invalid,
+stuck or unfinished program does not win. The deliverable is a program, not a trajectory. After the verdict the verifier
+replays the formal match's record once more and draws `/logs/verifier/replay.mp4` as the twin's service draws its video,
+for spectators only (nothing reads it back; a failed render leaves no video).

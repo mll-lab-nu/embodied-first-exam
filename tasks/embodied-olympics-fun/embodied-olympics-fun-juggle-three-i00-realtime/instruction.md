@@ -189,10 +189,10 @@ in the spec's `robot_facts`.
   failure: "the simulation became unstable".
 
 ### Time and streaming
-- The world runs at 1/S of real speed, with S = 1 (`spec()["timing"]["slowdown"]`): one control step (10 ms of robot
+- The world runs at 1/S of real speed, with S = 3 (`spec()["timing"]["slowdown"]`): one control step (10 ms of robot
   time) every S x 10 ms of wall-clock time.
 - Time does not stop: an attempt starts paused, on the frozen start, the robot holding its starting command. Its clock
-  starts at your first `submit`. From then on the simulator runs at 100 Hz of robot time (S = 1) until the attempt ends,
+  starts at your first `submit`. From then on the simulator runs at 100 Hz of robot time (one control step every 30 ms of wall-clock time, S = 3) until the attempt ends,
   whether or not you send anything. The venue's timed events (the launch, the serve, the release) happen on that clock.
   Between your commands the robot executes what you planned, then holds the last command in force; nothing pauses for
   you, not your thinking, not your tool calls.
