@@ -30,7 +30,7 @@ IMAGE = "ghcr.io/mll-lab-nu/efe:embodied-olympics-match-soccer-0.1.0@sha256:b6fb
 RESOURCES = {"min_cpus": 6.0, "min_memory_gb": 16.0, "verifier_min_cpus": 6.0, "verifier_min_memory_gb": 12.0}
 DESCRIPTION = "humanoid robot soccer 2 v 2 at the joint level (coach format) against the learned joint-level team, CPU tier"
 TRUTH_DOC = '`view["truth"]` is the state of the formal match at the step of the view, nothing later, in your team\'s frame (you\nattack +x): `ball` [x, y, z] and `ball_v`, `robots` (`us1`, `us2`, `them1`, `them2`: x, y, yaw, fallen, bench) - the\nsame fields as the twin\'s observation `truth` - plus `k` (control step) and `qpos`, `qvel` (the whole MuJoCo state:\nall four robots\' joints and the ball). `view["state"]` is the twin\'s observation: per robot of yours its joint state\n(joint_pos, joint_vel, trunk_quat, gyro, ...), the referee, the stoppages.'
-NOTES_DOC = 'The joint level: per robot (entity "1", "2") `{"type": "joints", "q": [12 leg joint targets, rad]}` for the next 20 ms\ncontrol step, or `{"type": "traj", "k0": K, "q": [[12], ...]}`; each row is limited to the joint speed and ranges,\nthen PD every 2 ms, then the motors (`Session.spec()`: joint_level). A view comes every control step (20 ms of game\ntime, 0.2 s of wall time at S = 10); answer with up to 2 commands (one per robot). The opponent, level 5, is the\ntwin\'s learned joint-level team (sports/soccer/rl_joint.py, rl/joint/v2; numpy). Your program runs in the verifier on\nthe CPU with 2 GiB of address space: deploy what you learn as numpy (or plain Python) inference.\n\nResource tier: CPU only (6 cores, no GPU, no ML framework installed: numpy, SciPy and MuJoCo); the twin\'s seat toolkit\nis at `/opt/robot`. The twin `embodied-olympics-match-soccer-jointgpu-i01-privileged` is the same task with one NVIDIA\nGPU and a GPU training stack added; the formal match is the same in both tiers.'
+NOTES_DOC = 'The joint level: per robot (entity "1", "2") `{"type": "joints", "q": [12 leg joint targets, rad]}` for the next 20 ms\ncontrol step, or `{"type": "traj", "k0": K, "q": [[12], ...]}`; each row is limited to the joint speed and ranges,\nthen PD every 2 ms, then the motors (`Session.spec()`: joint_level). A view comes every control step (20 ms of game\ntime, 0.2 s of wall time at S = 10); answer with up to 2 commands (one per robot). The opponent, level 5, is the\ntwin\'s learned joint-level team (sports/soccer/rl_joint.py; numpy); its learned weights (rl/joint/) and the\nreleased walking policy (models/robot/) are withheld from your copy and the verifier\'s public copy: in development\nthe robots the world itself moves do not walk (their joints hold the stance); the formal match plays the real level-5 team. Your program runs in the verifier on\nthe CPU with 2 GiB of address space: deploy what you learn as numpy (or plain Python) inference.\n\nResource tier: CPU only (6 cores, no GPU, no ML framework installed: numpy, SciPy and MuJoCo); the twin\'s seat toolkit\nis at `/opt/robot`. The twin `embodied-olympics-match-soccer-jointgpu-i01-privileged` is the same task with one NVIDIA\nGPU and a GPU training stack added; the formal match is the same in both tiers.'
 
 
 def truth(match):
@@ -38,3 +38,68 @@ def truth(match):
     out = dict(w.truth_full("A"))       # the twin's own full-state field (its observation's `truth`), team A's frame
     out.update(k=int(w.k), qpos=[float(x) for x in w.d.qpos], qvel=[float(x) for x in w.d.qvel])
     return out
+
+
+# Issue #631: the learned locomotion weights (the opponent's gait and plan, rl/joint/; the released walking policy,
+# models/robot/lower_t1_control.pt) are withheld from the agent's copy of the simulator and from the verifier's public
+# copy (/opt/dev): a joint-level program walks with its own controller. Only the verifier's trusted copy, which plays
+# the formal match, has them. Where they are missing, every robot the world itself would move does not walk (its joints hold a pose): the
+# walking policy acts 0 (the default pose) and the opponent's gait acts 0 (Booster's stance).
+WITHHELD = ("models/robot/lower_t1_control.pt", "rl/joint/v1/gait.npz", "rl/joint/v2/gait.npz", "rl/joint/v2/plan.npz")
+
+
+def _stand_in_withheld():
+    import os
+    import sys
+    from pathlib import Path
+
+    import numpy as np
+
+    here = Path(__file__).resolve().parents[3] / "sports" / SPORT
+    if all((here / f).is_file() for f in WITHHELD) or not (here / "soccer.py").is_file():
+        return
+    if str(here) not in sys.path:
+        sys.path.insert(0, str(here))
+    import rl_joint
+    import soccer
+
+    class Standing:
+        """The withheld walking policy's stand-in: no action (the robot holds the default pose)."""
+
+        def eval(self):
+            return self
+
+        def __call__(self, obs):
+            import torch
+            return torch.zeros((obs.shape[0], 12), dtype=torch.float32)
+
+    policy_init = soccer.Policy.__init__
+
+    def init(self, *a, **kw):
+        import torch
+        real = torch.jit.load
+
+        def load(path, *x, **y):
+            return Standing() if not os.path.isfile(path) else real(path, *x, **y)
+        torch.jit.load = load
+        try:
+            policy_init(self, *a, **kw)
+        finally:
+            torch.jit.load = real
+
+    gait_init, gait_call = rl_joint.Gait.__init__, rl_joint.Gait.__call__
+
+    def ginit(self, path):
+        self.withheld = not os.path.isfile(path)
+        if not self.withheld:
+            gait_init(self, path)
+        else:
+            self.scale, self.hz = 0.6, 1.6
+
+    def gcall(self, x):
+        return np.zeros(12) if self.withheld else gait_call(self, x)
+
+    soccer.Policy.__init__, rl_joint.Gait.__init__, rl_joint.Gait.__call__ = init, ginit, gcall
+
+
+_stand_in_withheld()
