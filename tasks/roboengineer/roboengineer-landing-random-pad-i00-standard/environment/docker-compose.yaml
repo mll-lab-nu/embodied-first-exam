@@ -5,14 +5,9 @@ services:
     pids_limit: 1024   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
-    # Start the idle client immediately so the monitor can discover its beacon.
-    # Harbor Docker uses compose up --wait: this gates the agent on calibration.
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
-      interval: 5s
-      timeout: 3s
-      start_period: 1800s
-      retries: 3
+    # No depends_on: main starts at once so the monitor can discover its beacon. main serves nothing on :8000 and
+    # has no healthcheck; `compose up --wait` (Harbor on Docker) gates the agent on the sim's own healthcheck, which
+    # passes once calibration is done and the socket opens.
   sim:
     cpus: 4   # rcb-monitor
     mem_limit: 5120m   # rcb-monitor
