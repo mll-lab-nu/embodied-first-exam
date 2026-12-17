@@ -50,7 +50,7 @@ def units() -> None:
     spec = {"protocol": "eai-standard/3.0", "simulator": "RoboTwin 2.0 (SAPIEN / PhysX)", "physics_hz": 250,
             "physics_substeps": 4, "task_id": "stack_blocks_two", "benchmark": "robotwin-2", "seed": 1, "env_id": "x",
             "mujoco_version": "3.2", "robot": "aloha-agilex", "task_text": "Stack the green block on the red one.",
-            "control_dt": 0.004, "max_chunk_s": 10.0,
+            "control_dt": 0.004, "max_chunk_s": 10.0, "gl_backend": "egl",
             "action_types": {"ee_pose": {"semantics": "planned by CuRobo against the table (RoboTwin's frame)",
                                          "layout": ["x", "y"], "lower": [0.0, 1.0]}},
             "robot_spec": {"controller": {"control_hz": 250, "physics_hz": 250, "note": "MuJoCo position actuators"},
@@ -67,6 +67,10 @@ def units() -> None:
     check(pub["timing"] == spec["timing"], "the realtime timing stays")
     check(pub["action_types"]["ee_pose"]["semantics"] == "planned by the planner against the table (the robot's frame)",
           f"semantics made neutral: {pub['action_types']['ee_pose']['semantics']!r}")
+    for k in ("gl_backend", "gl_platform", "pyopengl_platform", "rgb_renderer"):
+        check(k not in blind.public({k: "egl", "status": {k: "osmesa"}})["status"] and
+              k not in blind.public({k: "egl"}), f"the rendering stack ({k}) is dropped at any depth")
+    check("gl_backend" not in pub, "public(spec) drops gl_backend")
     check("simulator" in spec and "physics_hz" in spec["robot_spec"]["controller"], "public() does not change its input")
     check(blind.text("the gripper's behavior") == "the gripper's behavior", "a plain word is no name")
     check(blind.text("BEHAVIOR-1K on OmniGibson") == "this setup on the simulator", "BEHAVIOR-1K")
@@ -147,6 +151,7 @@ class LeakySim:
     def spec(self):
         return {"simulator": "RoboTwin 2.0 on MuJoCo 3.2.6", "robot": "toy arm", "physics_substeps": 5,
                 "task_text": "Push the block.", "model_path": "/opt/RoboTwin/assets/toy.xml", "cameras": {},
+                "gl_backend": "egl",
                 "action_types": {"joints": {"dim": 2, "semantics": "RoboTwin's own action, MuJoCo actuators"}}}
 
     def interpolable(self, t):
@@ -210,6 +215,7 @@ def sidecar() -> None:
         check(code == 200, "sidecar /spec 200")
         clean(spec, "sidecar /spec")
         check(spec.get("robot") == "toy arm" and spec.get("task_text") == "Push the block.", "sidecar /spec keeps the robot")
+        check("gl_backend" not in spec, "sidecar /spec drops gl_backend (the renderer's name)")
         check("simulator" in svc.spec, "the service keeps its own record of the simulator (never served)")
         code, st = get("/status")
         clean(st, "sidecar /status")
