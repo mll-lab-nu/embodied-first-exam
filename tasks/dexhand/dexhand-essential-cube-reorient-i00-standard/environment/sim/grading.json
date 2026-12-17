@@ -1,1 +1,1 @@
-{"collect_timeout_s": 3220, "instance_sha256": {"catalog.json": "0f649f44f4f2369e38b9f2c25d9955ae9fa0899779febce87a1c757ec20ec1d9", "instance.json": "bbac696f8c0a59508d2996fe3634143328aab313db1bd52f00e52da984a05caa"}, "video_timeout_s": 2800}
+{"collect_timeout_s": 3220, "instance_sha256": {"catalog.json": "0f649f44f4f2369e38b9f2c25d9955ae9fa0899779febce87a1c757ec20ec1d9", "instance.json": "b1a7f8c6675d72634ab5c6ec439b19e9c643c8280c5e09bdb95fe11909b64c2c"}, "video_timeout_s": 2800}
