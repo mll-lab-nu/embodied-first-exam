@@ -30,6 +30,16 @@ replay, the standard sim service's live verdict). An instance without the key ru
       body of the entity moved slower than max_speed (m/s, its origin) and turned slower than max_angular_speed (rad/s).
       The object was let go and has come to rest, not paused for an instant. Session counts the control steps
       (Session._term_runs, once per control step, keyed on the physics time) in every mode and on every replay alike.
+
+Instance geometry, applied before compilation (opt-in, per instance; an instance without the keys builds as before):
+    "construction_scales": {"mirrors": 0.5}   every mesh, geom size and geom offset of the entity scaled
+    "mirror_stands": {"entity": "mirrors", "back_z": 0.0035,
+                      "positions": {"mirror_0": [x, y, z], "mirror_1": [...], "mirror_2": [...]}}
+      A `Mirrors` entity (one board per reflectance value, all on one free stand) made readable: each board stands
+      upright at its own world position (its body origin, the bottom edge), fixed to the world (no free joint, no
+      pose noise); the reflectance is shown as brightness instead of a mirror image (reflectance 0; grey level
+      0.05 + 0.95 r^2, self-illumination 0.3, specular and shininess r), on a panel that runs through the board to
+      `back_z` (body frame) so both faces show it.
 """
 
 from __future__ import annotations
@@ -119,6 +129,8 @@ def build_env(spec: dict):
     def construct(**kwargs):
         for name, scale in spec.get("construction_scales", {}).items():  # instance geometry, before compilation
             kwargs["task"].entities[name].apply_scale(float(scale))
+        if "mirror_stands" in spec:  # opt-in, per instance; after the scales, before compilation
+            mirror_stands(kwargs["task"], **spec["mirror_stands"])
         return original(random_state=seed, **kwargs)
 
     factory.LM4ManipDMEnv = construct
@@ -133,6 +145,54 @@ def build_env(spec: dict):
         )
     finally:
         factory.LM4ManipDMEnv = original
+
+
+def mirror_stands(task, entity: str, positions: dict, back_z: float) -> None:
+    """Instance key `mirror_stands` (see the module docstring): each mirror of a `Mirrors` entity on its own spot, fixed
+    upright, its reflectance shown as brightness and shine. Edits the entity's model before compilation."""
+    from dm_control import mjcf
+
+    ent = task.entities[entity]
+    model = ent.mjcf_model
+    bodies = {b.name: b for b in model.find_all("body") if b.name and b.name.startswith("mirror_")}
+    if set(positions) != set(bodies):
+        raise ValueError(f"mirror_stands.positions: one world position for each of {sorted(bodies)}")
+    # The reflectance as a visible proxy: no mirror reflection; grey level (quadratic, for contrast) and specular
+    # highlight grow with it, and a fixed self-illumination share keeps the order the same under every camera's light.
+    for mat in model.asset.find_all("material"):
+        if mat.name and mat.name.startswith("reflectance_"):
+            r = float(mat.reflectance)
+            g = 0.05 + 0.95 * r * r
+            mat.reflectance, mat.rgba, mat.emission, mat.specular, mat.shininess = 0.0, [g, g, g, 1.0], 0.3, r, r
+    for body in bodies.values():  # the coloured panel through the board: the same face seen from the front and back
+        for geom in body.find_all("geom"):
+            material = getattr(geom.material, "name", geom.material)  # a reference or the name it was added with
+            if material is not None and str(material).startswith("reflectance_"):
+                front = float(geom.pos[2]) + float(geom.size[2])
+                geom.pos = [geom.pos[0], geom.pos[1], (front + back_z) / 2]
+                geom.size = [geom.size[0], geom.size[1], (front - back_z) / 2]
+    # Fixed to the world (no free joint: nothing to topple), the entity frame at the mirrors' centre, no pose noise
+    # (the noise draws are still made, so the other objects' random placement does not change).
+    frame = mjcf.get_attachment_frame(model)
+    if frame.freejoint is not None:
+        frame.freejoint.remove()
+    pts = {k: np.asarray(v, float) for k, v in positions.items()}
+    centre = np.mean(list(pts.values()), axis=0)
+    ent.parent_entity, ent.init_pos, ent.init_quat = None, centre, np.array([1.0, 0.0, 0.0, 0.0])
+    for key in ("pos", "quat"):
+        if ent.randomness is not None and ent.randomness.get(key) is not None:
+            ent.randomness[key] = np.zeros_like(ent.randomness[key], dtype=float)
+    root = model.worldbody.find("body", "all")  # the stand: intrinsic x-y-z Euler angles (rad), at the frame origin
+    a, b, c = (float(x) for x in root.euler)
+    rx = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+    ry = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
+    rz = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]])
+    rot = rx @ ry @ rz
+    offset = np.zeros(3) if root.pos is None else np.asarray(root.pos, float)
+    for name, body in bodies.items():
+        body.pos = rot.T @ (pts[name] - centre - offset)
+    for geom in root.find_all("geom", immediate_children_only=True):  # the shared foot of the single stand
+        geom.remove()
 
 
 def physics_state(env) -> np.ndarray:

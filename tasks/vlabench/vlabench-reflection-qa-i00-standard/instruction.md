@@ -1,7 +1,8 @@
 # A robot task (standard)
 
 ## Task
-Press the button in front of the most reflective mirror.
+Press the button in front of the most reflective mirror. The mirrors show no mirror image: the more reflective a mirror,
+the brighter and shinier its face looks.
 
 ## Goal
 Success: the button in front of the most reflective mirror is pressed.
