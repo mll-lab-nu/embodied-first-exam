@@ -176,9 +176,11 @@ class Session:
         self._palm_rot_initial = self.data.body(PALM_BODY).xmat.reshape(3, 3).copy()
         self._relative_initial = {}
         self._orientation_initial = {}
+        self._pose_initial = {}
         frame = self._palm_rot_initial @ PALM_AXES
         for name in self._moving_bodies:
             body = self.data.body(name)
+            self._pose_initial[name] = (body.xpos.copy(), body.xmat.copy())
             self._relative_initial[name] = frame.T @ (body.xpos - self._palm_initial)
             self._orientation_initial[name] = frame.T @ body.xmat.reshape(3, 3)
         if "contents" in self._moving_bodies:
@@ -393,11 +395,14 @@ class Session:
         if self.hand != "sharpa":
             h.update(self.hand.encode())  # the Sharpa digest is unchanged from the validated evidence
         if essential.is_essential(self.spec):
+            # Only the simulator's own start poses enter the hash, never their palm-frame products (relative_initial,
+            # orientation_initial): numpy computes those with the BLAS kernel chosen for the host CPU, whose last-bit
+            # rounding differs between CPUs (an AVX2-only host versus an AVX-512 one), and a hash of them would not
+            # reproduce the frozen start on every host. The products are fixed functions of these poses.
             extra = {
                 "palm_initial": self._palm_initial.tolist(),
                 "palm_rotation_initial": self._palm_rot_initial.tolist(),
-                "relative_initial": {name: value.tolist() for name, value in self._relative_initial.items()},
-                "orientation_initial": {name: value.tolist() for name, value in self._orientation_initial.items()},
+                "pose_initial": {name: [xpos.tolist(), xmat.tolist()] for name, (xpos, xmat) in self._pose_initial.items()},
             }
             helper = essential.module(self.spec)
             if hasattr(helper, "snapshot"):
