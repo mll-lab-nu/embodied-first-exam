@@ -149,7 +149,9 @@ table tennis `/opt/fullsim`, with the formal runner itself): any state, level or
 deliverable is a closed-loop Python program that plays seat A of a fresh, unmodified match in the verifier, seeing the
 full state instead of camera images. A duel's built-in learned seat plays inside the formal match as in development.
 The soccer joint pair keeps its resource tiers: the GPU task's agent container holds a GPU and the training stack; the
-verifier is CPU-only in both.
+verifier is CPU-only in both. Its learned locomotion weights (the level-5 team's gait and plan, the released walking
+policy) are only in the verifier's trusted copy (issue #631): the agent's copy of the simulator and the verifier's public
+copy (`/opt/dev`) leave them out, and there the robots the world itself moves do not walk.
 
 ## Grading
 
@@ -159,8 +161,14 @@ verifier is CPU-only in both.
   `A_won`). A crash of the sim service ends the trial as an infrastructure failure: there is no crash recovery, since
   the match is one continuous live record and a resumed match would not be the recorded one.
 - **Privileged.** `tests/grade.py` runs the formal match (`tools.fullsim.formal.evaluate`) after the agent's session
-  in a verifier container without network. The program runs as `nobody` in its own process, on the original clock (the
-  turn-based bout: the original turns and chess clock). Where the container maps no uid 65534 (rootless, one uid), it
+  in a verifier container without network. The program runs as `nobody` in its own process. The real-time matches run
+  in lockstep, as the standard tasks do (issue #631: on the wall clock a fixed program got different verdicts): the
+  world advances only between the program's answers (up to its next view, and an accepted act up to its effect step) and
+  while a duel's built-in seat lets it, and never faster than the twin's clock, so a program whose answers depend only on
+  its views plays the same match every time on a fixed seed; the turn-based bout keeps the original turns and chess
+  clock. Where a sport scatters the execution of a stroke, the formal
+  match draws the scatter with a salt only the verifier holds (`tests/trusted/tools/fullsim/scatter_salt.txt`), so a
+  program cannot re-derive it from the public seed. Where the container maps no uid 65534 (rootless, one uid), it
   runs as the verifier's uid without capabilities, in a Landlock domain and a seccomp filter
   (`tools/fullsim/isolation.py`); `reward.json` `isolation_fallback` and `diagnostics.json` `isolation` say which. Success = a valid match (reason `match_over`, the core's
   fresh-process replay agreeing, no program error) won by the program's side. A program error, a call over its limit,

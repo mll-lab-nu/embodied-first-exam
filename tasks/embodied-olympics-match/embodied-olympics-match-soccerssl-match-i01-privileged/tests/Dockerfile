@@ -5,7 +5,7 @@ ENV MUJOCO_GL=disable PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_T
 COPY trusted/ /opt/trusted/
 COPY dev/ /opt/dev/
 COPY match_instance.json test.sh /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.2@sha256:9ddd7d2bdf7763a903fb7cb1d23862ab8cc7ebb2f81f582d9ba5b49a4e4e49e8 /privileged/tests/grade.py /tests/grade.py
+COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.3@sha256:425a8744e7b5289d516ffada1b1daf41682de3525cc315b1b0756183ed409049 /privileged/tests/grade.py /tests/grade.py
 RUN chmod 700 /opt/trusted && chmod -R a-w /opt/dev && chmod -R a+rX /opt/dev \
     && chmod +x /tests/test.sh && mkdir -p /logs/verifier && chmod 700 /logs/verifier
 WORKDIR /opt/trusted

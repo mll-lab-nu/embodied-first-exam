@@ -58,13 +58,14 @@ IMU, command under way, joint positions) and the referee's messages are in `view
 
 Robot soccer 2 v 2 (soccer-2v2-10, RoboCup Humanoid Soccer League rules with the deviations of `config["spec"]`): your
 two Booster T1 (team A) against the scripted team B, two halves of 300 s of game time, a penalty shoot-out when level.
-One control step is 20 ms of game time; at S = 5 it is 0.1 s of wall time, and the world runs on while your program
-computes. Each robot takes one low-level command at a time: `{"type": "walk", "v": [vx, vy, wz], "entity": "1"}`,
-`{"type": "stand", "entity": "2"}` or `{"type": "kick", "power": P, "style": "step"|"swing"|"push", ...}`
-(`config["spec"]["act"]` and `config["spec"]["robot"]` have the schema, the strike zones and the kick timings). Return
-`None`, one command, or a list of at most two commands (one per robot) per view; `{"type": "ready"}` alone during a
-review (after every goal, half time, dropped ball and shoot-out kick). A command for a fallen or penalized robot is
-refused. The world does not wait: a command takes effect at the next control step after it arrives.
+One control step is 20 ms of game time; at S = 5 (the realtime twin) it is 0.1 s of wall time; the formal match runs in
+lockstep (no game time passes while your program computes). Each robot takes one low-level command at a time: `{"type":
+"walk", "v": [vx, vy, wz], "entity": "1"}`, `{"type": "stand", "entity": "2"}` or `{"type": "kick", "power": P, "style":
+"step"|"swing"|"push", ...}` (`config["spec"]["act"]` and `config["spec"]["robot"]` have the schema, the strike zones
+and the kick timings). Return `None`, one command, or a list of at most two commands (one per robot) per view; `{"type":
+"ready"}` alone during a review (after every goal, half time, dropped ball and shoot-out kick). A command for a fallen
+or penalized robot is refused. The world does not wait: a command takes effect at the next control step after it
+arrives.
 
 ## Developer self-test of your saved program
 
@@ -73,16 +74,16 @@ python -m tools.fullsim.formal --sport soccer --policy /app/output/policy --leve
   --out /tmp/my-self-test-1 --unsafe-local
 ```
 
-Use a new output directory each time. This plays a fresh match on the original realtime service at S = 5
-with your program, then replays the journal twice in fresh processes. `--unsafe-local` is a self-test, not the
-trusted grading boundary.
+Use a new output directory each time. This plays a fresh match on the original realtime service in lockstep (the formal
+match's clock) with your program, then replays the journal twice in fresh processes. `--unsafe-local` is a self-test,
+not the trusted grading boundary.
 
-The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs;
-your program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The
-world keeps running at S = 5 while your program computes; each review freezes it (at most
-600 s, else that side loses, as in the twin). Program load 30 s, each exchange 5 s, the formal match
-4800 s of wall time, 2 GiB of address space, 4800 CPU seconds. No model or API calls in the
-formal evaluation. Success: a complete win by the original referee, confirmed by two fresh replays. A missing,
-invalid, stuck or unfinished program does not win. The deliverable is a program, not a trajectory.
-After the verdict the verifier replays the formal match's record once more and draws `/logs/verifier/replay.mp4`
-as the twin's service draws its video, for spectators only (nothing reads it back; a failed render leaves no video).
+The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs; your
+program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The world runs
+in lockstep: it stands still while your program computes an answer (computing costs no game time) and otherwise runs at
+S = 5 at most; each review freezes it (at most 600 s, else that side loses, as in the twin). Program load 30 s, each
+exchange 5 s, the formal match 4800 s of wall time, 2 GiB of address space, 4800 CPU seconds. No model or API calls in
+the formal evaluation. Success: a complete win by the original referee, confirmed by two fresh replays. A missing,
+invalid, stuck or unfinished program does not win. The deliverable is a program, not a trajectory. After the verdict the
+verifier replays the formal match's record once more and draws `/logs/verifier/replay.mp4` as the twin's service draws
+its video, for spectators only (nothing reads it back; a failed render leaves no video).

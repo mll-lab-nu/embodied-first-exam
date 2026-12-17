@@ -13,11 +13,12 @@ object with an `act(view)` method; that object lives for the whole match. `view`
 `{"type": "ready"}` during a review, or None. Save a valid program early and overwrite it when you have a better one.
 
 The formal match: a separate verifier without network runs your final program as an unprivileged process against a fresh
-match, with no reset or score rollback. The world runs at 1/10 of real speed even while your program computes; the
-reviews after each point freeze it as in the twin. One response per observation, one action at a time (`config["spec"]`
-and the README give the policy's execution, load, review and call limits); the full-state snapshots are read-only
-values, not a mutable world. The match ends when it is over or at the twin's cutoff (7200 s of wall time), where an
-unfinished match is not won; a program error does not win either.
+match, with no reset or score rollback. The world runs in lockstep: it stands still while your program computes an
+answer (computing costs no game time) and otherwise runs at 1/10 of real speed at most; the reviews after each point
+freeze it as in the twin. One response per observation, one action at a time (`config["spec"]` and the README give the
+policy's execution, load, review and call limits); the full-state snapshots are read-only values, not a mutable world.
+The match ends when it is over or at the twin's cutoff (7200 s of wall time), where an unfinished match is not won; a
+program error does not win either.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed. Hand in executable code, not a recorded trajectory
@@ -29,8 +30,8 @@ Robot table tennis: each player is a Franka Panda arm with a paddle on an x-y ra
 and the base are both held to the real robot's limits. You see the game only through two cameras, four frames each. The
 players' robots serve by the ITTF service laws, with a toss device on the robot. You are seat `A` against the scripted
 level-4 opponent, seed 34: the same fixed match as the realtime twin, with the same robot, actions, rules, limits and
-opponent. The world runs at 1/10 of real speed. You have the full simulator to develop with; you hand in a program that
-plays the match.
+opponent. The world runs at 1/10 of real speed (in the formal match it stands still while your program computes). You
+have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Session
 ```python

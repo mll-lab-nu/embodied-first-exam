@@ -124,9 +124,12 @@ def load_formal():
     for k in [k for k in sys.modules if k == "tools" or k.startswith(("tools.", "core"))]:
         del sys.modules[k]
     sys.path.insert(0, str(TRUSTED))
-    core, realtime, sport = (types.ModuleType(n) for n in ("core", "core.realtime", "core.sport"))
+    core, realtime, sport, diaglog = (types.ModuleType(n) for n in ("core", "core.realtime", "core.sport",
+                                                                     "core.diaglog"))
     realtime.RealtimeService = type("RealtimeService", (), {})
     sport.Refused = type("Refused", (Exception,), {})
+    sport.FINISHED, sport.UNIT_OVER = "finished", "unit_over"     # the lockstep loop's phase names (issue #631)
+    diaglog.jsonable = lambda x: x
     adapter, session = types.ModuleType("tools.fullsim.adapter"), types.ModuleType("tools.fullsim.session")
     adapter.load = lambda sport: types.SimpleNamespace(SLOWDOWN=1, MATCH_WALL_S=60, LEVELS=(1,), READY_TIMEOUT_S=5,
                                                        REPLAY_TIMEOUT_S=5, SPORT=sport, MAX_COMMANDS=1, EVERY=1,
@@ -136,7 +139,7 @@ def load_formal():
         raise Stop("stub simulator")
     session.__dict__.update(FROZEN="test", ROOT=TRUSTED, match_config=match_config, plain=lambda x: x,
                             plugin=None, plugin_path=None)
-    sys.modules.update({"core": core, "core.realtime": realtime, "core.sport": sport,
+    sys.modules.update({"core": core, "core.realtime": realtime, "core.sport": sport, "core.diaglog": diaglog,
                         "tools.fullsim.adapter": adapter, "tools.fullsim.session": session})
     import tools.fullsim.formal as formal
     import tools.fullsim.isolation as isolation

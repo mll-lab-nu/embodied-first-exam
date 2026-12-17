@@ -71,24 +71,22 @@ python -m tools.fullsim.formal --sport tabletennis --policy /app/output/policy -
   --out /tmp/my-tt-self-test --unsafe-local
 ```
 
-Use a new output directory each time. This starts a fresh world and the original
-`core.realtime.RealtimeService` clock, runs your persistent program, and replays
-its trusted journal in a fresh process. `--unsafe-local` is a developer
-self-test, NOT the trusted final grading boundary; your development simulator may
-have been modified. No `.git`/git binary or reference policy is required.
+Use a new output directory each time. This starts a fresh world and the original `core.realtime.RealtimeService` in
+lockstep (the formal match's clock), runs your persistent program, and replays its trusted journal in a fresh process.
+`--unsafe-local` is a developer self-test, NOT the trusted final grading boundary; your development simulator may have
+been modified. No `.git`/git binary or reference policy is required.
 
-Formal evaluation happens later in Harbor's separate no-network verifier image:
-root owns the private frozen simulator and logs (your program cannot read them); your code runs as nobody, has a
-read-only public copy of the full simulator (`/opt/dev`, the same files as `/opt/fullsim`) for its own predictions
-and a writable scratch directory. Only
-legal commands can influence the official world. The world continues at S=10
-while your program computes; original point reviews freeze it. There is no extra
-step mode in this release evaluator. Program load limit is 30s, each input/response
-exchange 5s, review 300s. The match ends as in embodied-olympics-match-tabletennis-match-i04-realtime: when it is over, or, unfinished
-and not won, at that task's cutoff (7200 s of wall time). The program has 2 GiB address space, 7200 CPU seconds and
-at most 256 processes and threads; when the match ends every process of its user is killed. Development gets the
-task's overall agent resource budget. No model/API calls are available in formal evaluation. The verdict of this live
-match depends on the verifier host's speed (as in embodied-olympics-match-tabletennis-match-i04-realtime); the verifier's CPUs are pinned.
+Formal evaluation happens later in Harbor's separate no-network verifier image: root owns the private frozen simulator
+and logs (your program cannot read them); your code runs as nobody, has a read-only public copy of the full simulator
+(`/opt/dev`, the same files as `/opt/fullsim`) for its own predictions and a writable scratch directory. Only legal
+commands can influence the official world. The world runs in lockstep: it stands still while your program computes an
+answer (computing costs no game time) and otherwise runs at S=10 at most; original point reviews freeze it. There is no
+extra step mode in this release evaluator. Program load limit is 30s, each input/response exchange 5s, review 300s. The
+match ends as in embodied-olympics-match-tabletennis-match-i04-realtime: when it is over, or, unfinished and not won, at
+that task's cutoff (7200 s of wall time). The program has 2 GiB address space, 7200 CPU seconds and at most 256
+processes and threads; when the match ends every process of its user is killed. Development gets the task's overall
+agent resource budget. No model/API calls are available in formal evaluation. A program whose answers depend only on its
+views plays the same match on every run, whatever the verifier host's speed.
 
 `reward.json` distinguishes valid deterministic losses from wins; success requires
 a complete original-referee win and a matching fresh-process journal replay. Missing,

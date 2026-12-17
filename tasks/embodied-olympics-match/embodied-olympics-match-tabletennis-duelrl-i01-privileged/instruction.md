@@ -14,10 +14,11 @@ object with an `act(view)` method; that object lives for the whole match. `view`
 during a review, or None. Save a valid program early and overwrite it when you have a better one.
 
 The formal match: a separate verifier without network runs your final program as an unprivileged process against a fresh
-match, with no reset. The world runs at 1/10 of real speed while your program computes, as in the realtime twin; each
-review (after a point, a goal or another stoppage) freezes it until your program returns `{"type": "ready"}`;
-if it has not within 300 s, your side loses the match. Each call to `act` may take at most 5 s, else the match is
-lost. The formal match has 7200 s of wall time. The verifier runs on 4 pinned CPUs, so its speed matters.
+match, with no reset. The world runs in lockstep: it stands still while your program computes an answer (computing costs
+no game time) and otherwise runs at 1/10 of real speed at most; each review (after a point, a goal or another stoppage)
+freezes it until your program returns `{"type": "ready"}`; if it has not within 300 s, your side loses the match. Each
+call to `act` may take at most 5 s, else the match is lost. The formal match has 7200 s of wall time. The verifier runs
+on 4 pinned CPUs, so its speed matters.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed. Hand in executable code, not a recorded trajectory
@@ -29,9 +30,9 @@ Robot table tennis: each player is a Franka Panda arm with a paddle on an x-y ra
 and the base are both held to the real robot's limits. You see the game only through two cameras, four frames each. The
 players' robots serve by the ITTF service laws, with a toss device on the robot. You are seat `A` against the built-in
 RL player (seat `B`), seed 8: the same fixed match as the realtime twin, with the same robot, actions, rules, limits and
-opponent. The world runs at 1/10 of real speed. Seat `B` is the twin's built-in player (`builtin_players.RLOpponentV2`),
-in the service process; its code is in your copy of the simulator. You have the full simulator to develop with; you hand
-in a program that plays the match.
+opponent. The world runs at 1/10 of real speed (in the formal match it stands still while your program computes). Seat
+`B` is the twin's built-in player (`builtin_players.RLOpponentV2`), in the service process; its code is in your copy of
+the simulator. You have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Session
 ```python
