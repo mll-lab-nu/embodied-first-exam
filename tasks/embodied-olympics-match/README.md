@@ -70,6 +70,14 @@ environment where it changes the core's behaviour, so the core keeps its upstrea
   would end it `collected` (no valid trial). Both duels patch `core/service.py` `abandon_single` to leave built-in
   seats out: the side that leaves loses `abandoned`, a valid 0. `tests/test.sh` writes success 0 with
   `grader_error = infra_error = 1` if `fexam_reward.py` (which adds the duel's `A_won`) fails.
+- **Table tennis duel, realtime: the built-in seat's own swing off the world thread.** The built-in player's own
+  swing (`sport/rl/fast_swing.py`, candidate swings rehearsed on a robot-only twin) costs 0.1 s to over 10 s of CPU.
+  Upstream computes it at the effect boundary under the world lock, so the clock fell seconds behind and the agent's
+  requests waited. `sport/plugin.py` (realtime task only, `RLTT_SWING_BUDGET_S = 0.2` in the compose file) computes it
+  in a worker process of its own from the seat's state copied at the boundary, and the world thread waits at most
+  0.2 s for it: a swing back in time is installed unchanged (the same code on the same inputs); a later one is dropped
+  and that act takes the platform's stroke, every high-level seat's, at the same boundary (`rl_swing` in the seat's
+  reply). Without the variable (standard and privileged modes) the swing is computed inline, as upstream.
 - **Low-level matches: the skill served from the agent's own container.** Upstream runs the player's skill in a
   trusted per-seat container that mounts the agent's output, adds capabilities and has no network of its own. Here no
   agent code runs in the sim: the agent starts its own skill server in its own container
