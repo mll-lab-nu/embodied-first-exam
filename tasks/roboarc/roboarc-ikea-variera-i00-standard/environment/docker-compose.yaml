@@ -40,6 +40,7 @@ services:
       PYOPENGL_PLATFORM: egl
       OMP_NUM_THREADS: "1"
       NVIDIA_DRIVER_CAPABILITIES: all
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     shm_size: "1gb"
     deploy:
       resources:

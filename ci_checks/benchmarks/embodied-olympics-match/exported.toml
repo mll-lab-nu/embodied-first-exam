@@ -27,6 +27,15 @@
 # the first two public seeds of the instance's format and level cell in sport.toml [official], else the sport's
 # development seeds 1 and 2; scripts/task_seed.py materialize sets RO_SEED, match_instance.json and the texts).
 
+# Every privileged task but the fencing bout and the G1 table tennis (issue #631): tools/fullsim/formal.py (the files
+# image's copy, in tests/trusted/ and tests/dev/: the formal match in lockstep, the private scatter salt), instruction.md,
+# environment/fullsim/README.md = tests/dev/README.md, README.md, task.toml (description; verifier_wall_clock removed)
+# and the adapters' texts that named the clock. The table tennis and badminton privileged tasks:
+# tests/trusted/tools/fullsim/scatter_salt.txt (the verifier's only), read by the sport's execution scatter
+# (sim/match.py, sim/workers.py, sim/bm.py: RO_SCATTER_SALT; unset, as in every standard and realtime task, the draws
+# are the export's). The soccer joint pair (privileged): the learned locomotion weights (models/robot/lower_t1_control.pt,
+# rl/joint/) left out of environment/Dockerfile and tests/dev/, and the adapter's stand-in where they are missing.
+
 # The protocol each mode of these tasks serves (docs/protocol/tasks.md#modes): ci_checks/check-protocol.py accepts it for the
 # directories listed below only.
 # The match extension of eai-standard/3.0 (owner 2026-11-25; docs/protocol/eai-standard.md#match-extension): every task below
@@ -130,8 +139,10 @@ source_commits = ["13f5e0981a99"]
 patched = ["instruction.md", "environment/sim/core/service.py", "tests/test.sh",
            "environment/sim/core/grading.py", "tests/grade.py", "environment/docker-compose.yaml", "task.toml", "README.md",
            "environment/sim/core/realtime.py",
-           "environment/sim/eai_std/", "environment/Dockerfile"]   # the start window and its forfeit stated in the instruction
+           "environment/sim/eai_std/", "environment/Dockerfile",
+           "environment/sim/sport/plugin.py"]   # the start window and its forfeit stated in the instruction
            # a duel against a built-in seat: leaving after the start is a valid loss (`abandoned`, core/service.py abandon_single), stated in the instruction with the opponent's true-state reads; test.sh fails closed if fexam_reward.py fails
+           # the built-in seat's own swing in a worker process within RLTT_SWING_BUDGET_S (sport/plugin.py; the benchmark README)
 
 [[tasks]]
 name = "embodied-olympics-match-badminton-duelrl-i01-realtime"

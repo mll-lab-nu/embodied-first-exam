@@ -1,5 +1,5 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.16.0@sha256:5ccd86c85be977adfc4931ff72642c44432d00137f9b1001916074bc5b7cf67b",
+ "image": "ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170",
  "source": "embodied_first_exam/benchmarks/dexhand",
  "files": {
   "privileged/environment/arm_rig.py": "a36cb88a056658c8bf833932619918c2d05dace08c518a7e833467854de54d19",
@@ -441,7 +441,7 @@
   "privileged/environment/object_assets/essential_two_object/walnut_b_normal.png": "8d4ee87bbfc16c85af1851cf4290bc9aca081d9d81cf10877615c69e94e23c83",
   "privileged/environment/object_assets/essential_two_object/walnut_b_visual.obj": "e730175ab006c4a90202796714fcebbc3e21a7e422ff4ac111e039649fabb9d0",
   "privileged/environment/replay.py": "32a9a75f52bd804458e31d444037225540e73fb8d2428a627bbef10b880348e7",
-  "privileged/environment/runtime.py": "3868290d9c7875dc43a7b3b4a652b9bdd2da4ffb7af2ba4447a29e841ef2263b",
+  "privileged/environment/runtime.py": "cca54816b7c6a295346318d802fb635edef7eceea424a5a9a033feda6a81bd20",
   "privileged/environment/scene.py": "9307d3484e8eaa28473727299672487fcfc11cbc354f66dae86eaf64d0b6a4fa",
   "privileged/environment/scene_sharpa.xml": "807aeb90caa9ae142ffada70d0c45f0d71fc95b2a15b01f0d9318776688ffacd",
   "privileged/environment/shell.py": "1a7a9278094829df2c9325ed30f41e96a8ed21d5b6e97262e5d59f35ec661cc7",
@@ -596,7 +596,7 @@
   "sim/essential_cube_layer_scene.py": "f401df79c0f6a0945bc5b60bb1fd459edebc02ced7d79f4d145ba7b91d1b8774",
   "sim/essential_cube_reorient_scene.py": "a03a96e1045180abb910370a51888fcdbb1232a52a447acef0bbf4760ff2dff4",
   "sim/essential_registry.json": "8b1b515e7d3a40be186af32ed34e85abd91fd22b985fc2a41aba311bbdc182b7",
-  "sim/finalize.py": "63262b7b3b1619c14b69d7b76ebb8d2f3a5a1fda38f912a7076dc943cc81134f",
+  "sim/finalize.py": "2cae2a56367201fa449b4ca59898e11c8f9a009e8b959142f1257b7f56b50b5e",
   "sim/finalize.sh": "7c347b83c53411c1c010b8a3fb5c2b27869ec597b5231ca125ebb72702a4ef38",
   "sim/rcb_dexhand.py": "3e1bd8364414fa26e2b83710665c44152a6c7d199851f6fab361a31aeb3b9742",
   "sim/server.py": "9704bdafdcb9ba471c6780940a6aef90df504821fe4f3e453ed03796097770fa",

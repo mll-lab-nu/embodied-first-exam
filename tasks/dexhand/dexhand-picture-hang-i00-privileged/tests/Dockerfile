@@ -1,7 +1,7 @@
 FROM ghcr.io/mll-lab-nu/efe:dexhand-0.3.0@sha256:421f4fd15c878fb05ee19d66ae4b72a3cb5a4d880f6ec90e04f717ecf0120210
 COPY . /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.16.0@sha256:5ccd86c85be977adfc4931ff72642c44432d00137f9b1001916074bc5b7cf67b /privileged/environment/hands.py /privileged/tests/grade.py /privileged/tests/checked_replay.py /privileged/environment/luna_rig.py /privileged/environment/variants/255e8daf6a/catalog.json /privileged/environment/variants/ae990a6e1f/checker.py /privileged/environment/variants/126cfa6854/replay.py /privileged/environment/variants/510961ab7e/runtime.py /privileged/environment/variants/b45d3c1ada/scene.py /privileged/environment/variants/4d5cdc31c1/task.json /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.16.0@sha256:5ccd86c85be977adfc4931ff72642c44432d00137f9b1001916074bc5b7cf67b /privileged/environment/assets/water-lilies.png /tests/assets/water-lilies.png
+COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/hands.py /privileged/tests/grade.py /privileged/tests/checked_replay.py /privileged/environment/luna_rig.py /privileged/environment/variants/255e8daf6a/catalog.json /privileged/environment/variants/ae990a6e1f/checker.py /privileged/environment/variants/126cfa6854/replay.py /privileged/environment/variants/510961ab7e/runtime.py /privileged/environment/variants/b45d3c1ada/scene.py /privileged/environment/variants/4d5cdc31c1/task.json /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/assets/water-lilies.png /tests/assets/water-lilies.png
 ENV PYTHONPATH=/tests
 RUN chmod +x /tests/test.sh
 WORKDIR /tests

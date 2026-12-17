@@ -1,10 +1,10 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:robowits-files-0.9.0@sha256:847da8c0d0eda29c7dd52dc1c11d7ef35e6405700df328a586f4881854c715f6",
+ "image": "ghcr.io/mll-lab-nu/efe:robowits-files-0.10.0@sha256:b9ef27b87b1ea6a4c25585fb71d61f906153ec7e5614ab2cdf5f6f41ed02f7b3",
  "source": "embodied_first_exam/benchmarks/robowits",
  "files": {
   "privileged/tests/grade.py": "bc3af909cf44fbe63af7ae6efd3ca5c5d85e98de56b7de918e6652f15f36ab0a",
   "privileged/tests/rcb_robowits.py": "e28098523e970e19d7e1f9a8e2f75fe9715072a36508b59fcb4696fced7c9812",
-  "sim/server.py": "5761b5057bfc586651bc77838fbb5251d20d85675ec5ef4be2eef51a3a02ebe6",
+  "sim/server.py": "a7253398c964444e03450e8521f2cac982762ebe6f2e6342d64d8be52917d852",
   "standard/tests/grade.py": "9eee52592416873475230d54fc2efecab6d9cdaefd75ef4100e90ad8677aa61a"
  }
 }

@@ -1,7 +1,7 @@
 # Separate verifier sandbox: grades the sim service's own artifacts; the client base image, nothing else.
 FROM docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
 COPY test.sh /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:robocasa-files-0.10.0@sha256:259d15d71a16c900b2cbed181a2fa056c56c6c22f3e649cc7d6777adddc264d3 /standard/tests/grade.py /tests/grade.py
+COPY --from=ghcr.io/mll-lab-nu/efe:robocasa-files-0.12.0@sha256:e3cde7ce02dddbe597fad292763cb9eae900efe2078211f2c8cfb2251aaf95a4 /standard/tests/grade.py /tests/grade.py
 RUN chmod +x /tests/test.sh
 # resources (docs/protocol/resources.md) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

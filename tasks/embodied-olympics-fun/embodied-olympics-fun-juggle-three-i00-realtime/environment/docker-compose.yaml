@@ -39,13 +39,14 @@ services:
       RCB_STARTUP_TIMEOUT_S: "300"                      # the scene builds in under a second
       # Knobs: ${NAME:-default} takes NAME from the shell that runs harbor. The defaults are the standard
       # configuration; results under other settings are reported separately.
-      RCB_SLOWDOWN: "${RCB_SLOWDOWN:-1}"                # S = 1: the world runs at 1/S of real speed (one S for every family; docs/protocol/tasks.md)
+      RCB_SLOWDOWN: "${RCB_SLOWDOWN:-3}"                # S = 3: the world runs at 1/S of real speed (this family's measured real-time factor 0.61-1.7 on CPU, a control step 6-16 ms: ceil(1.5 / 0.61); docs/protocol/tasks.md)
       RCB_RESET_BUDGET: "${RCB_RESET_BUDGET:-5}"       # 5: Embodied Olympics' attempts (tasks/embodied-olympics-fun/README.md); 0: one attempt
       RCB_SESSION_LOG: ""
       PYTHONPATH: /srv
       MUJOCO_GL: egl
       PYOPENGL_PLATFORM: egl
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

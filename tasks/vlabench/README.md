@@ -60,6 +60,16 @@ Apache-2.0. No non-commercial terms apply.
   capsules these two instances named were never built: they now name only shapes it builds. Their oracles are a recorded
   scripted press (the hand straight down over the target button, lowered until the press counts); VLABench's own press
   expert misses `button0` on the select_painting layout.
+- **Re-frozen instance (visible reflectance).** reflection_qa asks for the mirror with the largest reflection ratio, but
+  VLABench's renderer draws at most one reflective surface (upstream notes it in `Mirrors._build`), so its three mirrors
+  looked alike, and the single free stand that holds all three, placed behind `button2` only, toppled face down during
+  the reset. The instance now sets `mirror_stands` (opt-in, `vlb_tool.py`, applied before compilation): each mirror
+  stands fixed and upright behind its own button (mirror k behind button k, as the config manager pairs them; half
+  size, `construction_scales`), with reflectance 0 and a face whose grey level (0.05 + 0.95 r^2), highlight and
+  shininess grow with its reflectance r, on both sides of the board. The reflection ratio is thus read as visible
+  brightness and shininess. `button0` and `button2` moved inward (x = -0.26, 0.27) so all three mirrors are in the
+  forward camera. The answer stays `button1` (the 0.90 mirror, the brightest); the oracle is VLABench's own expert,
+  which now ends one control step earlier (221 steps).
 - **Re-frozen instance (duplicate scene).** select_chemistry_tube_common_sense was the same native seed-0 scene as
   select_chemistry_tube_semantic (KMnO4 / FeCl3 / I2, target KMnO4); it is frozen at native seed 5 instead (FeCl3 /
   CuCl2 / CuSO4, target FeCl3), with VLABench's own expert recorded on it as the oracle.

@@ -24,7 +24,8 @@ touched the ball outside the centre circle gets no goal.
 
 The call rules: the files under `/app/output/policy/` (at most 512 regular files and 32 MiB, no links or special
 files, with `program.py`) are copied and run as an unprivileged process. `make_policy(config)` must be ready within
-30 s. The match runs at 1/5 of real speed while the program computes. After each answer, the next view comes once 1
+30 s. The match runs in lockstep: the world stands
+still while the program computes an answer and otherwise runs at 1/5 of real speed at most. After each answer, the next view comes once 1
 more control step (0.02 s of game time) has passed; during a review the program is asked again and again. Each call
 must answer within 5 s with exactly one response of at most 1 MiB: None, one command, a list of at most 2 commands
 (one per robot), or `{"type": "ready"}` alone. A command the match refuses does not end the match; one that answers a

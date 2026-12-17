@@ -37,6 +37,7 @@ services:
       RCB_ACTION_UNITS: "base_x, base_y in m and base_theta in rad (world frame); torso, arm joints in rad; grippers: the finger motor's force, -100 .. 100 (positive closes, negative opens, 0 exerts none)"
       PYTHONPATH: /srv
       RCB_SESSION_LOG: ""
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

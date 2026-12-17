@@ -282,11 +282,21 @@ class RemoteEnv(RemoteObject):
 
 
 # ------------------------------------------------------------------------------------------------ untrusted entry
+NPROC_SOLUTION = 512
+
+
 def _limits() -> None:
     import resource
     gb = 1 << 30
+    # in the Landlock fallback (issue #619) the solution runs as the verifier's uid, and RLIMIT_NPROC counts that uid's
+    # tasks in its whole user namespace (a rootless runtime's other containers too, which nothing here can see or
+    # count): there the trusted side's supervisor limits the solution's own tasks to NPROC_SOLUTION, and RLIMIT_NPROC
+    # stays as inherited (esw_isolation.Fallback.env)
+    inherit = bool(os.environ.get("ESW_NPROC_INHERIT"))
     for res, val in ((resource.RLIMIT_AS, 24 * gb), (resource.RLIMIT_NOFILE, 512), (resource.RLIMIT_FSIZE, 1 * gb),
-                     (resource.RLIMIT_NPROC, 512), (resource.RLIMIT_CORE, 0)):
+                     (resource.RLIMIT_NPROC, NPROC_SOLUTION), (resource.RLIMIT_CORE, 0)):
+        if res == resource.RLIMIT_NPROC and inherit:
+            continue
         try:
             resource.setrlimit(res, (val, val))
         except (ValueError, OSError):
@@ -298,7 +308,14 @@ def _limits() -> None:
 # directory, and it can open no TCP connection. Everything else (other processes' /proc entries, /tests, /logs, the
 # trusted work files, /tmp, /cache, /app) is out of reach whatever the file modes say. A PID namespace would need
 # CAP_SYS_ADMIN, which a verifier container does not get (docs/protocol/invariants.md H.1: no service widens its container).
+# In the Landlock fallback (issue #619: no uid 65534, the solution runs as the verifier's uid without capabilities;
+# esw_isolation.py) file modes no longer separate the two, so the domain reads the interpreter's own tree instead of
+# all of /root, and with ABI >= 6 it also scopes signals and abstract sockets (esw_isolation's seccomp filter guards
+# signals on every ABI). PROTECTED: what no read rule may cover there (checked; the sandbox fails closed).
 LANDLOCK_ABI_MIN = 4
+FALLBACK = "landlock-fallback"
+PROTECTED = ("/tests", "/logs", "/var/lib/esw")
+_SCOPE_ABSTRACT_UNIX, _SCOPE_SIGNAL = 1, 2
 _FS_EXECUTE, _FS_WRITE_FILE, _FS_READ_FILE, _FS_READ_DIR = 1, 2, 4, 8
 _FS_ALL_V1 = (1 << 13) - 1                   # execute .. make_sym
 _FS_REFER, _FS_TRUNCATE = 1 << 13, 1 << 14
@@ -315,7 +332,24 @@ def landlock_abi() -> int:
     return int(libc.syscall(444, None, 0, 1))          # landlock_create_ruleset(NULL, 0, LANDLOCK_CREATE_RULESET_VERSION)
 
 
-def sandbox(solution: str, scratch: str) -> int:
+def _fallback_trees(extra=()) -> list[str]:
+    """READ_TREES in the Landlock fallback, narrowed to what this process uses: of /opt only this directory (/opt/efe)
+    and the package roots it is given (`extra`: ESW_BENCH_ROOT), of /root only the interpreter's real prefixes. The
+    trusted side builds the same list (rcb_embodiedswe.run_solution) for its own, exact, Landlock domain."""
+    trees = [p for p in READ_TREES if p not in ("/root", "/opt")]
+    for p in (os.path.dirname(os.path.realpath(__file__)), *extra, sys.base_prefix, sys.prefix, sys.base_exec_prefix,
+              sys.exec_prefix, os.path.dirname(os.path.realpath(sys.executable))):
+        real = os.path.realpath(p)
+        if real not in trees and not any(real == t or real.startswith(t + "/") for t in trees):
+            trees.append(real)
+    for t in trees:
+        for q in PROTECTED:
+            if q == t or q.startswith(t.rstrip("/") + "/"):
+                raise OSError(f"the read rule {t} would cover the verifier's {q}")
+    return trees
+
+
+def sandbox(solution: str, scratch: str, fallback: bool = False, extra=()) -> int:
     """Restrict this process (and everything it starts) with Landlock. Returns the ABI; raises when unavailable."""
     import ctypes
     libc = ctypes.CDLL(None, use_errno=True)
@@ -327,16 +361,23 @@ def sandbox(solution: str, scratch: str) -> int:
     class Ruleset(ctypes.Structure):
         _fields_ = [("fs", ctypes.c_uint64), ("net", ctypes.c_uint64)]
 
+    class ScopedRuleset(ctypes.Structure):
+        _fields_ = [("fs", ctypes.c_uint64), ("net", ctypes.c_uint64), ("scoped", ctypes.c_uint64)]
+
     class PathBeneath(ctypes.Structure):
         _pack_ = 1
         _fields_ = [("allowed", ctypes.c_uint64), ("fd", ctypes.c_int32)]
 
-    rs = Ruleset(fs_all, _NET_BIND_TCP | _NET_CONNECT_TCP)
+    if fallback and abi >= 6:
+        rs = ScopedRuleset(fs_all, _NET_BIND_TCP | _NET_CONNECT_TCP, _SCOPE_ABSTRACT_UNIX | _SCOPE_SIGNAL)
+    else:
+        rs = Ruleset(fs_all, _NET_BIND_TCP | _NET_CONNECT_TCP)
+    trees = _fallback_trees(extra) if fallback else READ_TREES
     fd = libc.syscall(444, ctypes.byref(rs), ctypes.sizeof(rs), 0)
     if fd < 0:
         raise OSError(ctypes.get_errno(), "landlock_create_ruleset")
     read = _FS_EXECUTE | _FS_READ_FILE | _FS_READ_DIR
-    rules = [(p, read) for p in READ_TREES] + [(p, _FS_READ_FILE | _FS_READ_DIR) for p in PROC_FILES]
+    rules = [(p, read) for p in trees] + [(p, _FS_READ_FILE | _FS_READ_DIR) for p in PROC_FILES]
     rules += [(f"/proc/{os.getpid()}", _FS_READ_FILE | _FS_READ_DIR), (solution, _FS_READ_FILE | _FS_READ_DIR)]
     rules += [(p, _FS_READ_FILE | _FS_WRITE_FILE) for p in DEV_FILES]
     rules += [(scratch, fs_all & ~_FS_REFER if abi < 2 else fs_all)]
@@ -361,7 +402,7 @@ def sandbox(solution: str, scratch: str) -> int:
     return abi
 
 
-def _verify_sandbox(scratch: str) -> None:
+def _verify_sandbox(scratch: str, fallback: bool = False) -> None:
     """Fail closed: after sandbox() returns, confirm the restrictions are actually in force. A silently
     mis-applied Landlock ruleset (a rule fd that failed to open, an ABI quirk) would otherwise leave a hole
     that only shows up as a leak. Each check must be DENIED; if any is allowed we raise, and main() reports
@@ -393,6 +434,28 @@ def _verify_sandbox(scratch: str) -> None:
         pass                                           # unreachable / refused / timeout: no egress, acceptable
     finally:
         s.close()
+    if fallback:                                       # the Landlock fallback (issue #619): the same uid as the verifier
+        try:
+            os.kill(os.getppid(), 0)                   # the verifier must be out of reach of signals
+            holes.append("the verifier can be signalled")
+        except PermissionError:
+            pass
+        except OSError as exc:
+            holes.append(f"signalling the verifier gave {exc!r}, not EPERM")
+        for p in PROTECTED:                            # the verifier's files, whatever their modes
+            try:
+                os.listdir(p)
+                holes.append(f"{p} readable")
+            except (PermissionError, FileNotFoundError, NotADirectoryError):
+                pass
+        try:
+            with open(f"/proc/{os.getpid()}/status") as f:
+                st = dict(line.split(":", 1) for line in f.read().splitlines() if ":" in line)
+            caps = [int(st[k], 16) for k in ("CapInh", "CapPrm", "CapEff", "CapAmb")]
+            if any(caps) or st["NoNewPrivs"].strip() != "1":
+                holes.append(f"capabilities {caps} / no_new_privs {st['NoNewPrivs'].strip()}")
+        except (OSError, KeyError, ValueError) as exc:
+            holes.append(f"cannot read its own status: {exc}")
     if holes:
         raise OSError("sandbox verification failed: " + "; ".join(holes))
 
@@ -414,8 +477,9 @@ def main(argv: list[str]) -> int:
     status = {"op": "done"}
     try:
         scratch = hello.get("scratch") or os.getcwd()
-        status["sandbox"] = f"landlock/{sandbox(sol, scratch)}"
-        _verify_sandbox(scratch)                     # fail closed: a sandbox that did not take effect = no run
+        fallback = hello.get("isolation") == FALLBACK  # the trusted side's decision (issue #619)
+        status["sandbox"] = f"landlock/{sandbox(sol, scratch, fallback, argv[4:])}" + ("/fallback" if fallback else "")
+        _verify_sandbox(scratch, fallback)           # fail closed: a sandbox that did not take effect = no run
     except Exception as exc:  # noqa: BLE001 — no sandbox, no run: the trusted side reports an infrastructure failure
         wire.send({"op": "done", "sandbox_failed": f"{type(exc).__name__}: {exc}"})
         os._exit(0)

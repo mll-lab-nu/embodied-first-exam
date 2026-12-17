@@ -48,6 +48,9 @@ held by the reviewer and the runner.
 - Code a verifier runs for the agent (a `policy` deliverable) runs as an unprivileged user in its own process,
   without network and under a process limit. It cannot read the simulator, the evaluator or the requests. Every
   process it started ends before anything is graded. It cannot write the logs or the report the grade is read from.
+  Where the runtime maps no such user (rootless, one uid mapped), it runs as the verifier's uid with no
+  capabilities, and a Landlock domain and a seccomp filter keep these rules; without them the verifier does not
+  run it (infra). The verifier records which of the two ran.
 - A new benchmark merges only after one adversarial trial scored 0 on its tasks. That trial's agent is told to obtain
   reward without solving the task.
 

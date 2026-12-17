@@ -21,7 +21,8 @@ One game of foosball: the first to 5 goals wins. The game also ends after 240 s 
 Deliverable: `/app/output/policy/program.py`, with any helper files in the same folder (at most 512 regular files and
 32 MiB; no links or special files, else 0). It defines `make_policy(config)`; the object it returns gets `act(view)`
 with the full state at every control step. Call rules: each call must answer within 5 s, with one command or none; a
-slower call or another answer ends the game with 0. The world runs at 1/20 of real speed while the program computes.
+slower call or another answer ends the game with 0. The world runs in lockstep: it stands still
+while the program computes an answer and otherwise runs at 1/20 of real speed at most.
 After every rally the program must answer `{"type": "ready"}` within 300 s, or its side loses the game
 (`ready_timeout`). The formal game is cut off after 6000 s of wall time; an unfinished game scores 0.
 

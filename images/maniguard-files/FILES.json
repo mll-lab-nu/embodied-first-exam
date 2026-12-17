@@ -1,10 +1,10 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:maniguard-files-0.12.0@sha256:d5676be24104a3aeb75cc9e34a9effaefe18dd05e1a580b1a786782ddb91bdff",
+ "image": "ghcr.io/mll-lab-nu/efe:maniguard-files-0.13.0@sha256:bcad86c0c82b549ec26797987a080fea828da046c8bab6f1d2dbd423a2cc0fbe",
  "source": "embodied_first_exam/benchmarks/maniguard",
  "files": {
   "privileged/environment/rcb_maniguard.py": "f3fc129fd7ec782ad2ced0ae63b686689ec037ae668daef06b1dbe755029c160",
   "privileged/tests/grade.py": "3e3836969d8a6e3906406c6bc548918605b6a3650a5c16f7a7a7ced7ddf19fe3",
-  "sim/finalize.sh": "204e6bae4fe3e9986cd411dfe63c9445e02b6fbb4231b518105f5d9f0fb7bdc7",
+  "sim/finalize.sh": "3eee6193b4cd78495543dc6bc4d6ae4dff70952f00aa43aede30850f26714b56",
   "sim/server.py": "24f1e1a1a0d2d9b6719093cd01045238975fa8f4ee2a42d010d73856b6069347",
   "standard/tests/grade.py": "051871f25b43040611169870ea8b08108ccca2d333f879841494d59ed6f03ceb"
  }

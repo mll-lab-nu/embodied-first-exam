@@ -2,7 +2,7 @@
 # frozen instance; only the declared artifacts (/app/output/) arrive from the agent.
 FROM ghcr.io/mll-lab-nu/efe:mujoco-0.1.2
 COPY instance.json test.sh /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:dextoolbench-files-0.10.0@sha256:614d9700b802c3b69e80870c7af3db6b24353626cc1ef32427109501e90b0029 /privileged/environment/rcb_dtb.py /privileged/tests/grade.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:dextoolbench-files-0.11.0@sha256:27a0e9c76d8d9e73c67213005141a63d412031d7699196cb6968c97b1c94ef9f /privileged/environment/rcb_dtb.py /privileged/tests/grade.py /tests/
 RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests

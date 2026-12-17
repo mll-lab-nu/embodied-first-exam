@@ -1,10 +1,10 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:metaworldplus-files-0.10.0@sha256:6798f8247b217a91f1d0cc100e01bd8f6470ae1033334d9f877fe755cf68454f",
+ "image": "ghcr.io/mll-lab-nu/efe:metaworldplus-files-0.11.0@sha256:d0309d4b6dee6e2a31b08c51ec55f6d0c990ab0ebbaaae1ed78a546d8e8305d8",
  "source": "embodied_first_exam/benchmarks/metaworldplus",
  "files": {
   "privileged/environment/mw_tool.py": "5d2924b55637c51b65e00344db3cbacc30988fc62e209cbba7eaf2a25318f95d",
   "privileged/tests/grade.py": "0e24422f8fda297c7e4c53c6578257156f3522b4bb73d801c9d990dcdbee2f49",
-  "sim/server_mw.py": "bc0fdca0aefe7ca06a11aae502da007498f91dc4ecdcc82e8affb9e8768d8344",
+  "sim/server_mw.py": "73a72fd61b88cb4962a7d97cbb4f9d844f1684d241977c0e05503ccaf7a820ea",
   "standard/tests/grade.py": "973902d8f7abf0b4703b96d9151e46fac2713afe41c442ad412fc77243c7eb3d"
  }
 }

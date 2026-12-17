@@ -1,10 +1,10 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:ambench-files-0.12.0@sha256:251db729a3a7fec41d1941c60b5317a3c459420c96400ec56540bbca52655946",
+ "image": "ghcr.io/mll-lab-nu/efe:ambench-files-0.13.0@sha256:3d06814c65310c52b956c7b3c66ee8fb4d803419a68cc63ec6fb35b1bcf4427f",
  "source": "embodied_first_exam/benchmarks/ambench",
  "files": {
   "privileged/environment/rcb_ambench.py": "4b1e4ec6cc1a815e717d86f650f75881e1798f460119873199fa5c13e61d8360",
   "privileged/tests/grade.py": "ed065b0977e7945de1803a282191298c561d3942fefbc585a032ea16dbbd1cb4",
-  "sim/finalize.sh": "4b4d929f8c47fff4e8065c007dd2e1251bd0c94ae248b6f2ba1332def1dea4a6",
+  "sim/finalize.sh": "c9bcc587813908d39b5023af074e0990b69a7878c9f07c8c9241239c06e83ef4",
   "sim/server.py": "8eadb724fc8967e4d0a7e614b35e925380ddd032422f0fc288fb0d7caa540348",
   "standard/tests/grade.py": "cd9ccb110785370d1cfb95f040b03c84a642b935f4cab58a2b0af183255a242b"
  }

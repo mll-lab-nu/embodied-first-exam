@@ -43,6 +43,7 @@ services:
                                                        # and the floor beyond it stay in frame from x=-0.5 to 4
                                                        # m
       NVIDIA_DRIVER_CAPABILITIES: compute,graphics,utility
+      RCB_VIDEO: ${RCB_VIDEO:-1}
     deploy:
       resources:
         reservations:

@@ -48,12 +48,12 @@ There is no formal reset and no handle on the formal world; you may build your o
 - `leg`: the current leg (point, server, state, launch step, serve window);
 - `qpos`, `qvel`: the whole MuJoCo state; `servo`: your arm's servo state (targets, limits in force).
 
-The low level (the twin's skill in the loop, without its plumbing): your program returns the robot's LOW-LEVEL
-commands itself, `{"type": "traj", "k0", "q": rows of 9 joint targets}`, `{"type": "slew", "q", "speed"}`,
-`{"type": "hold"}` and `{"type": "toss", ...}` (the schema: `Session.spec()["actions"]`), every view (every 2 control
-steps, the cadence of the twin's `step()`). There is no `hit` skill and no skill server: what the twin's skill computes
-(the stroke, the swing within the real limits) your program computes, and its computation counts as the twin's skill's
-does (the world runs on while it computes; a command takes effect at the first control step after the answer). The
+The low level (the twin's skill in the loop, without its plumbing): your program returns the robot's LOW-LEVEL commands
+itself, `{"type": "traj", "k0", "q": rows of 9 joint targets}`, `{"type": "slew", "q", "speed"}`, `{"type": "hold"}` and
+`{"type": "toss", ...}` (the schema: `Session.spec()["actions"]`), every view (every 2 control steps, the cadence of the
+twin's `step()`). There is no `hit` skill and no skill server: what the twin's skill computes (the stroke, the swing
+within the real limits) your program computes, and its computation counts as the twin's skill's does (in the formal
+match the world runs in lockstep and waits while it computes; a command takes effect at the next control step). The
 low-level toolkit of the twin (the robot's own model, the kinematics and servo libraries) is in your copy of the
 simulator under `sports/tabletennis/seat/` (the twin's /opt/robot). One control step is 0.01 game seconds; at S = 10
 that is 0.1 s of wall time.
@@ -65,16 +65,16 @@ python -m tools.fullsim.formal --sport tabletennis --policy /app/output/policy -
   --out /tmp/my-self-test-1 --unsafe-local
 ```
 
-Use a new output directory each time. This plays a fresh match on the original realtime service at S = 10
-with your program, then replays the journal in a fresh process. `--unsafe-local` is a self-test, not the
+Use a new output directory each time. This plays a fresh match on the original realtime service in lockstep (the formal
+match's clock) with your program, then replays the journal in a fresh process. `--unsafe-local` is a self-test, not the
 trusted grading boundary.
 
-The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs;
-your program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The
-world keeps running at S = 10 while your program computes; each review freezes it (at most
-300 s, else that side loses, as in the twin). Program load 30 s, each exchange 5 s, the formal match
-7200 s of wall time, 2 GiB of address space, 7200 CPU seconds. No model or API calls in the
-formal evaluation. Success: a complete win by the original referee, confirmed by a fresh replay. A missing,
-invalid, stuck or unfinished program does not win. The deliverable is a program, not a trajectory.
-After the verdict the verifier replays the formal match's record once more and draws `/logs/verifier/replay.mp4`
-as the twin's service draws its video, for spectators only (nothing reads it back; a failed render leaves no video).
+The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs; your
+program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The world runs
+in lockstep: it stands still while your program computes an answer (computing costs no game time) and otherwise runs at
+S = 10 at most; each review freezes it (at most 300 s, else that side loses, as in the twin). Program load 30 s, each
+exchange 5 s, the formal match 7200 s of wall time, 2 GiB of address space, 7200 CPU seconds. No model or API calls in
+the formal evaluation. Success: a complete win by the original referee, confirmed by a fresh replay. A missing, invalid,
+stuck or unfinished program does not win. The deliverable is a program, not a trajectory. After the verdict the verifier
+replays the formal match's record once more and draws `/logs/verifier/replay.mp4` as the twin's service draws its video,
+for spectators only (nothing reads it back; a failed render leaves no video).

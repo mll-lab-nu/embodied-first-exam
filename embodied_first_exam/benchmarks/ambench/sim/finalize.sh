@@ -34,9 +34,16 @@ case "$rc" in
     2) echo "[finalize] final.json already holds the verdict (the service gave up); kept" ;;
     *) echo "[finalize] the service did not end and exit in time (rc $rc): its episode.json decides if it dumped one, else infra" ;;
 esac
-END_RC="$rc" python - <<'PY'
+python "$SRV/rcb_limited.py" want-video > /dev/null; wv=$?   # 0 render, 1 RCB_VIDEO=0, 3 invalid; 2: a copy without the switch (usage), render as before
+case "$wv" in
+    0|2) want_video=1 ;;
+    1) want_video=0 ;;
+    *) exit "$wv" ;;
+esac
+END_RC="$rc" RCB_WANT_VIDEO="$want_video" python - <<'PY' || exit $?
 import importlib.util, json, os
 d = os.environ.get("RCB_DATA", "/data"); p = os.path.join(d, "final.json"); rc = os.environ.get("END_RC")
+want_video = os.environ.get("RCB_WANT_VIDEO") == "1"
 def read(name):
     try:
         v = json.load(open(os.path.join(d, name)))
@@ -53,7 +60,7 @@ def fresh(ep):
     except OSError:
         return True                  # no startup record: nothing to compare with
     return "sim_startups" not in ep or int(ep.get("sim_startups") or 0) == n
-live = {"graded_by": "live", "replays": 0, "video": False, "video_pending": True, "video_source": "render"}
+live = {"graded_by": "live", "replays": 0, "video": False, "video_pending": want_video, "video_source": "render"}
 if rc == "2":
     # the service's own verdict (a give-up: after crashes, or instance_mismatch at the start): kept as it is
     out = {**live, **read("final.json")}
@@ -103,6 +110,7 @@ os.replace(tmp, p)
 print(json.dumps(out))
 PY
 # the video: one film pass, after the verdict, only when the service left a trajectory
+if [ "$wv" = 1 ]; then echo "[finalize] RCB_VIDEO=0; skipping film pass"; exit 0; fi
 left=$(( T0 + HOOK_BUDGET_S - 60 - $(date +%s) )); limit=$FILM_LIMIT_S
 if [ "$left" -lt "$limit" ]; then limit=$left; fi
 frc=none

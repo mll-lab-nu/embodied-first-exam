@@ -1,12 +1,13 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.6.0@sha256:a9c1ca1483f599aab3df9c99cb18c5b935c0c58055e8ec1e86925347ac2121c1",
+ "image": "ghcr.io/mll-lab-nu/efe:embodiedswe-files-0.8.0@sha256:23dbcd932e2dc30dbfd02c13d8dcb5d4e010ee848873db58360dd9cd520248e6",
  "source": "embodied_first_exam/benchmarks/embodiedswe",
  "files": {
-  "esw_proxy.py": "c0b9a24fce224d113b4ff850ac13a2add983a1f6a532c86050f64514618391ea",
+  "esw_isolation.py": "c2fbc6986be89ebc82431ff303462194120eae2f27a21e234f81432a7def771a",
+  "esw_proxy.py": "85dc45d480e189dc159bd719d3dff1db0a1ff6dd7140fb49b7a80378d14c3c57",
   "esw_submit.py": "076b47e8657568344ff571c628ac489872578128253e0b440ab02736fe41dc49",
-  "rcb_embodiedswe.py": "2222062607afdf9ff02042e1a7e2fe140645585cdcbad5888f02d1a9ddbfd93c",
+  "rcb_embodiedswe.py": "d192dcd0fd5eea9ec30f910c5c46bf3de91602e7151a75fa98b6595880dbe3ee",
   "sim/esw_std.py": "3670cecfa792274ff4a99af17bf0739dacb6b55544710843a2512e691883742d",
-  "sim/finalize.sh": "25a1930dc574bf258f3ece24afc09ef819a509dd6c3d0af09a7d1ca0868e1ab8",
+  "sim/finalize.sh": "943814153d3a5c05248bc2fb83d950841a6a29a737c9b5a55afaf4fef8cf96c5",
   "sim/server.py": "3f38bc2982109712991bbe9af1de7c377f6210a5361923adab5e785957a981f8"
  }
 }
