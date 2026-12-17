@@ -169,17 +169,33 @@ the button is released before the episode ends.
 """
 
 # reflection_qa: the Mirrors entity carries one mirror per button, reflectance [0.561, 0.895, 0.357] (instance.json);
-# the config manager's target_button is the button of the largest one (reflection_qa.py load_objects).
+# the config manager's target_button is the button of the largest one (reflection_qa.py load_objects). The instance's
+# mirror_stands (vlb_tool.py mirror_stands) stands mirror_k fixed and upright behind button k and shows the reflectance
+# as brightness (the renderer draws at most one reflective geom, and upstream's free stand topples face down).
 [families."vlabench/reflection_qa"]
 success = """
 Condition (VLABench's `press_button`): button `button1`, the one in front of the most reflective mirror (reflectance
 0.90; the other two 0.56 and 0.36), is pressed: after the control step, the touch force on the button has been between
 0.01 and 100 N on each of at least the last 11 consecutive physics steps.
+
+The reflection ratio (VLABench's wording; the reflectance) is shown as visible brightness and shininess, not as a mirror
+image: each mirror stands fixed and upright just behind its button (half the upstream size; `button0` and `button2`
+moved inward to x = -0.26 and 0.27 so all three show in the forward camera), and its face is a grey panel whose grey
+level (0.05 + 0.95 r^2), highlight and shininess grow with the reflectance r, so the 0.90 mirror behind `button1` is
+the brightest. VLABench's renderer draws at most one reflective surface, so its three mirrors looked alike, and its
+single free stand toppled face down at reset.
 """
 standard = """
 Condition (VLABench's `press_button`): button `button1`, the one in front of the most reflective mirror (reflectance
 0.90; the other two 0.56 and 0.36), is pressed: after the control step, the touch force on the button has been between
 0.01 and 100 N on each of at least the last 11 consecutive physics steps.
+
+The reflection ratio (VLABench's wording; the reflectance) is shown as visible brightness and shininess, not as a mirror
+image: each mirror stands fixed and upright just behind its button (half the upstream size; `button0` and `button2`
+moved inward to x = -0.26 and 0.27 so all three show in the forward camera), and its face is a grey panel whose grey
+level (0.05 + 0.95 r^2), highlight and shininess grow with the reflectance r, so the 0.90 mirror behind `button1` is
+the brightest. VLABench's renderer draws at most one reflective surface, so its three mirrors looked alike, and its
+single free stand toppled face down at reset.
 
 The press counts as it happens: the episode passes when the condition held after any one control step of it, even if
 the button is released before the episode ends.

@@ -49,7 +49,7 @@ COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.15.0@sha256:0c83bc5ffd4a6c4b9d94a2e3692847681763147c4c504810062aefd8bfcf5be3 /rcb1.py /srv/rcb1.py
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.15.0@sha256:0c83bc5ffd4a6c4b9d94a2e3692847681763147c4c504810062aefd8bfcf5be3 /blind.py /srv/blind.py
 COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.15.0@sha256:0c83bc5ffd4a6c4b9d94a2e3692847681763147c4c504810062aefd8bfcf5be3 /blind_names.json /srv/blind_names.json
-COPY --from=ghcr.io/mll-lab-nu/efe:vlabench-files-0.11.0@sha256:2a395722c387cf2b687b9db0d22862f2f1d5f8191163fb41927b76da5fa96fca \
+COPY --from=ghcr.io/mll-lab-nu/efe:vlabench-files-0.12.0@sha256:e98a1685fd376f87714ce4ee3264b4c93b77c24dc8cd77d0547ebe4a82dddadf \
      /sim/server.py \
      /privileged/environment/vlb_tool.py \
      /srv/

@@ -71,8 +71,8 @@ IMU, command under way, joint positions) and the referee's messages are in `view
 NOTES_DOC = """\
 Robot soccer 2 v 2 (soccer-2v2-10, RoboCup Humanoid Soccer League rules with the deviations of `config["spec"]`): your
 two Booster T1 (team A) against the scripted team B, two halves of 300 s of game time, a penalty shoot-out when level.
-One control step is 20 ms of game time; at S = 5 it is 0.1 s of wall time, and the world runs on while your program
-computes. Each robot takes one low-level command at a time: `{"type": "walk", "v": [vx, vy, wz], "entity": "1"}`,
+One control step is 20 ms of game time; at S = 5 (the realtime twin) it is 0.1 s of wall time; the formal match runs in lockstep (no game time
+passes while your program computes). Each robot takes one low-level command at a time: `{"type": "walk", "v": [vx, vy, wz], "entity": "1"}`,
 `{"type": "stand", "entity": "2"}` or `{"type": "kick", "power": P, "style": "step"|"swing"|"push", ...}`
 (`config["spec"]["act"]` and `config["spec"]["robot"]` have the schema, the strike zones and the kick timings). Return
 `None`, one command, or a list of at most two commands (one per robot) per view; `{"type": "ready"}` alone during a

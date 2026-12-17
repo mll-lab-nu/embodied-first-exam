@@ -55,9 +55,10 @@ the world frame (you are seat A; seat B's own frame is the world turned by 180 d
 Seat B is the twin's built-in player (`sports/tabletennis/builtin_players.py`, class `RLOpponentV2`: learned shot
 choices and its own joint-level swing, `rl/`), played inside the service process exactly as in the twin; it sees the
 ball's true position (`Match.builtin_truth`). For development use `DuelSession` (below): a `Session` in which seat B
-plays with that player every `b_every` control steps (default 1; in the formal match it acts about every 0.05 s of wall
-time). One control step is 0.01 game seconds; at S = 10 that is 0.1 s of wall time. The rules (ITTF, one game to 5,
-lead by 2, cap 7) and the action schema: `Session.spec()` and `sports/tabletennis/sport.toml`.
+plays with that player every `b_every` control steps (default 1; in the formal match it plays its own loop in lockstep:
+observe, act, then wait 0.05 game s). One control step is 0.01 game seconds; at S = 10 that is 0.1 s of wall time. The
+rules (ITTF, one game to 5, lead by 2, cap 7) and the action schema: `Session.spec()` and
+`sports/tabletennis/sport.toml`.
 
 ## Developer self-test of your saved program
 
@@ -66,16 +67,16 @@ python -m tools.fullsim.duel --sport tabletennis --policy /app/output/policy --l
   --out /tmp/my-self-test-1 --unsafe-local
 ```
 
-Use a new output directory each time. This plays a fresh match on the original realtime service at S = 10
-with your program, then replays the journal in a fresh process. `--unsafe-local` is a self-test, not the
+Use a new output directory each time. This plays a fresh match on the original realtime service in lockstep (the formal
+match's clock) with your program, then replays the journal in a fresh process. `--unsafe-local` is a self-test, not the
 trusted grading boundary.
 
-The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs;
-your program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The
-world keeps running at S = 10 while your program computes; each review freezes it (at most
-300 s, else that side loses, as in the twin). Program load 30 s, each exchange 5 s, the formal match
-7200 s of wall time, 2 GiB of address space, 7200 CPU seconds. No model or API calls in the
-formal evaluation. Success: a complete win by the original referee, confirmed by a fresh replay. A missing,
-invalid, stuck or unfinished program does not win. The deliverable is a program, not a trajectory.
-After the verdict the verifier replays the formal match's record once more and draws `/logs/verifier/replay.mp4`
-as the twin's service draws its video, for spectators only (nothing reads it back; a failed render leaves no video).
+The formal evaluation runs in a separate verifier without network: root owns the trusted simulator and the logs; your
+program runs as nobody, with a read-only public copy of the simulator and a writable scratch directory. The world runs
+in lockstep: it stands still while your program computes an answer (computing costs no game time) and otherwise runs at
+S = 10 at most; each review freezes it (at most 300 s, else that side loses, as in the twin). Program load 30 s, each
+exchange 5 s, the formal match 7200 s of wall time, 2 GiB of address space, 7200 CPU seconds. No model or API calls in
+the formal evaluation. Success: a complete win by the original referee, confirmed by a fresh replay. A missing, invalid,
+stuck or unfinished program does not win. The deliverable is a program, not a trajectory. After the verdict the verifier
+replays the formal match's record once more and draws `/logs/verifier/replay.mp4` as the twin's service draws its video,
+for spectators only (nothing reads it back; a failed render leaves no video).

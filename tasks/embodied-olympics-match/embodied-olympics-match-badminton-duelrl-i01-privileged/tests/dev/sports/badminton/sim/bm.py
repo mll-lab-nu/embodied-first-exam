@@ -1100,10 +1100,18 @@ def ik(ph: Phys, pos, normal, base_xy, q_init, iters=150, tol=1e-4):
 SCATTER_TAG = 1000                             # the first key word of the execution-scatter streams (see the header)
 
 
+def scatter_salt() -> list:
+    """The execution scatter's private salt as extra seed words: RO_SCATTER_SALT (hex) where the run sets one (the
+    privileged formal match: a salt only its verifier holds, so a program cannot re-derive the scatter from the public
+    seed), else none: the draws are exactly the seed's."""
+    s = os.environ.get("RO_SCATTER_SALT", "").strip()
+    return [int(s, 16)] if s else []
+
+
 def scatter_rng(seed, kind: int, stream: int, n: int) -> np.random.Generator:
     """The execution scatter of a player's n-th act: its own stream (1 = the match's player / the duel's first
     server, 2 = the duel's other robot), independent of every other draw of the match."""
-    return np.random.default_rng([int(seed), SCATTER_TAG, int(kind), int(stream), int(n)])
+    return np.random.default_rng([int(seed), SCATTER_TAG, int(kind), int(stream), int(n), *scatter_salt()])
 
 
 # fixed extra IK start poses (offsets from the ready pose Q0_ARM): arm lowered / raised, turned left / right, wrist

@@ -9,6 +9,15 @@ from pathlib import Path
 import numpy as np
 from ipc import _Conn
 
+
+def scatter_salt() -> list:
+    """The execution scatter's private salt as extra seed words: RO_SCATTER_SALT (hex) where the run sets one (the
+    privileged formal match: a salt only its verifier holds, so a program cannot re-derive the scatter from the public
+    seed), else none: the draws are exactly the seed's."""
+    s = os.environ.get("RO_SCATTER_SALT", "").strip()
+    return [int(s, 16)] if s else []
+
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -84,7 +93,7 @@ def prepare(pl, job):
     pos, normal, vel = (np.asarray(dec[k], float) for k in ('pos', 'normal', 'vel'))
     normal = normal / np.linalg.norm(normal)
     role = 0 if pl.side == duel.FIRST_SERVER else 1
-    rng = np.random.default_rng([duel.SEED, role, job['point'], job['ordinal']])
+    rng = np.random.default_rng([duel.SEED, role, job['point'], job['ordinal'], *scatter_salt()])
     if os.environ.get('DUEL_SCATTER', '1') == '1':   # the execution scatter, as match.PADDLE_SCATTER (1 cm, 1.5 deg, 5 %; revision 11)
         pos = pos + rng.normal(0, .01, 3)
         axis = np.cross(normal, rng.normal(size=3))
