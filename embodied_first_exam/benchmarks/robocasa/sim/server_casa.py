@@ -454,6 +454,63 @@ SPEC = {
 }
 if STEP_LIMIT:
     SPEC["budget"]["steps"] = MAX_CONTROL_STEPS
+if callable(getattr(S, "kinematics_spec", None)):
+    _kin_spec = S.kinematics_spec()
+    if _kin_spec:
+        SPEC["kinematics"] = _kin_spec
+
+
+def _kin_vec(x, n: int, what: str) -> list:
+    a = np.asarray(x, dtype=np.float64).reshape(-1) if x is not None else None
+    if a is None or a.size != n or not np.all(np.isfinite(a)):
+        raise ValueError(f"{what} must be {n} finite numbers")
+    return a.tolist()
+
+
+def _kin_pose(x, what: str) -> list:
+    p = _kin_vec(x, 7, what)
+    nq = math.sqrt(sum(v * v for v in p[3:]))
+    if nq < 1e-6:
+        raise ValueError(f"{what}: quaternion has zero norm")
+    return p[:3] + [v / nq for v in p[3:]]
+
+
+def _parse_kinematics(body: dict, kin: dict) -> dict:
+    if not isinstance(body, dict):
+        raise ValueError("body must be a JSON object")
+    op = body.get("op")
+    n = len(kin["joint_names"])
+    base = None
+    if body.get("base_pose") is not None:
+        if kin.get("frame") != "base":
+            raise ValueError("base_pose is only accepted by a mobile robot (spec kinematics.frame == 'base')")
+        base = _kin_pose(body["base_pose"], "base_pose")
+    if op == "fk":
+        links = body.get("links") or list(kin["links"])
+        if not isinstance(links, list) or any(link not in kin["links"] for link in links):
+            raise ValueError(f"links must be a list of names from spec kinematics.links: {kin['links']}")
+        return {"op": "fk", "q": _kin_vec(body.get("q"), n, "q"), "links": links, "base_pose": base}
+    if op == "ik":
+        tg = body.get("targets")
+        if not isinstance(tg, dict) or not tg or any(k not in kin["ik_targets"] for k in tg):
+            raise ValueError(f"targets must map frames from spec kinematics.ik_targets {kin['ik_targets']} to poses")
+        ik = kin.get("ik", {})
+        seed = None if body.get("seed") is None else _kin_vec(body["seed"], n, "seed")
+        tol_p = float(body.get("tol_pos_m", ik.get("tol_pos_m", 0.005)))
+        tol_r = float(body.get("tol_rot_rad", ik.get("tol_rot_rad", 0.05)))
+        it = int(body.get("max_iters", ik.get("max_iters", 200)))
+        if not (1e-5 <= tol_p <= 0.5 and 1e-4 <= tol_r <= 3.2 and 1 <= it <= 5000):
+            raise ValueError("tol_pos_m in [1e-5, 0.5], tol_rot_rad in [1e-4, 3.2], max_iters in [1, 5000]")
+        return {
+            "op": "ik",
+            "targets": {k: _kin_pose(v, f"targets[{k}]") for k, v in tg.items()},
+            "seed": seed,
+            "base_pose": base,
+            "tol_pos_m": tol_p,
+            "tol_rot_rad": tol_r,
+            "max_iters": it,
+        }
+    raise ValueError("op must be 'fk' or 'ik'")
 
 
 def _agent_time() -> float:
@@ -1177,7 +1234,9 @@ class Hd(BaseHTTPRequestHandler):
 
     def do_POST(self):
         _touch()
-        if self.path not in ("/submit", "/observe") + ("/finish",):
+        if self.path not in ("/submit", "/observe", "/finish", "/kinematics"):
+            return self._json(404, {"error": "no such endpoint"})
+        if self.path == "/kinematics" and not ("kinematics" in SPEC and callable(getattr(S, "kinematics", None))):
             return self._json(404, {"error": "no such endpoint"})
         try:
             self._n = int(self.headers.get("Content-Length", 0) or 0)
@@ -1210,6 +1269,21 @@ class Hd(BaseHTTPRequestHandler):
                 return self._json(409, {"error": "episode finished", "reason": E["reason"]})
             finish("finished")
             return self._json(200, {"ok": True, **_status()})
+        if self.path == "/kinematics":
+            if E["done"] or E.get("finalizing"):
+                return self._json(409, {"error": "episode finished", "reason": E["reason"]})
+            try:
+                req = _parse_kinematics(meta, SPEC["kinematics"])   # meta: public link names already private (_body)
+            except ValueError as exc:   # the parser's own words; the links it lists by their public names
+                return self._json(400, {"error": blind.refusal_text(str(exc))[:500]})
+            except Exception:  # noqa: BLE001
+                return self._json(400, {"error": "malformed kinematics request (see spec kinematics)"})
+            try:
+                return self._json(200, S.kinematics(req))
+            except Exception as exc:  # noqa: BLE001 -- stateless kinematics error never ends the episode
+                traceback.print_exc()
+                log({"ev": "kinematics_error", "error": repr(exc)[:500]})
+                return self._json(500, {"error": "kinematics error", "detail": blind.error_text(exc)})
         if self.path == "/observe" and E["done"] and E["reason"] == "finished":
             return self._json(409, {"error": "episode finished", "reason": E["reason"]})  # after /finish: /spec, /status only
         if self.path == "/observe" and E.get("finalizing"):  # after the session's end (as rcb_service)
