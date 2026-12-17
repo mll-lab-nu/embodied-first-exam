@@ -168,7 +168,8 @@ verifier is CPU-only in both.
   verifier or of the trusted service, or a replay that disagrees, is an infrastructure failure. G1 table tennis uses
   `tests/formal.py`: the program plays seat A with the sport's in-process runner (`core/local.py`); the world waits for
   it at every control step, 0.5 s a call and 1800 s of program time in all, and the core's fresh-process replay must
-  agree with the match. In its standard and realtime tasks the judge (`tests/eo_judge`) voids the trial as infrastructure on any failure of the world,
+  agree with the match; where the container maps no uid 65534 its program gets the same fallback
+  (`tools/g1tt_priv/isolation.py`, `reward.json` `isolation_fallback`, `match_result.json` `isolation`). In its standard and realtime tasks the judge (`tests/eo_judge`) voids the trial as infrastructure on any failure of the world,
   the match service or the platform, a simulator error included, and on a match the wall-clock cap stops.
 - **Joint-level soccer (standard and realtime).** A win is replayed and checked for the released Booster walking
   policy (`environment/sim/audit/policy_fingerprint.py`, `tests/fexam_reward.py`). For a sample of each robot's joint
