@@ -23,7 +23,8 @@ Deliverable: `/app/output/policy/program.py`, with any helper files in the same 
 32 MiB; no links or special files, else 0). It defines `make_policy(config)`; the object it returns gets `act(view)`
 with the full state every 2 control steps and returns the robot's low-level commands itself (`traj`, `slew`, `hold`,
 `toss`); there is no hit skill. Call rules: each call must answer within 5 s, with one command or none; a slower call or
-another answer ends the match with 0. The world runs at 1/10 of real speed while the program computes. After every
+another answer ends the match with 0. The world runs in lockstep: it stands still
+while the program computes an answer and otherwise runs at 1/10 of real speed at most. After every
 point the program must answer `{"type": "ready"}` within 300 s, or its side loses the match (`ready_timeout`). The
 formal match is cut off after 7200 s of wall time; an unfinished match scores 0.
 

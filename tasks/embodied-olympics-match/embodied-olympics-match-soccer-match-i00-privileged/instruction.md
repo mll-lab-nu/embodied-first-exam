@@ -14,10 +14,11 @@ object with an `act(view)` method; that object lives for the whole match. `view`
 one.
 
 The formal match: a separate verifier without network runs your final program as an unprivileged process against a fresh
-match, with no reset. The world runs at 1/5 of real speed while your program computes, as in the realtime twin; each
-review (after a point, a goal or another stoppage) freezes it until your program returns `{"type": "ready"}`;
-if it has not within 600 s, your side loses the match. Each call to `act` may take at most 5 s, else the match is
-lost. The formal match has 4800 s of wall time. The verifier runs on 6 pinned CPUs, so its speed matters.
+match, with no reset. The world runs in lockstep: it stands still while your program computes an answer (computing costs
+no game time) and otherwise runs at 1/5 of real speed at most; each review (after a point, a goal or another stoppage)
+freezes it until your program returns `{"type": "ready"}`; if it has not within 600 s, your side loses the match. Each
+call to `act` may take at most 5 s, else the match is lost. The formal match has 4800 s of wall time. The verifier runs
+on 6 pinned CPUs, so its speed matters.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed. Hand in executable code, not a recorded trajectory
@@ -27,8 +28,8 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 ## Robot Interface
 Robot soccer 2 v 2: four simulated Booster T1 humanoids and one ball on a boarded 10 × 7 m pitch. You are seat `A`
 against the scripted level-2 opponent, seed 7: the same fixed match as the realtime twin, with the same robot, actions,
-rules, limits and opponent. The world runs at 1/5 of real speed. You have the full simulator to develop with; you hand
-in a program that plays the match.
+rules, limits and opponent. The world runs at 1/5 of real speed (in the formal match it stands still while your program
+computes). You have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Session
 ```python

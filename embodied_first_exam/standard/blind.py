@@ -60,6 +60,8 @@ DROP_KEYS = frozenset({
     # the simulator and its software
     "simulator", "simulator_version", "sim", "sim_name", "sim_version", "engine", "physics_engine", "physics",
     "backend", "physics_backend", "renderer", "render_backend", "gl", "mujoco_gl",
+    # the rendering stack (gl_backend "egl" / "osmesa", a camera's rgb_renderer): it names the renderer
+    "gl_backend", "gl_platform", "pyopengl_platform", "egl", "osmesa", "opengl", "rgb_renderer",
     # simulation parameters
     "physics_hz", "physics_dt", "physics_substeps", "substeps", "n_substeps", "nsubsteps", "frame_skip", "sim_dt",
     "sim_hz", "timestep", "time_step", "sim_timestep", "solver", "integrator", "iterations", "solver_iterations",

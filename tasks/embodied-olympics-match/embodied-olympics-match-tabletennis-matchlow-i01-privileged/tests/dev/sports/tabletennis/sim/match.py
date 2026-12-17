@@ -55,6 +55,15 @@ import serve as SV
 from rally import BallModel, world_spin, hermite  # noqa: F401
 from rcb_tt import ARM_VEL, BASE_HI, BASE_LO, CONTROL_DT, HOME
 
+
+def scatter_salt() -> list:
+    """The execution scatter's private salt as extra seed words: RO_SCATTER_SALT (hex) where the run sets one (the
+    privileged formal match: a salt only its verifier holds, so a program cannot re-derive the scatter from the public
+    seed), else none: the draws are exactly the seed's."""
+    s = os.environ.get("RO_SCATTER_SALT", "").strip()
+    return [int(s, 16)] if s else []
+
+
 HERE = Path(__file__).resolve().parent
 SCENE, INSTANCE = rally.SCENE, rally.INSTANCE
 SERVE_LIBRARY = json.load(open(HERE / "serve_library.json"))      # the official serve library (wallclock-10)
@@ -907,7 +916,7 @@ class Match(rally.Rally):
         if n_avail < 1:
             info["stroke"] = "too late: the contact time has already passed"
             return [], info
-        rng = np.random.default_rng([self.lv["seed"], 11, self.n_our_legs])
+        rng = np.random.default_rng([self.lv["seed"], 11, self.n_our_legs, *scatter_salt()])
         sc = self.PADDLE_SCATTER
         p_c = p_c + rng.normal(0.0, sc["pos"], 3)
         axis = np.cross(nrm, rng.normal(0.0, 1.0, 3)); axis /= np.linalg.norm(axis)

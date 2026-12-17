@@ -6,8 +6,8 @@ COPY . /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:robocasa365-files-0.11.0@sha256:8678d70a4ff79d6ca9decd63ad93f41da6805d1647d1214f09b6d39f1c65a43c \
      /privileged/environment/casa_tool.py \
      /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.14.0@sha256:4b75224256b20d076e8d8ae6db886d860a5c9145171cd88a93301e3dfededc81 /sidecar/rcb_service.py /srv/rcb_service.py
-COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.14.0@sha256:4b75224256b20d076e8d8ae6db886d860a5c9145171cd88a93301e3dfededc81 \
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.16.0@sha256:311755b2fef8b2f2f80c2ddcda229edae3013eff88a5a0355df6e195c68fb636 /sidecar/rcb_service.py /srv/rcb_service.py
+COPY --from=ghcr.io/mll-lab-nu/efe:standard-files-0.16.0@sha256:311755b2fef8b2f2f80c2ddcda229edae3013eff88a5a0355df6e195c68fb636 \
      /rcb1.py \
      /blind.py \
      /blind_names.json \

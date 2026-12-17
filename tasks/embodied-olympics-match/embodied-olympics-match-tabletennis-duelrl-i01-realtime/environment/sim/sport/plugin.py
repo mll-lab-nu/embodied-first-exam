@@ -487,6 +487,157 @@ def _fast_swing():
     return _FAST_SWING["mod"]
 
 
+# ------------------------------------------------------------------------------------------------ the swing worker
+# Embodied First Exam patch (realtime only, RLTT_SWING_BUDGET_S): the RL opponent's own swing (rl/fast_swing.py:
+# candidate swings, each rehearsed up to 4 times on a robot-only twin) costs 0.1 to more than 10 s of CPU. Computed
+# at the effect boundary on the world thread, it held the world lock that long: the clock fell seconds behind and the
+# other seat's requests waited (no observation served). With a budget the same computation, from the same inputs (the
+# seat's targets, servo state and joints at the effect boundary, copied under the lock), runs in a worker process of
+# its own while the world thread waits at most the budget for it. A swing back within the budget is installed exactly
+# as before (the same rows: the same code on the same numbers); a later one is dropped and the act takes the platform's
+# stroke (workers.trajectory, every other high-level seat's, the swing's own fallback), at the same boundary. While a
+# dropped swing still runs, the seat's next act takes the platform's stroke at once (one job in flight). Unset (the
+# standard and privileged modes): the swing is computed inline, as upstream.
+def _swing_budget() -> float | None:
+    raw = os.environ.get("RLTT_SWING_BUDGET_S", "").strip()
+    if not raw:
+        return None
+    v = float(raw)
+    return v if v > 0 else None
+
+
+def _robot_copy(g, seat):
+    """What rl/fast_swing.rehearse reads of the live duel for one seat (its joints, velocities, target and servo state),
+    copied into plain namespaces (picklable): rehearse(world=(copy, seat)) gives what rehearse(world=(duel, seat))
+    gives."""
+    import types
+    ns = types.SimpleNamespace
+    s = g.servo[seat]
+    servo = ns(jl=ns(q=s.jl.q.copy(), qd=s.jl.qd.copy(), qdd=s.jl.qdd.copy()),
+               jb=ns(q=s.jb.q.copy(), qd=s.jb.qd.copy(), qdd=s.jb.qdd.copy()),
+               trl=ns(tau=s.trl.tau.copy()),
+               q_end=None if s.q_end is None else s.q_end.copy(),
+               reflex_at=None if s.reflex_at is None else (s.reflex_at[0], s.reflex_at[1].copy()),
+               reflex_coll=s.reflex_coll, _coll_armed=s._coll_armed, _clear_steps=s._clear_steps)
+    idx = np.arange(len(g.qadr[seat]))
+    return ns(d=ns(qpos=g.d.qpos[g.qadr[seat]].copy(), qvel=g.d.qvel[g.vadr[seat]].copy()),
+              qadr={seat: idx}, vadr={seat: idx}, target={seat: np.asarray(g.target[seat], float).copy()},
+              servo={seat: servo})
+
+
+class _SwingHost:
+    """The worker's side (core/workers.py main, kind "swing"): builds the twin and the kinematics session at start."""
+
+    def __init__(self):
+        from workers import _check_session
+        fs = _fast_swing()
+        fs._twin()
+        _check_session()
+
+    def call(self, job):
+        a = job["args"]
+        out = _fast_swing().trajectory(a["target"], a["previous"], a["prepared"], a["T"], a["low"], a["high"],
+                                       a["swing"], acc=a["acc"], serve=a["serve"], world=(job["robot"], job["seat"]))
+        return {"out": out}
+
+
+class _SwingWorker:
+    """The service's side: one worker process per built-in seat (python -m core.workers <plugin> swing <seat>, the
+    core's worker protocol), started in the background at the seat's first act, one job in flight."""
+
+    def __init__(self, seat, cfg):
+        import queue
+        import threading
+        self.seat, self.cfg = seat, cfg
+        self.proc, self.ready, self.inflight, self.jobs = None, False, 0, 0
+        self.results = queue.Queue()
+        self.lock = threading.Lock()
+        threading.Thread(target=self._start, daemon=True, name=f"swing-{seat}").start()
+
+    def _start(self):
+        import subprocess
+        from core import workers as cw
+        root = str(HERE.parent)
+        try:
+            self.proc = subprocess.Popen([sys.executable, "-m", "core.workers", str(Path(__file__).resolve()), "swing",
+                                          self.seat, json.dumps(self.cfg.to_json())],
+                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=root)
+            if cw._recv(self.proc.stdout, time.monotonic() + 300) != "ready":
+                raise RuntimeError("swing worker did not start")
+        except Exception as exc:  # noqa: BLE001
+            print(f"swing worker {self.seat}: {exc!r} (the swing is computed inline)", file=sys.stderr, flush=True)
+            self.close()
+            self.ready = None                                 # None: failed for good
+            return
+        self.ready = True
+        while True:                                           # results in job order (one job in flight)
+            try:
+                res = cw._recv(self.proc.stdout)
+            except Exception:  # noqa: BLE001
+                with self.lock:
+                    self.ready = None
+                return
+            with self.lock:
+                self.inflight -= 1
+                self.results.put((self.jobs - self.inflight, res))
+
+    def run(self, job, budget):
+        """("ok", out) for a swing back within the budget; ("late" | "busy", None) for one that is not, or when the
+        previous dropped swing still runs; ("inline", None) when no worker serves (not started yet, or failed)."""
+        import queue
+        from core import workers as cw
+        with self.lock:
+            if self.ready is None:
+                return "inline", None
+            if not self.ready:
+                return "inline", None
+            if self.inflight:
+                return "busy", None
+            while not self.results.empty():                   # a dropped swing's result: discarded
+                self.results.get_nowait()
+            self.inflight += 1
+            self.jobs += 1
+            n = self.jobs
+            try:
+                cw._send(self.proc.stdin, job)
+            except Exception as exc:  # noqa: BLE001
+                print(f"swing worker {self.seat}: {exc!r} (the swing is computed inline)", file=sys.stderr, flush=True)
+                self.inflight -= 1
+                self.ready = None
+                return "inline", None
+        deadline = time.monotonic() + budget
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                return "late", None
+            try:
+                i, (ok, value) = self.results.get(timeout=left)
+            except queue.Empty:
+                with self.lock:
+                    if self.ready is None:
+                        return "inline", None
+                continue
+            if i != n:
+                continue
+            if not ok:                                        # the swing raised there: raise it here, inline
+                print(f"swing worker {self.seat}: {value} (computed inline)", file=sys.stderr, flush=True)
+                return "inline", None
+            return "ok", value["out"]
+
+    def close(self):
+        if self.proc is not None and self.proc.poll() is None:
+            self.proc.kill()
+
+
+_SWING_WORKERS: dict = {}
+
+
+def _swing_worker(seat, match):
+    if seat not in _SWING_WORKERS:
+        _SWING_WORKERS[seat] = _SwingWorker(seat, match.cfg)
+    return _SWING_WORKERS[seat]
+
+
 class StrokeLayer:
     """High level: the paddle state at contact, lowered at the effect boundary to a low-level traj command."""
     level = "high"
@@ -508,6 +659,8 @@ class StrokeLayer:
         dec = _check_toss(seat, dec, match)
         if swing is not None and dec.get("type") == "act":
             dec = dict(dec, swing=swing)
+        if seat in _builtin_seats() and _swing_budget() is not None and isinstance(match, TTDuel):
+            _swing_worker(seat, match)                    # started at the seat's first act (in the background)
         return dec
 
     def snapshot(self, seat, cmd, match, ordinal):
@@ -535,9 +688,24 @@ class StrokeLayer:
         from workers import trajectory, keep_better
         serving = seat == g.rs["server"] and not g.rs.get("hits_in_point")
         own = None
+        swing_note = None
         if cmd.get("swing") is not None and seat in _builtin_seats():     # the RL opponent's own swing (built-in seat)
-            own = _fast_swing().trajectory(g.target[seat], g.prev[seat], prepared, cmd["t"], g.JLOW, g.JHIGH,
-                                           cmd["swing"], acc=g._target_acc(seat), serve=serving, world=(g, seat))
+            budget = _swing_budget()
+            how = "inline"
+            if budget is not None:                       # realtime: in the seat's swing worker, within the budget
+                t0 = time.monotonic()
+                args = dict(target=np.asarray(g.target[seat], float).copy(), previous=np.asarray(g.prev[seat], float).copy(),
+                            prepared=prepared, T=cmd["t"], low=g.JLOW, high=g.JHIGH, swing=cmd["swing"],
+                            acc=g._target_acc(seat), serve=serving)
+                how, own = _swing_worker(seat, match).run({"args": args, "robot": _robot_copy(g, seat), "seat": seat},
+                                                          budget)
+                if how in ("late", "busy"):
+                    swing_note = f"{how}: the platform's stroke ({time.monotonic() - t0:.3f} s)"
+                print(f"swing {seat} k={g.k}: {swing_note or how} ({time.monotonic() - t0:.3f} s)", file=sys.stderr,
+                      flush=True)
+            if how == "inline":
+                own = _fast_swing().trajectory(g.target[seat], g.prev[seat], prepared, cmd["t"], g.JLOW, g.JHIGH,
+                                               cmd["swing"], acc=g._target_acc(seat), serve=serving, world=(g, seat))
         if own is not None:
             path, info = own
         else:
@@ -551,6 +719,8 @@ class StrokeLayer:
             sc = sc / max(0.05, info["plan_scale"])
         info.update(ik_residual=prepared["ik_residual"], speed_scale=round(float(sc), 3),
                     base_short_m=prepared.get("base_short_m"))
+        if swing_note is not None:
+            info["rl_swing"] = swing_note
         return {"type": "traj", "k0": g.k, "q": [q.tolist() for q in path]}, info
 
     @staticmethod
@@ -700,6 +870,9 @@ class TableTennis:
 
     def worker_init(self, kind, seat, cfg):
         duel = len(cfg.seats) > 1
+        if kind == "swing":                               # the RL opponent's swing worker (_SwingWorker)
+            _duel(cfg)
+            return _SwingHost()
         if kind == "plan":
             return _duel(cfg).Planner(seat) if duel else None
         if duel:
@@ -712,6 +885,8 @@ class TableTennis:
         return v
 
     def worker_call(self, obj, kind, job):
+        if kind == "swing":
+            return obj.call(job)
         if kind == "plan":
             from workers import prepare
             return prepare(obj, job)

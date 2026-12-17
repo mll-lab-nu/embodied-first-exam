@@ -1,9 +1,9 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.14.0@sha256:4b75224256b20d076e8d8ae6db886d860a5c9145171cd88a93301e3dfededc81",
+ "image": "ghcr.io/mll-lab-nu/efe:standard-files-0.16.0@sha256:311755b2fef8b2f2f80c2ddcda229edae3013eff88a5a0355df6e195c68fb636",
  "source": "embodied_first_exam/standard",
  "files": {
   "agent_end/rcb_agent_end.py": "009ecddbc8d9755912698144ff2d8493c8d0694428ea7dfa26f9abe2d6010198",
-  "blind.py": "e9a0e4b5a3194338e2ddf334670645b0bd828f441e5689c6cabe4b7bc6d511e1",
+  "blind.py": "7f7d495852d51781608e692818737b1b56849258b8aed234c3ea3c76f0d21f1e",
   "blind_names.json": "d5103c0019d9a169070bb3abcb55e8759d54bfab5130a87da95ee6995f50d167",
   "live_video.py": "eb4f98634ffbade423a0c10cc45140b78695dc42c86bc8d6fa5b4941c3b19075",
   "mcp/rcb_tools.py": "372fe8d0a3b17f8534f663663875262c4283fd57c01c7a8c339fed9d4a72006e",
@@ -25,6 +25,6 @@
   "sidecar/clients/robocasa/rcb_client.py": "15bc8f6124766bfdc302e52ab5672397fc595776f506ea57c3cd5b0d287c1316",
   "sidecar/grade.py": "acab587053e10e6b1ded175d653855dd14d56da0e9c0f3647d8dbb7d6c031b4c",
   "sidecar/rcb_client.py": "cff2d61ef321e0c41037d98ec0fe61d83ab82821682233209457a8ec007265ac",
-  "sidecar/rcb_service.py": "aeb5adf46872c1273bfd7ca76c2cd44452d8e77995b414529f7a05bf86b23ed3"
+  "sidecar/rcb_service.py": "637a35203d0fa9d457501a3c1d5d5c2f8eda048450ea5bf85fb236d5e1e8093c"
  }
 }

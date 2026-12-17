@@ -5,7 +5,7 @@
 | Task ID | `embodied-olympics-fun-juggle-three-i00-realtime` |
 | Benchmark | [Embodied Olympics - Fun](https://github.com/CHIGUI0/roboolympics) (Embodied Olympics authors, 2026), upstream `CHIGUI0/roboolympics@7df999b` |
 | Robot | Unitree G1 humanoid (1.32 m, 33 kg, 29 joints), with Unitree's walking and running policies |
-| Mode | realtime, slowdown 1 |
+| Mode | realtime, slowdown 3 |
 | Instance | `juggle_three`, seed 0 |
 | Time limit | 2 h |
 | Reference solution | Included |
@@ -38,7 +38,7 @@ caught within 0.15 s; a catch is out of order (the wrong hand or the wrong ball)
 
 Graded: the live attempt, judged by the referee in the simulator service as it runs; nothing is replayed. The clock
 does not stop: an attempt starts paused at the frozen start, and from the agent's first `submit` one control step runs
-every 10 ms × S of wall time (slowdown S = 1) whether or not the agent sends anything; when the planned
+every 10 ms × S of wall time (slowdown S = 3) whether or not the agent sends anything; when the planned
 commands run out the last ones are held. The referee's success call is an event: once it is made at some control step,
 the attempt is a success. It is never shown to the agent and does not end the attempt: the physics goes on until the
 agent's `/finish`, the attempt's time limit, or the end of the agent's time (2 h), and nothing after the call

@@ -70,6 +70,14 @@ environment where it changes the core's behaviour, so the core keeps its upstrea
   would end it `collected` (no valid trial). Both duels patch `core/service.py` `abandon_single` to leave built-in
   seats out: the side that leaves loses `abandoned`, a valid 0. `tests/test.sh` writes success 0 with
   `grader_error = infra_error = 1` if `fexam_reward.py` (which adds the duel's `A_won`) fails.
+- **Table tennis duel, realtime: the built-in seat's own swing off the world thread.** The built-in player's own
+  swing (`sport/rl/fast_swing.py`, candidate swings rehearsed on a robot-only twin) costs 0.1 s to over 10 s of CPU.
+  Upstream computes it at the effect boundary under the world lock, so the clock fell seconds behind and the agent's
+  requests waited. `sport/plugin.py` (realtime task only, `RLTT_SWING_BUDGET_S = 0.2` in the compose file) computes it
+  in a worker process of its own from the seat's state copied at the boundary, and the world thread waits at most
+  0.2 s for it: a swing back in time is installed unchanged (the same code on the same inputs); a later one is dropped
+  and that act takes the platform's stroke, every high-level seat's, at the same boundary (`rl_swing` in the seat's
+  reply). Without the variable (standard and privileged modes) the swing is computed inline, as upstream.
 - **Low-level matches: the skill served from the agent's own container.** Upstream runs the player's skill in a
   trusted per-seat container that mounts the agent's output, adds capabilities and has no network of its own. Here no
   agent code runs in the sim: the agent starts its own skill server in its own container
@@ -149,7 +157,9 @@ table tennis `/opt/fullsim`, with the formal runner itself): any state, level or
 deliverable is a closed-loop Python program that plays seat A of a fresh, unmodified match in the verifier, seeing the
 full state instead of camera images. A duel's built-in learned seat plays inside the formal match as in development.
 The soccer joint pair keeps its resource tiers: the GPU task's agent container holds a GPU and the training stack; the
-verifier is CPU-only in both.
+verifier is CPU-only in both. Its learned locomotion weights (the level-5 team's gait and plan, the released walking
+policy) are only in the verifier's trusted copy (issue #631): the agent's copy of the simulator and the verifier's public
+copy (`/opt/dev`) leave them out, and there the robots the world itself moves do not walk.
 
 ## Grading
 
@@ -159,8 +169,14 @@ verifier is CPU-only in both.
   `A_won`). A crash of the sim service ends the trial as an infrastructure failure: there is no crash recovery, since
   the match is one continuous live record and a resumed match would not be the recorded one.
 - **Privileged.** `tests/grade.py` runs the formal match (`tools.fullsim.formal.evaluate`) after the agent's session
-  in a verifier container without network. The program runs as `nobody` in its own process, on the original clock (the
-  turn-based bout: the original turns and chess clock). Where the container maps no uid 65534 (rootless, one uid), it
+  in a verifier container without network. The program runs as `nobody` in its own process. The real-time matches run
+  in lockstep, as the standard tasks do (issue #631: on the wall clock a fixed program got different verdicts): the
+  world advances only between the program's answers (up to its next view, and an accepted act up to its effect step) and
+  while a duel's built-in seat lets it, and never faster than the twin's clock, so a program whose answers depend only on
+  its views plays the same match every time on a fixed seed; the turn-based bout keeps the original turns and chess
+  clock. Where a sport scatters the execution of a stroke, the formal
+  match draws the scatter with a salt only the verifier holds (`tests/trusted/tools/fullsim/scatter_salt.txt`), so a
+  program cannot re-derive it from the public seed. Where the container maps no uid 65534 (rootless, one uid), it
   runs as the verifier's uid without capabilities, in a Landlock domain and a seccomp filter
   (`tools/fullsim/isolation.py`); `reward.json` `isolation_fallback` and `diagnostics.json` `isolation` say which. Success = a valid match (reason `match_over`, the core's
   fresh-process replay agreeing, no program error) won by the program's side. A program error, a call over its limit,
@@ -168,7 +184,8 @@ verifier is CPU-only in both.
   verifier or of the trusted service, or a replay that disagrees, is an infrastructure failure. G1 table tennis uses
   `tests/formal.py`: the program plays seat A with the sport's in-process runner (`core/local.py`); the world waits for
   it at every control step, 0.5 s a call and 1800 s of program time in all, and the core's fresh-process replay must
-  agree with the match. In its standard and realtime tasks the judge (`tests/eo_judge`) voids the trial as infrastructure on any failure of the world,
+  agree with the match; where the container maps no uid 65534 its program gets the same fallback
+  (`tools/g1tt_priv/isolation.py`, `reward.json` `isolation_fallback`, `match_result.json` `isolation`). In its standard and realtime tasks the judge (`tests/eo_judge`) voids the trial as infrastructure on any failure of the world,
   the match service or the platform, a simulator error included, and on a match the wall-clock cap stops.
 - **Joint-level soccer (standard and realtime).** A win is replayed and checked for the released Booster walking
   policy (`environment/sim/audit/policy_fingerprint.py`, `tests/fexam_reward.py`). For a sample of each robot's joint

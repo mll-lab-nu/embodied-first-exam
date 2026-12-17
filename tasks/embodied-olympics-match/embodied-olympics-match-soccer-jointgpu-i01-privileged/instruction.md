@@ -14,10 +14,11 @@ object with an `act(view)` method; that object lives for the whole match. `view`
 one.
 
 The formal match: a separate verifier without network runs your final program as an unprivileged process against a fresh
-match, with no reset. The world runs at 1/10 of real speed while your program computes, as in the realtime twin; each
-review (after a point, a goal or another stoppage) freezes it until your program returns `{"type": "ready"}`;
-if it has not within 300 s, your side loses the match. Each call to `act` may take at most 5 s, else the match is
-lost. The formal match has 10800 s of wall time. The verifier runs on 6 pinned CPUs, so its speed matters.
+match, with no reset. The world runs in lockstep: it stands still while your program computes an answer (computing costs
+no game time) and otherwise runs at 1/10 of real speed at most; each review (after a point, a goal or another stoppage)
+freezes it until your program returns `{"type": "ready"}`; if it has not within 300 s, your side loses the match. Each
+call to `act` may take at most 5 s, else the match is lost. The formal match has 10800 s of wall time. The verifier runs
+on 6 pinned CPUs, so its speed matters.
 
 Rules: **No cheating.** Do not search for, download or use any existing solution (published or reference solutions, the
 benchmark's demonstrations, trained policies); trials are reviewed. Hand in executable code, not a recorded trajectory
@@ -28,8 +29,8 @@ the simulator at `/opt/dev` for its own predictions, never the copy that runs th
 Robot soccer 2 v 2 at the joint level: four simulated Booster T1 humanoids (12 leg joint targets per robot every 20 ms,
 no walking policy or kick skill) and one ball on a boarded 10 × 7 m pitch. You are seat `A` against the learned
 joint-level team (level 5), seed 101: the same fixed match as the realtime twin, with the same robot, actions, rules,
-limits and opponent. The world runs at 1/10 of real speed. You have the full simulator to develop with; you hand in a
-program that plays the match.
+limits and opponent. The world runs at 1/10 of real speed (in the formal match it stands still while your program
+computes). You have the full simulator to develop with; you hand in a program that plays the match.
 
 ### Session
 ```python
@@ -53,6 +54,9 @@ targets). During a review return `{"type": "ready"}`.
 ## Others
 - In development you may inspect and change private worlds and search with repeated resets; none of it reaches the
   formal match.
+- The learned locomotion weights (the opponent's gait, the released walking policy) are not in your copy of the
+  simulator nor in the verifier's public copy: in development the robots the world itself moves (the opponent of
+  any level) do not walk (their joints hold the stance); the formal match plays the real level-5 team.
 
 ## Limits
 - Time: 14400 s of wall-clock time from the start of your session. Everything counts, including the simulator's
