@@ -22,6 +22,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
+      - ./sim/instance.json:/srv/instance.json:ro   # per-seed: mounted, not built into the sim image (docs/protocol/tasks.md#seeds)
     working_dir: /tmp
     command: sh /srv/run.sh
     restart: on-failure:6

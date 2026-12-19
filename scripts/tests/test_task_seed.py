@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Seeds (docs/protocol/tasks.md): ci_checks/check-seeds.py and scripts/task_seed.py on a real task pair given a second
-allowed seed (in a temporary copy of the repository's task directories). Standard library only."""
+allowed seed (in a temporary copy of the repository's task directories), and the sim image every seed of a standard task
+shares. Standard library only."""
+import fnmatch
 import re
 import shutil
 import subprocess
@@ -37,6 +39,87 @@ def with_build(toml: Path, build: str | None) -> None:
     if build:
         s = re.sub(r"(?m)^(allowed = .*)$", rf'\1\nbuild = "{build}"', s, count=1)
     toml.write_text(s)
+
+
+def image_inputs(task: Path) -> dict[str, bytes]:
+    """What a build of environment/sim takes from the task: its Dockerfile and the build context's files that
+    .dockerignore does not leave out (COPY . /srv/; the Dockerfile's other sources are pinned images). Read here without
+    the repository's helpers: the plain patterns tasks use, the last one that matches a path or a parent deciding."""
+    sim = task / "environment" / "sim"
+    ign = sim / ".dockerignore"
+    pats = [ln.strip() for ln in (ign.read_text().splitlines() if ign.is_file() else [])
+            if ln.strip() and not ln.lstrip().startswith("#")]
+    out = {"<Dockerfile>": (sim / "Dockerfile").read_bytes()}
+    for f in sorted(p for p in sim.rglob("*") if p.is_file()):
+        rel, left_out = f.relative_to(sim).as_posix(), False
+        for pat in pats:
+            neg, pat = pat.startswith("!"), pat.lstrip("!").strip("/")
+            parts = rel.split("/")
+            if any(fnmatch.fnmatchcase("/".join(parts[:i]), pat) for i in range(1, len(parts) + 1)):
+                left_out = not neg
+        if not left_out:
+            out[rel] = f.read_bytes()
+    return out
+
+
+def shared_sim() -> None:
+    """One sim image per task (docs/protocol/tasks.md#seeds): the per-seed files of environment/sim/ are left out of
+    the sim build and mounted read-only at /srv/<file>, so the copies of every seed build from the same inputs.
+    check-seeds.py fails a per-seed file that is built, one that is not mounted, and a seed that changes another file of
+    environment/sim/; normalize writes the layout."""
+    with tempfile.TemporaryDirectory() as td:
+        tasks = Path(td) / "tasks"
+        tasks.mkdir()
+        priv, std = tasks / f"{PINNED}-privileged", tasks / f"{PINNED}-standard"
+        for t in (priv, std):                          # the pair with its committed seeds
+            shutil.copytree(tc.task_dir(t.name), t, symlinks=True)
+        seeds = sorted(int(d.name) for d in (priv / "tests" / "seeds").iterdir())
+        assert seeds, "the pair has committed seeds"
+        rc, out = run(CHECK + [str(priv), str(std)])
+        assert rc == 0, out
+        compose_p, ign_p = std / "environment" / "docker-compose.yaml", std / "environment" / "sim" / ".dockerignore"
+        compose, ign = compose_p.read_text(), ign_p.read_text()
+        mount = "./sim/instance.npz:/srv/instance.npz:ro"
+        assert f"      - {mount}" in compose, "the sim service mounts the instance"
+        assert "instance.npz" in ign.split(), "the instance is left out of the sim build"
+        copies = {}
+        for s in [0] + seeds:
+            rc, out = run(SEED + ["materialize", str(std), "--seed", str(s), "--out", str(Path(td) / f"run{s}")])
+            assert rc == 0, out
+            copies[s] = Path(td) / f"run{s}" / std.name
+        inputs = {s: image_inputs(m) for s, m in copies.items()}
+        assert all(v == inputs[0] for v in inputs.values()), "every seed builds the same sim image"
+        assert "instance.npz" not in inputs[0]
+        npz = {(m / "environment" / "sim" / "instance.npz").read_bytes() for m in copies.values()}
+        assert len(npz) == len(copies), "each copy mounts its own seed's instance"
+        # the per-seed file built into the image, or not mounted
+        ign_p.write_text(ign.replace("instance.npz\n", ""))
+        rc, out = run(CHECK + [str(std)])
+        assert rc != 0 and "built into the sim image" in out, out
+        ign_p.write_text(ign)
+        compose_p.write_text(compose.replace(f"      - {mount}", "      - rcb_x_trusted:/x"))
+        rc, out = run(CHECK + [str(std)])
+        assert rc != 0 and f"does not mount {mount}" in out, out
+        compose_p.write_text(compose)
+        # a seed that changes another file of environment/sim/: that seed would build its own image
+        note = std / "environment" / "sim" / "scene.txt"
+        note.write_text("the scene of seed zero\n")
+        st = priv / "tests" / "seeds" / str(seeds[0]) / "seed.toml"
+        good = st.read_text() if st.is_file() else ""
+        st.write_text(good + '\n[[replace]]\nold = "the scene of seed zero"\nnew = "another scene"\n')
+        rc, out = run(CHECK + [str(priv), str(std)])
+        assert rc != 0 and "changes environment/sim/scene.txt, which is not a per-seed file" in out, out
+        st.write_text(good) if good else st.unlink()
+        note.unlink()
+        # normalize writes the layout: the .dockerignore entry and the mount, once
+        ign_p.write_text(ign.replace("instance.npz\n", ""))
+        compose_p.write_text(compose.replace(next(ln for ln in compose.splitlines(keepends=True) if mount in ln), ""))
+        for _ in range(2):
+            rc, out = run([sys.executable, str(ROOT / "scripts/task_conventions.py"), str(std)])
+            assert rc == 0, out
+            assert ign_p.read_text() == ign and compose_p.read_text() == compose, "normalize restores the layout"
+        rc, out = run(CHECK + [str(priv), str(std)])
+        assert rc == 0, out
 
 
 def pinned_pair() -> None:
@@ -192,6 +275,11 @@ def main() -> int:
                 assert rc == 0, out
                 for p in places:                            # the seed where the task builds its instance from
                     assert (o / t.name / p / "seed").read_text() == f"{seed}\n", (t.name, p)
+            rc, out = run(SEED + ["materialize", str(std), "--seed", "0", "--out", str(o / "default")])
+            assert rc == 0, out
+            assert image_inputs(o / std.name) == image_inputs(o / "default" / std.name), "a runtime seed's sim image"
+            compose = (o / std.name / "environment" / "docker-compose.yaml").read_text()
+            assert "      - ./sim/seed:/srv/seed:ro" in compose
             for t in (priv, std):                           # back to frozen for the next form
                 with_build(t / "task.toml", None)
         with_seeds(priv / "task.toml", "{ from = 5, to = 100 }")
@@ -199,7 +287,9 @@ def main() -> int:
         rc, out = run(CHECK + [str(priv)])
         assert rc != 0 and "is not in seeds.allowed" in out, out
     pinned_pair()
-    print("task seeds: check-seeds.py and task_seed.py hold on a pair with two seeds, a range and \"any\"")
+    shared_sim()
+    print("task seeds: check-seeds.py and task_seed.py hold on a pair with two seeds, a range and \"any\"; every seed "
+          "of a standard task builds the same sim image")
     return 0
 
 

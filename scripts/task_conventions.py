@@ -887,6 +887,119 @@ def normalize_video_env(task: Path) -> None:
         write_if_changed(c, set_video_env(c.read_text(), task.name))
 
 
+# docs/protocol/tasks.md#seeds: one sim image per task, whatever the seed. The files of a sidecar's environment/sim/
+# that hold the instance (the ones a seed replaces or rewrites: scripts/task_seed.py materialize; `seed`: the seed a
+# task with build = "runtime" builds its instance from) are left out of the sim build by environment/sim/.dockerignore
+# and mounted read-only at /srv/<file> by the compose file's sim service. The sim Dockerfile's `COPY . /srv/` then
+# copies the same files for every seed, and every seed's copy reuses one built image. ci_checks/check-seeds.py checks it.
+SIM_PER_SEED = ("instance.json", "instance.npz", "task.json", "seed")
+SIM_PER_SEED_IGNORE_NOTE = ("# per-seed files: mounted read-only at /srv/<file> by docker-compose.yaml, so that "
+                            "every seed of the task builds the same image (docs/protocol/tasks.md#seeds)")
+SIM_PER_SEED_MOUNT_NOTE = "# per-seed: mounted, not built into the sim image (docs/protocol/tasks.md#seeds)"
+SIM_IGNORE_HEADER = "# the build's own files, not part of /srv\nDockerfile\n.dockerignore\n"
+
+
+def sim_per_seed(task: Path) -> list[str]:
+    """The per-seed files (SIM_PER_SEED) in a standard or realtime task's sim build context, environment/sim/."""
+    sim = Path(task) / "environment" / "sim"
+    if mode_of(task) not in SIDECAR_MODES or not (sim / "Dockerfile").is_file():
+        return []
+    return [f for f in SIM_PER_SEED if (sim / f).is_file() and not (sim / f).is_symlink()]
+
+
+def sim_mount(f: str) -> str:
+    return f"./sim/{f}:/srv/{f}:ro"
+
+
+def dockerignore_patterns(text: str) -> list[str]:
+    return [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+
+
+def dockerignored(rel: str, patterns: list[str]) -> bool:
+    """Docker's .dockerignore rule, for the plain patterns tasks use: the last pattern that matches the path or one of
+    its parent directories decides (`!` keeps it)."""
+    parts, out = rel.split("/"), False
+    for p in patterns:
+        neg, p = p.startswith("!"), p.lstrip("!").strip("/")
+        if any(fnmatch.fnmatchcase("/".join(parts[:i]), p) for i in range(1, len(parts) + 1)):
+            out = not neg
+    return out
+
+
+def sim_build_files(task: Path) -> list[str]:
+    """The files of environment/sim/ that `COPY . /srv/` puts in the sim image (the ones .dockerignore keeps)."""
+    sim = Path(task) / "environment" / "sim"
+    pats = dockerignore_patterns(read_text(sim / ".dockerignore") or "")
+    return [r for r in sorted(p.relative_to(sim).as_posix() for p in sim.rglob("*") if p.is_file() or p.is_symlink())
+            if not dockerignored(r, pats)]
+
+
+def sim_mounts(compose: str) -> list[str]:
+    """The sources:targets of the sim service's `volumes:` entries (short form), comments removed."""
+    blk = service_block(compose or "", "sim")
+    v = re.search(r"(?m)^    volumes:[ \t]*(?:#.*)?\n((?:      - .*\n|[ \t]*#.*\n|[ \t]*\n)*)", blk)
+    return [m.strip("'\"") for m in re.findall(r"(?m)^      - ([^#\s]+)", v.group(1))] if v else []
+
+
+def set_sim_per_seed_ignore(text: str | None, files: list[str]) -> str:
+    """environment/sim/.dockerignore with every file of `files` left out of the sim build (added under the note)."""
+    text = SIM_IGNORE_HEADER if text is None else text
+    add = [f for f in files if not dockerignored(f, dockerignore_patterns(text))]
+    if not add:
+        return text
+    body = text.rstrip("\n") + "\n" if text.strip() else ""
+    if SIM_PER_SEED_IGNORE_NOTE not in text:
+        body += SIM_PER_SEED_IGNORE_NOTE + "\n"
+    return body + "".join(f + "\n" for f in add)
+
+
+def set_sim_per_seed_mounts(compose: str, files: list[str], name: str = "") -> str:
+    """The compose file with the sim service mounting every file of `files` read-only at /srv/<file> (appended to its
+    `volumes:`, or a new `volumes:` after `build:`)."""
+    need = [f for f in files if sim_mount(f) not in sim_mounts(compose)]
+    if not need:
+        return compose
+    add = [f"      - {sim_mount(f)}   {SIM_PER_SEED_MOUNT_NOTE}\n" for f in need]
+    lines = compose.splitlines(keepends=True)
+    i, j = rcb_monitor_inject.services_span(lines)
+    for svc, k0, k1 in rcb_monitor_inject.service_blocks(lines, i, j):
+        if svc != "sim":
+            continue
+        v = rcb_monitor_inject.has_key(lines, k0, k1, "volumes")
+        if v is not None:
+            if not re.match(r"^    volumes:[ \t]*(#.*)?$", lines[v]):
+                raise RuntimeError(f"{name}: the sim service's `volumes:` is not a block list normalize can add to")
+            at = v + 1
+            while at < k1 and (lines[at].startswith("      - ") or re.match(r"^\s*#", lines[at])):
+                at += 1
+            lines[at:at] = add
+        else:
+            b = rcb_monitor_inject.has_key(lines, k0, k1, "build")
+            at = (b if b is not None else k0) + 1
+            while b is not None and at < k1 and lines[at].startswith("      "):
+                at += 1
+            lines[at:at] = ["    volumes:\n"] + add
+        return "".join(lines)
+    raise RuntimeError(f"{name}: no `sim` service to mount the per-seed files in")
+
+
+def normalize_sim_per_seed(task: Path) -> None:
+    """docs/protocol/tasks.md#seeds: a standard or realtime task's per-seed sim files are left out of the sim image and
+    mounted read-only (SIM_PER_SEED), so that every seed of the task builds the same image."""
+    files = sim_per_seed(task)
+    if not files:
+        return
+    sim, c = task / "environment" / "sim", task / "environment" / "docker-compose.yaml"
+    for ln in (read_text(sim / "Dockerfile") or "").splitlines():
+        if not re.match(r"(?i)^\s*(COPY|ADD)\s", ln) or "--from" in ln:
+            continue
+        if any(re.search(rf"(^|[\s/]){re.escape(f)}(\s|$)", ln.split(None, 1)[1]) for f in files):
+            raise RuntimeError(f"{task.name}: environment/sim/Dockerfile copies a per-seed file by name "
+                               f"(`{ln.strip()}`): copy the directory (`COPY . /srv/`), the compose file mounts it")
+    write_if_changed(sim / ".dockerignore", set_sim_per_seed_ignore(read_text(sim / ".dockerignore"), files))
+    write_if_changed(c, set_sim_per_seed_mounts(c.read_text(), files, task.name))
+
+
 def _set_number(old: str, sec: int) -> str:
     """`sec` written the way the old literal was (a float literal stays one: `3600.0`)."""
     return f"{sec}.0" if "." in old else str(sec)
@@ -2198,6 +2311,7 @@ def normalize(task: Path) -> None:
     normalize_cutoff(task)
     normalize_agent_end(task)
     normalize_video_env(task)
+    normalize_sim_per_seed(task)
     normalize_resources(task)
     normalize_seeds(task)
     normalize_verifier_network(task)

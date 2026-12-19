@@ -17,6 +17,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
+      - ./sim/instance.json:/srv/instance.json:ro   # per-seed: mounted, not built into the sim image (docs/protocol/tasks.md#seeds)
     working_dir: /srv
     command: python -m scripts.quadrotor_landing.native.service
     restart: on-failure:3

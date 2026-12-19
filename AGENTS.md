@@ -79,6 +79,9 @@ eight invariants H.1-H.8; no task value overrides them), `docs/protocol/tasks.md
   - Committed non-default instances live under the privileged task's `tests/seeds/<seed>/`, never under
     `environment/`.
   - `scripts/task_seed.py materialize` puts them in place. `ci_checks/check-seeds.py` checks them.
+  - A standard or realtime task's per-seed sim files (`instance.json`, `instance.npz`, `task.json`) are left out of
+    the sim image (`environment/sim/.dockerignore`) and mounted read-only at `/srv/<file>` by the compose file, so
+    every seed builds the same sim image. `normalize` writes both (docs/protocol/tasks.md, "Seeds").
 - Scene dynamics are each task's `[metadata] dynamics`. There is no central table.
 - A task needs no download at run time: bake it into the image or the task directory. Nothing an agent can read
   (image, tooling, instance metadata) names or locates a solution.
