@@ -21,7 +21,10 @@ The copy's `instance_seed` says the seed it runs from, so a result records it, a
 task's allowed and oracle seeds explicitly (their defaults follow instance_seed); its `tests/seeds/`
 is removed, and every file gets its content-derived mtime (scripts/stamp_mtimes.py, issue #258). A seed without
 committed files, of a task with `build = "runtime"`, is written instead as a file `seed` (the integer) in each of
-those places, from which the task builds the seed's instance itself. A seed that is
+those places, from which the task builds the seed's instance itself (in a sim sidecar's build context it is mounted,
+like the instance). A standard or realtime task's sim image is the same for every seed: the files a seed replaces in
+`environment/sim/` are the per-seed files the compose file mounts (task_conventions.SIM_PER_SEED), never built into the
+image (docs/protocol/tasks.md#seeds). A seed that is
 not allowed (a list, a range `{ from, to }` or "any") is refused. `--seed draw` draws one uniformly (with `--rng`;
 "any" draws from 0 to 2**31 - 1). Standard library only.
 """
@@ -147,6 +150,7 @@ def materialize(task: Path, seed: int, out: Path) -> Path:
         for place in places(task):                 # the task builds that seed's instance itself from this file
             if (dst / place).is_dir():
                 (dst / place / "seed").write_text(f"{seed}\n")
+        tc.normalize_sim_per_seed(dst)             # a sidecar's `seed` is mounted, not built (one sim image per task)
     p = dst / "task.toml"
     s = p.read_text()
     s, n = re.subn(r"(?m)^instance_seed = -?\d+", f"instance_seed = {seed}", s, count=1)   # the one field that names it

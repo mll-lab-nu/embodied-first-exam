@@ -18,6 +18,10 @@
     `old` and `new`, each `old` found in a text file of one of them;
   - nothing under `environment/` is in a directory named `seeds` (another seed's instance where the agent, or the
     agent's image, could reach it: the runner puts the drawn seed's instance in the usual place, scripts/task_seed.py).
+  - one sim image for every seed of a standard or realtime task: the per-seed files of `environment/sim/`
+    (scripts/task_conventions.py SIM_PER_SEED) are left out of the sim build by `environment/sim/.dockerignore` and
+    mounted read-only at /srv/<file> by the compose file's sim service, and no seed changes any other file of
+    `environment/sim/` (that seed would build an image of its own).
 
     python3 ci_checks/check-seeds.py [task dirs]      # default: every task
 Fix: the task's author writes `instance_seed` and, where a task allows more, `[metadata.seeds]` (scripts/task_conventions.py
@@ -87,6 +91,44 @@ def seed_dir_errors(h: Path, d: Path, tasks: list[Path]) -> list[str]:
             for r in rs:
                 if not any(r["old"] in x for x in texts):
                     errs.append(f"{where}/{task_seed.SEED_TOML}: {r['old'][:60]!r} is in no text file of the pair")
+    return errs
+
+
+def sim_image_errors(task: Path) -> list[str]:
+    """One sim image per task (docs/protocol/tasks.md#seeds): the per-seed files are mounted, not built, and a seed
+    changes no other file of environment/sim/."""
+    import task_seed  # noqa: E402
+    files, errs = tc.sim_per_seed(task), []
+    if not files and not (tc.mode_of(task) in tc.SIDECAR_MODES and (task / "environment/sim/Dockerfile").is_file()):
+        return errs
+    sim = task / "environment" / "sim"
+    built = set(tc.sim_build_files(task))
+    mounted = tc.sim_mounts(tc.read_text(task / "environment/docker-compose.yaml") or "")
+    for f in files:
+        if f in built:
+            errs.append(f"environment/sim/{f}: a per-seed file built into the sim image (not left out by "
+                        "environment/sim/.dockerignore; run scripts/task_conventions.py on the task)")
+        if tc.sim_mount(f) not in mounted:
+            errs.append(f"environment/docker-compose.yaml: the sim service does not mount {tc.sim_mount(f)} "
+                        "(run scripts/task_conventions.py on the task)")
+    sdir = holder(task) / "tests" / "seeds"
+    if not sdir.is_dir():
+        return errs
+    texts = None
+    for d in sorted(p for p in sdir.iterdir() if p.is_dir() and p.name.isdigit()):
+        _, top, deep, repl = task_seed.seed_files(task, int(d.name))
+        changed = {f for f in top if (sim / f).is_file()}
+        changed |= {f"instance/{f}" for f in top if (sim / "instance" / f).is_file()}
+        changed |= {r.removeprefix("environment/sim/") for r in deep
+                    if r.startswith("environment/sim/") and (task / r).is_file()}
+        if repl:
+            if texts is None:
+                texts = {p.relative_to(sim).as_posix(): p.read_text() for p in task_seed.text_files(sim, set())}
+            changed |= {r for r, t in texts.items() if any(old in t for old, _ in repl)}
+        for f in sorted(changed - set(files)):
+            if f in built:
+                errs.append(f"tests/seeds/{d.name} changes environment/sim/{f}, which is not a per-seed file "
+                            f"({', '.join(tc.SIM_PER_SEED)}, mounted): that seed would build a sim image of its own")
     return errs
 
 
@@ -162,6 +204,7 @@ def check(task: Path) -> list[str]:
                 errs.append(f"{d.relative_to(h.parent)} is not the instance of an allowed non-default seed")
             elif task == h:
                 errs += seed_dir_errors(h, d, pair(h))
+    errs += sim_image_errors(task)
     env = task / "environment"
     if env.is_dir():
         for d in sorted(env.rglob("seeds")):

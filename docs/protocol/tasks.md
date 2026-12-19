@@ -324,6 +324,23 @@ It may name task directories. Its sections, in this order:
 - A committed seed's directory holds the instance files, the seed's other files at their paths (a per-seed
   `solution/`, for example) and a `seed.toml` of text replacements (pinned hashes, the scene's description). It is
   never under `environment/`. `scripts/task_seed.py materialize` puts them in place in a copy of the task.
+- **One sim image per task.** A standard or realtime task's sim image is the same for all its seeds. The per-seed
+  files of `environment/sim/` (`instance.json`, `instance.npz`, `task.json`, and the `seed` file of a task with
+  `build = "runtime"`: `SIM_PER_SEED` in `scripts/task_conventions.py`) are not built into the image.
+  `environment/sim/.dockerignore` leaves them out of `COPY . /srv/`, and the compose file's `sim` service mounts each
+  one read-only at the same path:
+
+  ```yaml
+    sim:
+      volumes:
+        - ./sim/instance.json:/srv/instance.json:ro   # per-seed: mounted, not built into the sim image
+  ```
+
+  The service reads `/srv/instance.json` as before. A materialized copy changes only the mounted files, the hashes the
+  compose file pins and the verifier's files, so every seed's copy reuses one built sim image. No build step reads
+  the instance. A seed changes no other file of `environment/sim/`. `normalize` writes the `.dockerignore` entries and
+  the mounts; `ci_checks/check-seeds.py` checks them. Copies materialized before this layout build the instance into
+  the image: materialize them again.
 - Provide as many seeds as you can. At least three are recommended. A task with fewer still passes.
 - How a runner draws a seed: [running.md](running.md#seeds).
 
@@ -413,6 +430,7 @@ names, the README's layout and `task.toml` fields.
 | The cutoff is a whole number of seconds, at most 14400; the Time line, the README's Time limit row and `RCB_WALL_CLOCK_S` agree | advisory | `ci_checks/check-cutoffs.py` |
 | The caps match the rules; the Resources line and the README section are rendered from them | advisory | `ci_checks/check-resources.py` |
 | Seeds: the declared seeds and their committed instances agree | advisory | `ci_checks/check-seeds.py` |
+| Seeds: one sim image per task (the per-seed sim files mounted, not built; no seed changes another sim file) | advisory | `ci_checks/check-seeds.py`, `scripts/task_conventions.py --check` |
 | Realtime: S and the reset budget declared in the sim service | advisory | `ci_checks/check-realtime.py` |
 | Every standard and realtime task has the MCP tools | advisory | `ci_checks/check-mcp-tools.py` |
 | The Goal says how an agent-ended episode is judged | advisory | `ci_checks/check-agent-end.py --tier advisory` |
