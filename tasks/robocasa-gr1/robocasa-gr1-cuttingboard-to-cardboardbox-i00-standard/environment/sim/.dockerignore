@@ -1,3 +1,5 @@
 # the build's own files, not part of /srv
 Dockerfile
 .dockerignore
+# per-seed files: mounted read-only at /srv/<file> by docker-compose.yaml, so that every seed of the task builds the same image (docs/protocol/tasks.md#seeds)
+instance.npz

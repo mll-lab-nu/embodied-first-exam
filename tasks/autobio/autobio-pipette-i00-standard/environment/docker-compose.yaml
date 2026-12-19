@@ -21,6 +21,8 @@ services:
       cache_from: ["ghcr.io/mll-lab-nu/efe-private:autobio-0.1.0"]   # our prebuilt image: its layers are reused when you can pull it, else Docker builds the recipe
     volumes:
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
+      - ./sim/instance.json:/srv/instance.json:ro   # per-seed: mounted, not built into the sim image (docs/protocol/tasks.md#seeds)
+      - ./sim/task.json:/srv/task.json:ro   # per-seed: mounted, not built into the sim image (docs/protocol/tasks.md#seeds)
     working_dir: /tmp
     command: sh /srv/run.sh
     restart: on-failure:6          # N >= 3 (embodied_first_exam/standard/README.md#crash-recovery); a resume continues the episode
