@@ -108,6 +108,47 @@ def _key(task, inst, depth, physx) -> str:
     return json.dumps([task, bool(depth), phys], sort_keys=True)
 
 
+REF_DIR = "/cache/efe-ref-states"   # the service's cache volume: references shared by the instance's workers
+
+
+def _gpu() -> str:
+    try:
+        import torch
+        return torch.cuda.get_device_name(0)
+    except Exception:  # noqa: BLE001
+        return "?"
+
+
+def _ikey(S) -> str:
+    """The instance on this GPU model (a fresh build's state differs between GPU models)."""
+    return hashlib.sha256(json.dumps([_key(S.task, S.inst, S.depth_enabled, S.physx), (S.inst or {}).get("layout"), _gpu()],
+                                     sort_keys=True).encode()).hexdigest()[:24]
+
+
+def _ref(holder: dict, ikey: str):
+    r = holder.setdefault("refs", {}).get(ikey)
+    if r is None:
+        try:
+            r = json.load(open(os.path.join(REF_DIR, ikey + ".json")))
+            r["bodies"] = {k: (v[0], v[1]) for k, v in r["bodies"].items()}
+            holder["refs"][ikey] = r
+        except (OSError, ValueError):
+            return None
+    return r
+
+
+def _put_ref(holder: dict, ikey: str, cur: dict) -> None:
+    holder.setdefault("refs", {})[ikey] = cur
+    try:
+        os.makedirs(REF_DIR, exist_ok=True)
+        tmp = os.path.join(REF_DIR, f".{ikey}.{os.getpid()}")
+        with open(tmp, "w") as f:
+            json.dump(cur, f)
+        os.replace(tmp, os.path.join(REF_DIR, ikey + ".json"))
+    except OSError:
+        pass
+
+
 def before_session(holder: dict, env: dict) -> None:
     if SRV not in sys.path:
         sys.path.insert(0, SRV)
@@ -119,6 +160,15 @@ def before_session(holder: dict, env: dict) -> None:
     def _make_env(self, seed: int):
         key = _key(self.task, self.inst, self.depth_enabled, self.physx)
         cached = holder.get("env")
+        if cached is not None and _ref(holder, _ikey(self)) is None:
+            # an instance with no fresh-build reference in this service: no tolerance check possible, so build it fresh
+            # in this process (Kit stays booted) and keep that build as the reference for its later seed resets
+            print("[robodojo plugin] no reference start state for this instance: fresh env build in the booted app", flush=True)
+            try:
+                cached["env"].close()
+            except Exception as exc:  # noqa: BLE001
+                print(f"[robodojo plugin] closing the old env: {exc!r}", flush=True)
+            holder["env"] = cached = None
         if cached is None:
             e = orig_make_env(self, seed)
             holder["env"] = {"key": key, "env": e, "robodojo_step_lim": self.robodojo_step_lim}
@@ -163,19 +213,28 @@ def before_session(holder: dict, env: dict) -> None:
 
     def state_sha(self) -> str:
         if first["done"]:
-            return orig_sha(self)
+            # later calls (status, the dump's live_sha): the state as a fresh process would hash it, i.e. without the
+            # parked bodies of earlier sessions; the parts go to data/final_state.json (the last call = the dump's)
+            cur = _state_parts(self)
+            try:
+                with open(os.path.join(env.get("RCB_DATA", "/data"), "final_state.json"), "w") as f:
+                    json.dump({"bodies": {k: v for k, v in cur["bodies"].items() if max(abs(x) for x in v[0]) < PARKED_ABS_M},
+                               "joints": cur["joints"], "particles": cur["particles"], "sha_active": cur["sha_active"]}, f)
+            except OSError:
+                pass
+            return cur["sha_active"]
         first["done"] = True
         cur = _state_parts(self)
-        ikey = json.dumps([_key(self.task, self.inst, self.depth_enabled, self.physx), (self.inst or {}).get("layout")], sort_keys=True)
-        refs = holder.setdefault("refs", {})
+        ikey = _ikey(self)
+        ref = _ref(holder, ikey)
         rec = {"reused": bool(holder.get("_reused")), "sha": cur["sha"], "tol": TOL}
         if not holder.get("_reused"):
-            refs[ikey] = cur
+            _put_ref(holder, ikey, cur)
             out = cur["sha"]
-        elif ikey in refs:
-            cmp_ = _compare(refs[ikey], cur)
-            rec.update(cmp_, ref_sha=refs[ikey]["sha"])
-            out = refs[ikey]["sha"] if cmp_["ok"] else cur["sha"]
+        elif ref is not None:
+            cmp_ = _compare(ref, cur)
+            rec.update(cmp_, ref_sha=ref["sha"])
+            out = ref["sha"] if cmp_["ok"] else cur["sha"]
         else:
             # another instance (seed): no fresh build of it here; the adapter's exact check on the state without the
             # parked bodies (the hash a fresh process computes has none)

@@ -79,7 +79,7 @@ def wait_http(url: str, timeout: float) -> float:
     raise TimeoutError(url)
 
 
-def drive(url: str, driver: str, task: Path, seconds: float) -> dict:
+def drive(url: str, driver: str, task: Path, seconds: float, src: Path | None = None) -> dict:
     t0 = time.time()
     if driver == "oracle":
         sol = task / "solution"
@@ -92,7 +92,8 @@ def drive(url: str, driver: str, task: Path, seconds: float) -> dict:
         import numpy as np, rcb_client
         ok, tail = True, ""
         try:
-            twin = task.parent / task.name.replace("-standard", "-privileged")
+            src_ = Path(src or task)
+            twin = src_.parent / src_.name.replace("-standard", "-privileged")
             acts = np.load(twin / "solution" / "oracle_trajectory.npz")["actions"].astype(np.float64)
             r = rcb_client.Robot(base=url, timeout=1800)
             hz = float(r.spec()["control_hz"])
@@ -188,7 +189,7 @@ def run_pertrial(task: Path, seed, driver: str, gpu, hold_s: float, root: Path, 
     try:
         out["ready_s"] = round(wait_http(f"http://127.0.0.1:{port}", 3600) + out["run_s"], 3)
         out["env_start_s"] = out["ready_s"]                       # container start -> first answer
-        out.update(drive(f"http://127.0.0.1:{port}", driver, copy, hold_s))
+        out.update(drive(f"http://127.0.0.1:{port}", driver, copy, hold_s, src=task))
         t1 = time.time()
         fin = sh([ENGINE, "exec", name, "sh", "/srv/finalize.sh"], timeout=3700)
         out["finalize_s"] = round(time.time() - t1, 3); out["finalize_rc"] = fin.returncode
@@ -229,11 +230,13 @@ def run_shared(task: Path, seed, driver: str, state: Path, hold_s: float, root: 
         ps = json.loads((tdir / "proxy_start.json").read_text())
         out["env_start_s"] = out["ready_s"]
         out["level"] = ps.get("level"); out["session_timings"] = ps.get("timings")
-        out.update(drive(f"http://127.0.0.1:{port}", driver, copy, hold_s))
+        out.update(drive(f"http://127.0.0.1:{port}", driver, copy, hold_s, src=task))
         t2 = time.time()
         fin = sh([ENGINE, "exec", name, "sh", "/srv/finalize.sh"], timeout=3700)
         out["finalize_s"] = round(time.time() - t2, 3); out["finalize_rc"] = fin.returncode
     finally:
+        if "finalize_rc" not in out:          # a failed driver still ends the session (as Harbor's collect hook would)
+            sh([ENGINE, "exec", name, "sh", "/srv/finalize.sh"], timeout=3700)
         t3 = time.time()
         sh([ENGINE, "rm", "-f", "-t", "2", name])
         out["teardown_s"] = round(time.time() - t3, 3)
