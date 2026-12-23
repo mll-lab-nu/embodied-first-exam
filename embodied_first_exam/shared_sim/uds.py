@@ -5,6 +5,21 @@ import http.client, json, os, socket, socketserver, threading
 from http.server import BaseHTTPRequestHandler
 
 
+_DIR_FDS: dict[str, int] = {}
+
+
+def short(path: str) -> str:
+    """A path usable for bind()/connect() whatever the directory's length (sun_path holds 108 bytes): through an open
+    directory fd, /proc/self/fd/<n>/<name> (Linux)."""
+    if len(path.encode()) < 100:
+        return path
+    d, name = os.path.split(os.path.abspath(path))
+    fd = _DIR_FDS.get(d)
+    if fd is None:
+        fd = _DIR_FDS[d] = os.open(d, os.O_RDONLY | os.O_DIRECTORY)
+    return f"/proc/self/fd/{fd}/{name}"
+
+
 class UnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
 
@@ -14,7 +29,7 @@ class UnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer)
         except OSError:
             pass
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        super().__init__(path, handler)
+        super().__init__(short(path), handler)
         os.chmod(path, mode)
 
 
@@ -72,7 +87,7 @@ class _Conn(http.client.HTTPConnection):
     def connect(self):
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.settimeout(self.timeout)
-        self.sock.connect(self._path)
+        self.sock.connect(short(self._path))
 
 
 def call(path: str, method: str, url: str, body: dict | None = None, timeout: float = 30.0) -> tuple[int, dict]:

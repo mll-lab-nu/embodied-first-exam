@@ -1,0 +1,71 @@
+# Shared environment services (Standard mode)
+
+Runner-side and service-side code that lets many Standard trials share long-lived simulator services instead of
+starting one `sim` container per trial. The agent side does not change. The per-trial compose path stays the default.
+Design: `subagents/shared_sim/DESIGN.md` (owner decisions D1-D12; D5 as amended 12-23: Standard mode needs the same
+verdict-relevant start state within tolerance, not bit-exact reproducibility, so worker reuse is allowed for
+`approx` simulators too).
+
+## Pieces
+
+| File | Role |
+|---|---|
+| `spec.py` | canonical sim side of a task, `service_digest`, per-session split, `config_key` |
+| `../../services/<name>.toml`, `../../services/index.toml` | service specs; task -> spec mapping (globs, `exclude`), `enabled` flag. No task.toml change (D3) |
+| `../../scripts/shared_sim.py` | `digest`, `classes`, `check`, `build` (service image), `spec-json`, `attach` |
+| `simd.py` | efe-simd, the host broker: one container per spec instance, per-trial leases (`<state>/trials/<tid>/ctl.sock`), placement |
+| `sessiond.py` | PID 1 of a service container: worker pool, reset levels, collect hook per session, crash resume |
+| `worker.py`, `efe_ns.py` | one worker = the unchanged adapter in its own mount + network namespace; `fresh` (process per session) or `reuse` (in-process, modules from /srv dropped between sessions) |
+| `plugins/robodojo.py` | keeps the booted Kit app and the task's Isaac Lab env in a worker (seed reset) |
+| `proxy.py` | the trial's `sim` service: `:8000`, `/start` (explicit, or implicit on the first request: D2), byte forwarding to the session's worker, `finalize` = the collect hook |
+| `selftest.py` | CPU selftest over `toy_server.py` (levels, verdict identity with the per-trial path, crash resume, never_started) |
+| `bench.py` | per-trial vs shared start-up and throughput benchmark with scripted drivers |
+
+## Flow of one trial
+
+1. Runner: `task_seed.py materialize` -> `set_agent_egress.py` -> `shared_sim.py attach <copy> --state S --trial-id T`
+   (only with `EFE_SHARED_SIM=1` and an enabled spec). `attach` writes `S/trials/T/{session.json,cfg/,data/}`, rewrites
+   the copy's `sim` service into the proxy (mounts: the trial dir at `/efe`, its `data/` at `/data`, `finalize.sh` at
+   `/srv/finalize.sh`), adds `/data/env_session.json` to the artifacts, and takes a lease (the broker boots an instance
+   if the spec has none).
+2. The agent's first request (or `POST /start`) makes the proxy call `ctl.sock /start`. The broker picks the instance
+   and sessiond the worker, by level: `seed` (idle worker with this config loaded) > `config` (idle reusable worker,
+   another task) > `worker` (prewarmed worker) > `cold` (worker spawned now) > `image` (a new instance). The proxy
+   answers once the adapter serves; the episode clock starts there.
+3. Collect hooks unchanged: the proxy's `sh /srv/finalize.sh` asks the broker to run the spec's real collect command in
+   the session's worker (namespaces, session env). The session's data dir is the proxy's `/data`, so Harbor collects
+   the same artifacts from `sim:/data`. `env_session.json` records level and timings.
+4. The session closes: a cleanly ended session returns its worker to the pool (reuse specs); any abnormal end (crash,
+   resume, give-up, infra verdict) discards the worker.
+
+## Reuse correctness (what makes a reused worker clean)
+
+- Every module loaded from `/srv` (adapter, `rcb_limited`, `rcb_agent_end`, `live_video`, ...) is dropped before the
+  next session, so env-derived globals, module RNGs, budgets and step limits are re-read; `os.environ` is reset to the
+  session's; `/srv/<per-session files>` and `/data` are re-bound in the worker's mount namespace; the previous
+  session's server sockets are closed, its signal handlers and startup watchdog disarmed.
+- The adapter's own start check runs for every session (MyoSuite: `instance_mismatch` give-up; RoboDojo:
+  `instance_exact`/`instance_sha` in final.json) and is the per-session canary.
+- An adapter that would exit after its dump (`os._exit(0)` on the collect hook's SIGUSR1) ends the session instead;
+  the collect hook runs with a copy of `rcb_limited.py` whose `_alive()` sees the session end (bound only in the
+  hook's mount namespace).
+
+## Running it
+
+```
+python3 scripts/shared_sim.py build myosuite --engine podman          # service image
+python3 scripts/shared_sim.py spec-json myosuite --state $S
+python3 embodied_first_exam/shared_sim/simd.py --state $S --engine podman [--gpu 0]
+python3 scripts/shared_sim.py attach <copy> --state $S --trial-id T  # then harbor run on the copy
+python3 embodied_first_exam/shared_sim/selftest.py [--ns off]
+```
+
+Service containers need either CAP_SYS_ADMIN (+ CAP_NET_ADMIN) or nested user namespaces (rootless podman allows
+them); `--ns off` is the fallback for hosts without namespaces (only adapters honouring RCB_PORT/RCB_DATA).
+
+## Not done yet
+
+Harbor/`efe.py --shared-sim` wiring and `run_agent_batch.sh` ordering by scene; CI check script (the `check`
+subcommand does the digest part); per-session cgroup limits and NVML accounting; realtime specs (D6: per-trial);
+multi-host placement; lease expiry/heartbeats and idle reclaim; content-addressed blob upload (trial dirs are host
+dirs today).

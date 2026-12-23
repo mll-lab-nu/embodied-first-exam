@@ -83,9 +83,13 @@ def drive(url: str, driver: str, task: Path, seconds: float) -> dict:
         import rcb_client
         r = rcb_client.Robot(base=url, timeout=600)
         r.spec()
-        r.get_obs()
-        r.hold(seconds)
-        r.finish(); ok, tail = True, ""
+        ok, tail = True, ""
+        try:
+            r.get_obs()
+            r.hold(seconds)
+            r.finish()
+        except rcb_client.EpisodeOver as e:      # the task's own failure ended the episode (a valid trial)
+            tail = f"episode over: {e}"[:200]
     return {"driver_s": round(time.time() - t0, 3), "driver_ok": ok, "driver_tail": tail if not ok else ""}
 
 
@@ -210,7 +214,7 @@ def one(a, task: Path, seed, tid: str) -> dict:
             r = run_pertrial(task, seed, a.driver, a.gpu, a.hold_s, root, tid)
         else:
             r = run_shared(task, seed, a.driver, Path(a.state), a.hold_s, root, tid, a.spec, a.proxy_image)
-    except Exception as exc:  # noqa: BLE001
+    except (Exception, SystemExit) as exc:  # noqa: BLE001
         r = {"path": a.path, "task": task.name, "seed": seed, "tid": tid, "error": repr(exc)[-600:]}
     r["tag"] = a.tag
     with open(a.out, "a") as f:

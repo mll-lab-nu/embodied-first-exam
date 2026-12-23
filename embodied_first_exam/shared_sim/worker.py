@@ -67,7 +67,8 @@ class Bridge:
         except OSError:
             pass
         self.srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.srv.bind(path); os.chmod(path, 0o666); self.srv.listen(64)
+        import uds
+        self.srv.bind(uds.short(path)); os.chmod(path, 0o666); self.srv.listen(64)
         self.alive = True
         threading.Thread(target=self._accept, daemon=True).start()
 

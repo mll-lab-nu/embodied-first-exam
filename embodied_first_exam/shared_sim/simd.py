@@ -155,9 +155,8 @@ class Broker:
         t = {"tid": tid, "dir": tdir, "session": sess, "state": "leased", "t_lease": time.time(), "lock": threading.Lock()}
         with self.lock:
             self.trials[tid] = t
-            have = bool(self.instances.get(sess["spec"]))
-        if not have:                              # boot an instance now so /start does not pay for it (preload)
-            self.start_instance(sess["spec"])
+            if not self.instances.get(sess["spec"]):   # boot an instance now so /start does not pay for it (preload)
+                self.start_instance(sess["spec"])
         t["srv"] = uds.serve(os.path.join(tdir, "ctl.sock"), lambda m, p, body: self.trial_route(t, m, p, body), mode=0o666)
         return 201, {"lease_id": tid, "ctl": os.path.join(tdir, "ctl.sock")}
 

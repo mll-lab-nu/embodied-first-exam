@@ -154,21 +154,35 @@ class Sessiond:
             victims = sorted((w for w in idle if w.config_key is not None), key=lambda x: x.last_used)
         if booting:                          # a prewarm in flight: wait for it rather than spawning another
             w = booting[0]
-            w.wait(lambda e: e.get("ev") in ("booted", "exit"), 3600)
+            self._wait_booted(w)
             with LOCK:
-                if w.state == "idle":
+                if w.state == "idle" and w.config_key is None:
                     w.state = "busy"; return w, "worker"
         if len(self.workers) >= self.max_workers:
             if not victims:
                 raise RuntimeError("no_capacity")
             self.kill(victims[0])            # evict the least recently used scene
         w = self.spawn()
-        w.wait(lambda e: e.get("ev") in ("booted", "exit"), 3600)
+        with LOCK:
+            w.state = "booting-reserved"     # nobody else takes it while it boots
+        self._wait_booted(w, reserved=True)
         with LOCK:
             if w.state != "idle":
                 raise RuntimeError("worker_boot_failed")
             w.state = "busy"
         return w, "cold"
+
+    def _wait_booted(self, w: W, reserved: bool = False, timeout: float = 3600) -> None:
+        """Wait (without consuming events: several placements may wait on one prewarm) until w has booted or died."""
+        end = time.time() + timeout
+        while time.time() < end and w.proc.poll() is None:
+            ev = any(e.get("ev") == "booted" for e in w.events)
+            if ev:
+                with LOCK:
+                    if reserved and w.state == "booting-reserved":
+                        w.state = "idle"
+                return
+            time.sleep(0.05)
 
     def open(self, b: dict) -> tuple[int, dict]:
         sid = b["sid"]

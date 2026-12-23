@@ -19,12 +19,19 @@ PORT = int(os.environ.get("EFE_PROXY_PORT", "8000"))
 CHUNK = 1 << 16
 
 
+def _short(path: str) -> str:
+    if len(path.encode()) < 100:
+        return path
+    d, n = os.path.split(path)
+    return f"/proc/self/fd/{os.open(d, os.O_RDONLY | os.O_DIRECTORY)}/{n}"
+
+
 class _C(http.client.HTTPConnection):
     def __init__(self, path, timeout):
         super().__init__("uds", timeout=timeout); self._p = path
 
     def connect(self):
-        self.sock = socket.socket(socket.AF_UNIX); self.sock.settimeout(self.timeout); self.sock.connect(self._p)
+        self.sock = socket.socket(socket.AF_UNIX); self.sock.settimeout(self.timeout); self.sock.connect(_short(self._p))
 
 
 def ctl(method: str, path: str, body: dict | None = None, timeout: float = 7200) -> tuple[int, dict]:
@@ -105,7 +112,7 @@ async def handle(cr, cw):
             reply(cw, 503, {"error": "start_failed", "infra_error": 1, "reason": st.get("reason")})
             await cw.drain(); cw.close(); return
         try:
-            ur, uw = await asyncio.open_unix_connection(os.path.join(TRIAL, "rcb.sock"))
+            ur, uw = await asyncio.open_unix_connection(_short(os.path.join(TRIAL, "rcb.sock")))
         except OSError:
             reply(cw, 502, {"error": "service unavailable (restarting?)"}); await cw.drain(); cw.close(); return
         uw.write(head); await uw.drain()
