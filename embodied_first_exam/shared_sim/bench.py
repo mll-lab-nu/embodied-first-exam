@@ -40,6 +40,9 @@ def interp(v) -> str:
     return re.sub(r"\$\{(\w+)(?::-([^}]*))?\}", lambda m: os.environ.get(m.group(1), m.group(2) or ""), str(v))
 
 
+HOST_SHA: dict = {}
+
+
 def materialize(task: Path, seed: int | None, root: Path) -> Path:
     """A runner copy of the task with seed S's per-seed files in place (task_seed.py materialize, reduced to what the
     sim side needs: the privileged twin's tests/seeds/<S>/ files over environment/sim/)."""
@@ -54,6 +57,12 @@ def materialize(task: Path, seed: int | None, root: Path) -> Path:
         for f in sd.iterdir():
             if f.is_file() and (dst / "environment" / "sim" / f.name).exists():
                 shutil.copy2(f, dst / "environment" / "sim" / f.name)
+    key = f"{task.name}:{seed if seed is not None else toml.get('metadata', {}).get('instance_seed', 0)}"
+    inst = dst / "environment" / "sim" / "instance.json"
+    if key in HOST_SHA and inst.exists():
+        # a test fixture for hosts whose GPU rebuilds the frozen layout to another hash than the recorded one (here:
+        # Blackwell, outside the task's gpu_types): the same layout, the hash this host's fresh process builds
+        d = json.loads(inst.read_text()); d["state_sha"] = HOST_SHA[key]; inst.write_text(json.dumps(d))
     return dst
 
 
@@ -62,7 +71,7 @@ def wait_http(url: str, timeout: float) -> float:
     while time.time() - t0 < timeout:
         try:
             r = requests.get(url + "/spec", timeout=(2, 600))
-            if r.status_code == 200:
+            if r.status_code in (200, 409):    # 409: the service answers, but gave up (e.g. instance_mismatch)
                 return time.time() - t0
         except requests.RequestException:
             pass
@@ -79,18 +88,48 @@ def drive(url: str, driver: str, task: Path, seconds: float) -> dict:
                                                    "PYTHONPATH": str(REPO / "embodied_first_exam" / "standard")}, timeout=7200)
         ok = p.returncode == 0
         tail = (p.stdout + p.stderr)[-300:]
-    else:
-        import rcb_client
-        r = rcb_client.Robot(base=url, timeout=600)
-        r.spec()
+    elif driver == "replay":                    # RoboDojo: the privileged twin's recorded positive trajectory, then finish
+        import numpy as np, rcb_client
         ok, tail = True, ""
         try:
+            twin = task.parent / task.name.replace("-standard", "-privileged")
+            acts = np.load(twin / "solution" / "oracle_trajectory.npz")["actions"].astype(np.float64)
+            r = rcb_client.Robot(base=url, timeout=1800)
+            hz = float(r.spec()["control_hz"])
+            r.get_obs()
+            for i in range(0, len(acts), 200):
+                res = r.submit("joint_position", acts[i:i + 200], dt=1.0 / hz, video="none")
+            tail = f"rows={len(acts)} control_steps={res.meta.get('control_steps')}"
+            r.finish()
+        except rcb_client.EpisodeOver as e:
+            tail = f"episode over: {e}"[:200]
+    elif driver == "wiggle":                    # RoboDojo: 2 s of joint moves around the instance's start action, then finish
+        import numpy as np, rcb_client
+        ok, tail = True, ""
+        try:
+            r = rcb_client.Robot(base=url, timeout=600)
+            sp = r.spec(); hz = float(sp["control_hz"])
+            a0 = np.array(json.loads((task / "environment" / "sim" / "instance.json").read_text())["start_action"], dtype=np.float64)
+            n = int(2 * hz); A = np.tile(a0, (n, 1))
+            A[:, 0] += 0.25 * np.sin(np.linspace(0, np.pi, n)); A[:, 7] -= 0.25 * np.sin(np.linspace(0, np.pi, n))
+            r.get_obs()
+            res = r.submit("joint_position", A, dt=1.0 / hz, video="none")
+            tail = f"control_steps={res.meta.get('control_steps')}"
+            r.finish()
+        except rcb_client.EpisodeOver as e:
+            tail = f"episode over: {e}"[:200]
+    else:
+        import rcb_client
+        ok, tail = True, ""
+        try:
+            r = rcb_client.Robot(base=url, timeout=600)
+            r.spec()
             r.get_obs()
             r.hold(seconds)
             r.finish()
         except rcb_client.EpisodeOver as e:      # the task's own failure ended the episode (a valid trial)
             tail = f"episode over: {e}"[:200]
-    return {"driver_s": round(time.time() - t0, 3), "driver_ok": ok, "driver_tail": tail if not ok else ""}
+    return {"driver_s": round(time.time() - t0, 3), "driver_ok": ok, "driver_tail": tail}
 
 
 def read_final(d: Path) -> dict:
@@ -232,7 +271,7 @@ def main() -> int:
     ap.add_argument("--seeds", default="", help="comma list, cycled over the trials (default: the task's instance seed)")
     ap.add_argument("--k", type=int, default=1)
     ap.add_argument("--concurrency", type=int, default=1)
-    ap.add_argument("--driver", choices=["hold", "oracle"], default="hold")
+    ap.add_argument("--driver", choices=["hold", "oracle", "wiggle", "replay"], default="hold")
     ap.add_argument("--hold-s", type=float, default=2.0)
     ap.add_argument("--state", default="")
     ap.add_argument("--spec", default=None)
@@ -241,7 +280,10 @@ def main() -> int:
     ap.add_argument("--work", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--host-sha", default="", help="JSON {task:seed: state_sha} to re-record instance.json for this host")
     a = ap.parse_args()
+    if a.host_sha and os.path.exists(a.host_sha):
+        HOST_SHA.update(json.load(open(a.host_sha)))
     a.work = a.work or tempfile.mkdtemp(prefix="efe-bench-")
     tasks = [Path(t).resolve() for t in a.task]
     seeds = [int(s) for s in a.seeds.split(",") if s.strip()] or [None]

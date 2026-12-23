@@ -167,6 +167,9 @@ class Worker:
                     print(f"[worker] prewarm import {m} failed: {exc!r}", flush=True)
             if self.plugin and hasattr(self.plugin, "prewarm"):
                 self.plugin.prewarm(self.holder)
+            # what the runtime's boot put into the environment (Isaac's ISAAC_PATH, CARB_APP_PATH, EXP_PATH, ...) is
+            # part of the booted runtime: every session gets it, as the process that booted it would have
+            self.base_env = dict(os.environ)
         emit(self.out, ev="booted", boot_s=round(time.time() - t0, 3))
 
     # ---- open

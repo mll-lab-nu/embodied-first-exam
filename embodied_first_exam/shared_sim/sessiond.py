@@ -58,6 +58,8 @@ class Sessiond:
         self.a = a
         self.spec = json.load(open(a.spec))
         self.reuse = self.spec.get("reuse", {}).get("level", "none")
+        # a worker serves at most this many sessions, then is replaced (bounds what a reused runtime accumulates)
+        self.max_sessions = int(self.spec.get("reuse", {}).get("max_sessions", 0)) or None
         cap = self.spec.get("capacity", {})
         self.max_workers = int(a.max_workers or cap.get("max_workers") or 4)
         self.idle_target = int(cap.get("idle_workers", 1))
@@ -270,7 +272,8 @@ class Sessiond:
         w = self.workers.get(s["wid"])
         back = False
         if w is not None:
-            discard = bool(b.get("discard")) or not s.get("clean") or s["restarts"] > 0 or w.mode != "reuse"
+            discard = (bool(b.get("discard")) or not s.get("clean") or s["restarts"] > 0 or w.mode != "reuse"
+                       or (self.max_sessions is not None and w.sessions + 1 >= self.max_sessions))
             w.send(op="close", discard=discard)
             ev = w.wait(lambda e: e.get("ev") in ("closed", "exit"), 60)
             back = bool(ev and ev.get("reusable"))

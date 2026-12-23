@@ -12,10 +12,88 @@ it first and patches two things on that fresh module:
   (instance_exact; owner D5 12-23: Standard mode needs the verdict-relevant start state within tolerance).
 A session of another task never reaches here (spec reuse.level = seed: sessiond gives it another worker)."""
 from __future__ import annotations
-import importlib, json, sys, types
+import hashlib, importlib, json, os, sys, types
+
+import numpy as np
 
 SRV = "/srv"
+# the reused env's start state against this worker's fresh build of the same instance (owner D5: within tolerance)
+PARKED_ABS_M = 1000.0   # RoboDojo parks a stale object near (1e5, 1e5, 1e5) m (relocate_offscreen)
+PARK_M = 2.0     # a parked (stale) body is at least this far from every body of the fresh build
+TOL = {"pos_m": 1e-3, "rot_rad": 1e-2, "joint": 1e-3, "particle_m": 1e-3}
 
+
+def _state_parts(S) -> dict:
+    """The quantities rcb_robodojo.Session.state_sha hashes, kept apart: rigid bodies (path -> pos, quat), particle
+    points, the robots' joints."""
+    from pxr import UsdGeom, UsdPhysics
+    import omni.physx
+    import omni.usd
+    stage = omni.usd.get_context().get_stage()
+    px = omni.physx.get_physx_interface()
+    bodies, parts, joints, flat, active = {}, [], [], [], []
+    for prim in stage.Traverse():
+        if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+            tr = px.get_rigidbody_transformation(str(prim.GetPath()))
+            if tr and tr.get("ret_val"):
+                bodies[str(prim.GetPath())] = (list(tr["position"]), list(tr["rotation"]))
+                flat += list(tr["position"]) + list(tr["rotation"])
+                if float(np.max(np.abs(tr["position"]))) < PARKED_ABS_M:
+                    active += list(tr["position"]) + list(tr["rotation"])
+        elif prim.GetTypeName() in ("Points", "Mesh") and prim.HasAttribute("physxParticle:particleEnabled"):
+            pts = UsdGeom.PointBased(prim).GetPointsAttr().Get()
+            if pts is not None:
+                a = np.asarray(pts, dtype=np.float64).ravel().tolist(); parts += a; flat += a; active += a
+    for r in S.env.robot_manager.robot_list:
+        j = S.env.robot_manager.get_joint(r, env_idx_list=[0])[0]
+        if j is not None:
+            a = np.asarray(j, dtype=np.float64).ravel().tolist(); joints += a; flat += a; active += a
+    h = lambda v: hashlib.sha1(np.round(np.asarray(v, dtype=np.float64), 9).tobytes()).hexdigest()[:16]  # noqa: E731
+    return {"bodies": bodies, "particles": parts, "joints": joints, "sha": h(flat), "sha_active": h(active)}
+
+
+def _kind(path: str) -> str:
+    """The body's kind: its path without the spawn counter (RoboDojo names a spawned object <name>_<env>_<n>)."""
+    head, _, last = path.rpartition("_")
+    return head if last.isdigit() else path
+
+
+def _rot(q, q2) -> float:
+    dot = min(1.0, abs(float(np.dot(q, q2)) / (np.linalg.norm(q) * np.linalg.norm(q2) or 1.0)))
+    return 2.0 * float(np.arccos(dot))
+
+
+def _compare(a: dict, b: dict) -> dict:
+    """a = the fresh build's start state, b = the reused env's. RoboDojo's reload spawns the layout's objects again and
+    parks the previous episode's off-screen (scene_manager.relocate_stale_objects), so bodies are matched by kind and
+    pose, not by name: every body of the fresh build needs a body of the same kind within TOL (closest first); every
+    body of b left over must be parked, PARK_M or more from every body of the fresh build. Joints and particles: TOL."""
+    if len(a["particles"]) != len(b["particles"]) or len(a["joints"]) != len(b["joints"]):
+        return {"ok": False, "why": "joint / particle count differs",
+                "joints": [len(a["joints"]), len(b["joints"])], "particles": [len(a["particles"]), len(b["particles"])]}
+    # globally closest pairs first (pairs of one kind only), so a parked body never takes a placed body's partner
+    pairs = sorted((float(np.linalg.norm(np.subtract(p, p2))), k, k2) for k, (p, _q) in a["bodies"].items()
+                   for k2, (p2, _q2) in b["bodies"].items() if _kind(k2) == _kind(k))
+    free, done, worst = dict(b["bodies"]), set(), None
+    dp = dr = 0.0
+    for d, k, k2 in pairs:
+        if k in done or k2 not in free:
+            continue
+        done.add(k)
+        if d >= dp:
+            worst = [k.rsplit("/", 1)[-1], k2.rsplit("/", 1)[-1], round(d, 5)]
+        dp = max(dp, d); dr = max(dr, _rot(a["bodies"][k][1], free.pop(k2)[1]))
+    missing = sorted(set(a["bodies"]) - done)
+    ref_pos = np.array([p for p, _ in a["bodies"].values()]) if a["bodies"] else np.zeros((0, 3))
+    unparked = [k for k, (p, _q) in free.items()
+                if len(ref_pos) and float(np.min(np.linalg.norm(ref_pos - np.asarray(p), axis=1))) < PARK_M]
+    dj = float(np.max(np.abs(np.subtract(a["joints"], b["joints"])))) if a["joints"] else 0.0
+    dpt = float(np.max(np.abs(np.subtract(a["particles"], b["particles"])))) if a["particles"] else 0.0
+    ok = not missing and not unparked and dp <= TOL["pos_m"] and dr <= TOL["rot_rad"] and dj <= TOL["joint"] and dpt <= TOL["particle_m"]
+    return {"ok": ok, "max_pos_m": dp, "max_rot_rad": dr, "max_joint": dj, "max_particle_m": dpt, "n_bodies": len(a["bodies"]),
+            "n_parked": len(free) - len(unparked), "missing": missing[:8],
+            "unparked": {k.rsplit("/", 1)[-1]: [round(float(x), 4) for x in free[k][0]] for k in unparked[:8]},
+            "worst": worst}
 
 def prewarm(holder: dict) -> None:
     if SRV not in sys.path:
@@ -44,11 +122,21 @@ def before_session(holder: dict, env: dict) -> None:
         if cached is None:
             e = orig_make_env(self, seed)
             holder["env"] = {"key": key, "env": e, "robodojo_step_lim": self.robodojo_step_lim}
+            holder["_reused"] = False
             holder["app"] = M._APP
             return e
         if cached["key"] != key:
             raise RuntimeError("robodojo plugin: a worker holds another task's environment (reuse.level must be seed)")
         e = cached["env"]
+        holder["_reused"] = True
+        # RoboDojo's reload with CPU physics destroys the previous episode's rigid objects without removing their prims
+        # (scene_manager.delete_scene_object -> RigidObject.destroy) and spawns the layout's objects again: the old
+        # bodies would stay on the table. Park them off-screen first, as its GPU branch does (relocate_stale_objects).
+        sm = getattr(e, "scene_manager", None)
+        if sm is not None:
+            for env_id in range(int(e.num_envs)):
+                sm.relocate_stale_objects(env_id, ["rigid", "articulation", "geometry"])
+            e.sim_step(render=False)
         self.robodojo_step_lim = cached["robodojo_step_lim"]
         if M.STEP_LIMIT is not None and M.STEP_LIMIT != self.robodojo_step_lim:
             raise RuntimeError(f"RCB_STEP_LIMIT={M.STEP_LIMIT} is not {self.task}'s step_lim ({self.robodojo_step_lim})")
@@ -65,6 +153,44 @@ def before_session(holder: dict, env: dict) -> None:
         return e
 
     M.Session._make_env = _make_env
+
+    # The start-state check (server.py compares Session.instance_sha with instance.json's state_sha, exact). A fresh build
+    # in this worker is checked as is and its state kept as the reference; a reused env passes when its start state is
+    # within TOL of that reference, and then reports the reference's hash. Only the first state_sha() of a session (the
+    # instance check in Session.__init__) is affected; every later call (live_sha, status) hashes the real state.
+    orig_sha = M.Session.state_sha
+    first = {"done": False}
+
+    def state_sha(self) -> str:
+        if first["done"]:
+            return orig_sha(self)
+        first["done"] = True
+        cur = _state_parts(self)
+        ikey = json.dumps([_key(self.task, self.inst, self.depth_enabled, self.physx), (self.inst or {}).get("layout")], sort_keys=True)
+        refs = holder.setdefault("refs", {})
+        rec = {"reused": bool(holder.get("_reused")), "sha": cur["sha"], "tol": TOL}
+        if not holder.get("_reused"):
+            refs[ikey] = cur
+            out = cur["sha"]
+        elif ikey in refs:
+            cmp_ = _compare(refs[ikey], cur)
+            rec.update(cmp_, ref_sha=refs[ikey]["sha"])
+            out = refs[ikey]["sha"] if cmp_["ok"] else cur["sha"]
+        else:
+            # another instance (seed): no fresh build of it here; the adapter's exact check on the state without the
+            # parked bodies (the hash a fresh process computes has none)
+            rec["why"] = "no fresh reference for this instance in this worker: exact check without the parked bodies"
+            out = cur["sha_active"]
+        rec["reported_sha"] = out
+        try:
+            with open(os.path.join(env.get("RCB_DATA", "/data"), "reuse_check.json"), "w") as f:
+                json.dump(rec, f)
+        except OSError:
+            pass
+        print(f"[robodojo plugin] start-state check: {json.dumps({k: v for k, v in rec.items() if k != 'tol'})}", flush=True)
+        return out
+
+    M.Session.state_sha = state_sha
 
 
 def after_session(holder: dict) -> None:
