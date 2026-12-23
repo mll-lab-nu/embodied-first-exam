@@ -53,9 +53,10 @@ def _state_parts(S) -> dict:
 
 
 def _kind(path: str) -> str:
-    """The body's kind: its path without the spawn counter (RoboDojo names a spawned object <name>_<env>_<n>)."""
-    head, _, last = path.rpartition("_")
-    return head if last.isdigit() else path
+    """The body's kind: its path without spawn counters (RoboDojo names a spawned object <name>_<env>_<n>, and a body
+    can sit below one, e.g. .../conveyor_1_6/ConveyorTrack/Belt): the last _<n> of every path segment dropped."""
+    import re
+    return re.sub(r"_\d+(?=/|$)", "", path)
 
 
 def _rot(q, q2) -> float:
@@ -149,6 +150,21 @@ def _put_ref(holder: dict, ikey: str, cur: dict) -> None:
         pass
 
 
+def _noreuse(holder: dict, ikey: str) -> bool:
+    return ikey in holder.setdefault("noreuse", set()) or os.path.exists(os.path.join(REF_DIR, ikey + ".noreuse"))
+
+
+def _set_noreuse(holder: dict, ikey: str, rec: dict) -> None:
+    """A seed reset of this instance failed the start check: its later sessions get a fresh build (in the booted app)."""
+    holder.setdefault("noreuse", set()).add(ikey)
+    try:
+        os.makedirs(REF_DIR, exist_ok=True)
+        with open(os.path.join(REF_DIR, ikey + ".noreuse"), "w") as f:
+            json.dump(rec, f)
+    except OSError:
+        pass
+
+
 def before_session(holder: dict, env: dict) -> None:
     if SRV not in sys.path:
         sys.path.insert(0, SRV)
@@ -160,10 +176,12 @@ def before_session(holder: dict, env: dict) -> None:
     def _make_env(self, seed: int):
         key = _key(self.task, self.inst, self.depth_enabled, self.physx)
         cached = holder.get("env")
-        if cached is not None and _ref(holder, _ikey(self)) is None:
-            # an instance with no fresh-build reference in this service: no tolerance check possible, so build it fresh
-            # in this process (Kit stays booted) and keep that build as the reference for its later seed resets
-            print("[robodojo plugin] no reference start state for this instance: fresh env build in the booted app", flush=True)
+        if cached is not None and (_ref(holder, _ikey(self)) is None or _noreuse(holder, _ikey(self))):
+            # an instance with no fresh-build reference in this service (no tolerance check possible), or one whose seed
+            # reset failed the check before: build it fresh in this process (Kit stays booted); a fresh build becomes
+            # the reference for later seed resets
+            print("[robodojo plugin] no reference start state for this instance, or its seed reset is off: fresh env build "
+                  "in the booted app", flush=True)
             try:
                 cached["env"].close()
             except Exception as exc:  # noqa: BLE001
@@ -235,6 +253,8 @@ def before_session(holder: dict, env: dict) -> None:
             cmp_ = _compare(ref, cur)
             rec.update(cmp_, ref_sha=ref["sha"])
             out = ref["sha"] if cmp_["ok"] else cur["sha"]
+            if not cmp_["ok"]:
+                _set_noreuse(holder, ikey, {k: v for k, v in rec.items() if k != "tol"})
         else:
             # another instance (seed): no fresh build of it here; the adapter's exact check on the state without the
             # parked bodies (the hash a fresh process computes has none)
