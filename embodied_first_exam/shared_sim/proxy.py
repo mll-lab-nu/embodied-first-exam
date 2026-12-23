@@ -8,7 +8,12 @@
   the session serves; every byte after that is forwarded verbatim (RCB1 streams are not parsed);
 - `proxy.py finalize` is the trial's collect hook (`sh /srv/finalize.sh` runs it): the broker runs the spec's real
   collect command in the worker, the session's data dir is this container's /data (Harbor collects from sim:/data).
-  No session ever opened: final.json = never_started (a graded agent failure, infra_error 0)."""
+  No session ever opened: final.json = never_started (a graded agent failure, infra_error 0).
+- pool mode (EFE_POOL=1, `attach --pool`: one task copy Harbor runs K times): /efe is the copy's pool dir; the proxy
+  claims its own attempt (POST /claim) when the session opens and talks to /c/<k>/...; the claim's data dir is copied
+  into this container's /data by the collect hook (Harbor collects from there).
+- heartbeat: POST heartbeat every EFE_HB_S seconds while the proxy runs; the broker closes a session whose proxy stopped
+  beating (the trial is gone)."""
 from __future__ import annotations
 import asyncio, json, os, socket, sys, time
 import http.client
@@ -16,6 +21,9 @@ import http.client
 TRIAL = os.environ.get("EFE_TRIAL_DIR", "/efe")
 DATA = os.environ.get("EFE_PROXY_DATA", "/data")
 PORT = int(os.environ.get("EFE_PROXY_PORT", "8000"))
+POOL = os.environ.get("EFE_POOL", "") == "1"
+CLAIM_FILE = os.environ.get("EFE_CLAIM_FILE", "/tmp/efe-claim.json")   # container-local: this proxy's attempt
+HB_S = float(os.environ.get("EFE_HB_S", "15"))
 CHUNK = 1 << 16
 
 
@@ -44,6 +52,33 @@ def ctl(method: str, path: str, body: dict | None = None, timeout: float = 7200)
         c.close()
 
 
+def claim() -> dict:
+    """Pool mode: this proxy's attempt {claim, prefix, dir}, claimed once (persisted for the collect hook process)."""
+    if not POOL:
+        return {"claim": None, "prefix": "", "dir": TRIAL}
+    try:
+        return json.load(open(CLAIM_FILE))
+    except (OSError, ValueError):
+        pass
+    code, r = ctl("POST", "/claim", timeout=60)
+    if code != 200:
+        raise OSError(f"claim refused: {code} {r}")
+    c = {"claim": r["claim"], "prefix": f"/c/{r['claim']}", "dir": os.path.join(TRIAL, r["dir"])}
+    with open(CLAIM_FILE + ".tmp", "w") as f:
+        json.dump(c, f)
+    os.replace(CLAIM_FILE + ".tmp", CLAIM_FILE)
+    return c
+
+
+def claimed() -> dict | None:
+    if not POOL:
+        return {"claim": None, "prefix": "", "dir": TRIAL}
+    try:
+        return json.load(open(CLAIM_FILE))
+    except (OSError, ValueError):
+        return None
+
+
 START: dict = {}
 START_LOCK = None
 
@@ -52,14 +87,20 @@ async def ensure_started() -> dict:
     async with START_LOCK:
         if not START:
             t0 = time.time()
+            loop = asyncio.get_running_loop()
             try:
-                code, r = await asyncio.get_running_loop().run_in_executor(None, ctl, "POST", "/start")
+                c = await loop.run_in_executor(None, claim)
+                code, r = await loop.run_in_executor(None, ctl, "POST", c["prefix"] + "/start")
+                START["dir"] = c["dir"]
             except OSError as exc:
                 code, r = 500, {"started": False, "infra_error": 1, "reason": "broker_unreachable", "error": repr(exc)}
             r["proxy_start_wait_s"] = round(time.time() - t0, 3)
             START.update(r, code=code)
-            with open(os.path.join(TRIAL, "proxy_start.json"), "w") as f:
-                json.dump(START, f)
+            try:
+                with open(os.path.join(START.get("dir", TRIAL), "proxy_start.json"), "w") as f:
+                    json.dump(START, f)
+            except OSError:
+                pass
         return START
 
 
@@ -112,7 +153,7 @@ async def handle(cr, cw):
             reply(cw, 503, {"error": "start_failed", "infra_error": 1, "reason": st.get("reason")})
             await cw.drain(); cw.close(); return
         try:
-            ur, uw = await asyncio.open_unix_connection(_short(os.path.join(TRIAL, "rcb.sock")))
+            ur, uw = await asyncio.open_unix_connection(_short(os.path.join(st.get("dir", TRIAL), "rcb.sock")))
         except OSError:
             reply(cw, 502, {"error": "service unavailable (restarting?)"}); await cw.drain(); cw.close(); return
         uw.write(head); await uw.drain()
@@ -129,21 +170,55 @@ async def handle(cr, cw):
             pass
 
 
+async def heartbeat() -> None:
+    """Tell the broker this trial is alive: the lease (single mode) from the start, the attempt once claimed (pool)."""
+    loop = asyncio.get_running_loop()
+    while True:
+        c = claimed()
+        if c is not None:
+            try:
+                await loop.run_in_executor(None, lambda: ctl("POST", c["prefix"] + "/heartbeat", timeout=10))
+            except OSError:
+                pass
+        await asyncio.sleep(HB_S)
+
+
 async def serve() -> None:
     global START_LOCK
     START_LOCK = asyncio.Lock()
+    asyncio.ensure_future(heartbeat())
     srv = await asyncio.start_server(handle, host="0.0.0.0", port=PORT)
     print(f"[efe-sim-proxy] listening on :{PORT} -> {TRIAL}", flush=True)
     async with srv:
         await srv.serve_forever()
 
 
+def copy_back(src: str) -> None:
+    """Pool mode: the attempt's data dir into this container's /data (what Harbor collects)."""
+    import shutil
+    for name in os.listdir(src):
+        a, b = os.path.join(src, name), os.path.join(DATA, name)
+        try:
+            if os.path.isdir(a) and not os.path.islink(a):
+                shutil.copytree(a, b, dirs_exist_ok=True, symlinks=True)
+            elif os.path.isfile(a):
+                shutil.copy2(a, b)
+        except OSError as exc:
+            print(f"[efe-sim-proxy] copy {name}: {exc!r}", flush=True)
+
+
 def finalize(timeout_s: float) -> int:
     os.makedirs(DATA, exist_ok=True)
-    try:
-        code, r = ctl("POST", "/finalize", {"timeout_s": timeout_s}, timeout=timeout_s + 120)
-    except OSError as exc:
-        code, r = 599, {"error": repr(exc)}
+    c = claimed()
+    if c is None:                        # pool mode, nothing claimed: the agent never started
+        code, r = 409, {"error": "not_started"}
+    else:
+        try:
+            code, r = ctl("POST", c["prefix"] + "/finalize", {"timeout_s": timeout_s}, timeout=timeout_s + 120)
+        except OSError as exc:
+            code, r = 599, {"error": repr(exc)}
+        if POOL and os.path.isdir(os.path.join(c["dir"], "data")):
+            copy_back(os.path.join(c["dir"], "data"))
     print(json.dumps({"finalize": code, **r}), flush=True)
     if code == 409:                      # no session was ever opened: the agent never started
         fin = {"success": False, "reason": "never_started", "infra_error": 0, "finalized": True, "graded_by": "live", "replays": 0}
@@ -152,7 +227,8 @@ def finalize(timeout_s: float) -> int:
             json.dump(fin, f)
         os.replace(tmp, os.path.join(DATA, "final.json"))
     elif code != 200 and not os.path.exists(os.path.join(DATA, "final.json")):
-        fin = {"success": False, "reason": "session_lost", "infra_error": 1, "finalized": True, "error": r.get("error")}
+        fin = {"success": False, "reason": r.get("reason") or ("lease_expired" if code == 410 else "session_lost"), "infra_error": 1,
+               "finalized": True, "error": r.get("error")}
         with open(os.path.join(DATA, "final.json"), "w") as f:
             json.dump(fin, f)
     return 0

@@ -41,6 +41,7 @@ def interp(v) -> str:
 
 
 HOST_SHA: dict = {}
+NO_STEP_LIMIT = False
 
 
 def materialize(task: Path, seed: int | None, root: Path) -> Path:
@@ -57,6 +58,11 @@ def materialize(task: Path, seed: int | None, root: Path) -> Path:
         for f in sd.iterdir():
             if f.is_file() and (dst / "environment" / "sim" / f.name).exists():
                 shutil.copy2(f, dst / "environment" / "sim" / f.name)
+    if NO_STEP_LIMIT:
+        # bench only, both paths alike: the episode is not cut at the task's step_lim (RCB_STEP_LIMIT), so a recorded
+        # oracle longer than it can reach its end (the adapter's runaway guard still applies)
+        c = dst / "environment" / "docker-compose.yaml"
+        c.write_text(re.sub(r"(?m)^\s*RCB_STEP_LIMIT:.*\n", "", c.read_text()))
     key = f"{task.name}:{seed if seed is not None else toml.get('metadata', {}).get('instance_seed', 0)}"
     inst = dst / "environment" / "sim" / "instance.json"
     if key in HOST_SHA and inst.exists():
@@ -283,8 +289,11 @@ def main() -> int:
     ap.add_argument("--work", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--no-step-limit", action="store_true", help="drop RCB_STEP_LIMIT from the copy (both paths)")
     ap.add_argument("--host-sha", default="", help="JSON {task:seed: state_sha} to re-record instance.json for this host")
     a = ap.parse_args()
+    global NO_STEP_LIMIT
+    NO_STEP_LIMIT = a.no_step_limit
     if a.host_sha and os.path.exists(a.host_sha):
         HOST_SHA.update(json.load(open(a.host_sha)))
     a.work = a.work or tempfile.mkdtemp(prefix="efe-bench-")

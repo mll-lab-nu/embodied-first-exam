@@ -47,6 +47,13 @@
 #   Every job runs from its own copy of its tasks ($JOBS/.tasks/<job>/, removed afterwards), every file's mtime derived
 #   from its content (scripts/stamp_mtimes.py): Docker's BuildKit can otherwise build one task's image with another
 #   task's equal-size, equal-mtime file (issue #258, docs/protocol/running.md "Building task images")
+#   EFE_SHARED_SIM  0 (default) = every trial starts its own simulator (`sim` sidecar), as the task says; 1 = standard
+#                tasks whose simulator service is enabled (services/index.toml, or EFE_SHARED_SIM_SPECS) run on the shared
+#                services of the efe-simd broker at EFE_SIMD_STATE (embodied_first_exam/shared_sim/README.md): each job's copy
+#                is attached as a pool lease (scripts/shared_sim.py attach-dir); no broker answering = per-trial, logged
+#   ORDER        given (default) = the tasks in the order named; by-scene = grouped by simulator service and scene
+#                (scripts/shared_sim.py order), so consecutive trials reuse a loaded scene. With EFE_SHARED_SIM=1 the
+#                runner also hints the next task's service to the broker (prefetch: one prewarmed worker)
 #   LOG_MIRROR / MEM_GUARD   1 (default) = start the agent-record mirror / the memory guard below if none runs; 0 = not
 #   GATEWAY      1 (default) = route the agent's model API
 #                calls through scripts/usage_gateway/gateway.py, which forwards
@@ -85,6 +92,12 @@ set -u
 R="$(cd "$(dirname "$0")/.." && pwd)"
 [ $# -ge 2 ] || { sed -n 2,40p "$0"; exit 2; }
 batch="$1"; shift; tasks=("$@")
+EFE_SHARED_SIM="${EFE_SHARED_SIM:-0}"; ORDER="${ORDER:-given}"
+case "$ORDER" in given|by-scene) ;; *) echo "ORDER must be given or by-scene" >&2; exit 2 ;; esac
+if [ "$ORDER" = by-scene ]; then
+  mapfile -t ordered < <(python3 "$R/scripts/shared_sim.py" order "${tasks[@]}" 2>/dev/null)
+  if [ ${#ordered[@]} -eq ${#tasks[@]} ]; then tasks=("${ordered[@]}"); else echo "ORDER=by-scene: scripts/shared_sim.py order failed; the given order" >&2; fi
+fi
 AGENT="${AGENT:-codex}"; MODEL="${MODEL:-openai/gpt-6-astra}"; EFFORT="${EFFORT:-xhigh}"; AK="${AK:-}"
 WEB_SEARCH="${WEB_SEARCH:-disabled}"
 AGENT_CONFIG="${AGENT_CONFIG:-}"; ENV_FILE="${ENV_FILE:-}"
@@ -457,6 +470,14 @@ run_job() {  # <job> <concurrency> <harbor -i args...>
       && ! python3 "$R/scripts/clamp_cpus.py" --cpus "$HOST_CPUS" --needs "${dirs[@]}" >/dev/null \
       || { log "FAILED $job: could not clamp its CPU caps to the host's $HOST_CPUS ($root); not started"; rm -rf "$root"; return 1; }
   fi
+  if [ "$EFE_SHARED_SIM" = 1 ]; then    # standard copies with an enabled service: `sim` = the shared-service proxy (pool lease)
+    local att; att=$(python3 "$R/scripts/shared_sim.py" attach-dir "$root/tasks" --job "$job" 2>&1); local arc=$?
+    if [ $arc -eq 0 ]; then
+      log "[$job] shared simulator services: $(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(len(d["attached"]), "attached:", " ".join(d["attached"]) or "-", "| per-trial:", len(d["per_trial"]))' <<< "$att" 2>/dev/null || echo "$att" | tail -1)"
+    else
+      log "[$job] shared simulator services not used (rc $arc): $(tail -1 <<< "$att" | cut -c1-300); per-trial"
+    fi
+  fi
   stamp_task_dirs "$root" || { log "FAILED $job: could not stamp its task copy (scripts/stamp_mtimes.py, $root); not started"; rm -rf "$root"; return 1; }
   # the copies' digests next to the job (scripts/write_task_results.py): a trial of a copy the runner changed (egress, CPU caps)
   # is a trial of the task's current DIGEST, not of another version
@@ -495,6 +516,10 @@ if [ "$SEQ" = 1 ]; then
       if [ ! -d "$(src_of "$(name "$m" "$t")")" ]; then log "skip $job (no task dir $(name "$m" "$t"))"; continue; fi
       if [ -f "$JOBS/$job/result.json" ]; then log "skip $job (already has result.json)"; continue; fi
       mkdir "$JOBS/.claims/$job" 2>/dev/null || continue   # another lane of this batch took it
+      if [ "$EFE_SHARED_SIM" = 1 ] && [ "$m" = standard ]; then   # prefetch: the next task's service gets a prewarmed worker
+        nxt=""; for i in "${!tasks[@]}"; do [ "${tasks[$i]}" = "$t" ] && nxt="${tasks[$((i + 1))]:-}"; done
+        [ -n "$nxt" ] && (python3 "$R/scripts/shared_sim.py" hint "$nxt" >/dev/null 2>&1 &)
+      fi
       wait_for "$m"
       gateway_check || { rmdir "$JOBS/.claims/$job" 2>/dev/null; break 2; }
       run_job "$job" 1 -i "$(name "$m" "$t")" || { rmdir "$JOBS/.claims/$job" 2>/dev/null; not_started=$((not_started + 1)); continue; }   # another lane or a later run may take it

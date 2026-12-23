@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """CPU self-test of shared environment services over the toy adapter (embodied_first_exam/standard/toy_server.py):
 efe-simd (engine `local`: sessiond as a host process), sessiond, workers, the per-trial proxy, the start handshake,
-reset levels, finalize, crash resume and never_started. No containers, no GPU. Needs numpy + requests.
+reset levels, finalize, crash resume and never_started; then lifetimes with short timers: a pool lease (two attempts of
+one task copy), heartbeat loss, lease idle expiry, worker idle reclaim, instance idle stop, version drain. No containers,
+no GPU. Needs numpy + requests.
 
 Each scripted episode also runs on the per-trial path (run.sh, as the sim container runs it) and the verdict fields
 must be identical.
@@ -55,20 +57,27 @@ def pertrial(root: str, name: str, env: dict, xs) -> dict:
         os.killpg(p.pid, signal.SIGKILL)
 
 
-class Trial:
-    def __init__(self, st: str, tid: str, ck: str, env: dict, ns: str):
-        self.st, self.tid = st, tid
-        self.dir = os.path.join(st, "trials", tid)
-        for d in ("cfg", "data", "ctl"):
-            os.makedirs(os.path.join(self.dir, d), exist_ok=True)
-        json.dump({"spec": "toy", "config_key": ck, "env": env, "files": {}, "fallback_port": free_port() if ns == "off" else None,
-                   "open_timeout_s": 60}, open(os.path.join(self.dir, "session.json"), "w"))
-        code, r = uds.call(os.path.join(st, "broker.sock"), "POST", "/v1/leases", {"trial_id": tid, "spec": "toy"})
-        assert code == 201, r
+def lease(st: str, tid: str, ck: str, env: dict, ns: str, digest: str | None = None, pool: bool = False) -> str:
+    d = os.path.join(st, "trials", tid)
+    for x in (("cfg",) if pool else ("cfg", "data", "ctl")):
+        os.makedirs(os.path.join(d, x), exist_ok=True)
+    json.dump({"spec": "toy", "config_key": ck, "env": env, "files": {}, "fallback_port": free_port() if ns == "off" else None,
+               "open_timeout_s": 60, "service_digest": digest, "pool": pool}, open(os.path.join(d, "session.json"), "w"))
+    code, r = uds.call(os.path.join(st, "broker.sock"), "POST", "/v1/leases", {"trial_id": tid, "spec": "toy", "pool": pool})
+    assert code == 201, r
+    return d
+
+
+class Proxy:
+    """One trial's proxy (a host process here; the `sim` container in a run). Pool mode: its own claim file and /data."""
+    def __init__(self, tdir: str, data: str, pool: bool = False, hb_s: float = 15):
+        self.dir, self.data = tdir, data
+        os.makedirs(data, exist_ok=True)
+        self.env = {**os.environ, "EFE_TRIAL_DIR": tdir, "EFE_PROXY_DATA": data, "EFE_HB_S": str(hb_s),
+                    **({"EFE_POOL": "1", "EFE_CLAIM_FILE": os.path.join(data, ".claim.json")} if pool else {})}
         self.port = free_port()
-        self.proxy = subprocess.Popen([sys.executable, os.path.join(HERE, "proxy.py")],
-                                      env={**os.environ, "EFE_TRIAL_DIR": self.dir, "EFE_PROXY_DATA": os.path.join(self.dir, "data"),
-                                           "EFE_PROXY_PORT": str(self.port)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.proc = subprocess.Popen([sys.executable, os.path.join(HERE, "proxy.py")], env={**self.env, "EFE_PROXY_PORT": str(self.port)},
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.url = f"http://127.0.0.1:{self.port}"
         t0 = time.time()
         while time.time() - t0 < 10:
@@ -77,16 +86,128 @@ class Trial:
             except OSError:
                 time.sleep(0.05)
 
-    def finalize(self) -> dict:
-        subprocess.run([sys.executable, os.path.join(HERE, "proxy.py"), "finalize", "120"],
-                       env={**os.environ, "EFE_TRIAL_DIR": self.dir, "EFE_PROXY_DATA": os.path.join(self.dir, "data")}, capture_output=True)
-        self.proxy.kill()
-        fin = json.load(open(os.path.join(self.dir, "data", "final.json")))
+    def finalize(self) -> tuple[dict, dict]:
+        subprocess.run([sys.executable, os.path.join(HERE, "proxy.py"), "finalize", "120"], env=self.env, capture_output=True)
+        self.proc.kill()
+        fin = json.load(open(os.path.join(self.data, "final.json")))
         try:
-            es = json.load(open(os.path.join(self.dir, "data", "env_session.json")))
+            es = json.load(open(os.path.join(self.data, "env_session.json")))
         except OSError:
             es = {}
         return fin, es
+
+
+class Trial(Proxy):
+    def __init__(self, st: str, tid: str, ck: str, env: dict, ns: str, digest: str | None = None, hb_s: float = 15):
+        self.st, self.tid = st, tid
+        d = lease(st, tid, ck, env, ns, digest)
+        super().__init__(d, os.path.join(d, "data"), hb_s=hb_s)
+
+
+def toy_spec(root: str, nsdata: str, reuse: str, digest: str | None = None) -> dict:
+    return {"name": "toy", "image": {}, "service_digest": digest, "runtime": {
+        "entry": f"sh {STD}/run.sh", "server": f"{STD}/toy_server.py", "data_dir": nsdata, "workdir": root, "restart_max": 6,
+        "collect": 'python "${RCB_SRV}/rcb_limited.py" end "$RCB_DATA" --timeout 60; true',
+        "env": {"RCB_SERVER": f"{STD}/toy_server.py", "RCB_SRV": STD, "RCB_STEP_LIMIT": "400"}},
+        "reuse": {"level": reuse, "purge_roots": [STD + "/"], "prewarm_imports": ["numpy"]},
+        "capacity": {"max_workers": 3, "idle_workers": 1}}
+
+
+def until(pred, timeout: float, step: float = 0.2):
+    end = time.time() + timeout
+    while time.time() < end:
+        v = pred()
+        if v:
+            return v
+        time.sleep(step)
+    return pred()
+
+
+def lifetimes(root: str, ns: str) -> None:
+    """Pool lease, heartbeat loss, lease idle, worker idle reclaim, instance idle stop and version drain (short timers)."""
+    import threading
+    st = os.path.join(root, "state-life"); os.makedirs(os.path.join(st, "specs"))
+    nsdata = os.path.join(root, "nsdata"); os.makedirs(nsdata, exist_ok=True)
+    spec_path = os.path.join(st, "specs", "toy.json")
+    json.dump(toy_spec(root, nsdata, "config", "d1"), open(spec_path, "w"))
+    log = open(os.path.join(st, "simd.log"), "ab")
+    T = {"hb": 3.0, "lease_idle": 4.0, "inst_idle": 10.0, "drain": 2.0, "worker_idle": 2.0}
+    simd = subprocess.Popen([sys.executable, os.path.join(HERE, "simd.py"), "--state", st, "--engine", "local", "--ns", ns,
+                             "--hb-ttl", str(T["hb"]), "--lease-idle", str(T["lease_idle"]), "--inst-idle", str(T["inst_idle"]),
+                             "--drain-grace", str(T["drain"]), "--worker-idle", str(T["worker_idle"]), "--reap-s", "0.5"],
+                            stdout=log, stderr=log)
+    bs = os.path.join(st, "broker.sock")
+    state = lambda: uds.call(bs, "GET", "/v1/state")[1]  # noqa: E731
+    try:
+        until(lambda: os.path.exists(bs), 10)
+        print(f"== lifetimes ns={ns} ({T})", flush=True)
+        # pool: one task copy run twice at once; each proxy claims its own attempt and gets its own data back
+        env = {"RCB_TOY_MODE": "inprocess"}
+        pdir = lease(st, "job--toy-standard", "A", env, ns, "d1", pool=True)
+        px = [Proxy(pdir, os.path.join(root, f"pool-data-{i}"), pool=True, hb_s=0.5) for i in (1, 2)]
+        xss = [[0.1, 0.3, 0.5], [0.2, 0.4]]
+        ths = [threading.Thread(target=drive, args=(p.url, xs)) for p, xs in zip(px, xss)]
+        [t.start() for t in ths]; [t.join() for t in ths]
+        outs = [p.finalize() for p in px]
+        claims = sorted(json.load(open(os.path.join(p.data, ".claim.json")))["claim"] for p in px)
+        check(claims == [1, 2], f"pool: two attempts, claims {claims}")
+        for i, ((fin, es), xs) in enumerate(zip(outs, xss)):
+            ref = pertrial(root, f"pool-{i}", env, xs)
+            check({k: fin.get(k) for k in VERDICT} == {k: ref.get(k) for k in VERDICT},
+                  f"pool attempt {i + 1}: its /data has its own verdict == per-trial ({fin.get('live_sha')}, level {es.get('level')})")
+        # heartbeat loss: the proxy dies mid-episode; the broker closes the session and discards the worker
+        tr = Trial(st, "hb", "A", env, ns, "d1", hb_s=0.5)
+        r = rcb_client.Robot(base=tr.url, timeout=60); r.spec()
+        r.submit("joint_position", np.full((5, 3), 0.2), dt=0.05, video="none")
+        tr.proc.kill()
+        exp = until(lambda: state()["trials"].get("hb", {}).get("expired"), T["hb"] + 8)
+        fin = json.load(open(os.path.join(tr.dir, "data", "final.json"))) if exp else {}
+        check(exp == "heartbeat_lost" and fin.get("infra_error") == 1, f"heartbeat lost: lease expired ({exp}), final {fin.get('reason')}")
+        ws = until(lambda: [w for i in state()["instances"].get("toy", []) for w in i["workers"] if w["state"] == "busy"] == [], 10)
+        check(bool(ws), "heartbeat lost: no busy worker left (the session's worker was discarded)")
+        # lease idle: leased, never started, no heartbeat
+        lease(st, "idle", "A", env, ns, "d1")
+        exp = until(lambda: state()["trials"].get("idle", {}).get("expired"), T["lease_idle"] + 8)
+        check(exp == "lease_idle", f"lease never started: expired ({exp})")
+        # worker idle reclaim: only the scene-free prewarmed worker stays
+        ok = until(lambda: [(w["state"], w["config_key"]) for i in state()["instances"].get("toy", []) for w in i["workers"]] == [("idle", None)],
+                   T["worker_idle"] + 10)
+        check(bool(ok), f"worker idle reclaim: {[(w['wid'], w['state'], w['config_key']) for i in state()['instances'].get('toy', []) for w in i['workers']]}")
+        # instance idle: no session for inst_idle -> stopped
+        ok = until(lambda: state()["instances"].get("toy") == [], T["inst_idle"] + 10)
+        check(bool(ok), "instance idle: stopped")
+        # version drain: a live trial on digest d1; the spec moves to d2; a d2 trial gets a new instance; d1 drains
+        old = Trial(st, "v1", "A", env, ns, "d1", hb_s=0.5)
+        r = rcb_client.Robot(base=old.url, timeout=60); r.spec()
+        r.submit("joint_position", np.full((5, 3), 0.2), dt=0.05, video="none")
+        json.dump(toy_spec(root, nsdata, "config", "d2"), open(spec_path, "w"))
+        new = Trial(st, "v2", "A", env, ns, "d2", hb_s=0.5)
+        drive(new.url, [0.3])
+        fin2, es2 = new.finalize()
+        insts = state()["instances"]["toy"]
+        check(len(insts) == 2 and {i["digest"]: i["draining"] for i in insts} == {"d1": True, "d2": False},
+              f"drain: d2 trial on a new instance (level {es2.get('level')}), d1 draining {[(i['iid'], i['digest'], i['draining']) for i in insts]}")
+        r.submit("joint_position", np.full((5, 3), 0.4), dt=0.05, video="none"); r.finish()
+        fin1, es1 = old.finalize()
+        check(fin1.get("finalized") and not fin1.get("infra_error"), f"drain: the d1 trial finished on its instance ({es1.get('instance')})")
+        ok = until(lambda: [i["digest"] for i in state()["instances"]["toy"]] == ["d2"], T["drain"] + 8)
+        check(bool(ok), f"drain: the d1 instance stopped after its last session {[i['digest'] for i in state()['instances']['toy']]}")
+        # a trial attached under the retired digest: no instance of it -> infra (rerun), never another version
+        late = Trial(st, "late", "A", env, ns, "d1", hb_s=0.5)
+        try:
+            rcb_client.Robot(base=late.url, timeout=20).spec()
+        except Exception:  # noqa: BLE001
+            pass
+        fin3, _ = late.finalize()
+        st_late = json.load(open(os.path.join(late.dir, "proxy_start.json")))
+        check(st_late.get("reason") == "service_version_retired" and fin3.get("infra_error") == 1,
+              f"retired digest: start refused ({st_late.get('reason')}), final {fin3.get('reason')}")
+    finally:
+        simd.send_signal(signal.SIGTERM)
+        try:
+            simd.wait(10)
+        except subprocess.TimeoutExpired:
+            simd.kill()
 
 
 def main() -> int:
@@ -157,7 +278,7 @@ def main() -> int:
             fin, es = tr.finalize()
             check(fin.get("reason") == "never_started" and fin.get("infra_error") == 0, "never_started: graded failure, not infra")
             st_ = uds.call(os.path.join(st, "broker.sock"), "GET", "/v1/state")[1]
-            ws = [w for i in st_.get("toy", []) for w in i["workers"]]
+            ws = [w for i in st_["instances"].get("toy", []) for w in i["workers"]]
             print(f"  workers at the end: {[(w['wid'], w['state'], w['sessions']) for w in ws]}")
         finally:
             simd.send_signal(signal.SIGTERM)
@@ -165,8 +286,12 @@ def main() -> int:
                 simd.wait(10)
             except subprocess.TimeoutExpired:
                 simd.kill()
+    lifetimes(root, a.ns)
     print(json.dumps(results, indent=1))
     print("PASS" if not FAILS else f"FAILED: {FAILS}")
+    if not FAILS:
+        import shutil
+        shutil.rmtree(root, ignore_errors=True)
     return 1 if FAILS else 0
 
 

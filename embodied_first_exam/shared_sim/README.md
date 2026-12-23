@@ -50,6 +50,29 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
   the collect hook runs with a copy of `rcb_limited.py` whose `_alive()` sees the session end (bound only in the
   hook's mount namespace).
 
+## Runner integration (default off)
+
+- `efe run ... --shared-sim` (or `EFE_SHARED_SIM=1`): the picked standard tasks whose spec is enabled
+  (`services/index.toml`, or `EFE_SHARED_SIM_SPECS=<names>`) run from stamped copies attached as **pool leases**: Harbor
+  runs one copy K times (`-k`), and every attempt's proxy claims its own session (`POST /claim`, then `/c/<k>/...`; the
+  claim's data is copied into the proxy's `/data` by the collect hook). The broker: `EFE_SIMD_STATE` (default
+  `~/.cache/efe-simd`). No broker answering: everything per-trial.
+- `scripts/run_agent_batch.sh` with `EFE_SHARED_SIM=1`: each job's copy goes through `shared_sim.py attach-dir` before it
+  is stamped; `ORDER=by-scene` groups the tasks by service and scene (`shared_sim.py order`); in SEQ mode the next task's
+  service gets a prewarmed worker (`shared_sim.py hint`).
+
+## Lifetimes (owner D8, D12)
+
+- The proxy heartbeats (`EFE_HB_S`, 15 s). A live session without one for `--hb-ttl` (90 s) is closed, its worker
+  discarded, `data/final.json` = `lease_expired: heartbeat_lost` (infra). A lease never started expires after
+  `--lease-idle` (2 h), any lease after `--lease-max` (24 h).
+- Idle reclaim: sessiond stops idle workers after `capacity.idle_ttl_s` (900 s) except `idle_workers` scene-free ones;
+  the broker stops an instance without sessions for `--inst-idle` (900 s).
+- Version drain: when `<state>/specs/<name>.json` gets a new service digest, the old instances take no trials of the new
+  digest, finish the trials attached under theirs, and stop `--drain-grace` after their last session; a trial attached
+  under a retired digest with no instance left fails its start as infra (`service_version_retired`), never runs on
+  another version. `POST /v1/specs/<name>/drain` drains now.
+
 ## Running it
 
 ```
@@ -65,7 +88,5 @@ them); `--ns off` is the fallback for hosts without namespaces (only adapters ho
 
 ## Not done yet
 
-Harbor/`efe.py --shared-sim` wiring and `run_agent_batch.sh` ordering by scene; CI check script (the `check`
-subcommand does the digest part); per-session cgroup limits and NVML accounting; realtime specs (D6: per-trial);
-multi-host placement; lease expiry/heartbeats and idle reclaim; content-addressed blob upload (trial dirs are host
-dirs today).
+CI check script (the `check` subcommand does the digest part); per-session cgroup limits and NVML accounting; realtime
+specs (D6: per-trial); multi-host placement; content-addressed blob upload (trial dirs are host dirs today).

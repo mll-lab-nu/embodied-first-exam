@@ -153,7 +153,12 @@ class Worker:
                     REAL_EXIT(0)
             except Exception as exc:  # noqa: BLE001
                 emit(self.out, ev="error", op=op, error=repr(exc))
-        REAL_EXIT(0)                                # sessiond went away
+        if self.child and self.child.poll() is None:  # sessiond went away: take the adapter with us
+            try:
+                os.killpg(self.child.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        REAL_EXIT(0)
 
     # ---- boot
     def boot(self) -> None:

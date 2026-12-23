@@ -9,8 +9,16 @@
         rewrite the copy's `sim` service into the per-trial proxy and take a lease from efe-simd. Only for tasks whose
         spec is enabled in services/index.toml (or --spec given). Run after task_seed.py materialize and
         set_agent_egress.py, on the runner's copy; never on a task in tasks/.
+        --pool: the copy is run K times by one Harbor job: every attempt's proxy claims its own session (pool lease)
+  shared_sim.py attach-dir <dir of copies> --state DIR --job NAME
+        attach --pool every standard task copy in <dir> whose spec is enabled (others stay per-trial); prints a JSON
+        summary; exit 3 and no change at all when the broker does not answer
+  shared_sim.py order <task name>...                the names grouped by service class and scene (ORDER=by-scene)
+  shared_sim.py hint --state DIR <task name>...      prefetch: prewarm a worker of each name's service (no wait)
 
-EFE_SHARED_SIM=1 is the runner's switch (scripts/efe.py --shared-sim); without it nothing here is called."""
+EFE_SHARED_SIM=1 is the runner's switch (scripts/efe.py --shared-sim, run_agent_batch.sh); without it nothing here is
+called. A spec is used when services/index.toml enables it or EFE_SHARED_SIM_SPECS (comma-separated names) lists it.
+The broker's state dir: --state, else EFE_SIMD_STATE."""
 from __future__ import annotations
 import argparse, json, os, re, shutil, sys, tomllib
 from collections import defaultdict
@@ -118,16 +126,28 @@ def cmd_build(a) -> int:
     return 0
 
 
+def enabled_spec(task: Path) -> dict | None:
+    """The task's spec when the shared path applies: a standard task (realtime stays per-trial, D6) mapped by
+    services/index.toml to a spec that is enabled there or listed in EFE_SHARED_SIM_SPECS."""
+    if not task.name.endswith("-standard"):
+        return None
+    found = S.spec_for_task(task)
+    if not found:
+        return None
+    ent, spec = found
+    extra = {x.strip() for x in os.environ.get("EFE_SHARED_SIM_SPECS", "").split(",") if x.strip()}
+    return spec if (ent.get("enabled") or spec["name"] in extra) else None
+
+
 def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None, proxy_image: str = PROXY_IMAGE,
-           lease: bool = True) -> dict:
+           lease: bool = True, pool: bool = False) -> dict:
     copy = copy.resolve()
     if spec_name:
         spec = S.load_spec(spec_name)
     else:
-        found = S.spec_for_task(copy)
-        if not found or not found[0].get("enabled"):
+        spec = enabled_spec(copy)
+        if spec is None:
             raise SystemExit(f"{copy.name}: no enabled spec in services/index.toml; leaving the per-trial task")
-        spec = found[1]
     side = S.task_sim_side(copy, per_session(spec))
     if spec.get("service_digest") and spec["service_digest"] != side["service_digest"]:
         raise SystemExit(f"{copy.name}: service digest {side['service_digest'][:23]} != spec {spec['service_digest'][:23]}")
@@ -135,7 +155,9 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     tdir = state / "trials" / trial_id
     if tdir.exists():
         shutil.rmtree(tdir)
-    (tdir / "cfg").mkdir(parents=True); (tdir / "data").mkdir(); (tdir / "ctl").mkdir(); (tdir / "proxy").mkdir()
+    (tdir / "cfg").mkdir(parents=True); (tdir / "proxy").mkdir()
+    if not pool:
+        (tdir / "data").mkdir(); (tdir / "ctl").mkdir()
     sim_dir = Path(side["sim_dir"])
     files = {}
     for dst, name in {**side["config_files"], **side["seed_files"]}.items():
@@ -147,10 +169,16 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     session = {"spec": spec["name"], "service_digest": side["service_digest"],
                "config_key": S.config_key(side["service_digest"], side, copy), "env": env, "files": files,
                "seed": toml.get("metadata", {}).get("instance_seed"), "task": copy.name,
-               "open_timeout_s": float(env.get("RCB_STARTUP_TIMEOUT_S") or 1800)}
+               "open_timeout_s": float(env.get("RCB_STARTUP_TIMEOUT_S") or 1800), "pool": pool}
     (tdir / "session.json").write_text(json.dumps(session, indent=1))
     fin = tdir / "proxy" / "finalize.sh"
     fin.write_text(f"#!/bin/sh\nexec python3 /opt/efe-proxy/proxy.py finalize {max(60.0, hook_s - 60):.0f}\n"); fin.chmod(0o755)
+    out = {"trial_dir": str(tdir), "session": session}
+    if lease:                            # the lease first: a refused lease leaves the copy unchanged (per-trial)
+        code, r = uds.call(str(state / "broker.sock"), "POST", "/v1/leases", {"trial_id": trial_id, "spec": spec["name"], "pool": pool})
+        if code >= 300:
+            raise SystemExit(f"lease refused: {r}")
+        out["lease"] = r
     # the copy's compose: `sim` becomes the proxy (same name, same netns arrangement, same collect hook path)
     cpath = copy / "environment" / "docker-compose.yaml"
     compose = yaml.safe_load(cpath.read_text())
@@ -158,8 +186,9 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     compose["services"]["sim"] = {
         "image": proxy_image, "command": ["python3", "/opt/efe-proxy/proxy.py"], "restart": "on-failure:3",
         "working_dir": "/tmp", "cpus": 1, "mem_limit": "512m", "pids_limit": 128,
-        "volumes": [f"{tdir}:/efe", f"{tdir / 'data'}:/data", f"{REPO / 'embodied_first_exam' / 'shared_sim'}:/opt/efe-proxy:ro",
-                    f"{fin}:/srv/finalize.sh:ro"],
+        "volumes": [f"{tdir}:/efe", *([] if pool else [f"{tdir / 'data'}:/data"]),
+                    f"{REPO / 'embodied_first_exam' / 'shared_sim'}:/opt/efe-proxy:ro", f"{fin}:/srv/finalize.sh:ro"],
+        **({"environment": {"EFE_POOL": "1"}} if pool else {}),
         **{k: old[k] for k in ("networks", "network_mode", "hostname") if k in old},
     }
     cpath.write_text(yaml.safe_dump(compose, sort_keys=False))
@@ -167,17 +196,93 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     if "/data/env_session.json" not in t:
         t = t.replace('artifacts = [', 'artifacts = [{ source = "/data/env_session.json", service = "sim" }, ', 1)
         (copy / "task.toml").write_text(t)
-    out = {"trial_dir": str(tdir), "session": session}
-    if lease:
-        code, r = uds.call(str(state / "broker.sock"), "POST", "/v1/leases", {"trial_id": trial_id, "spec": spec["name"]})
-        if code >= 300:
-            raise SystemExit(f"lease refused: {r}")
-        out["lease"] = r
     return out
 
 
+def _state(a) -> Path:
+    st = a.state or os.environ.get("EFE_SIMD_STATE")
+    if not st:
+        raise SystemExit("--state or EFE_SIMD_STATE: the broker's state dir")
+    return Path(st).resolve()
+
+
+def broker_up(state: Path) -> bool:
+    try:
+        return uds.call(str(state / "broker.sock"), "GET", "/v1/state", timeout=10)[0] == 200
+    except OSError:
+        return False
+
+
 def cmd_attach(a) -> int:
-    print(json.dumps(attach(Path(a.copy), Path(a.state), a.trial_id, a.spec, a.proxy_image, not a.no_lease), indent=1))
+    print(json.dumps(attach(Path(a.copy), _state(a), a.trial_id, a.spec, a.proxy_image, not a.no_lease, a.pool), indent=1))
+    return 0
+
+
+def attach_dir(d: Path, state: Path, job: str, proxy_image: str = PROXY_IMAGE) -> dict:
+    """attach --pool every standard copy under d (direct children with task.toml) whose spec is enabled."""
+    out = {"attached": {}, "per_trial": {}}
+    for t in sorted(p for p in d.iterdir() if (p / "task.toml").is_file()):
+        spec = enabled_spec(t)
+        if spec is None:
+            out["per_trial"][t.name] = "no enabled spec" if t.name.endswith("-standard") else "not standard"
+            continue
+        side = S.task_sim_side(t, per_session(spec))
+        if spec.get("service_digest") and spec["service_digest"] != side["service_digest"]:
+            out["per_trial"][t.name] = "service digest differs from the spec (spec out of date): per-trial"
+            continue
+        tid = re.sub(r"[^A-Za-z0-9._-]", "_", f"{job}--{t.name}")[:180]
+        r = attach(t, state, tid, spec["name"], proxy_image, True, True)
+        out["attached"][t.name] = {"trial_id": tid, "spec": spec["name"], "config_key": r["session"]["config_key"][:19]}
+    return out
+
+
+def cmd_attach_dir(a) -> int:
+    state = _state(a)
+    if not broker_up(state):
+        print(json.dumps({"error": f"efe-simd does not answer on {state}/broker.sock: every task stays per-trial"}))
+        return 3
+    print(json.dumps(attach_dir(Path(a.dir), state, a.job, a.proxy_image), indent=1))
+    return 0
+
+
+def _repo_task(name: str) -> Path | None:
+    try:
+        import task_conventions as tc
+        return tc.task_dir(name)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def cmd_order(a) -> int:
+    """Task names (or bases: <base>-standard is looked up) grouped by service class, then scene (config_key); names
+    without a mapped service keep their order, after the rest."""
+    def key(item):
+        i, n = item
+        t = _repo_task(n if n.endswith(("-standard", "-privileged", "-realtime")) else n + "-standard")
+        found = S.spec_for_task(t) if t is not None and t.exists() else None
+        if not found:
+            return (1, "", "", i)
+        spec = found[1]
+        side = S.task_sim_side(t, per_session(spec))
+        return (0, spec["name"], S.config_key(side["service_digest"], side, t), i)
+    print("\n".join(n for _, n in sorted(enumerate(a.names), key=key)))
+    return 0
+
+
+def cmd_hint(a) -> int:
+    """Prefetch: one prewarmed worker for each named task's service (the broker boots the instance if needed)."""
+    state = _state(a)
+    names = set()
+    for n in a.names:
+        t = _repo_task(n if n.endswith("-standard") else n + "-standard")
+        spec = enabled_spec(t) if t is not None and t.exists() else None
+        if spec:
+            names.add(spec["name"])
+    for name in sorted(names):
+        try:
+            print(name, uds.call(str(state / "broker.sock"), "POST", f"/v1/specs/{name}/prewarm", {"n": 1, "wait": False}, timeout=30))
+        except OSError as exc:
+            print(name, f"broker: {exc!r}")
     return 0
 
 
@@ -194,7 +299,12 @@ def main() -> int:
     p.set_defaults(f=cmd_build)
     p = sp.add_parser("attach"); p.add_argument("copy"); p.add_argument("--state", required=True); p.add_argument("--trial-id", required=True)
     p.add_argument("--spec"); p.add_argument("--proxy-image", default=PROXY_IMAGE); p.add_argument("--no-lease", action="store_true")
+    p.add_argument("--pool", action="store_true")
     p.set_defaults(f=cmd_attach)
+    p = sp.add_parser("attach-dir"); p.add_argument("dir"); p.add_argument("--state"); p.add_argument("--job", required=True)
+    p.add_argument("--proxy-image", default=PROXY_IMAGE); p.set_defaults(f=cmd_attach_dir)
+    p = sp.add_parser("order"); p.add_argument("names", nargs="+"); p.set_defaults(f=cmd_order)
+    p = sp.add_parser("hint"); p.add_argument("names", nargs="+"); p.add_argument("--state"); p.set_defaults(f=cmd_hint)
     a = ap.parse_args()
     return a.f(a)
 

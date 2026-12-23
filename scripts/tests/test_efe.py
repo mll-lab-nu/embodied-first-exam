@@ -11,7 +11,8 @@
   task in the repository and a task without a GPU request alone, and config_file() points at the copy;
 - from_prebuilt() replaces a base image's recipe stage with `FROM <the prebuilt image> AS <stage>`, and podman_copies()
   does that in the copy (environment/, environment/sim/, tests/) only when podman has or can pull the image, never with
-  EFE_PODMAN_BUILD_FROM_SOURCE=1."""
+  EFE_PODMAN_BUILD_FROM_SOURCE=1;
+- shared_copies() (--shared-sim) with no broker answering changes nothing (every task per-trial)."""
 import contextlib
 import io
 import json
@@ -190,6 +191,20 @@ try:
         check(set(where) == {VLB}, "an image already present is used without a pull")
 finally:
     efe.shutil.which = real_which
+try:
+    import yaml  # noqa: F401  (scripts/shared_sim.py needs PyYAML; Python 3.11+)
+    have_ss = sys.version_info >= (3, 11)
+except ImportError:
+    have_ss = False
+if have_ss:
+    with tempfile.TemporaryDirectory() as out, contextlib.redirect_stderr(io.StringIO()) as err2:
+        os.environ["EFE_SIMD_STATE"] = os.path.join(out, "no-broker")
+        try:
+            got = efe.shared_copies([GPU, VLB], out, {})
+        finally:
+            del os.environ["EFE_SIMD_STATE"]
+        check(got == {} and os.listdir(out) == [] and "per-trial" in err2.getvalue(),
+              f"--shared-sim without a broker: no copy, every task per-trial ({got})")
 check(all(f.read_bytes() == b for f, b in before.items()), "the tasks in the repository are unchanged")
 
 if fails:

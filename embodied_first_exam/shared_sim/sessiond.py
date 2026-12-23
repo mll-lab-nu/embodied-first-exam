@@ -63,6 +63,8 @@ class Sessiond:
         cap = self.spec.get("capacity", {})
         self.max_workers = int(a.max_workers or cap.get("max_workers") or 4)
         self.idle_target = int(cap.get("idle_workers", 1))
+        # an idle worker past this is stopped (D8: 15 min), except the idle_target prewarmed workers without a scene
+        self.idle_ttl = float(a.idle_ttl if a.idle_ttl is not None else cap.get("idle_ttl_s", 900))
         self.restart_max = int(self.spec.get("runtime", {}).get("restart_max", 6))
         self.workers: dict[str, W] = {}
         self.sessions: dict[str, dict] = {}
@@ -130,6 +132,25 @@ class Sessiond:
             n = min(self.idle_target - len(spare), self.max_workers - len(self.workers))
         for _ in range(max(0, n)):
             self.spawn()
+
+    def reclaim(self) -> None:
+        """Idle reclaim, every few seconds: idle workers unused for idle_ttl are stopped; idle_target scene-free
+        prewarmed workers stay (the oldest scene-holding ones go first)."""
+        while True:
+            time.sleep(min(5.0, max(0.5, self.idle_ttl / 4)))
+            now = time.time()
+            with LOCK:
+                idle = sorted((w for w in self.workers.values() if w.state == "idle"), key=lambda w: w.last_used)
+                empty = [w for w in idle if w.config_key is None]
+                keep = set(id(w) for w in empty[-self.idle_target:]) if self.idle_target > 0 else set()
+                old = [w for w in idle if id(w) not in keep and now - w.last_used > self.idle_ttl]
+                for w in old:
+                    w.state = "dead"                # not placed any more
+            for w in old:
+                print(f"[sessiond] {w.wid}: idle {now - w.last_used:.0f}s, stopped", flush=True)
+                self.kill(w)
+            if old:
+                self.ensure_idle()
 
     def state(self) -> dict:
         with LOCK:
@@ -317,8 +338,20 @@ def main() -> None:
     ap.add_argument("--spec", required=True, help="runtime spec JSON (shared_sim.py spec-json)")
     ap.add_argument("--max-workers", type=int, default=0)
     ap.add_argument("--ns", choices=["auto", "off"], default="auto")
+    ap.add_argument("--idle-ttl", type=float, default=None, help="seconds (default: spec capacity.idle_ttl_s, else 900)")
     a = ap.parse_args()
     d = Sessiond(a)
+    import signal
+
+    def _term(*_):
+        for w in list(d.workers.values()):
+            try:
+                w.proc.kill()
+            except OSError:
+                pass
+        os._exit(0)
+    signal.signal(signal.SIGTERM, _term)
+    threading.Thread(target=d.reclaim, daemon=True).start()
     uds.serve(os.path.join(a.inst, "sessiond.sock"), d.route, mode=0o666)
     d.ensure_idle()
     print(f"[sessiond] ready: spec {d.spec.get('name')} reuse={d.reuse} max_workers={d.max_workers}", flush=True)
