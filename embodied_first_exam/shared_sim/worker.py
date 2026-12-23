@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 import efe_ns  # noqa: E402
 
 REAL_EXIT = os._exit
+UNWIND_SIG = signal.SIGRTMIN + 5          # unwinds the adapter's serve() on the main thread (no simulator uses it)
 OUT_LOCK = threading.Lock()
 
 
@@ -340,7 +341,7 @@ class Worker:
     def close(self, cmd: dict) -> None:
         s = self.sess
         if self.a.mode == "reuse" and not self.ended.is_set() and not cmd.get("discard") and s and self._graded_inprocess(s):
-            signal.pthread_kill(threading.main_thread().ident, signal.SIGUSR2)   # unwind serve() on the main thread
+            signal.pthread_kill(threading.main_thread().ident, UNWIND_SIG)   # unwind serve() on the main thread
             self.ended.wait(30)
         reusable = self.a.mode == "reuse" and self.ended.is_set() and not cmd.get("discard")
         if self.bridge:
@@ -381,7 +382,7 @@ class Worker:
 
         def raise_end(*_):
             raise SessionEnd()
-        signal.signal(signal.SIGUSR2, raise_end)
+        signal.signal(UNWIND_SIG, raise_end)
 
         def fake_exit(code=0):
             if w.sess is not None and code == 0:
@@ -389,7 +390,7 @@ class Worker:
                 w.ended.set()
                 if threading.get_ident() == main_ident:
                     raise SessionEnd()
-                signal.pthread_kill(main_ident, signal.SIGUSR2)
+                signal.pthread_kill(main_ident, UNWIND_SIG)
                 raise SystemExit(0)                 # ends only this thread
             REAL_EXIT(code)
         os._exit = fake_exit

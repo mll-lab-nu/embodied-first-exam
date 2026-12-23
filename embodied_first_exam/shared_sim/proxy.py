@@ -154,4 +154,6 @@ def finalize(timeout_s: float) -> int:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["finalize"]:
         sys.exit(finalize(float(sys.argv[2]) if len(sys.argv) > 2 else 3540))
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0))   # PID 1 of its container: stop at once (nothing to flush)
     asyncio.run(serve())

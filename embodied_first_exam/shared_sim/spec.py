@@ -144,3 +144,26 @@ def runtime_spec(spec: dict) -> dict:
     """The JSON the broker and sessiond read (services/<name>.toml's runtime part)."""
     return {"name": spec["name"], "version": spec.get("version"), "image": spec.get("image", {}),
             "runtime": spec.get("runtime", {}), "reuse": spec.get("reuse", {}), "capacity": spec.get("capacity", {})}
+
+
+def collapse_recipe(text: str, base_ref: str | None) -> str:
+    """A task sim Dockerfile whose base recipe is inlined verbatim (`# >>> images/<x>/Dockerfile` ... `# <<<`) with the
+    recipe replaced by FROM <the prebuilt base image> (what a registry cache hit on cache_from amounts to; podman's
+    builder does not take a pulled image as layer cache)."""
+    if not base_ref:
+        return text
+    out, skip = [], False
+    for ln in text.splitlines():
+        if re.match(r"#\s*>>>\s*images/.*/Dockerfile", ln.strip()):
+            skip = True; out.append(f"FROM {base_ref}"); continue
+        if re.match(r"#\s*<<<\s*images/.*/Dockerfile", ln.strip()):
+            skip = False; continue
+        if not skip:
+            out.append(ln)
+    return "\n".join(out) + "\n"
+
+
+def cache_from(task: Path) -> str | None:
+    compose = yaml.safe_load((task / "environment" / "docker-compose.yaml").read_text())
+    cf = ((compose["services"]["sim"].get("build") or {}).get("cache_from") or [None])[0]
+    return cf

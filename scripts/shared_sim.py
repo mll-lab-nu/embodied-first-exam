@@ -107,7 +107,7 @@ def cmd_build(a) -> int:
     import subprocess
     spec = S.load_spec(a.name)
     ref = next(iter(sorted((REPO / "tasks").glob(f"*/{spec['image']['reference_task']}"))))
-    text = (ref / "environment" / "sim" / "Dockerfile").read_text()
+    text = S.collapse_recipe((ref / "environment" / "sim" / "Dockerfile").read_text(), S.cache_from(ref))
     lines = [ln for ln in text.splitlines() if ln.strip() != "COPY . /srv/"]
     ctx = Path(a.out or f"/tmp/efe-svc-build-{a.name}"); ctx.mkdir(parents=True, exist_ok=True)
     (ctx / "Dockerfile").write_text("\n".join(lines) + f"\nLABEL org.efe.service={spec['name']} org.efe.service_digest={spec.get('service_digest', '')}\n")
