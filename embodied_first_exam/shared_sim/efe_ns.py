@@ -57,24 +57,34 @@ def lo_up() -> None:
         s.close()
 
 
+def _userns(flags: int) -> None:
+    uid, gid = os.getuid(), os.getgid()
+    _unshare(flags | CLONE_NEWUSER)
+    try:
+        _write("/proc/self/setgroups", "deny")
+    except OSError:
+        pass
+    _write("/proc/self/uid_map", f"{uid} {uid} 1"); _write("/proc/self/gid_map", f"{gid} {gid} 1")
+
+
 def enter(net: bool = True) -> str | None:
-    """Move this process into a new mount (+ network) namespace. Returns how ("caps" or "userns"), or None if impossible."""
+    """Move this process into a new mount (+ network) namespace. Returns how ("caps" or "userns"), or None if impossible.
+    "caps": the container's own capabilities (CAP_SYS_ADMIN, and CAP_NET_ADMIN for the loopback); "userns": a nested
+    user namespace, which gives both inside it (rootless podman allows it without extra capabilities)."""
     flags = CLONE_NEWNS | (CLONE_NEWNET if net else 0)
     how = None
     try:
         _unshare(flags); how = "caps"
+        mount(None, "/", None, MS_REC | MS_PRIVATE)
+        if net:
+            lo_up()
+        return how
     except OSError:
-        uid, gid = os.getuid(), os.getgid()
-        try:
-            _unshare(flags | CLONE_NEWUSER)
-        except OSError:
-            return None
-        try:
-            _write("/proc/self/setgroups", "deny")
-        except OSError:
-            pass
-        _write("/proc/self/uid_map", f"{uid} {uid} 1"); _write("/proc/self/gid_map", f"{gid} {gid} 1")
-        how = "userns"
+        pass
+    try:
+        _userns(flags); how = "userns"
+    except OSError:
+        return None
     mount(None, "/", None, MS_REC | MS_PRIVATE)
     if net:
         lo_up()
