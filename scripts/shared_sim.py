@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Shared environment services, runner side (embodied_first_exam/shared_sim/, docs in its README.md).
+
+  shared_sim.py digest <task dir> [--spec NAME]     the task's service digest and per-session split
+  shared_sim.py classes [--suite S]                 standard/realtime tasks grouped by service digest (default split)
+  shared_sim.py check                               every task mapped in services/index.toml hashes to its spec
+  shared_sim.py spec-json NAME --state DIR          write the runtime spec the broker reads (<state>/specs/NAME.json)
+  shared_sim.py attach <stamped copy> --state DIR --trial-id ID [--spec NAME] [--proxy-image IMG]
+        rewrite the copy's `sim` service into the per-trial proxy and take a lease from efe-simd. Only for tasks whose
+        spec is enabled in services/index.toml (or --spec given). Run after task_seed.py materialize and
+        set_agent_egress.py, on the runner's copy; never on a task in tasks/.
+
+EFE_SHARED_SIM=1 is the runner's switch (scripts/efe.py --shared-sim); without it nothing here is called."""
+from __future__ import annotations
+import argparse, json, os, re, shutil, sys, tomllib
+from collections import defaultdict
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(REPO / "embodied_first_exam" / "shared_sim"), str(REPO / "scripts")]
+import spec as S  # noqa: E402
+import uds  # noqa: E402
+import yaml  # noqa: E402
+
+PROXY_IMAGE = os.environ.get("EFE_PROXY_IMAGE", "docker.io/library/python:3.12-slim")
+
+
+def _interp(v: str) -> str:
+    """compose's ${VAR:-default} / ${VAR} with the runner's environment."""
+    return re.sub(r"\$\{(\w+)(?::-([^}]*))?\}", lambda m: os.environ.get(m.group(1), m.group(2) or ""), str(v))
+
+
+def per_session(spec: dict | None) -> dict:
+    return (spec or {}).get("per_session") or S.DEFAULT_PER_SESSION
+
+
+def cmd_digest(a) -> int:
+    task = Path(a.task).resolve()
+    spec = S.load_spec(a.spec) if a.spec else (S.spec_for_task(task) or (None, None))[1]
+    side = S.task_sim_side(task, per_session(spec))
+    out = {k: side[k] for k in ("service_digest", "config_env", "episode_env", "config_files", "seed_files", "resources")}
+    out["config_key"] = S.config_key(side["service_digest"], side, task)
+    if spec:
+        out["spec"] = spec["name"]; out["spec_digest"] = spec.get("service_digest"); out["match"] = spec.get("service_digest") == side["service_digest"]
+    print(json.dumps(out, indent=1))
+    return 0
+
+
+def _std_tasks(suite: str | None):
+    for b in sorted((REPO / "tasks").iterdir()):
+        if not b.is_dir() or (suite and b.name != suite):
+            continue
+        for t in sorted(b.iterdir()):
+            if t.name.endswith(("-standard", "-realtime")) and (t / "environment" / "sim").is_dir():
+                yield t
+
+
+def cmd_classes(a) -> int:
+    groups = defaultdict(list); skipped = []
+    for t in _std_tasks(a.suite):
+        try:
+            compose = yaml.safe_load((t / "environment" / "docker-compose.yaml").read_text())
+            extra = sorted(set(compose["services"]) - {"main", "sim", "rcb_monitor"})
+            if extra:
+                skipped.append((t.name, f"extra services {extra}")); continue
+            side = S.task_sim_side(t, S.DEFAULT_PER_SESSION)
+            groups[side["service_digest"]].append(t.name)
+        except Exception as exc:  # noqa: BLE001
+            skipped.append((t.name, repr(exc)[:120]))
+    rows = sorted(groups.items(), key=lambda kv: -len(kv[1]))
+    n = sum(len(v) for v in groups.values())
+    print(f"{n} tasks in {len(rows)} service classes (default per-session split); {len(skipped)} not classed")
+    for d, ts in rows[: a.top]:
+        print(f"{len(ts):4d}  {d[:23]}  {ts[0]}{' ... ' + ts[-1] if len(ts) > 1 else ''}")
+    if a.json:
+        json.dump({"classes": {d: ts for d, ts in rows}, "skipped": skipped}, open(a.json, "w"), indent=1)
+    return 0
+
+
+def cmd_check(a) -> int:
+    bad = 0
+    for ent in S.load_index():
+        spec = S.load_spec(ent["spec"].split("@")[0])
+        for t in _std_tasks(None):
+            if not S.matches(ent, t.name):
+                continue
+            side = S.task_sim_side(t, per_session(spec))
+            if side["service_digest"] != spec.get("service_digest"):
+                bad += 1; print(f"MISMATCH {t.name}: {side['service_digest'][:23]} != spec {str(spec.get('service_digest'))[:23]}")
+    print("ok" if not bad else f"{bad} mismatches")
+    return 1 if bad else 0
+
+
+def cmd_spec_json(a) -> int:
+    d = Path(a.state) / "specs"; d.mkdir(parents=True, exist_ok=True)
+    rs = S.runtime_spec(S.load_spec(a.name))
+    if a.image:
+        rs["image"]["ref"] = a.image
+    (d / f"{a.name}.json").write_text(json.dumps(rs, indent=1))
+    print(d / f"{a.name}.json")
+    return 0
+
+
+def cmd_build(a) -> int:
+    """The service image: the reference task's sim Dockerfile (base recipe + shared files, COPY --from pins) without
+    its per-task `COPY . /srv/` (per-session files are bound per worker by sessiond)."""
+    import subprocess
+    spec = S.load_spec(a.name)
+    ref = next(iter(sorted((REPO / "tasks").glob(f"*/{spec['image']['reference_task']}"))))
+    text = (ref / "environment" / "sim" / "Dockerfile").read_text()
+    lines = [ln for ln in text.splitlines() if ln.strip() != "COPY . /srv/"]
+    ctx = Path(a.out or f"/tmp/efe-svc-build-{a.name}"); ctx.mkdir(parents=True, exist_ok=True)
+    (ctx / "Dockerfile").write_text("\n".join(lines) + f"\nLABEL org.efe.service={spec['name']} org.efe.service_digest={spec.get('service_digest', '')}\n")
+    tag = spec["image"].get("ref") or f"localhost/efe-svc:{spec['name']}-{spec.get('version')}"
+    print(f"build context {ctx} -> {tag}")
+    if a.engine:
+        return subprocess.call([a.engine, "build", "-t", tag, str(ctx)])
+    return 0
+
+
+def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None, proxy_image: str = PROXY_IMAGE,
+           lease: bool = True) -> dict:
+    copy = copy.resolve()
+    if spec_name:
+        spec = S.load_spec(spec_name)
+    else:
+        found = S.spec_for_task(copy)
+        if not found or not found[0].get("enabled"):
+            raise SystemExit(f"{copy.name}: no enabled spec in services/index.toml; leaving the per-trial task")
+        spec = found[1]
+    side = S.task_sim_side(copy, per_session(spec))
+    if spec.get("service_digest") and spec["service_digest"] != side["service_digest"]:
+        raise SystemExit(f"{copy.name}: service digest {side['service_digest'][:23]} != spec {spec['service_digest'][:23]}")
+    toml = tomllib.loads((copy / "task.toml").read_text())
+    tdir = state / "trials" / trial_id
+    if tdir.exists():
+        shutil.rmtree(tdir)
+    (tdir / "cfg").mkdir(parents=True); (tdir / "data").mkdir(); (tdir / "ctl").mkdir(); (tdir / "proxy").mkdir()
+    sim_dir = Path(side["sim_dir"])
+    files = {}
+    for dst, name in {**side["config_files"], **side["seed_files"]}.items():
+        if (sim_dir / name).exists():
+            shutil.copy2(sim_dir / name, tdir / "cfg" / name); files[dst] = name
+    env = {k: _interp(v) for k, v in side["env"].items()}
+    collect = [c for c in toml.get("verifier", {}).get("collect", []) if c.get("service") == "sim"]
+    hook_s = float(collect[0].get("timeout_sec", 3600)) if collect else 3600.0
+    session = {"spec": spec["name"], "service_digest": side["service_digest"],
+               "config_key": S.config_key(side["service_digest"], side, copy), "env": env, "files": files,
+               "seed": toml.get("metadata", {}).get("instance_seed"), "task": copy.name,
+               "open_timeout_s": float(env.get("RCB_STARTUP_TIMEOUT_S") or 1800)}
+    (tdir / "session.json").write_text(json.dumps(session, indent=1))
+    fin = tdir / "proxy" / "finalize.sh"
+    fin.write_text(f"#!/bin/sh\nexec python3 /opt/efe-proxy/proxy.py finalize {max(60.0, hook_s - 60):.0f}\n"); fin.chmod(0o755)
+    # the copy's compose: `sim` becomes the proxy (same name, same netns arrangement, same collect hook path)
+    cpath = copy / "environment" / "docker-compose.yaml"
+    compose = yaml.safe_load(cpath.read_text())
+    old = compose["services"]["sim"]
+    compose["services"]["sim"] = {
+        "image": proxy_image, "command": ["python3", "/opt/efe-proxy/proxy.py"], "restart": "on-failure:3",
+        "working_dir": "/tmp", "cpus": 1, "mem_limit": "512m", "pids_limit": 128,
+        "volumes": [f"{tdir}:/efe", f"{tdir / 'data'}:/data", f"{REPO / 'embodied_first_exam' / 'shared_sim'}:/opt/efe-proxy:ro",
+                    f"{fin}:/srv/finalize.sh:ro"],
+        **{k: old[k] for k in ("networks", "network_mode", "hostname") if k in old},
+    }
+    cpath.write_text(yaml.safe_dump(compose, sort_keys=False))
+    t = (copy / "task.toml").read_text()
+    if "/data/env_session.json" not in t:
+        t = t.replace('artifacts = [', 'artifacts = [{ source = "/data/env_session.json", service = "sim" }, ', 1)
+        (copy / "task.toml").write_text(t)
+    out = {"trial_dir": str(tdir), "session": session}
+    if lease:
+        code, r = uds.call(str(state / "broker.sock"), "POST", "/v1/leases", {"trial_id": trial_id, "spec": spec["name"]})
+        if code >= 300:
+            raise SystemExit(f"lease refused: {r}")
+        out["lease"] = r
+    return out
+
+
+def cmd_attach(a) -> int:
+    print(json.dumps(attach(Path(a.copy), Path(a.state), a.trial_id, a.spec, a.proxy_image, not a.no_lease), indent=1))
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("digest"); p.add_argument("task"); p.add_argument("--spec"); p.set_defaults(f=cmd_digest)
+    p = sp.add_parser("classes"); p.add_argument("--suite"); p.add_argument("--top", type=int, default=40); p.add_argument("--json")
+    p.set_defaults(f=cmd_classes)
+    p = sp.add_parser("check"); p.set_defaults(f=cmd_check)
+    p = sp.add_parser("spec-json"); p.add_argument("name"); p.add_argument("--state", required=True); p.add_argument("--image")
+    p.set_defaults(f=cmd_spec_json)
+    p = sp.add_parser("build"); p.add_argument("name"); p.add_argument("--engine", default=""); p.add_argument("--out")
+    p.set_defaults(f=cmd_build)
+    p = sp.add_parser("attach"); p.add_argument("copy"); p.add_argument("--state", required=True); p.add_argument("--trial-id", required=True)
+    p.add_argument("--spec"); p.add_argument("--proxy-image", default=PROXY_IMAGE); p.add_argument("--no-lease", action="store_true")
+    p.set_defaults(f=cmd_attach)
+    a = ap.parse_args()
+    return a.f(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

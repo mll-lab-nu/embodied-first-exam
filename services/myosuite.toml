@@ -1,0 +1,43 @@
+# Shared environment service spec (embodied_first_exam/shared_sim/README.md). One file per shareable service.
+format = "efe-service/1"
+name = "myosuite"
+version = "0.1.1-s1"
+service_digest = "sha256:a49c7c855b093cee6759ee886ed28331a292bd35bbd9f1c08ab6b2c6fe4d079d"   # scripts/shared_sim.py digest
+
+[image]
+reference_task = "myosuite-arm-reach-i00-standard"   # its sim Dockerfile minus `COPY . /srv/` (shared_sim.py build)
+ref = "localhost/efe-svc:myosuite-0.1.1-s1"
+
+[runtime]
+entry = "sh /srv/run.sh"            # the per-trial sim's command; fresh-mode workers run it per session
+server = "/srv/server.py"           # reuse-mode workers run this in-process (run.sh's RCB_SERVER default)
+collect = "sh /srv/finalize.sh"
+collect_timeout_s = 1800
+restart_max = 6
+data_dir = "/data"
+workdir = "/tmp"
+python = "python"
+env = { PYTHONPATH = "/srv", RCB_TOOL = "/srv/rcb_myosuite.py", RCB_DATA = "/data", RCB_SESSION_LOG = "", RCB_INSTANCE = "/srv/instance.npz", MUJOCO_GL = "osmesa", PYOPENGL_PLATFORM = "osmesa" }
+
+[per_session]
+config_env = ["RCB_TASK", "RCB_TASK_TEXT"]
+config_files = []
+seed_files = ["instance.npz", "task.json"]
+episode_env = ["RCB_STEP_LIMIT", "RCB_WALL_CLOCK_S", "RCB_AGENT_END", "RCB_RESET_BUDGET", "RCB_STARTUP_TIMEOUT_S",
+               "RCB_MAX_RESUMES", "RCB_MAX_CALL_WALL_S", "RCB_COLLECT_BUDGET_S", "RCB_VIDEO"]
+
+[per_session.resources]
+max = { cpus = 4, memory_gb = 5, pids = 1024 }
+
+[reuse]
+# config: a worker serves any task of this spec in turn (MuJoCo on the CPU, resume class exact; every session's start
+# state is checked against the frozen instance's sha by the adapter itself: instance_mismatch = canary).
+level = "config"
+prewarm_imports = ["numpy", "mujoco", "myosuite", "cv2"]
+purge_roots = ["/srv/"]
+certification = ""                  # services/validation/myosuite.json once the paired run is committed
+
+[capacity]
+max_workers = 8
+idle_workers = 1
+idle_ttl_s = 900

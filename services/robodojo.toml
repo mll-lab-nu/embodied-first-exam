@@ -1,0 +1,47 @@
+format = "efe-service/1"
+name = "robodojo"
+version = "0.2.1-s1"
+service_digest = "sha256:228305979690998c60601aa1de9e2ebbd1dbd70826b3184ee3c820760d93545d"
+
+[image]
+reference_task = "robodojo-align-blocks-i00-standard"
+ref = "localhost/efe-svc:robodojo-0.2.1-s1"
+
+[runtime]
+entry = "sh /srv/run.sh"
+server = "/srv/server.py"
+collect = "sh /srv/finalize.sh"
+collect_timeout_s = 3600
+restart_max = 6
+data_dir = "/data"
+workdir = "/tmp"
+python = "/opt/venv/bin/python"
+gpu = true
+shm_gb = 32                         # per instance; workers share it (each per-trial sim had 8 GB)
+cache_volume = "/cache"             # trusted Kit shader cache, shared by the instance's workers (speed only)
+env = { PYTHONPATH = "/srv:/opt/RoboDojo", RCB_TOOL = "/srv/rcb_robodojo.py", RCB_DATA = "/data", RCB_SESSION_LOG = "", RCB_INSTANCE = "/srv/instance.json", LP_NUM_THREADS = "16" }
+
+[per_session]
+config_env = ["RCB_TASK"]
+config_files = []
+seed_files = ["instance.json"]
+episode_env = ["RCB_STEP_LIMIT", "RCB_WALL_CLOCK_S", "RCB_AGENT_END", "RCB_STARTUP_TIMEOUT_S", "RCB_MAX_RESUMES",
+               "RCB_MAX_CALL_WALL_S", "RCB_VIDEO"]
+
+[per_session.resources]
+max = { cpus = 16, memory_gb = 25, gpu_memory_gb = 16, pids = 2048 }
+
+[reuse]
+# seed: an idle worker keeps its booted Kit app and its loaded task env (plugins/robodojo.py); a session of the same
+# task (any seed) re-lays the scene from its instance.json and resets (RoboDojo's own episode reset). Owner D5 (12-23):
+# Standard mode needs the same verdict-relevant start state within tolerance, not bit-exact; the adapter's
+# instance_exact check is still logged for every session (instance_sha vs instance.json state_sha).
+level = "seed"
+plugin = "robodojo"
+purge_roots = ["/srv/"]
+certification = ""
+
+[capacity]
+max_workers = 3                     # per GPU instance (16 GB VRAM cap per session)
+idle_workers = 1
+idle_ttl_s = 900
