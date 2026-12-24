@@ -20,19 +20,26 @@ SRV = "/srv"
 # the reused env's start state against this worker's fresh build of the same instance (owner D5: within tolerance)
 PARKED_ABS_M = 1000.0   # RoboDojo parks a stale object near (1e5, 1e5, 1e5) m (relocate_offscreen)
 PARK_M = 2.0     # a parked (stale) body is at least this far from every body of the fresh build
-TOL = {"pos_m": 1e-3, "rot_rad": 1e-2, "joint": 1e-3, "particle_m": 1e-3}
+TOL = {"pos_m": 1e-3, "rot_rad": 1e-2, "joint": 1e-3, "particle_m": 1e-3, "image": 25.0}
+BLOCK_PX = 16     # images are compared as means over 16 x 16 pixel blocks (0-255). Measured on an L40S: good resets and fresh builds in a
+                  # used app differ by up to 18, one extra ceiling light by 35 and more, a missing small object by 80 and more
 
 
 def _state_parts(S) -> dict:
     """The quantities rcb_robodojo.Session.state_sha hashes, kept apart: rigid bodies (path -> pos, quat), particle
-    points, the robots' joints."""
-    from pxr import UsdGeom, UsdPhysics
+    points, the robots' joints. And, for the reuse check only (not hashed), the scene's visible lights: what the cameras
+    see depends on them, and no body pose does."""
+    from pxr import UsdGeom, UsdLux, UsdPhysics
     import omni.physx
     import omni.usd
     stage = omni.usd.get_context().get_stage()
     px = omni.physx.get_physx_interface()
-    bodies, parts, joints, flat, active = {}, [], [], [], []
+    bodies, parts, joints, flat, active, lights = {}, [], [], [], [], []
     for prim in stage.Traverse():
+        if prim.HasAPI(UsdLux.LightAPI) and UsdGeom.Imageable(prim).ComputeVisibility() != UsdGeom.Tokens.invisible:
+            at = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0).ExtractTranslation()
+            power = prim.GetAttribute("inputs:intensity").Get()
+            lights.append([str(prim.GetTypeName()), round(float(power or 0), 3), [round(float(x), 3) for x in at]])
         if prim.HasAPI(UsdPhysics.RigidBodyAPI):
             tr = px.get_rigidbody_transformation(str(prim.GetPath()))
             if tr and tr.get("ret_val"):
@@ -49,7 +56,21 @@ def _state_parts(S) -> dict:
         if j is not None:
             a = np.asarray(j, dtype=np.float64).ravel().tolist(); joints += a; flat += a; active += a
     h = lambda v: hashlib.sha1(np.round(np.asarray(v, dtype=np.float64), 9).tobytes()).hexdigest()[:16]  # noqa: E731
-    return {"bodies": bodies, "particles": parts, "joints": joints, "sha": h(flat), "sha_active": h(active)}
+    return {"bodies": bodies, "particles": parts, "joints": joints, "lights": sorted(lights), "sha": h(flat),
+            "sha_active": h(active)}
+
+
+def _images(S) -> dict:
+    """The session's first camera images as block means (the agent's first observation reads the same cached images)."""
+    out = {}
+    for cam, v in sorted(S.observe()["vision"].items()):
+        rgb = next((v[k] for k in ("rgb", "colors", "color") if k in v), None)
+        if rgb is not None:
+            a = np.asarray(rgb)[..., :3].astype(np.float64)
+            h, w = a.shape[0] // BLOCK_PX, a.shape[1] // BLOCK_PX
+            a = a[:h * BLOCK_PX, :w * BLOCK_PX].reshape(h, BLOCK_PX, w, BLOCK_PX, 3).mean(axis=(1, 3))
+            out[cam] = np.round(a, 1).ravel().tolist()
+    return out
 
 
 def _kind(path: str) -> str:
@@ -90,8 +111,13 @@ def _compare(a: dict, b: dict) -> dict:
                 if len(ref_pos) and float(np.min(np.linalg.norm(ref_pos - np.asarray(p), axis=1))) < PARK_M]
     dj = float(np.max(np.abs(np.subtract(a["joints"], b["joints"])))) if a["joints"] else 0.0
     dpt = float(np.max(np.abs(np.subtract(a["particles"], b["particles"])))) if a["particles"] else 0.0
-    ok = not missing and not unparked and dp <= TOL["pos_m"] and dr <= TOL["rot_rad"] and dj <= TOL["joint"] and dpt <= TOL["particle_m"]
+    lights = a["lights"] == b["lights"]
+    ia, ib = a.get("images") or {}, b.get("images") or {}
+    di = {c: float(np.max(np.abs(np.subtract(ia[c], ib[c])))) for c in ia if c in ib}
+    images = set(ia) == set(ib) and all(x <= TOL["image"] for x in di.values())
+    ok = lights and images and not missing and not unparked and dp <= TOL["pos_m"] and dr <= TOL["rot_rad"] and dj <= TOL["joint"] and dpt <= TOL["particle_m"]
     return {"ok": ok, "max_pos_m": dp, "max_rot_rad": dr, "max_joint": dj, "max_particle_m": dpt, "n_bodies": len(a["bodies"]),
+            "max_image_block": di, "lights_equal": lights, "n_lights": [len(a["lights"]), len(b["lights"])],
             "n_parked": len(free) - len(unparked), "missing": missing[:8],
             "unparked": {k.rsplit("/", 1)[-1]: [round(float(x), 4) for x in free[k][0]] for k in unparked[:8]},
             "worst": worst}
@@ -131,6 +157,8 @@ def _ref(holder: dict, ikey: str):
     if r is None:
         try:
             r = json.load(open(os.path.join(REF_DIR, ikey + ".json")))
+            if "images" not in r:           # written before the check covered lights and images: a new fresh build replaces it
+                return None
             r["bodies"] = {k: (v[0], v[1]) for k, v in r["bodies"].items()}
             holder["refs"][ikey] = r
         except (OSError, ValueError):
@@ -163,6 +191,29 @@ def _set_noreuse(holder: dict, ikey: str, rec: dict) -> None:
             json.dump(rec, f)
     except OSError:
         pass
+
+
+def _drop_render_products(cm) -> None:
+    """RoboDojo's capture_manager.reset() creates another set of render products (one per camera) at every episode reset; it
+    reads only the first set but renders them all. On a reused env every seed reset would slow down the later steps, and
+    the set it reads would carry the previous session's temporal history into the first images (objects moved back by the reset
+    are missing there). Drop the old set as the env's close() does: the reset then creates one new set, as in a fresh build."""
+    for view in cm.tiled_cameras:
+        for annotator in view._annotators.values():
+            annotator.detach([view._render_product_path])
+    for rp in cm.tiled_render_products:
+        rp.destroy()
+    for x in (cm.tiled_cameras, cm.tiled_render_products, cm.annotator, cm.annotator_type, cm.annotator_device, cm._output_buffers):
+        x.clear()
+
+
+def _drop_room(sm, env_id: int) -> None:
+    """RoboDojo's reload deletes <env>/Room, but its rooms live under <env>/Rooms: every reload would add one more room with
+    its ceiling light, and the camera images would get brighter from session to session."""
+    from isaacsim.core.utils.prims import delete_prim, is_prim_path_valid
+    path = f"{sm.env_roots[env_id]}/Rooms"
+    if is_prim_path_valid(path):
+        delete_prim(path)
 
 
 def before_session(holder: dict, env: dict) -> None:
@@ -204,7 +255,10 @@ def before_session(holder: dict, env: dict) -> None:
         if sm is not None:
             for env_id in range(int(e.num_envs)):
                 sm.relocate_stale_objects(env_id, ["rigid", "articulation", "geometry"])
+                _drop_room(sm, env_id)
             e.sim_step(render=False)
+        if getattr(e, "capture_manager", None) is not None:
+            _drop_render_products(e.capture_manager)
         self.robodojo_step_lim = cached["robodojo_step_lim"]
         if M.STEP_LIMIT is not None and M.STEP_LIMIT != self.robodojo_step_lim:
             raise RuntimeError(f"RCB_STEP_LIMIT={M.STEP_LIMIT} is not {self.task}'s step_lim ({self.robodojo_step_lim})")
@@ -237,12 +291,13 @@ def before_session(holder: dict, env: dict) -> None:
             try:
                 with open(os.path.join(env.get("RCB_DATA", "/data"), "final_state.json"), "w") as f:
                     json.dump({"bodies": {k: v for k, v in cur["bodies"].items() if max(abs(x) for x in v[0]) < PARKED_ABS_M},
-                               "joints": cur["joints"], "particles": cur["particles"], "sha_active": cur["sha_active"]}, f)
+                               "joints": cur["joints"], "particles": cur["particles"], "lights": cur["lights"],
+                               "sha_active": cur["sha_active"]}, f)
             except OSError:
                 pass
             return cur["sha_active"]
         first["done"] = True
-        cur = _state_parts(self)
+        cur = {**_state_parts(self), "images": _images(self)}
         ikey = _ikey(self)
         ref = _ref(holder, ikey)
         rec = {"reused": bool(holder.get("_reused")), "sha": cur["sha"], "tol": TOL}
