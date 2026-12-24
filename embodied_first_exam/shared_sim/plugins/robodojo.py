@@ -281,7 +281,7 @@ def before_session(holder: dict, env: dict) -> None:
     # within TOL of that reference, and then reports the reference's hash. Only the first state_sha() of a session (the
     # instance check in Session.__init__) is affected; every later call (live_sha, status) hashes the real state.
     orig_sha = M.Session.state_sha
-    first = {"done": False}
+    first = {"done": False, "refused": None}
 
     def state_sha(self) -> str:
         if first["done"]:
@@ -304,12 +304,15 @@ def before_session(holder: dict, env: dict) -> None:
         if not holder.get("_reused"):
             _put_ref(holder, ikey, cur)
             out = cur["sha"]
+            if first["refused"]:
+                rec["refused_reset"] = first["refused"]
         elif ref is not None:
             cmp_ = _compare(ref, cur)
             rec.update(cmp_, ref_sha=ref["sha"])
             out = ref["sha"] if cmp_["ok"] else cur["sha"]
             if not cmp_["ok"]:
                 _set_noreuse(holder, ikey, {k: v for k, v in rec.items() if k != "tol"})
+                first["refused"] = {k: v for k, v in rec.items() if k != "tol"}
         else:
             # another instance (seed): no fresh build of it here; the adapter's exact check on the state without the
             # parked bodies (the hash a fresh process computes has none)
@@ -325,6 +328,21 @@ def before_session(holder: dict, env: dict) -> None:
         return out
 
     M.Session.state_sha = state_sha
+
+    # A refused seed reset costs a fresh env build, not the trial: before the service answers anything, the session is
+    # constructed again. The instance is marked by then, so _make_env builds it fresh in the booted app, and
+    # the adapter's exact check applies to that build.
+    orig_init = M.Session.__init__
+
+    def __init__(self, *a, **k):
+        orig_init(self, *a, **k)
+        if first["refused"]:
+            print("[robodojo plugin] the seed reset failed the start-state check: building this session's env fresh", flush=True)
+            first["done"] = False
+            self.__dict__.clear()
+            orig_init(self, *a, **k)
+
+    M.Session.__init__ = __init__
 
 
 def after_session(holder: dict) -> None:

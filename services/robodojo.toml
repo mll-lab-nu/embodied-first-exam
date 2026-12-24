@@ -36,9 +36,9 @@ max = { cpus = 16, memory_gb = 25, gpu_memory_gb = 16, pids = 2048 }
 # task (any seed) re-lays the scene from its instance.json and resets (RoboDojo's own episode reset). Owner D5 (12-23):
 # Standard mode needs the same verdict-relevant start state within tolerance, not bit-exact.
 # The plugin checks every reused start against this worker's fresh build of the same instance: bodies matched by kind
-# and pose within 1 mm / 0.01 rad, joints 1e-3, no unparked leftover body (data/reuse_check.json); a pass reports the
-# fresh build's hash to the adapter's instance check, a fail ends the session as instance_mismatch (infra, rerun). An
-# instance this worker has not built fresh: the adapter's exact check on the hash without the parked bodies.
+# and pose within 1 mm / 0.01 rad, joints 1e-3, no unparked leftover body, the same lights and first camera images
+# (data/reuse_check.json); a pass reports the fresh build's hash to the adapter's instance check, a fail is replaced by
+# a fresh env build in the same session. An instance without a reference on this GPU model is built fresh too.
 # RoboDojo parks the previous episode's objects off-screen (100 km), so a worker is replaced after max_sessions.
 level = "seed"
 plugin = "robodojo"

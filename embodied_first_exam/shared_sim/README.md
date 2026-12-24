@@ -46,6 +46,10 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
   session's server sockets are closed, its signal handlers and startup watchdog disarmed.
 - The adapter's own start check runs for every session (MyoSuite: `instance_mismatch` give-up; RoboDojo:
   `instance_exact`/`instance_sha` in final.json) and is the per-session canary.
+  A RoboDojo seed reset outside the plugin's tolerance is replaced by a fresh env build in the same session (the booted
+  app stays; `refused_reset` in data/reuse_check.json), and that instance's later sessions are built fresh too.
+  The check also compares the scene's lights and the session's first camera images (16 x 16 block means) with the fresh
+  build's: what the cameras show is not covered by the body poses.
 - An adapter that would exit after its dump (`os._exit(0)` on the collect hook's SIGUSR1) ends the session instead;
   the collect hook runs with a copy of `rcb_limited.py` whose `_alive()` sees the session end (bound only in the
   hook's mount namespace).

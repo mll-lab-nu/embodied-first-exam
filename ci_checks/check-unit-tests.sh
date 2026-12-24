@@ -12,7 +12,7 @@
 #     realtime / operations services and a match seat
 #     (standard/mcp/tests/: the API path and the MCP path leave the same episode), and three graders' offline regression
 #     tests (MyoSuite table_tennis' lost rally, RoboWits' replay at the step cap, RoboPaint's stroke cap, RoboLab's simulator divergence guard and graders), and the
-#     privileged graders' zip-bomb refusal (test_npz_member_size.py). Run when both modules can be imported, skipped with
+#     privileged graders' zip-bomb refusal (test_npz_member_size.py), and the RoboDojo shared-service plugin's refused seed reset. Run when both modules can be imported, skipped with
 #     a note otherwise; `--all` makes a missing module a failure.
 # A benchmark's other tests live with its tasks (their tests/), not here. The resource monitor's tests are run by
 # check-monitor.py.
@@ -66,6 +66,7 @@ if python3 -c "import numpy, requests" 2>/dev/null; then
            embodied_first_exam/benchmarks/robolab/test_divergence.py \
            embodied_first_exam/benchmarks/robolab/test_divergence_service.py; do run 300 "$t"; done
   run 300 scripts/tests/test_npz_member_size.py
+  run 120 scripts/tests/test_shared_sim_robodojo.py
 elif [ $all -eq 1 ]; then
   echo "FAIL check-unit-tests.sh --all: numpy and requests are needed for the second tier (pip install numpy requests)"; rc=1
 else

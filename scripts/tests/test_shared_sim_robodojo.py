@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""embodied_first_exam/shared_sim/plugins/robodojo.py: a reused env gets one new set of render products, and a seed reset
+whose start state, lights or first images differ from the fresh build's is replaced, within the same session, by a fresh env build
+(no Isaac: a stand-in adapter module and state reader; needs numpy)."""
+import importlib.util
+import json
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+SRC = Path(__file__).resolve().parents[2] / "embodied_first_exam" / "shared_sim" / "plugins" / "robodojo.py"
+
+
+class Env:
+    num_envs = 1
+
+    def __init__(self, x):
+        self.x, self.closed, self.lights = x, False, [["RectLight", 15000.0, [0, 0, 2]]]
+        self.image = np.full((480, 640, 3), 100, np.uint8)
+
+    def close(self):
+        self.closed = True
+
+
+def adapter(built):
+    """The parts of rcb_robodojo the plugin touches; a build puts the body at 0."""
+    M = types.ModuleType("rcb_robodojo")
+    M._APP, M.STEP_LIMIT, M.MAX_ACTIONS, M.AGENT_END = None, None, 15000, False
+
+    class Session:
+        def __init__(self, task, instance):
+            self.task, self.inst, self.depth_enabled, self.physx = task, instance, False, {}
+            self.env = self._make_env(0)
+            self.reset()
+            self.instance_sha = self.state_sha()
+            self.instance_exact = self.instance_sha == instance["state_sha"]
+
+        def _make_env(self, seed):
+            self.robodojo_step_lim = 200
+            built.append(Env(0.0))
+            return built[-1]
+
+        def reset(self):
+            if getattr(self, "_pristine", False):
+                return
+            self._pristine = True
+
+        def observe(self):
+            return {"vision": {"cam_head": {"rgb": self.env.image}}}
+
+        def state_sha(self):
+            raise AssertionError("replaced by the plugin")
+
+    M.Session = Session
+    return M
+
+
+class RefusedReset(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.tmp = Path(d.name)
+        spec = importlib.util.spec_from_file_location("rd_plugin", SRC)
+        self.p = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.p)
+        self.p.REF_DIR = str(self.tmp / "refs")
+        self.p._gpu = lambda: "gpu"
+        self.p._state_parts = lambda S: {"bodies": {"/World/coin_0_1": ([S.env.x, 0, 0], [1, 0, 0, 0])}, "particles": [],
+                                         "joints": [], "lights": S.env.lights, "sha": f"x={S.env.x}", "sha_active": f"x={S.env.x}"}
+        self.holder, self.built, self.n = {}, [], 0
+
+    def session(self):
+        self.n += 1
+        data = self.tmp / f"data{self.n}"
+        data.mkdir()
+        M = adapter(self.built)
+        with mock.patch.dict(sys.modules, {"rcb_robodojo": M}):
+            self.p.before_session(self.holder, {"RCB_DATA": str(data)})
+            S = M.Session("deposit_coin", {"layout": {}, "state_sha": "x=0.0"})
+        return S, json.loads((data / "reuse_check.json").read_text())
+
+    def test_reset_within_tolerance_is_reused(self):
+        self.session()
+        self.built[0].x = 1e-5
+        S, rec = self.session()
+        self.assertEqual(len(self.built), 1)
+        self.assertTrue(rec["reused"] and rec["ok"] and S.instance_exact)
+
+    def test_another_light_refuses_the_reset(self):
+        self.session()
+        self.built[0].lights = self.built[0].lights * 2     # the bodies are in place, the images would be brighter
+        S, rec = self.session()
+        self.assertEqual(len(self.built), 2)
+        self.assertEqual(rec["refused_reset"]["n_lights"], [1, 2])
+        self.assertTrue(S.instance_exact and not rec["reused"])
+
+    def test_a_missing_object_in_the_images_refuses_the_reset(self):
+        self.session()
+        self.built[0].image[32:48, 32:48] = 200             # one block brighter, every pose equal
+        S, rec = self.session()
+        self.assertEqual(len(self.built), 2)
+        self.assertEqual(rec["refused_reset"]["max_image_block"], {"cam_head": 100.0})
+        self.assertTrue(S.instance_exact and not rec["reused"])
+
+    def test_reused_env_gets_one_new_set_of_render_products(self):
+        log = []
+
+        class Capture:                          # as RoboDojo's TiledCaptureManager: reset() appends a set
+            def __init__(self):
+                self.tiled_cameras, self.tiled_render_products, self._output_buffers = [], [], {}
+                self.annotator, self.annotator_type, self.annotator_device = [], [], []
+
+            def reset(self):
+                n = len(log)
+                view = types.SimpleNamespace(_render_product_path=f"/rp{n}", _annotators={
+                    "rgba": types.SimpleNamespace(detach=lambda paths: log.append(("detach", paths)))})
+                self.tiled_cameras.append(view)
+                self.tiled_render_products.append(types.SimpleNamespace(destroy=lambda: log.append(("destroy", n))))
+                self.annotator_type.append(["rgba"])
+
+        cm = Capture()
+        cm.reset()                              # the fresh build's episode reset
+        self.p._drop_render_products(cm)
+        self.assertEqual(log, [("detach", ["/rp0"]), ("destroy", 0)])
+        cm.reset()
+        self.assertEqual([len(cm.tiled_cameras), len(cm.tiled_render_products), len(cm.annotator_type)], [1, 1, 1])
+        self.assertEqual(cm.tiled_cameras[0]._render_product_path, "/rp2")
+
+    def test_refused_reset_is_built_fresh_in_the_same_session(self):
+        self.session()
+        self.built[0].x = 0.01                  # the re-laid body is 1 cm off
+        S, rec = self.session()
+        self.assertEqual(len(self.built), 2)
+        self.assertTrue(self.built[0].closed and S.env is self.built[1] and S.instance_exact)
+        self.assertFalse(rec["reused"])
+        self.assertEqual(rec["reported_sha"], "x=0.0")
+        self.assertAlmostEqual(rec["refused_reset"]["max_pos_m"], 0.01)
+        S, rec = self.session()                 # later sessions of the instance: fresh builds, no second refusal
+        self.assertEqual(len(self.built), 3)
+        self.assertTrue(S.instance_exact and "refused_reset" not in rec)
+
+
+if __name__ == "__main__":
+    unittest.main()
