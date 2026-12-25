@@ -329,15 +329,25 @@ def before_session(holder: dict, env: dict) -> None:
 
     M.Session.state_sha = state_sha
 
-    # A refused seed reset costs a fresh env build, not the trial: before the service answers anything, the session is
+    # A refused seed reset (or one that raises) costs a fresh env build, not the trial: before the service answers anything, the session is
     # constructed again. The instance is marked by then, so _make_env builds it fresh in the booted app, and
     # the adapter's exact check applies to that build.
     orig_init = M.Session.__init__
 
     def __init__(self, *a, **k):
-        orig_init(self, *a, **k)
+        holder["_reused"] = False
+        try:
+            orig_init(self, *a, **k)
+        except Exception as exc:  # noqa: BLE001
+            # RoboDojo's reload can fail on a used env (fill_egg_holder: its articulated holder is not found again)
+            if not holder.get("_reused") or first["refused"]:
+                raise
+            import traceback
+            traceback.print_exc()
+            first["refused"] = {"reused": True, "ok": False, "why": f"the reset raised {type(exc).__name__}: {str(exc)[:200]}"}
+            _set_noreuse(holder, _ikey(self), first["refused"])
         if first["refused"]:
-            print("[robodojo plugin] the seed reset failed the start-state check: building this session's env fresh", flush=True)
+            print("[robodojo plugin] the seed reset failed: building this session's env fresh", flush=True)
             first["done"] = False
             self.__dict__.clear()
             orig_init(self, *a, **k)

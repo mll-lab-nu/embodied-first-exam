@@ -20,7 +20,7 @@ class Env:
     num_envs = 1
 
     def __init__(self, x):
-        self.x, self.closed, self.lights = x, False, [["RectLight", 15000.0, [0, 0, 2]]]
+        self.x, self.closed, self.broken, self.lights = x, False, False, [["RectLight", 15000.0, [0, 0, 2]]]
         self.image = np.full((480, 640, 3), 100, np.uint8)
 
     def close(self):
@@ -49,6 +49,8 @@ def adapter(built):
             if getattr(self, "_pristine", False):
                 return
             self._pristine = True
+            if self.env.broken:
+                raise AttributeError("object not found")
 
         def observe(self):
             return {"vision": {"cam_head": {"rgb": self.env.image}}}
@@ -143,6 +145,22 @@ class RefusedReset(unittest.TestCase):
         S, rec = self.session()                 # later sessions of the instance: fresh builds, no second refusal
         self.assertEqual(len(self.built), 3)
         self.assertTrue(S.instance_exact and "refused_reset" not in rec)
+
+    def test_a_reset_that_raises_is_built_fresh_in_the_same_session(self):
+        self.session()
+        self.built[0].broken = True
+        S, rec = self.session()
+        self.assertEqual(len(self.built), 2)
+        self.assertTrue(self.built[0].closed and S.instance_exact and not rec["reused"])
+        self.assertIn("AttributeError", rec["refused_reset"]["why"])
+        S, rec = self.session()                 # marked: no second attempt
+        self.assertTrue(S.instance_exact and "refused_reset" not in rec)
+
+    def test_a_fresh_build_that_raises_is_not_retried(self):
+        with mock.patch.object(Env, "close", side_effect=AssertionError):
+            with mock.patch.object(self.p, "_state_parts", side_effect=RuntimeError("boom")), self.assertRaises(RuntimeError):
+                self.session()
+        self.assertEqual(len(self.built), 1)
 
 
 class CacheMounts(unittest.TestCase):
