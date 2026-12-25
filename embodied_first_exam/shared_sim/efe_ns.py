@@ -4,8 +4,8 @@ whatever Python it has, 3.8+).
 A worker gets its own mount and network namespace, so the unchanged adapter sees /srv/<per-session files>, /data and
 127.0.0.1:8000 as in a per-trial sim container. Inside a service container that has CAP_SYS_ADMIN (podman
 --cap-add SYS_ADMIN) a plain unshare(NEWNS|NEWNET) works; otherwise a nested user namespace is tried. If neither works
-(e.g. a host without unprivileged user namespaces), `enter()` returns False and the caller uses the fallback (env
-rewriting, a distinct port), which only adapters that honour RCB_PORT/RCB_DATA/... support.
+(e.g. a host without unprivileged user namespaces), `enter()` returns None, with the process back in its original
+namespaces.
 
 CLI (used for the collect hook): python efe_ns.py exec [--bind SRC:DST]... -- CMD ARGS...
   enters a fresh mount namespace (child of the caller's), applies the binds, then execs CMD."""
@@ -57,9 +57,12 @@ def lo_up() -> None:
         s.close()
 
 
-def _userns(flags: int) -> None:
-    uid, gid = os.getuid(), os.getgid()
-    _unshare(flags | CLONE_NEWUSER)
+def _setns(fd: int) -> None:
+    if _libc.setns(fd, 0) != 0:
+        _err("setns")
+
+
+def _map_ids(uid: int, gid: int) -> None:
     try:
         _write("/proc/self/setgroups", "deny")
     except OSError:
@@ -70,25 +73,36 @@ def _userns(flags: int) -> None:
 def enter(net: bool = True) -> str | None:
     """Move this process into a new mount (+ network) namespace. Returns how ("caps" or "userns"), or None if impossible.
     "caps": the container's own capabilities (CAP_SYS_ADMIN, and CAP_NET_ADMIN for the loopback); "userns": a nested
-    user namespace, which gives both inside it (rootless podman allows it without extra capabilities)."""
+    user namespace, which gives both inside it (rootless podman allows it without extra capabilities). None leaves the
+    process where it was; a failure it cannot undo raises."""
     flags = CLONE_NEWNS | (CLONE_NEWNET if net else 0)
-    how = None
+    uid, gid, cwd, moved = os.getuid(), os.getgid(), os.getcwd(), False
+    home = [os.open(f"/proc/self/ns/{n}", os.O_RDONLY) for n in (("mnt", "net") if net else ("mnt",))]
     try:
-        _unshare(flags); how = "caps"
+        try:
+            _unshare(flags); moved = True
+            mount(None, "/", None, MS_REC | MS_PRIVATE)
+            if net:
+                lo_up()
+            return "caps"
+        except OSError:
+            pass
+        try:
+            _unshare(flags | CLONE_NEWUSER)
+        except OSError:
+            if moved:                               # e.g. CAP_SYS_ADMIN without CAP_NET_ADMIN: undo the first unshare
+                for fd in home:
+                    _setns(fd)
+                os.chdir(cwd)
+            return None
+        _map_ids(uid, gid)
         mount(None, "/", None, MS_REC | MS_PRIVATE)
         if net:
             lo_up()
-        return how
-    except OSError:
-        pass
-    try:
-        _userns(flags); how = "userns"
-    except OSError:
-        return None
-    mount(None, "/", None, MS_REC | MS_PRIVATE)
-    if net:
-        lo_up()
-    return how
+        return "userns"
+    finally:
+        for fd in home:
+            os.close(fd)
 
 
 def bind(src: str, dst: str, readonly: bool = False) -> None:

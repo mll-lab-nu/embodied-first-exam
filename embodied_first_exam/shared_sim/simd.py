@@ -41,6 +41,21 @@ def cache_mounts(spec: dict) -> list[str]:
     return out
 
 
+def resource_caps(spec: dict, workers: int, cpus: float = 0, host_cpus: int | None = None) -> list[str]:
+    """The instance container's caps: the per-session caps of the spec times the sessions it can hold (--cpus lowers the
+    CPU cap; an engine refuses more CPUs than the host has)."""
+    m = spec.get("resources") or {}
+    out = []
+    if m.get("memory_gb"):
+        out += ["--memory", f"{int(m['memory_gb'] * workers * 1024)}m"]
+    if m.get("pids"):
+        out += ["--pids-limit", str(int(m["pids"] * workers))]
+    c = [x for x in (cpus, m.get("cpus", 0) * workers) if x]
+    if c:
+        out += ["--cpus", str(min(*c, host_cpus or os.cpu_count() or 1))]
+    return out
+
+
 class Instance:
     def __init__(self, iid: str, spec: dict, d: str):
         self.iid, self.spec, self.dir = iid, spec, d
@@ -107,8 +122,7 @@ class Broker:
                 argv += cache_mounts(inst.spec)
                 if self.a.gpu is not None and rt.get("gpu"):
                     argv += ["--device", f"nvidia.com/gpu={self.a.gpu}"]
-                if self.a.cpus:
-                    argv += ["--cpus", str(self.a.cpus)]
+                argv += resource_caps(inst.spec, int(mw), self.a.cpus)
                 argv += [inst.spec["image"]["ref"], rt.get("python", "python"), f"{CT_CODE}/sessiond.py",
                          "--inst", CT_INST, "--spec", f"{CT_INST}/spec.json", "--max-workers", mw, "--ns", self.a.ns,
                          *self._idle_arg()]
@@ -227,12 +241,7 @@ class Broker:
             k = str(len(pool["claims"]) + 1)
             d = os.path.join(pool["dir"], "a", k)
             os.makedirs(os.path.join(d, "data"), exist_ok=True); os.makedirs(os.path.join(d, "ctl"), exist_ok=True)
-            sess = pool["session"]
-            if sess.get("fallback_port"):              # no namespaces: every attempt needs its own port
-                import socket
-                with socket.socket() as so:
-                    so.bind(("127.0.0.1", 0)); sess = dict(sess, fallback_port=so.getsockname()[1])
-            sub = self._trial(f"{pool['tid']}.a{k}", d, sess, pool["cfg_dir"])
+            sub = self._trial(f"{pool['tid']}.a{k}", d, pool["session"], pool["cfg_dir"])
             sub["parent"] = pool
             pool["claims"][k] = sub; pool["last_hb"] = time.time()
         return 200, {"claim": int(k), "dir": f"a/{k}"}
@@ -242,20 +251,31 @@ class Broker:
             if t.get("start_result"):
                 return 200, t["start_result"]
             s = t["session"]; t0 = time.time()
-            if t["state"] == "expired":
-                return 410, {"started": False, "infra_error": 1, "reason": "lease_expired", "why": t.get("expired")}
-            with self.lock:
-                inst, new = self.choose(s["spec"], s["config_key"], s.get("service_digest"))
-                if inst is not None:
-                    inst.pending += 1; inst.last_active = time.time()
+            if t["state"] in ("expired", "closed"):
+                return 410, {"started": False, "infra_error": 1, "reason": f"lease_{t['state']}", "why": t.get("expired")}
+            try:
+                with self.lock:
+                    inst, new = self.choose(s["spec"], s["config_key"], s.get("service_digest"))
+                    if inst is not None:
+                        inst.pending += 1; inst.last_active = time.time()
+            except Exception as exc:  # noqa: BLE001
+                return self._start_error(t, exc)
             if inst is None:
                 r = {"started": False, "infra_error": 1, "reason": "service_version_retired"}
                 t["start_result"] = r; return 500, r
             try:
                 return self._open(t, s, inst, new, t0)
+            except Exception as exc:  # noqa: BLE001     # the instance died or does not answer
+                self._close_session(dict(t, inst=inst), discard=True)
+                return self._start_error(t, exc)
             finally:
                 with self.lock:
                     inst.pending -= 1; inst.last_active = time.time()
+
+    @staticmethod
+    def _start_error(t: dict, exc: Exception) -> tuple[int, dict]:
+        t["start_result"] = {"started": False, "infra_error": 1, "reason": "start_error", "error": repr(exc)}
+        return 500, t["start_result"]
 
     def _open(self, t: dict, s: dict, inst: Instance, new, t0: float) -> tuple[int, dict]:
             inst.ready.wait(3600)
@@ -266,8 +286,7 @@ class Broker:
             body = {"sid": t["tid"], "config_key": s["config_key"], "trial_dir": self.ct_path(t["dir"]),
                     "data": self.ct_path(os.path.join(t["dir"], "data")), "ctl_dir": self.ct_path(os.path.join(t["dir"], "ctl")),
                     "files": {dst: self.ct_path(os.path.join(t["cfg_dir"], rel)) for dst, rel in s.get("files", {}).items()},
-                    "env": s.get("env", {}), "open_timeout_s": float(s.get("open_timeout_s", 1800)),
-                    "fallback_port": s.get("fallback_port")}
+                    "env": s.get("env", {}), "open_timeout_s": float(s.get("open_timeout_s", 1800))}
             code, r = uds.call(inst.sock, "POST", "/v1/sessions", body, timeout=3700)
             if code >= 300:
                 res = {"started": False, "infra_error": 1, "reason": r.get("error", "open_failed")}
@@ -275,14 +294,38 @@ class Broker:
             level = "image" if new else r["level"]
             timings = dict(r.get("timings", {}), instance_wait_s=round(t_inst - t0, 3), start_wait_s=round(time.time() - t0, 3))
             t.update(inst=inst, level=level, timings=timings, last_hb=time.time())
-            if t["state"] == "expired":            # expired while opening: close what was opened
+            with self.lock:
+                gone = t["state"] in ("expired", "closed")
+                if not gone:
+                    t["state"] = "live"
+            if gone:                               # expired or finalized while opening: close what was opened
                 self._close_session(t, discard=True)
-                return 410, {"started": False, "infra_error": 1, "reason": "lease_expired"}
-            t["state"] = "live"
+                return 410, {"started": False, "infra_error": 1, "reason": f"lease_{t['state']}"}
             t["start_result"] = {"started": True, "level": level, "timings": timings}
             return 200, t["start_result"]
 
     def finalize(self, t: dict, b: dict) -> tuple[int, dict]:
+        """The trial's collect hook. A start in progress is waited for (half the hook's time) and then collected as any
+        session; one that is still not open by then is cancelled and reported as ours, never as an agent that did not start."""
+        budget = float(b.get("timeout_s", 3600)); end = time.time() + budget
+        if not t["lock"].acquire(timeout=budget / 2):
+            with self.lock:
+                pending = t["state"] == "leased"
+                if pending:
+                    t["state"] = "closed"          # _open closes the session it gets
+            if pending:
+                if not t.get("parent"):
+                    self._shutdown(t)
+                return 503, {"error": "start_failed", "reason": "start_pending", "infra_error": 1}
+            t["lock"].acquire()
+        try:
+            if "final_result" not in t:
+                t["final_result"] = self._finalize(t, dict(b, timeout_s=max(1.0, end - time.time())))
+            return t["final_result"]
+        finally:
+            t["lock"].release()
+
+    def _finalize(self, t: dict, b: dict) -> tuple[int, dict]:
         inst = t.get("inst")
         out = {"level": t.get("level"), "timings": t.get("timings")}
         if t["state"] == "expired":
@@ -325,16 +368,17 @@ class Broker:
         if inst is not None:
             try:
                 uds.call(inst.sock, "DELETE", f"/v1/sessions/{t['tid']}", {"discard": discard}, timeout=120)
-            except OSError:
+            except Exception:  # noqa: BLE001
                 pass
             inst.last_active = time.time()
 
     def expire(self, t: dict, why: str) -> None:
         """The trial is gone (no heartbeat) or past its lease: close its session (worker discarded), record why."""
-        if t["state"] in ("closed", "expired"):
-            return
-        was_live = t["state"] == "live"
-        t["state"] = "expired"; t["expired"] = why
+        with self.lock:
+            if t["state"] in ("closed", "expired"):
+                return
+            was_live = t["state"] == "live"
+            t["state"] = "expired"; t["expired"] = why
         print(f"[efe-simd] {t['tid']}: lease expired ({why})", flush=True)
         if was_live:
             self._close_session(t, discard=True)

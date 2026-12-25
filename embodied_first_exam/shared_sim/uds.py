@@ -1,23 +1,23 @@
 """HTTP over Unix sockets (stdlib only): the control plane of shared environment services (broker, sessiond, per-trial
 control sockets). Nothing here listens on TCP, so nothing is reachable from a trial's network namespace."""
 from __future__ import annotations
-import http.client, json, os, socket, socketserver, threading
+import contextlib, http.client, json, os, socket, socketserver, threading
 from http.server import BaseHTTPRequestHandler
 
 
-_DIR_FDS: dict[str, int] = {}
-
-
-def short(path: str) -> str:
-    """A path usable for bind()/connect() whatever the directory's length (sun_path holds 108 bytes): through an open
-    directory fd, /proc/self/fd/<n>/<name> (Linux)."""
+@contextlib.contextmanager
+def short(path: str):
+    """A path usable for bind()/connect() whatever the directory's length (sun_path holds 108 bytes): through a
+    directory fd, /proc/self/fd/<n>/<name> (Linux), open only inside the `with`."""
     if len(path.encode()) < 100:
-        return path
+        yield path
+        return
     d, name = os.path.split(os.path.abspath(path))
-    fd = _DIR_FDS.get(d)
-    if fd is None:
-        fd = _DIR_FDS[d] = os.open(d, os.O_RDONLY | os.O_DIRECTORY)
-    return f"/proc/self/fd/{fd}/{name}"
+    fd = os.open(d, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        yield f"/proc/self/fd/{fd}/{name}"
+    finally:
+        os.close(fd)
 
 
 class UnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
@@ -29,7 +29,8 @@ class UnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer)
         except OSError:
             pass
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        super().__init__(short(path), handler)
+        with short(path) as p:
+            super().__init__(p, handler)
         os.chmod(path, mode)
 
 
@@ -87,7 +88,8 @@ class _Conn(http.client.HTTPConnection):
     def connect(self):
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.settimeout(self.timeout)
-        self.sock.connect(short(self._path))
+        with short(self._path) as p:
+            self.sock.connect(p)
 
 
 def call(path: str, method: str, url: str, body: dict | None = None, timeout: float = 30.0) -> tuple[int, dict]:

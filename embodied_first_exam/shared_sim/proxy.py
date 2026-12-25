@@ -9,14 +9,15 @@
   must not be able to tell the two paths apart from an answer;
 - `proxy.py finalize` is the trial's collect hook (`sh /srv/finalize.sh` runs it): the broker runs the spec's real
   collect command in the worker, the session's data dir is this container's /data (Harbor collects from sim:/data).
-  No session ever opened: final.json = never_started (a graded agent failure, infra_error 0).
+  The agent never sent a request: final.json = never_started (a graded agent failure, infra_error 0). It did, and no
+  session opened: infra_error 1.
 - pool mode (EFE_POOL=1, `attach --pool`: one task copy Harbor runs K times): /efe is the copy's pool dir; the proxy
   claims its own attempt (POST /claim) when the session opens and talks to /c/<k>/...; the claim's data dir is copied
   into this container's /data by the collect hook (Harbor collects from there).
 - heartbeat: POST heartbeat every EFE_HB_S seconds while the proxy runs; the broker closes a session whose proxy stopped
   beating (the trial is gone)."""
 from __future__ import annotations
-import asyncio, json, os, socket, sys, time
+import asyncio, contextlib, json, os, socket, sys, time
 import http.client
 
 TRIAL = os.environ.get("EFE_TRIAL_DIR", "/efe")
@@ -24,15 +25,24 @@ DATA = os.environ.get("EFE_PROXY_DATA", "/data")
 PORT = int(os.environ.get("EFE_PROXY_PORT", "8000"))
 POOL = os.environ.get("EFE_POOL", "") == "1"
 CLAIM_FILE = os.environ.get("EFE_CLAIM_FILE", "/tmp/efe-claim.json")   # container-local: this proxy's attempt
+REQ_FILE = CLAIM_FILE + ".requested"       # container-local: the agent sent a request (it tried to start)
+CTL_ERRORS = (OSError, http.client.HTTPException, ValueError)
 HB_S = float(os.environ.get("EFE_HB_S", "15"))
 CHUNK = 1 << 16
 
 
-def _short(path: str) -> str:
+@contextlib.contextmanager
+def _short(path: str):
+    """uds.short (this file runs alone in the proxy container)."""
     if len(path.encode()) < 100:
-        return path
+        yield path
+        return
     d, n = os.path.split(path)
-    return f"/proc/self/fd/{os.open(d, os.O_RDONLY | os.O_DIRECTORY)}/{n}"
+    fd = os.open(d, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        yield f"/proc/self/fd/{fd}/{n}"
+    finally:
+        os.close(fd)
 
 
 class _C(http.client.HTTPConnection):
@@ -40,7 +50,9 @@ class _C(http.client.HTTPConnection):
         super().__init__("uds", timeout=timeout); self._p = path
 
     def connect(self):
-        self.sock = socket.socket(socket.AF_UNIX); self.sock.settimeout(self.timeout); self.sock.connect(_short(self._p))
+        self.sock = socket.socket(socket.AF_UNIX); self.sock.settimeout(self.timeout)
+        with _short(self._p) as p:
+            self.sock.connect(p)
 
 
 def ctl(method: str, path: str, body: dict | None = None, timeout: float = 7200) -> tuple[int, dict]:
@@ -88,12 +100,13 @@ async def ensure_started() -> dict:
     async with START_LOCK:
         if not START:
             t0 = time.time()
+            open(REQ_FILE, "w").close()
             loop = asyncio.get_running_loop()
             try:
                 c = await loop.run_in_executor(None, claim)
                 code, r = await loop.run_in_executor(None, ctl, "POST", c["prefix"] + "/start")
                 START["dir"] = c["dir"]
-            except OSError as exc:
+            except CTL_ERRORS as exc:
                 code, r = 500, {"started": False, "infra_error": 1, "reason": "broker_unreachable", "error": repr(exc)}
             r["proxy_start_wait_s"] = round(time.time() - t0, 3)
             START.update(r, code=code)
@@ -138,7 +151,8 @@ async def handle(cr, cw):
                             "gave_up": True, "infra_error": 1})
             await cw.drain(); cw.close(); return
         try:
-            ur, uw = await asyncio.open_unix_connection(_short(os.path.join(st.get("dir", TRIAL), "rcb.sock")))
+            with _short(os.path.join(st.get("dir", TRIAL), "rcb.sock")) as p:
+                ur, uw = await asyncio.open_unix_connection(p)
         except OSError:
             cw.close(); return               # restarting: a dropped connection, as from the per-trial service meanwhile
         uw.write(head); await uw.drain()
@@ -163,7 +177,7 @@ async def heartbeat() -> None:
         if c is not None:
             try:
                 await loop.run_in_executor(None, lambda: ctl("POST", c["prefix"] + "/heartbeat", timeout=10))
-            except OSError:
+            except CTL_ERRORS:
                 pass
         await asyncio.sleep(HB_S)
 
@@ -200,10 +214,12 @@ def finalize(timeout_s: float) -> int:
     else:
         try:
             code, r = ctl("POST", c["prefix"] + "/finalize", {"timeout_s": timeout_s}, timeout=timeout_s + 120)
-        except OSError as exc:
+        except CTL_ERRORS as exc:
             code, r = 599, {"error": repr(exc)}
         if POOL and os.path.isdir(os.path.join(c["dir"], "data")):
             copy_back(os.path.join(c["dir"], "data"))
+    if code == 409 and os.path.exists(REQ_FILE):     # the agent did ask, but no start reached the broker: not its failure
+        code, r = 503, {"error": "start_failed", "reason": "start_failed", "infra_error": 1}
     print(json.dumps({"finalize": code, **r}), flush=True)
     if code == 409:                      # no session was ever opened: the agent never started
         fin = {"success": False, "reason": "never_started", "infra_error": 0, "finalized": True, "graded_by": "live", "replays": 0}

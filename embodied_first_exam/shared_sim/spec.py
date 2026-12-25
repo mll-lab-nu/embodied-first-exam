@@ -143,6 +143,7 @@ def config_key(service_digest: str, side: dict, task: Path) -> str:
 def runtime_spec(spec: dict) -> dict:
     """The JSON the broker and sessiond read (services/<name>.toml's runtime part)."""
     return {"name": spec["name"], "version": spec.get("version"), "image": spec.get("image", {}),
+            "resources": ((spec.get("per_session") or {}).get("resources") or {}).get("max", {}),
             "runtime": spec.get("runtime", {}), "reuse": spec.get("reuse", {}), "capacity": spec.get("capacity", {})}
 
 

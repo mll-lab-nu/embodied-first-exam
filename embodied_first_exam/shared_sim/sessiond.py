@@ -16,7 +16,7 @@ the broker, efe-simd). Never TCP.
 A reuse worker that crashes mid-session is replaced by a fresh-mode worker that resumes the episode from the session's
 data dir (journal), up to restart_max, as compose's restart did. Abnormal ends never return a worker to the pool."""
 from __future__ import annotations
-import argparse, itertools, json, os, subprocess, sys, threading, time
+import argparse, itertools, json, os, socket, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -28,7 +28,8 @@ LOCK = threading.RLock()
 class W:
     def __init__(self, wid: str, mode: str, proc: subprocess.Popen):
         self.wid, self.mode, self.proc = wid, mode, proc
-        self.state = "booting"           # booting | idle | busy | dead
+        self.state = "booting"           # booting | reserved (booting for one session) | idle | busy | dead
+        self.port: int | None = None     # --ns off: the port of its open session
         self.config_key: str | None = None
         self.sid: str | None = None
         self.sessions = 0
@@ -69,10 +70,11 @@ class Sessiond:
         self.workers: dict[str, W] = {}
         self.sessions: dict[str, dict] = {}
         self.ids = itertools.count(1)
+        self.slots = 0                   # workers about to be spawned (they count against max_workers)
         self.logdir = os.path.join(a.inst, "logs"); os.makedirs(self.logdir, exist_ok=True)
 
     # ---- workers
-    def spawn(self, mode: str | None = None, boot: bool = True) -> W:
+    def spawn(self, mode: str | None = None, boot: bool = True, state: str = "booting") -> W:
         mode = mode or ("reuse" if self.reuse in ("seed", "config") else "fresh")
         wid = f"w{next(self.ids)}"
         argv = [sys.executable, os.path.join(HERE, "worker.py"), "--wid", wid, "--mode", mode, "--spec", self.a.spec,
@@ -81,13 +83,28 @@ class Sessiond:
         if plugin and mode == "reuse":
             argv += ["--plugin", plugin]
         p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=HERE)
-        w = W(wid, mode, p)
+        w = W(wid, mode, p); w.state = state
         with LOCK:
             self.workers[wid] = w
         threading.Thread(target=self._events, args=(w,), daemon=True).start()
         if boot:
-            w.send(op="boot")
+            try:
+                w.send(op="boot")
+            except OSError:
+                pass                     # it died already: _wait_booted sees that
         return w
+
+    def _free(self) -> int:
+        """Worker slots left (LOCK held)."""
+        return self.max_workers - len(self.workers) - self.slots
+
+    def _spawn_slot(self, **k) -> W:
+        """spawn() for a slot reserved under LOCK (self.slots)."""
+        try:
+            return self.spawn(**k)
+        finally:
+            with LOCK:
+                self.slots -= 1
 
     def _events(self, w: W) -> None:
         for line in w.proc.stdout:
@@ -109,9 +126,9 @@ class Sessiond:
             self.workers.pop(w.wid, None)
         with w.cond:
             w.events.append({"ev": "exit", "rc": w.proc.returncode}); w.cond.notify_all()
-        sid = w.sid
-        if sid and sid in self.sessions and self.sessions[sid].get("state") in ("opening", "live") and w.proc.returncode != 0:
-            threading.Thread(target=self._resume, args=(sid,), daemon=True).start()
+        s = self.sessions.get(w.sid)
+        if s and s["wid"] == w.wid and w.proc.returncode != 0:
+            threading.Thread(target=self._resume, args=(s,), daemon=True).start()
 
     def kill(self, w: W) -> None:
         try:
@@ -129,9 +146,10 @@ class Sessiond:
         """Keep idle_target booted workers without a scene (prewarm), within max_workers."""
         with LOCK:
             spare = [w for w in self.workers.values() if w.state in ("booting", "idle") and w.config_key is None]
-            n = min(self.idle_target - len(spare), self.max_workers - len(self.workers))
-        for _ in range(max(0, n)):
-            self.spawn()
+            n = max(0, min(self.idle_target - len(spare), self._free()))
+            self.slots += n
+        for _ in range(n):
+            self._spawn_slot()
 
     def reclaim(self) -> None:
         """Idle reclaim, every few seconds: idle workers unused for idle_ttl are stopped; idle_target scene-free
@@ -161,51 +179,49 @@ class Sessiond:
 
     # ---- placement
     def place(self, ck: str) -> tuple[W, str]:
-        with LOCK:
-            idle = [w for w in self.workers.values() if w.state == "idle"]
-            hit = [w for w in idle if w.config_key == ck]
-            if hit:
-                w = max(hit, key=lambda x: x.last_used); w.state = "busy"; return w, "seed"
-            if self.reuse == "config":
-                other = [w for w in idle if w.config_key is not None]
-                if other:
-                    w = min(other, key=lambda x: x.last_used); w.state = "busy"; return w, "config"
-            fresh = [w for w in idle if w.config_key is None]
-            if fresh:
-                w = fresh[0]; w.state = "busy"; return w, "worker"
-            booting = [w for w in self.workers.values() if w.state == "booting" and w.config_key is None]
-            victims = sorted((w for w in idle if w.config_key is not None), key=lambda x: x.last_used)
-        if booting:                          # a prewarm in flight: wait for it rather than spawning another
-            w = booting[0]
-            self._wait_booted(w)
+        """A worker for this session, marked busy in the same step that picks it (LOCK): nobody else can take or stop it."""
+        waited: set[str] = set()
+        while True:
             with LOCK:
-                if w.state == "idle" and w.config_key is None:
-                    w.state = "busy"; return w, "worker"
-        if len(self.workers) >= self.max_workers:
-            if not victims:
-                raise RuntimeError("no_capacity")
-            self.kill(victims[0])            # evict the least recently used scene
-        w = self.spawn()
+                idle = [w for w in self.workers.values() if w.state == "idle"]
+                hit = [w for w in idle if w.config_key == ck]
+                scene = sorted((w for w in idle if w.config_key is not None), key=lambda x: x.last_used)
+                fresh = [w for w in idle if w.config_key is None]
+                if hit:
+                    w = max(hit, key=lambda x: x.last_used); w.state = "busy"; return w, "seed"
+                if self.reuse == "config" and scene:
+                    scene[0].state = "busy"; return scene[0], "config"
+                if fresh:
+                    fresh[0].state = "busy"; return fresh[0], "worker"
+                booting = [w for w in self.workers.values() if w.state == "booting" and w.wid not in waited]
+                if not booting:
+                    victim = None
+                    if self._free() <= 0:
+                        if not scene:
+                            raise RuntimeError("no_capacity")
+                        victim = scene[0]; victim.state = "dead"      # evict the least recently used scene
+                    self.slots += 1
+                    break
+            waited.add(booting[0].wid)           # a prewarm in flight: wait for it rather than spawning another
+            self._wait_booted(booting[0])
+        if victim is not None:
+            self.kill(victim)
+        w = self._spawn_slot(state="reserved")
+        if not self._wait_booted(w):
+            self.kill(w)
+            raise RuntimeError("worker_boot_failed")
         with LOCK:
-            w.state = "booting-reserved"     # nobody else takes it while it boots
-        self._wait_booted(w, reserved=True)
-        with LOCK:
-            if w.state != "idle":
-                raise RuntimeError("worker_boot_failed")
             w.state = "busy"
         return w, "cold"
 
-    def _wait_booted(self, w: W, reserved: bool = False, timeout: float = 3600) -> None:
+    def _wait_booted(self, w: W, timeout: float = 3600) -> bool:
         """Wait (without consuming events: several placements may wait on one prewarm) until w has booted or died."""
         end = time.time() + timeout
         while time.time() < end and w.proc.poll() is None:
-            ev = any(e.get("ev") == "booted" for e in w.events)
-            if ev:
-                with LOCK:
-                    if reserved and w.state == "booting-reserved":
-                        w.state = "idle"
-                return
+            if any(e.get("ev") == "booted" for e in list(w.events)):
+                return True
             time.sleep(0.05)
+        return False
 
     def open(self, b: dict) -> tuple[int, dict]:
         sid = b["sid"]
@@ -217,50 +233,80 @@ class Sessiond:
             w, level = self.place(b["config_key"])
         except RuntimeError as exc:
             return 503, {"error": str(exc)}
-        t_place = time.time()
+        t_place = time.time(); timeout = float(b.get("open_timeout_s", 1800))
         s = dict(b, state="opening", level=level, wid=w.wid, restarts=0, timings={"place_s": round(t_place - t0, 3)})
         os.makedirs(b["ctl_dir"], exist_ok=True)
         try:
             os.remove(os.path.join(b["ctl_dir"], "ended"))
         except OSError:
             pass
-        self.sessions[sid] = s
-        w.sid = sid
-        self._send_open(w, s)
-        ev = w.wait(lambda e: e.get("ev") in ("live", "crashed", "exit") and e.get("sid", sid) == sid, float(b.get("open_timeout_s", 1800)))
-        if ev is None or ev["ev"] != "live":
+        with LOCK:
+            self.sessions[sid] = s; w.sid = sid
+        ev = None
+        if self._send_open(w, s):
+            ev = w.wait(lambda e: e.get("ev") in ("live", "crashed", "exit") and e.get("sid", sid) == sid, timeout)
             # a crash while opening: the resume path (fresh worker) may still bring it up
-            ev2 = self._wait_resumed(sid, float(b.get("open_timeout_s", 1800)))
-            if not ev2:
+            up = bool(ev) and (ev["ev"] == "live" or self._wait_resumed(s, timeout))
+        else:
+            up = False
+        with LOCK:
+            up = up and self.sessions.get(sid) is s
+            if up:
+                s["state"] = "live"
+            else:                                # the caller gets no session: nothing may stay behind for it
                 s["state"] = "failed"
-                return 500, {"error": "open_failed", "event": ev}
-        s["state"] = "live"
+                if self.sessions.get(sid) is s:
+                    del self.sessions[sid]
+            held = [x for x in self.workers.values() if x.sid == sid]
+        if not up:
+            for x in held:
+                self.kill(x)
+            threading.Thread(target=self.ensure_idle, daemon=True).start()
+            return 500, {"error": "open_failed", "event": ev}
         s["timings"]["open_s"] = round(time.time() - t_place, 3)
         s["timings"]["start_s"] = round(time.time() - t0, 3)
         w.config_key = b["config_key"]
         return 201, {k: s.get(k) for k in ("sid", "state", "level", "wid", "timings")}
 
-    def _send_open(self, w: W, s: dict) -> None:
-        w.send(op="open", sid=s["sid"], trial_dir=s["trial_dir"], data=s["data"], ctl_dir=s["ctl_dir"],
-               files=s.get("files", {}), env=s.get("env", {}), fallback_port=s.get("fallback_port"))
+    def _send_open(self, w: W, s: dict) -> bool:
+        if self.a.ns == "off":                   # all workers share one network namespace
+            with LOCK:
+                used = {x.port for x in self.workers.values() if x is not w}
+                w.port = None
+                while w.port is None or w.port in used:
+                    with socket.socket() as so:
+                        so.bind(("127.0.0.1", 0)); w.port = so.getsockname()[1]
+        try:
+            w.send(op="open", sid=s["sid"], trial_dir=s["trial_dir"], data=s["data"], ctl_dir=s["ctl_dir"],
+                   files=s.get("files", {}), env=s.get("env", {}), port=w.port)
+            return True
+        except OSError:
+            return False
 
-    def _resume(self, sid: str) -> None:
-        s = self.sessions[sid]
-        if s["restarts"] >= self.restart_max:
-            s["state"] = "gave_up"; return
-        s["restarts"] += 1
-        w = self.spawn(mode="fresh", boot=False)
+    def _resume(self, s: dict) -> None:
+        """The session's worker died: a fresh one resumes the episode, unless the session is closed or being collected
+        (checked again when the new worker is there: close() may have run meanwhile). Its slot may exceed max_workers."""
+        sid = s["sid"]
+        on = lambda: self.sessions.get(sid) is s and s["state"] in ("opening", "live")  # noqa: E731
         with LOCK:
-            w.state = "busy"
-        w.sid = sid; s["wid"] = w.wid
-        self._send_open(w, s)
-        ev = w.wait(lambda e: e.get("ev") in ("live", "exit"), float(s.get("open_timeout_s", 1800)))
+            if not on():
+                return
+            if s["restarts"] >= self.restart_max:
+                s["state"] = "gave_up"; return
+            s["restarts"] += 1
+        w = self.spawn(mode="fresh", boot=False, state="busy")
+        with LOCK:
+            ok = on()
+            if ok:
+                w.sid = sid; s["wid"] = w.wid
+        if not ok:
+            self.kill(w); return
+        ev = self._send_open(w, s) and w.wait(lambda e: e.get("ev") in ("live", "crashed", "exit"), float(s.get("open_timeout_s", 1800)))
         s["resumed"] = bool(ev and ev["ev"] == "live")
 
-    def _wait_resumed(self, sid: str, timeout: float) -> bool:
+    def _wait_resumed(self, s: dict, timeout: float) -> bool:
         end = time.time() + timeout
         while time.time() < end:
-            s = self.sessions[sid]
             if s.get("resumed"):
                 return True
             if s["state"] == "gave_up" or (s.get("resumed") is False):
@@ -272,10 +318,11 @@ class Sessiond:
         s = self.sessions.get(sid)
         if not s:
             return 404, {"error": "unknown session"}
-        w = self.workers.get(s["wid"])
-        if w is None:
-            return 410, {"error": "session_lost"}
-        s["state"] = "finalizing"
+        with LOCK:
+            w = self.workers.get(s["wid"])
+            if w is None:
+                return 410, {"error": "session_lost"}
+            s["state"] = "finalizing"
         t0 = time.time()
         w.send(op="finalize", timeout=float(b.get("timeout_s", 3600)))
         ev = w.wait(lambda e: e.get("ev") in ("finalized", "exit"), float(b.get("timeout_s", 3600)) + 30)
@@ -287,15 +334,19 @@ class Sessiond:
         return 200, {"rc": ev.get("rc"), "clean": s["clean"], "finalize_s": s["timings"]["finalize_s"]}
 
     def close(self, sid: str, b: dict) -> tuple[int, dict]:
-        s = self.sessions.pop(sid, None)
+        with LOCK:
+            s = self.sessions.pop(sid, None)
+            w = self.workers.get(s["wid"]) if s else None
         if not s:
             return 404, {"error": "unknown session"}
-        w = self.workers.get(s["wid"])
         back = False
         if w is not None:
             discard = (bool(b.get("discard")) or not s.get("clean") or s["restarts"] > 0 or w.mode != "reuse"
                        or (self.max_sessions is not None and w.sessions + 1 >= self.max_sessions))
-            w.send(op="close", discard=discard)
+            try:
+                w.send(op="close", discard=discard)
+            except OSError:
+                pass                     # it just died: the wait sees its exit
             ev = w.wait(lambda e: e.get("ev") in ("closed", "exit"), 60)
             back = bool(ev and ev.get("reusable"))
             with LOCK:
@@ -317,11 +368,10 @@ class Sessiond:
         if m == "GET" and p == "/v1/state":
             return 200, self.state()
         if m == "POST" and p == "/v1/workers":
-            for _ in range(int(b.get("n", 1))):
-                with LOCK:
-                    if len(self.workers) >= self.max_workers:
-                        break
-                self.spawn()
+            with LOCK:
+                n = max(0, min(int(b.get("n", 1)), self._free())); self.slots += n
+            for _ in range(n):
+                self._spawn_slot()
             return 200, self.state()
         if m == "POST" and p == "/v1/sessions":
             return self.open(b)

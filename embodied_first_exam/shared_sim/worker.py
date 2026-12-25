@@ -34,6 +34,15 @@ class SessionEnd(BaseException):
     """Raised in the main thread when the adapter ends its episode cleanly (it would have exited 0)."""
 
 
+def kill_group(p: subprocess.Popen | None) -> None:
+    """SIGKILL a child's process group (it leads its own session): the child and whatever it left running."""
+    if p is not None:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+
+
 def emit(fd: int, **ev) -> None:
     line = (json.dumps(ev) + "\n").encode()
     with OUT_LOCK:
@@ -68,7 +77,9 @@ class Bridge:
             pass
         self.srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         import uds
-        self.srv.bind(uds.short(path)); os.chmod(path, 0o666); self.srv.listen(64)
+        with uds.short(path) as p:
+            self.srv.bind(p)
+        os.chmod(path, 0o666); self.srv.listen(64)
         self.alive = True
         threading.Thread(target=self._accept, daemon=True).start()
 
@@ -118,11 +129,14 @@ class Worker:
         self.data_dst = rt.get("data_dir", "/data")
         self.base_env = {**os.environ, **{k: str(v) for k, v in rt.get("env", {}).items()}}
         self.ns = None if a.ns == "off" else efe_ns.enter(net=True)
+        if self.ns is None and a.ns != "off":       # without them sessions would share /data and ports: only on request
+            raise SystemExit("[worker] no mount + network namespaces on this host; --ns off runs without them")
         self.holder: dict = {}                      # state a plugin keeps across sessions (booted runtime, loaded scene)
         self.plugin = importlib.import_module(f"plugins.{a.plugin}") if a.plugin else None
         self.opens: queue.Queue = queue.Queue()
         self.sess: dict | None = None
         self.child: subprocess.Popen | None = None
+        self.hook: subprocess.Popen | None = None  # the running collect command
         self.bridge: Bridge | None = None
         self.mounts: list[str] = []
         self.ended = threading.Event()             # the adapter ended its episode cleanly (reuse mode)
@@ -150,14 +164,14 @@ class Worker:
                 elif op == "close":
                     self.close(cmd)
                 elif op == "quit":
-                    REAL_EXIT(0)
+                    self._quit()
             except Exception as exc:  # noqa: BLE001
                 emit(self.out, ev="error", op=op, error=repr(exc))
-        if self.child and self.child.poll() is None:  # sessiond went away: take the adapter with us
-            try:
-                os.killpg(self.child.pid, signal.SIGKILL)
-            except OSError:
-                pass
+        self._quit()                                # sessiond went away: take the adapter with us
+
+    def _quit(self) -> None:
+        self.sess = None                            # _run_fresh starts nothing more
+        kill_group(self.hook); kill_group(self.child)
         REAL_EXIT(0)
 
     # ---- boot
@@ -212,7 +226,7 @@ class Worker:
     def run_session(self, s: dict) -> None:
         t0 = time.time()
         if not self.ns:
-            self.port = s.get("fallback_port") or self.port
+            self.port = int(s["port"])              # sessiond: no two of its workers have the same one
         self.sess = s; self.ended.clear()
         env = self._apply_mounts(s)
         self.env = env
@@ -330,11 +344,12 @@ class Worker:
                         os.symlink(os.path.join(srv, f), os.path.join(shim_dir, f))
                 env["RCB_SRV"] = env["SRV"] = shim_dir
         try:
-            p = subprocess.run(argv, env=env, cwd="/tmp", timeout=float(cmd.get("timeout", 3600)),
-                               stdout=open(os.path.join(s["data"], "collect.log"), "ab"), stderr=subprocess.STDOUT)
-            rc = p.returncode
+            with open(os.path.join(s["data"], "collect.log"), "ab") as log:
+                self.hook = subprocess.Popen(argv, env=env, cwd="/tmp", stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            rc = self.hook.wait(float(cmd.get("timeout", 3600)))
         except subprocess.TimeoutExpired:
             rc = 124
+        kill_group(self.hook); self.hook.wait(); self.hook = None   # nothing of it outlives the session, as with a container
         emit(self.out, ev="finalized", sid=s["sid"], rc=rc, clean=self.ended.is_set() or self.a.mode == "fresh" or self._graded_inprocess(s),
              finalize_s=round(time.time() - t0, 3))
 
@@ -355,14 +370,10 @@ class Worker:
         reusable = self.a.mode == "reuse" and self.ended.is_set() and not cmd.get("discard")
         if self.bridge:
             self.bridge.close(); self.bridge = None
-        if self.child and self.child.poll() is None:
-            try:
-                os.killpg(self.child.pid, signal.SIGKILL)
-            except OSError:
-                pass
         if not reusable:
             emit(self.out, ev="closed", sid=s and s["sid"], reusable=False)
-            REAL_EXIT(0)
+            self._quit()
+        kill_group(self.hook)
         self._unmount()
         if self.plugin and hasattr(self.plugin, "after_session"):
             self.plugin.after_session(self.holder)
