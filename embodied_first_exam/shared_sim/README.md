@@ -17,7 +17,7 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
 | `sessiond.py` | PID 1 of a service container: worker pool, reset levels, collect hook per session, crash resume |
 | `worker.py`, `efe_ns.py` | one worker = the unchanged adapter in its own mount + network namespace; `fresh` (process per session) or `reuse` (in-process, modules from /srv dropped between sessions) |
 | `plugins/robodojo.py` | keeps the booted Kit app and the task's Isaac Lab env in a worker (seed reset) |
-| `proxy.py` | the trial's `sim` service: `:8000`, `/start` (explicit, or implicit on the first request: D2), byte forwarding to the session's worker, `finalize` = the collect hook |
+| `proxy.py` | the trial's `sim` service: `:8000`, no endpoint of its own (the first request opens the session: D2), byte forwarding to the session's worker, `finalize` = the collect hook |
 | `selftest.py` | CPU selftest over `toy_server.py` (levels, verdict identity with the per-trial path, crash resume, never_started) |
 | `bench.py` | per-trial vs shared start-up and throughput benchmark with scripted drivers |
 
@@ -28,7 +28,7 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
    the copy's `sim` service into the proxy (mounts: the trial dir at `/efe`, its `data/` at `/data`, `finalize.sh` at
    `/srv/finalize.sh`), adds `/data/env_session.json` to the artifacts, and takes a lease (the broker boots an instance
    if the spec has none).
-2. The agent's first request (or `POST /start`) makes the proxy call `ctl.sock /start`. The broker picks the instance
+2. The agent's first request makes the proxy call `ctl.sock /start`. The broker picks the instance
    and sessiond the worker, by level: `seed` (idle worker with this config loaded) > `config` (idle reusable worker,
    another task) > `worker` (prewarmed worker) > `cold` (worker spawned now) > `image` (a new instance). The proxy
    answers once the adapter serves; the episode clock starts there.

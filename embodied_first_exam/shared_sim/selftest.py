@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STD = os.path.join(os.path.dirname(HERE), "standard")
 sys.path[:0] = [HERE, STD]
 import numpy as np  # noqa: E402
+import requests  # noqa: E402
 import rcb_client  # noqa: E402
 import uds  # noqa: E402
 
@@ -198,6 +199,9 @@ def lifetimes(root: str, ns: str) -> None:
             rcb_client.Robot(base=late.url, timeout=20).spec()
         except Exception:  # noqa: BLE001
             pass
+        ans = requests.get(late.url + "/spec", timeout=20)
+        check(ans.status_code == 409 and ans.json().get("gave_up") is True and "retired" not in ans.text,
+              f"retired digest: the agent gets the per-trial give-up answer, not the cause ({ans.status_code} {ans.text})")
         fin3, _ = late.finalize()
         st_late = json.load(open(os.path.join(late.dir, "proxy_start.json")))
         check(st_late.get("reason") == "service_version_retired" and fin3.get("infra_error") == 1,
@@ -256,6 +260,14 @@ def main() -> int:
                 results[f"{reuse}/{tid}"] = {"level": es.get("level"), "timings": es.get("timings"), "returned": es.get("returned_to_pool")}
             want = ["worker", "seed", "config", "seed"] if reuse == "config" else ["worker"] * 4
             check(levels[1:] == want[1:] and levels[0] in ("worker", "cold"), f"levels {levels} (want {want})")
+            # the proxy answers nothing itself: /start is an unknown path of the service, as on the per-trial path
+            tr = Trial(st, "start", "A", {"RCB_TOY_MODE": "inprocess"}, a.ns)
+            x, y = (requests.post(tr.url + p, data=b"{}", timeout=60) for p in ("/start", "/no-such-path"))
+            drop = ("Date",)
+            check(x.status_code == y.status_code == 404 and x.text == y.text
+                  and {k: v for k, v in x.headers.items() if k not in drop} == {k: v for k, v in y.headers.items() if k not in drop},
+                  f"POST /start is answered as any unknown path ({x.status_code} {x.text})")
+            tr.finalize()
             # crash mid-session: the worker process dies; the session resumes in a fresh worker from its journal
             tr = Trial(st, "crash", "A", {"RCB_TOY_MODE": "inprocess"}, a.ns)
             r = rcb_client.Robot(base=tr.url, timeout=60); r.spec()
