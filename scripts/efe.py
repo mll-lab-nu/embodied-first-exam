@@ -30,7 +30,10 @@ local datasets are not searched recursively). A
 subcommand. Before any `harbor run` on docker or podman (-e), the images Harbor's egress allowlist pulls by a short name
 are pulled by their full name if missing (prepull). With -e podman, the picked tasks run from stamped copies where needed
 (podman_copies): GPU requests as CDI devices (podman ignores `driver: nvidia`), and a base image's recipe stage as
-`FROM` the prebuilt image when podman can pull it (podman ignores `cache_from`; EFE_PODMAN_BUILD_FROM_SOURCE=1: off)."""
+`FROM` the prebuilt image when podman can pull it (podman ignores `cache_from`; EFE_PODMAN_BUILD_FROM_SOURCE=1: off).
+--shared-sim (or EFE_SHARED_SIM=1; default off): standard tasks whose simulator service is enabled (services/index.toml
+or EFE_SHARED_SIM_SPECS) run from copies whose `sim` is the shared-service proxy, attached to the efe-simd broker of
+EFE_SIMD_STATE (embodied_first_exam/shared_sim/README.md); no broker answering: every task stays per-trial."""
 import fnmatch, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -378,6 +381,46 @@ def podman_copies(pick: list[str], out: str, run=subprocess.run) -> dict[str, st
     return copies
 
 
+def shared_copies(pick: list[str], out: str, where: dict[str, str]) -> dict[str, str]:
+    """--shared-sim: each picked standard task with an enabled service spec, as a stamped copy (the podman copy when
+    there is one) attached to the broker as a pool lease (every attempt of the job claims its own session). Returns
+    {task name: copy} of the attached ones; nothing when the broker does not answer, or stops answering meanwhile."""
+    shared_sim, stamp_mtimes = _Scripts("shared_sim"), _Scripts("stamp_mtimes")
+    st = os.environ.get("EFE_SIMD_STATE") or str(Path.home() / ".cache" / "efe-simd")
+    state = Path(st).resolve()
+    if not shared_sim.broker_up(state):
+        print(f"--shared-sim: efe-simd does not answer on {state}/broker.sock; every task runs per-trial", file=sys.stderr)
+        return {}
+    job = f"efe-{os.getpid()}-{int(__import__('time').time())}"
+    done, snaps = {}, []
+    for t in pick:
+        src = Path(tc.task_dir(t))
+        spec = shared_sim.enabled_spec(src)
+        if spec is None:
+            continue
+        dst = Path(where[t]) if t in where else Path(stamp_mtimes.stage(str(src), os.path.join(out, src.parent.name)))
+        snaps.append(shared_sim.snapshot(dst))
+        try:
+            # the podman copy's own `sim` (CDI devices) is not the service's: checked against the task itself
+            shared_sim.attach(dst, state, f"{job}--{t}", spec["name"], pool=True, task=src)
+        except shared_sim.BROKER_GONE as exc:            # the broker went away: the attached copies could not run either
+            print(f"--shared-sim: the broker does not answer ({exc!r}); every task runs per-trial", file=sys.stderr)
+            for snap in snaps:
+                shared_sim.restore(snap)
+            for c in where.values():
+                stamp_mtimes.stamp_tree(str(c), full=True)
+            return {}
+        except SystemExit as exc:                        # e.g. the spec is out of date for this task: per-trial
+            print(f"--shared-sim: {t}: {exc}; per-trial", file=sys.stderr)
+            shared_sim.restore(snaps.pop())
+            if t not in where:
+                shutil.rmtree(dst, ignore_errors=True)
+            continue
+        stamp_mtimes.stamp_tree(str(dst), full=True)
+        done[t] = str(dst)
+    return done
+
+
 def config_file(pick: list[str], where: dict[str, str] | None = None) -> str:
     """A Harbor job config (-c) with the picked task dirs (or their copies, `where`): one local dataset per benchmark
     folder, its task_names the picked dirs. Harbor reads it when the job is built; the caller removes it afterwards."""
@@ -425,6 +468,8 @@ def run(argv: list[str], app=None) -> int:
     if argv is None:
         return 2
     load_env()
+    shared = "--shared-sim" in argv or os.environ.get("EFE_SHARED_SIM", "") == "1"
+    argv = [a for a in argv if a != "--shared-sim"]
     ours = ("--core", "--all", "--benchmark", "--list")
     if any(a in SOURCES or a.startswith(tuple(s + "=" for s in SOURCES if s.startswith("--"))) for a in argv):
         if not any(a in MODES or a in ours or a.startswith("--benchmark=") for a in argv):
@@ -491,12 +536,16 @@ def run(argv: list[str], app=None) -> int:
         return 2
     engine = engine_of(rest)
     prepull(engine)
-    staged = tempfile.mkdtemp(prefix="efe-podman-") if engine == "podman" else None
+    staged = tempfile.mkdtemp(prefix="efe-podman-") if engine == "podman" or shared else None
     try:
-        where = podman_copies(pick, staged) if staged else {}
+        where = podman_copies(pick, staged) if staged and engine == "podman" else {}
         if where:
             print(f"{len(where)} task(s) run from copies (podman): GPU requests in CDI form, prebuilt base images "
                   "pulled instead of their recipes", file=sys.stderr)
+        if shared:
+            att = shared_copies(pick, staged, where)
+            where.update(att)
+            print(f"--shared-sim: {len(att)} task(s) on shared simulator services, the rest per-trial", file=sys.stderr)
         cfg = config_file(pick, where)
         try:
             return harbor(["run", "-c", cfg, *rest], app)
