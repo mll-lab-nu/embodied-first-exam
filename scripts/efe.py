@@ -384,7 +384,7 @@ def podman_copies(pick: list[str], out: str, run=subprocess.run) -> dict[str, st
 def shared_copies(pick: list[str], out: str, where: dict[str, str]) -> dict[str, str]:
     """--shared-sim: each picked standard task with an enabled service spec, as a stamped copy (the podman copy when
     there is one) attached to the broker as a pool lease (every attempt of the job claims its own session). Returns
-    {task name: copy} of the attached ones; nothing when the broker does not answer."""
+    {task name: copy} of the attached ones; nothing when the broker does not answer, or stops answering meanwhile."""
     shared_sim, stamp_mtimes = _Scripts("shared_sim"), _Scripts("stamp_mtimes")
     st = os.environ.get("EFE_SIMD_STATE") or str(Path.home() / ".cache" / "efe-simd")
     state = Path(st).resolve()
@@ -392,15 +392,24 @@ def shared_copies(pick: list[str], out: str, where: dict[str, str]) -> dict[str,
         print(f"--shared-sim: efe-simd does not answer on {state}/broker.sock; every task runs per-trial", file=sys.stderr)
         return {}
     job = f"efe-{os.getpid()}-{int(__import__('time').time())}"
-    done = {}
+    done, snaps = {}, []
     for t in pick:
-        src = Path(where.get(t) or tc.task_dir(t))
+        src = Path(tc.task_dir(t))
         spec = shared_sim.enabled_spec(src)
         if spec is None:
             continue
         dst = Path(where[t]) if t in where else Path(stamp_mtimes.stage(str(src), os.path.join(out, src.parent.name)))
+        snaps.append(shared_sim.snapshot(dst))
         try:
-            shared_sim.attach(dst, state, f"{job}--{t}", spec["name"], pool=True)
+            # the podman copy's own `sim` (CDI devices) is not the service's: checked against the task itself
+            shared_sim.attach(dst, state, f"{job}--{t}", spec["name"], pool=True, task=src)
+        except shared_sim.BROKER_GONE as exc:            # the broker went away: the attached copies could not run either
+            print(f"--shared-sim: the broker does not answer ({exc!r}); every task runs per-trial", file=sys.stderr)
+            for snap in snaps:
+                shared_sim.restore(snap)
+            for c in where.values():
+                stamp_mtimes.stamp_tree(str(c), full=True)
+            return {}
         except SystemExit as exc:                        # e.g. the spec is out of date for this task: per-trial
             print(f"--shared-sim: {t}: {exc}; per-trial", file=sys.stderr)
             if t not in where:

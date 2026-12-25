@@ -12,7 +12,7 @@
         --pool: the copy is run K times by one Harbor job: every attempt's proxy claims its own session (pool lease)
   shared_sim.py attach-dir <dir of copies> --state DIR --job NAME
         attach --pool every standard task copy in <dir> whose spec is enabled (others stay per-trial); prints a JSON
-        summary; exit 3 and no change at all when the broker does not answer
+        summary; exit 3 and every copy as it was when the broker does not answer or an attachment fails
   shared_sim.py order <task name>...                the names grouped by service class and scene (ORDER=by-scene)
   shared_sim.py hint --state DIR <task name>...      prefetch: prewarm a worker of each name's service (no wait)
 
@@ -20,7 +20,7 @@ EFE_SHARED_SIM=1 is the runner's switch (scripts/efe.py --shared-sim, run_agent_
 called. A spec is used when services/index.toml enables it or EFE_SHARED_SIM_SPECS (comma-separated names) lists it.
 The broker's state dir: --state, else EFE_SIMD_STATE."""
 from __future__ import annotations
-import argparse, json, os, re, shutil, sys, tomllib
+import argparse, http.client, json, os, re, shutil, sys, tomllib
 from collections import defaultdict
 from pathlib import Path
 
@@ -34,8 +34,8 @@ PROXY_IMAGE = os.environ.get("EFE_PROXY_IMAGE", "docker.io/library/python:3.12-s
 
 
 def _interp(v: str) -> str:
-    """compose's ${VAR:-default} / ${VAR} with the runner's environment."""
-    return re.sub(r"\$\{(\w+)(?::-([^}]*))?\}", lambda m: os.environ.get(m.group(1), m.group(2) or ""), str(v))
+    """compose's ${VAR:-default} (the default also when VAR is set but empty) / ${VAR} with the runner's environment."""
+    return re.sub(r"\$\{(\w+)(?::-([^}]*))?\}", lambda m: os.environ.get(m.group(1)) or m.group(2) or "", str(v))
 
 
 def per_session(spec: dict | None) -> dict:
@@ -139,8 +139,23 @@ def enabled_spec(task: Path) -> dict | None:
     return spec if (ent.get("enabled") or spec["name"] in extra) else None
 
 
+BROKER_GONE = (OSError, http.client.HTTPException)      # what uds.call raises when the broker does not answer
+
+
+def snapshot(copy: Path) -> dict[Path, bytes]:
+    """The files attach() rewrites; restore() makes the copy per-trial again."""
+    return {p: p.read_bytes() for p in (copy / "environment" / "docker-compose.yaml", copy / "task.toml")}
+
+
+def restore(snap: dict[Path, bytes]) -> None:
+    for p, data in snap.items():
+        p.write_bytes(data)
+
+
 def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None, proxy_image: str = PROXY_IMAGE,
-           lease: bool = True, pool: bool = False) -> dict:
+           lease: bool = True, pool: bool = False, task: Path | None = None) -> dict:
+    """`task`: the task the copy was made from, when the copy's `sim` was changed for this host's engine (scripts/efe.py
+    podman_copies): the service digest and the session are the task's, and the changed `sim` is replaced anyway."""
     copy = copy.resolve()
     if spec_name:
         spec = S.load_spec(spec_name)
@@ -148,7 +163,7 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
         spec = enabled_spec(copy)
         if spec is None:
             raise SystemExit(f"{copy.name}: no enabled spec in services/index.toml; leaving the per-trial task")
-    side = S.task_sim_side(copy, per_session(spec))
+    side = S.task_sim_side(Path(task or copy).resolve(), per_session(spec))
     if spec.get("service_digest") and spec["service_digest"] != side["service_digest"]:
         raise SystemExit(f"{copy.name}: service digest {side['service_digest'][:23]} != spec {spec['service_digest'][:23]}")
     toml = tomllib.loads((copy / "task.toml").read_text())
@@ -209,7 +224,7 @@ def _state(a) -> Path:
 def broker_up(state: Path) -> bool:
     try:
         return uds.call(str(state / "broker.sock"), "GET", "/v1/state", timeout=10)[0] == 200
-    except OSError:
+    except BROKER_GONE:
         return False
 
 
@@ -219,8 +234,20 @@ def cmd_attach(a) -> int:
 
 
 def attach_dir(d: Path, state: Path, job: str, proxy_image: str = PROXY_IMAGE) -> dict:
-    """attach --pool every standard copy under d (direct children with task.toml) whose spec is enabled."""
+    """attach --pool every standard copy under d (direct children with task.toml) whose spec is enabled. All or nothing
+    when the broker goes away meanwhile (or on any other error): every copy is per-trial again and the error is raised."""
     out = {"attached": {}, "per_trial": {}}
+    snaps: list[dict[Path, bytes]] = []
+    try:
+        _attach_dir(d, state, job, proxy_image, out, snaps)
+    except BaseException:
+        for snap in snaps:
+            restore(snap)
+        raise
+    return out
+
+
+def _attach_dir(d: Path, state: Path, job: str, proxy_image: str, out: dict, snaps: list) -> None:
     for t in sorted(p for p in d.iterdir() if (p / "task.toml").is_file()):
         spec = enabled_spec(t)
         if spec is None:
@@ -231,9 +258,13 @@ def attach_dir(d: Path, state: Path, job: str, proxy_image: str = PROXY_IMAGE) -
             out["per_trial"][t.name] = "service digest differs from the spec (spec out of date): per-trial"
             continue
         tid = re.sub(r"[^A-Za-z0-9._-]", "_", f"{job}--{t.name}")[:180]
-        r = attach(t, state, tid, spec["name"], proxy_image, True, True)
+        snaps.append(snapshot(t))
+        try:
+            r = attach(t, state, tid, spec["name"], proxy_image, True, True)
+        except SystemExit as exc:                        # the broker refused this one: only it stays per-trial
+            restore(snaps.pop()); out["per_trial"][t.name] = str(exc)
+            continue
         out["attached"][t.name] = {"trial_id": tid, "spec": spec["name"], "config_key": r["session"]["config_key"][:19]}
-    return out
 
 
 def cmd_attach_dir(a) -> int:
@@ -241,7 +272,12 @@ def cmd_attach_dir(a) -> int:
     if not broker_up(state):
         print(json.dumps({"error": f"efe-simd does not answer on {state}/broker.sock: every task stays per-trial"}))
         return 3
-    print(json.dumps(attach_dir(Path(a.dir), state, a.job, a.proxy_image), indent=1))
+    try:
+        out = attach_dir(Path(a.dir), state, a.job, a.proxy_image)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"error": f"attaching failed ({exc!r}): every task stays per-trial"}))
+        return 3
+    print(json.dumps(out, indent=1))
     return 0
 
 
@@ -281,7 +317,7 @@ def cmd_hint(a) -> int:
     for name in sorted(names):
         try:
             print(name, uds.call(str(state / "broker.sock"), "POST", f"/v1/specs/{name}/prewarm", {"n": 1, "wait": False}, timeout=30))
-        except OSError as exc:
+        except BROKER_GONE as exc:
             print(name, f"broker: {exc!r}")
     return 0
 
