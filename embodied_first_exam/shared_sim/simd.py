@@ -310,14 +310,17 @@ class Broker:
         budget = float(b.get("timeout_s", 3600)); end = time.time() + budget
         if not t["lock"].acquire(timeout=budget / 2):
             with self.lock:
-                pending = t["state"] == "leased"
+                pending, gone = t["state"] == "leased", t["state"] == "expired"
                 if pending:
                     t["state"] = "closed"          # _open closes the session it gets
+            if gone:                               # expired meanwhile: known without the start
+                return 410, {"error": "lease_expired", "why": t.get("expired")}
             if pending:
                 if not t.get("parent"):
                     self._shutdown(t)
                 return 503, {"error": "start_failed", "reason": "start_pending", "infra_error": 1}
-            t["lock"].acquire()
+            if not t["lock"].acquire(timeout=max(1.0, end - time.time())):     # opened just now, or another finalize runs
+                return 503, {"error": "finalize_busy", "infra_error": 1}
         try:
             if "final_result" not in t:
                 t["final_result"] = self._finalize(t, dict(b, timeout_s=max(1.0, end - time.time())))

@@ -106,6 +106,15 @@ class Sessiond:
             with LOCK:
                 self.slots -= 1
 
+    def _spawn_free(self, n: int) -> None:
+        """Spawn up to n workers, never more than the free slots (one slot reserved at a time)."""
+        for _ in range(n):
+            with LOCK:
+                if self._free() <= 0:
+                    return
+                self.slots += 1
+            self._spawn_slot()
+
     def _events(self, w: W) -> None:
         for line in w.proc.stdout:
             try:
@@ -146,10 +155,8 @@ class Sessiond:
         """Keep idle_target booted workers without a scene (prewarm), within max_workers."""
         with LOCK:
             spare = [w for w in self.workers.values() if w.state in ("booting", "idle") and w.config_key is None]
-            n = max(0, min(self.idle_target - len(spare), self._free()))
-            self.slots += n
-        for _ in range(n):
-            self._spawn_slot()
+            n = self.idle_target - len(spare)
+        self._spawn_free(n)
 
     def reclaim(self) -> None:
         """Idle reclaim, every few seconds: idle workers unused for idle_ttl are stopped; idle_target scene-free
@@ -368,10 +375,7 @@ class Sessiond:
         if m == "GET" and p == "/v1/state":
             return 200, self.state()
         if m == "POST" and p == "/v1/workers":
-            with LOCK:
-                n = max(0, min(int(b.get("n", 1)), self._free())); self.slots += n
-            for _ in range(n):
-                self._spawn_slot()
+            self._spawn_free(int(b.get("n", 1)))
             return 200, self.state()
         if m == "POST" and p == "/v1/sessions":
             return self.open(b)

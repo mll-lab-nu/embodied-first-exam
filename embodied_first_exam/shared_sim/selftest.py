@@ -140,6 +140,20 @@ def until(pred, timeout: float, step: float = 0.2):
     return pred()
 
 
+def procs(root: str) -> list[str]:
+    """This user's processes that name `root`, without this one."""
+    out = []
+    for p in os.listdir("/proc"):
+        if p.isdigit() and int(p) != os.getpid():
+            try:
+                text = [open(f"/proc/{p}/{f}", "rb").read() for f in ("cmdline", "environ")]
+            except OSError:
+                continue
+            if text[0] and f"{root}/state".encode() in b"\0".join(text):
+                out.append(p + " " + text[0].replace(b"\0", b" ").decode(errors="replace")[:120])
+    return out
+
+
 def end_during_start(st: str, ns: str, root: str) -> None:
     """The agent is ended while its first request still waits for the simulator: never "the agent did not start"."""
     import threading
@@ -339,6 +353,9 @@ def main() -> int:
             except subprocess.TimeoutExpired:
                 simd.kill()
     lifetimes(root, a.ns)
+    # every process of a session has the root in its command line or environment
+    left = until(lambda: not procs(root), 15)
+    check(bool(left), f"the brokers are stopped: no worker or adapter is left {procs(root)}")
     print(json.dumps(results, indent=1))
     print("PASS" if not FAILS else f"FAILED: {FAILS}")
     if not FAILS:

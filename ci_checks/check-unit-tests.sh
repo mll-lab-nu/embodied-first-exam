@@ -67,7 +67,9 @@ if python3 -c "import numpy, requests" 2>/dev/null; then
            embodied_first_exam/benchmarks/robolab/test_divergence.py \
            embodied_first_exam/benchmarks/robolab/test_divergence_service.py; do run 300 "$t"; done
   run 300 scripts/tests/test_npz_member_size.py
-  run 300 scripts/tests/test_shared_sim.py
+  if python3 -c "import yaml" 2>/dev/null; then run 300 scripts/tests/test_shared_sim.py
+  elif [ $all -eq 1 ]; then echo "FAIL check-unit-tests.sh --all: scripts/tests/test_shared_sim.py needs PyYAML (pip install pyyaml)"; rc=1
+  else echo "note check-unit-tests.sh: PyYAML not installed, scripts/tests/test_shared_sim.py was not run"; fi
   run 120 scripts/tests/test_shared_sim_robodojo.py
   run 600 embodied_first_exam/shared_sim/selftest.py --ns off
 elif [ $all -eq 1 ]; then

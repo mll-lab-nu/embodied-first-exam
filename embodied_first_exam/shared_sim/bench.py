@@ -37,7 +37,18 @@ def sh(argv, **kw):
 
 
 def interp(v) -> str:
-    return re.sub(r"\$\{(\w+)(?::-([^}]*))?\}", lambda m: os.environ.get(m.group(1), m.group(2) or ""), str(v))
+    import shared_sim
+    return shared_sim._interp(v)
+
+
+def collect(name: str, out: dict) -> None:
+    """The trial's collect hook in container `name`, once; never raises (the caller removes the container next)."""
+    t0 = time.time()
+    try:
+        out["finalize_rc"] = sh([ENGINE, "exec", name, "sh", "/srv/finalize.sh"], timeout=3700).returncode
+    except (OSError, subprocess.SubprocessError) as exc:
+        out["finalize_rc"] = None; out["finalize_error"] = repr(exc)[-300:]
+    out["finalize_s"] = round(time.time() - t0, 3)
 
 
 HOST_SHA: dict = {}
@@ -147,6 +158,12 @@ def read_final(d: Path) -> dict:
     return {"final": {k: fin.get(k) for k in VERDICT if k in fin}}
 
 
+def complete(r: dict) -> bool:
+    """A trial that counts for the throughput: it ran and has a finalized verdict (a task failure counts, infra does not)."""
+    fin = r.get("final") or {}
+    return not r.get("error") and bool(fin.get("finalized")) and not fin.get("infra_error")
+
+
 # ---------------------------------------------------------------- per-trial path
 def build_pertrial(copy: Path) -> tuple[str, float]:
     tag = f"localhost/efe-pt:{copy.name.lower()[:100]}"
@@ -196,10 +213,8 @@ def run_pertrial(task: Path, seed, driver: str, gpu, hold_s: float, root: Path, 
         out["ready_s"] = round(wait_http(f"http://127.0.0.1:{port}", 3600) + out["run_s"], 3)
         out["env_start_s"] = out["ready_s"]                       # container start -> first answer
         out.update(drive(f"http://127.0.0.1:{port}", driver, copy, hold_s, src=task))
-        t1 = time.time()
-        fin = sh([ENGINE, "exec", name, "sh", "/srv/finalize.sh"], timeout=3700)
-        out["finalize_s"] = round(time.time() - t1, 3); out["finalize_rc"] = fin.returncode
     finally:
+        collect(name, out)                    # also after a failed driver, as Harbor's collect hook
         t2 = time.time()
         sh([ENGINE, "rm", "-f", "-t", "2", name]); sh([ENGINE, "volume", "rm", "-f", f"efe-pt-cache-{tid}"])
         out["teardown_s"] = round(time.time() - t2, 3)
@@ -237,12 +252,8 @@ def run_shared(task: Path, seed, driver: str, state: Path, hold_s: float, root: 
         out["env_start_s"] = out["ready_s"]
         out["level"] = ps.get("level"); out["session_timings"] = ps.get("timings")
         out.update(drive(f"http://127.0.0.1:{port}", driver, copy, hold_s, src=task))
-        t2 = time.time()
-        fin = sh([ENGINE, "exec", name, "sh", "/srv/finalize.sh"], timeout=3700)
-        out["finalize_s"] = round(time.time() - t2, 3); out["finalize_rc"] = fin.returncode
     finally:
-        if "finalize_rc" not in out:          # a failed driver still ends the session (as Harbor's collect hook would)
-            sh([ENGINE, "exec", name, "sh", "/srv/finalize.sh"], timeout=3700)
+        collect(name, out)
         t3 = time.time()
         sh([ENGINE, "rm", "-f", "-t", "2", name])
         out["teardown_s"] = round(time.time() - t3, 3)
@@ -308,7 +319,7 @@ def main() -> int:
     with cf.ThreadPoolExecutor(a.concurrency) as ex:
         res = list(ex.map(lambda j: one(a, *j), jobs))
     wall = time.time() - t0
-    ok = [r for r in res if not r.get("error")]
+    ok = [r for r in res if complete(r)]
     summ = {"summary": True, "path": a.path, "tag": a.tag, "n": len(res), "ok": len(ok), "concurrency": a.concurrency,
             "wall_s": round(wall, 1), "trials_per_hour": round(3600 * len(ok) / wall, 1) if wall else None}
     with open(a.out, "a") as f:

@@ -412,6 +412,7 @@ def shared_copies(pick: list[str], out: str, where: dict[str, str]) -> dict[str,
             return {}
         except SystemExit as exc:                        # e.g. the spec is out of date for this task: per-trial
             print(f"--shared-sim: {t}: {exc}; per-trial", file=sys.stderr)
+            shared_sim.restore(snaps.pop())
             if t not in where:
                 shutil.rmtree(dst, ignore_errors=True)
             continue

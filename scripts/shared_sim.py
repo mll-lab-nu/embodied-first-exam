@@ -149,7 +149,8 @@ def snapshot(copy: Path) -> dict[Path, bytes]:
 
 def restore(snap: dict[Path, bytes]) -> None:
     for p, data in snap.items():
-        p.write_bytes(data)
+        if p.read_bytes() != data:                       # an untouched file keeps its (stamped) mtime
+            p.write_bytes(data)
 
 
 def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None, proxy_image: str = PROXY_IMAGE,

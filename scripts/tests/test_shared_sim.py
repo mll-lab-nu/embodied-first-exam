@@ -64,6 +64,13 @@ class Finalize(unittest.TestCase):
         self.assertEqual((out[0][0], self.t["state"]), (410, "closed"))
         self.assertTrue(any(m == "DELETE" for m, _ in self.calls), "the session that opened late is closed")
 
+    def test_expired_during_the_start(self):
+        th, out = self.start()
+        self.t.update(state="expired", expired="lease_max"); t0 = time.time()
+        self.assertEqual(self.b.finalize(self.t, {"timeout_s": 0.4})[0], 410)
+        self.assertLess(time.time() - t0, 5)
+        self.gate.set(); th.join()
+
     def test_no_request_is_the_agents(self):
         self.assertEqual(self.b.finalize(self.t, {"timeout_s": 5})[0], 409)
 
@@ -204,6 +211,12 @@ class Pool(unittest.TestCase):
         self.assertEqual((len(got), len(set(got)), set(err)), (2, 2, {"no_capacity"}))
         self.assertEqual((len(self.p.workers), self.p.slots), (2, 0))
 
+    def test_a_spawn_that_raises_keeps_no_slot(self):
+        self.p.spawn = mock.Mock(side_effect=OSError("no process"))
+        with self.assertRaises(OSError):
+            self.p.route("POST", "/v1/workers", {"n": 2})
+        self.assertEqual(self.p.slots, 0)
+
     def test_eviction_takes_a_victim_once(self):
         self.p.reuse = "seed"; self.add("idle", "B"); self.add("idle", "C")
         got = []
@@ -283,6 +296,21 @@ class Attach(unittest.TestCase):
             with self.broker(TimeoutError()):
                 self.assertEqual(efe.shared_copies(TASKS, str(self.d / "out"), where), {})
         self.assertEqual((self.leases, files(self.copies)), (2, before))
+
+    def test_efe_refused_then_broker_gone(self):
+        """The refused task's staged copy is removed; the broker going away later still leaves everything per-trial."""
+        answers = [(409, {"error": "no"}), TimeoutError()]
+
+        def call(sock, method, url, body=None, timeout=30):
+            if url != "/v1/leases":
+                return 200, {}
+            a = answers.pop(0)
+            if isinstance(a, BaseException):
+                raise a
+            return a
+        with contextlib.redirect_stderr(io.StringIO()), mock.patch.object(shared_sim.uds, "call", call):
+            self.assertEqual(efe.shared_copies(TASKS, str(self.d / "out"), {}), {})
+        self.assertEqual(answers, [])
 
     def test_interp(self):
         with mock.patch.dict(os.environ, {"A_SET": "0", "A_EMPTY": ""}):
