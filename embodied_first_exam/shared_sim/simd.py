@@ -30,6 +30,17 @@ import uds  # noqa: E402
 CT_TRIALS, CT_INST, CT_CODE = "/efe-trials", "/efe-inst", "/opt/efe-shared-sim"
 
 
+def cache_mounts(spec: dict) -> list[str]:
+    """The service's named cache volumes. A cache_dirs entry is a directory of the image that the simulator writes compiled
+    code to; its volume starts as a copy of the image's directory (the engine fills an empty named volume) and is
+    kept per service version, so a new instance starts as fast as a used one."""
+    rt, name = spec.get("runtime", {}), f"efe-svc-cache-{spec['name']}"
+    out = ["-v", f"{name}:{rt['cache_volume']}"] if rt.get("cache_volume") else []
+    for d in rt.get("cache_dirs", []):
+        out += ["-v", f"{name}-{spec.get('version', '0')}-{d.strip('/').rsplit('/', 1)[-1].strip('.')}:{d}"]
+    return out
+
+
 class Instance:
     def __init__(self, iid: str, spec: dict, d: str):
         self.iid, self.spec, self.dir = iid, spec, d
@@ -93,8 +104,7 @@ class Broker:
                         "-v", f"{HERE}:{CT_CODE}:ro", "-w", "/tmp"]
                 if rt.get("shm_gb"):
                     argv += ["--shm-size", f"{rt['shm_gb']}g"]
-                if rt.get("cache_volume"):
-                    argv += ["-v", f"efe-svc-cache-{inst.spec['name']}:{rt['cache_volume']}"]
+                argv += cache_mounts(inst.spec)
                 if self.a.gpu is not None and rt.get("gpu"):
                     argv += ["--device", f"nvidia.com/gpu={self.a.gpu}"]
                 if self.a.cpus:

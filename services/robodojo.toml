@@ -18,7 +18,9 @@ workdir = "/tmp"
 python = "/opt/venv/bin/python"
 gpu = true
 shm_gb = 32                         # per instance; workers share it (each per-trial sim had 8 GB)
-cache_volume = "/cache"             # trusted Kit shader cache, shared by the instance's workers (speed only)
+cache_volume = "/cache"             # the plugin's reference start states, shared by the instances
+cache_dirs = ["/root/.cache/warp", "/root/.nv", "/opt/venv/lib/python3.11/site-packages/isaacsim/kit/cache"]
+                                    # compiled Warp kernels, CUDA and Kit shader caches (speed only), one volume each
 env = { PYTHONPATH = "/srv:/opt/RoboDojo", RCB_TOOL = "/srv/rcb_robodojo.py", RCB_DATA = "/data", RCB_SESSION_LOG = "", RCB_INSTANCE = "/srv/instance.json", LP_NUM_THREADS = "16" }
 
 [per_session]

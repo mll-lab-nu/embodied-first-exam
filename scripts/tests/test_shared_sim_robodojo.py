@@ -145,5 +145,16 @@ class RefusedReset(unittest.TestCase):
         self.assertTrue(S.instance_exact and "refused_reset" not in rec)
 
 
+class CacheMounts(unittest.TestCase):
+    def test_one_volume_per_directory_and_version(self):
+        sys.path.insert(0, str(SRC.parents[1]))
+        self.addCleanup(sys.path.remove, str(SRC.parents[1]))
+        import simd
+        spec = {"name": "x", "version": "1.2-s1", "runtime": {"cache_volume": "/cache", "cache_dirs": ["/root/.nv", "/a/kit/cache"]}}
+        self.assertEqual(simd.cache_mounts(spec), ["-v", "efe-svc-cache-x:/cache", "-v", "efe-svc-cache-x-1.2-s1-nv:/root/.nv",
+                                                   "-v", "efe-svc-cache-x-1.2-s1-cache:/a/kit/cache"])
+        self.assertEqual(simd.cache_mounts({"name": "x"}), [])
+
+
 if __name__ == "__main__":
     unittest.main()
