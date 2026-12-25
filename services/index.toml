@@ -1,4 +1,4 @@
-# Task -> service spec mapping for shared environment services (owner D3: here, not in task.toml, so no task DIGEST
+# Task -> service spec mapping for shared environment services (here, not in task.toml, so no task DIGEST
 # changes). `enabled = true` only after the spec's paired validation record is committed (services/validation/).
 # CI / `scripts/shared_sim.py check`: every matched task must hash to its spec's service_digest.
 

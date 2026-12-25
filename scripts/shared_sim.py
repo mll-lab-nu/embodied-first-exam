@@ -127,7 +127,7 @@ def cmd_build(a) -> int:
 
 
 def enabled_spec(task: Path) -> dict | None:
-    """The task's spec when the shared path applies: a standard task (realtime stays per-trial, D6) mapped by
+    """The task's spec when the shared path applies: a standard task (realtime stays per-trial) mapped by
     services/index.toml to a spec that is enabled there or listed in EFE_SHARED_SIM_SPECS."""
     if not task.name.endswith("-standard"):
         return None

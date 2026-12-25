@@ -13,9 +13,9 @@ Per-trial API (<trial>/ctl.sock):   POST /start | POST /finalize {timeout_s} | P
 Pool lease (one task copy that Harbor runs K times, `attach --pool`): POST /claim -> {claim: k}; then the per-trial API
 under /c/<k>/..., the claim's dir <trial>/a/<k>/ (rcb.sock, data/).
 
-Lifetimes (owner D12): a trial's proxy heartbeats every few seconds; a live session without a heartbeat for --hb-ttl is
+Lifetimes: a trial's proxy heartbeats every few seconds; a live session without a heartbeat for --hb-ttl is
 closed (its worker discarded, data/final.json = lease_expired, infra); a lease never started expires after --lease-idle
-(2 h), any lease after --lease-max (24 h). An instance without sessions for --inst-idle (D8: 15 min) is stopped. Version
+(2 h), any lease after --lease-max (24 h). An instance without sessions for --inst-idle (15 min) is stopped. Version
 drain: an instance whose service digest is no longer the spec's takes no new trials of the new version, finishes its
 own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/drain drains every instance now).
 The trial dir is written by `shared_sim.py attach`: session.json (spec, config_key, env, files), cfg/ (per-session
@@ -511,9 +511,9 @@ def main() -> None:
     ap.add_argument("--max-workers", type=int, default=0)
     ap.add_argument("--max-instances", type=int, default=1)
     ap.add_argument("--hb-ttl", type=float, default=90.0, help="a live session without a proxy heartbeat this long is closed")
-    ap.add_argument("--lease-idle", type=float, default=7200.0, help="a lease never started expires after this (D12: 2 h)")
-    ap.add_argument("--lease-max", type=float, default=86400.0, help="any lease expires after this (D12: 24 h)")
-    ap.add_argument("--inst-idle", type=float, default=900.0, help="an instance without sessions this long is stopped (D8)")
+    ap.add_argument("--lease-idle", type=float, default=7200.0, help="a lease never started expires after this (2 h)")
+    ap.add_argument("--lease-max", type=float, default=86400.0, help="any lease expires after this (24 h)")
+    ap.add_argument("--inst-idle", type=float, default=900.0, help="an instance without sessions this long is stopped")
     ap.add_argument("--drain-grace", type=float, default=60.0, help="a draining instance is stopped this long after its last session")
     ap.add_argument("--reap-s", type=float, default=5.0)
     ap.add_argument("--worker-idle", type=float, default=None, help="sessiond idle worker TTL (default: the spec's, else 900)")

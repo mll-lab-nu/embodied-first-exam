@@ -2,22 +2,21 @@
 
 Runner-side and service-side code that lets many Standard trials share long-lived simulator services instead of
 starting one `sim` container per trial. The agent side does not change. The per-trial compose path stays the default.
-Design: `subagents/shared_sim/DESIGN.md` (owner decisions D1-D12; D5 as amended 12-23: Standard mode needs the same
-verdict-relevant start state within tolerance, not bit-exact reproducibility, so worker reuse is allowed for
-`approx` simulators too).
+Standard mode needs the same verdict-relevant start state within tolerance, not bit-exact reproducibility, so worker reuse is
+allowed for `approx` simulators too.
 
 ## Pieces
 
 | File | Role |
 |---|---|
 | `spec.py` | canonical sim side of a task, `service_digest`, per-session split, `config_key` |
-| `../../services/<name>.toml`, `../../services/index.toml` | service specs; task -> spec mapping (globs, `exclude`), `enabled` flag. No task.toml change (D3) |
+| `../../services/<name>.toml`, `../../services/index.toml` | service specs; task -> spec mapping (globs, `exclude`), `enabled` flag. No task.toml change |
 | `../../scripts/shared_sim.py` | `digest`, `classes`, `check`, `build` (service image), `spec-json`, `attach` |
 | `simd.py` | efe-simd, the host broker: one container per spec instance, per-trial leases (`<state>/trials/<tid>/ctl.sock`), placement |
 | `sessiond.py` | PID 1 of a service container: worker pool, reset levels, collect hook per session, crash resume |
 | `worker.py`, `efe_ns.py` | one worker = the unchanged adapter in its own mount + network namespace; `fresh` (process per session) or `reuse` (in-process, modules from /srv dropped between sessions) |
 | `plugins/robodojo.py` | keeps the booted Kit app in a worker and builds each session's scene fresh; opt-in: keeps the task's Isaac Lab env too (seed reset) |
-| `proxy.py` | the trial's `sim` service: `:8000`, no endpoint of its own (the first request opens the session: D2), byte forwarding to the session's worker, `finalize` = the collect hook |
+| `proxy.py` | the trial's `sim` service: `:8000`, no endpoint of its own (the first request opens the session), byte forwarding to the session's worker, `finalize` = the collect hook |
 | `selftest.py` | CPU selftest over `toy_server.py` (levels, verdict identity with the per-trial path, crash resume, never_started) |
 | `bench.py` | per-trial vs shared start-up and throughput benchmark with scripted drivers |
 
@@ -64,7 +63,7 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
   is stamped; `ORDER=by-scene` groups the tasks by service and scene (`shared_sim.py order`); in SEQ mode the next task's
   service gets a prewarmed worker (`shared_sim.py hint`).
 
-## Lifetimes (owner D8, D12)
+## Lifetimes
 
 - The proxy heartbeats (`EFE_HB_S`, 15 s). A live session without one for `--hb-ttl` (90 s) is closed, its worker
   discarded, `data/final.json` = `lease_expired: heartbeat_lost` (infra). A lease never started expires after
@@ -116,4 +115,4 @@ them); `--ns off` is the fallback for hosts without namespaces (only adapters ho
 ## Not done yet
 
 CI check script (the `check` subcommand does the digest part); per-session cgroup limits and NVML accounting; realtime
-specs (D6: per-trial); multi-host placement; content-addressed blob upload (trial dirs are host dirs today).
+specs (per-trial for now); multi-host placement; content-addressed blob upload (trial dirs are host dirs today).

@@ -63,7 +63,7 @@ class Sessiond:
         cap = self.spec.get("capacity", {})
         self.max_workers = int(a.max_workers or cap.get("max_workers") or 4)
         self.idle_target = int(cap.get("idle_workers", 1))
-        # an idle worker past this is stopped (D8: 15 min), except the idle_target prewarmed workers without a scene
+        # an idle worker past this is stopped (15 min), except the idle_target prewarmed workers without a scene
         self.idle_ttl = float(a.idle_ttl if a.idle_ttl is not None else cap.get("idle_ttl_s", 900))
         self.restart_max = int(self.spec.get("runtime", {}).get("restart_max", 6))
         self.workers: dict[str, W] = {}
