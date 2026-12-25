@@ -16,7 +16,7 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
 | `simd.py` | efe-simd, the host broker: one container per spec instance, per-trial leases (`<state>/trials/<tid>/ctl.sock`), placement |
 | `sessiond.py` | PID 1 of a service container: worker pool, reset levels, collect hook per session, crash resume |
 | `worker.py`, `efe_ns.py` | one worker = the unchanged adapter in its own mount + network namespace; `fresh` (process per session) or `reuse` (in-process, modules from /srv dropped between sessions) |
-| `plugins/robodojo.py` | keeps the booted Kit app and the task's Isaac Lab env in a worker (seed reset) |
+| `plugins/robodojo.py` | keeps the booted Kit app in a worker and builds each session's scene fresh; opt-in: keeps the task's Isaac Lab env too (seed reset) |
 | `proxy.py` | the trial's `sim` service: `:8000`, no endpoint of its own (the first request opens the session: D2), byte forwarding to the session's worker, `finalize` = the collect hook |
 | `selftest.py` | CPU selftest over `toy_server.py` (levels, verdict identity with the per-trial path, crash resume, never_started) |
 | `bench.py` | per-trial vs shared start-up and throughput benchmark with scripted drivers |
@@ -46,13 +46,7 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
   session's server sockets are closed, its signal handlers and startup watchdog disarmed.
 - The adapter's own start check runs for every session (MyoSuite: `instance_mismatch` give-up; RoboDojo:
   `instance_exact`/`instance_sha` in final.json) and is the per-session canary.
-  A RoboDojo seed reset restarts the physics scene without the previous episode's objects. RoboDojo's own reload keeps them
-  (parked or destroyed) in that scene, and the same actions could then end elsewhere than in a fresh scene (seen on insert-key) although the start
-  poses agreed within 1e-6 m. A reset is kept only when its start state has the fresh build's hash; one that raises or
-  differs is replaced by a fresh env build in the same session (the booted app stays; `refused_reset` in
-  data/reuse_check.json), and that instance's later sessions are built fresh too. Tasks whose own resets are not
-  bit-identical (`"determinism": "verdict"` in instance.json) are held to the plugin's tolerance instead.
-  `EFE_FRESH_SCENE = "1"` in the spec's `[runtime] env` turns seed resets off: every session builds its scene in the booted app.
+  RoboDojo's modes, the check of a seed reset and its fallback: see "RoboDojo: fresh scene or seed reset".
   The check also compares the scene's lights and the session's first camera images (16 x 16 block means) with the fresh
   build's: what the cameras show is not covered by the body poses.
 - An adapter that would exit after its dump (`os._exit(0)` on the collect hook's SIGUSR1) ends the session instead;
@@ -81,6 +75,30 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
   digest, finish the trials attached under theirs, and stop `--drain-grace` after their last session; a trial attached
   under a retired digest with no instance left fails its start as infra (`service_version_retired`), never runs on
   another version. `POST /v1/specs/<name>/drain` drains now.
+
+## RoboDojo: fresh scene or seed reset
+
+| Mode | Setting | What a worker keeps | Session start | Trials/h (per-trial path in the same measurement) |
+|---|---|---|---|---|
+| fresh scene (default) | none | the booted Kit app | 32-50 s | 116 and 114 (46) |
+| seed reset | `EFE_SEED_RESET = "1"` in `[runtime] env` of `services/robodojo.toml`, read when an instance starts | the Kit app and the task's env | 8-9 s | 179 and 183 (46) |
+
+Measured on one RTX PRO 6000 Blackwell: align-blocks, 200 replayed steps without an agent, 12 trials per batch, 2 at a time,
+the first two sessions' cold start included; all 60 trials ended in the same state, bit for bit. Not measured in these modes on an L40S.
+
+A seed reset restarts the physics scene without the previous episode's objects. RoboDojo's own reload keeps them (parked or
+destroyed) in that scene, and the same actions could then end elsewhere than in a fresh scene (seen on insert-key) although
+the start poses agreed within 1e-6 m. A reset is kept only when its start state has the hash of this service's fresh build;
+one that raises or differs is replaced by a fresh build in the same session (`refused_reset` in data/reuse_check.json), and
+that instance's later sessions are built fresh too. Tasks whose own resets are not bit-identical (`"determinism": "verdict"`
+in instance.json) are always built fresh. Over the 37 core tasks (fresh scene, then reset, same actions) 31 resets matched the
+fresh scene at the start and the end (5 of them over a 50-step arm motion only), 4 were refused, and 2 were within tolerance but not
+identical; those 2 are among the tasks now always built fresh.
+
+Known hang: a renderer that loses the GPU (`ERROR_DEVICE_LOST` in server.log) can leave Kit hanging instead of exiting. The
+task's startup limit (`RCB_STARTUP_TIMEOUT_S`, 1800 s) then ends the process and the session starts again in a new worker, so
+such a trial opens about 30 min late (seen once, in a fresh build). The limit is part of each task's per-trial environment and
+allows for slow cold starts, so the service does not shorten it.
 
 ## Running it
 

@@ -5,7 +5,8 @@ No adapter file changes: before each session the worker has dropped every /srv m
 `import rcb_robodojo as M` imports it fresh with the session env (AGENT_END, STEP_LIMIT, ... re-read). This plugin imports
 it first and patches two things on that fresh module:
 - M._APP = the booted Kit app (M._launch_app() then returns it instead of launching a second app);
-- Session._make_env: for the same (task, depth, physics) as the cached env it returns that env after redoing the
+- Session._make_env: by default it closes the previous session's env and builds a fresh one in the booted app. With seed
+  resets on (_reset_allowed), for the same (task, depth, physics) as the cached env it returns that env after redoing the
   per-session tail of _make_env (the step cap, the agent-end hooks bound to the new module) and restarting the physics
   scene without the previous episode's objects (_restart_physics); Session.__init__ then
   injects the session's frozen layout (instance.json) and runs the full RoboDojo episode reset (scene reload, robot
@@ -18,8 +19,7 @@ import copy, hashlib, importlib, json, os, sys, types
 import numpy as np
 
 SRV = "/srv"
-# the reused env's start state against this worker's fresh build of the same instance; the hash must be equal too, except for
-# tasks whose own resets are not bit-identical
+# the reused env's start state against this worker's fresh build of the same instance; the hash must be equal too
 PARKED_ABS_M = 1000.0   # RoboDojo parks a stale object near (1e5, 1e5, 1e5) m (relocate_offscreen)
 PARK_M = 2.0     # a parked (stale) body is at least this far from every body of the fresh build
 TOL = {"pos_m": 1e-3, "rot_rad": 1e-2, "joint": 1e-3, "particle_m": 1e-3, "image": 25.0}
@@ -185,6 +185,12 @@ def _noreuse(holder: dict, ikey: str) -> bool:
     return ikey in holder.setdefault("noreuse", set()) or os.path.exists(os.path.join(REF_DIR, ikey + NOREUSE))
 
 
+def _reset_allowed(env: dict, inst: dict | None) -> bool:
+    """Seed resets are opt-in (EFE_SEED_RESET = "1" in the service spec's [runtime] env) and never used for a task whose own
+    resets are not bit-identical (instance.json "determinism": "verdict"): its reset could not be checked exactly."""
+    return env.get("EFE_SEED_RESET", os.environ.get("EFE_SEED_RESET")) == "1" and (inst or {}).get("determinism") != "verdict"
+
+
 def _set_noreuse(holder: dict, ikey: str, rec: dict) -> None:
     """A seed reset of this instance failed the start check: its later sessions get a fresh build (in the booted app)."""
     holder.setdefault("noreuse", set()).add(ikey)
@@ -259,12 +265,11 @@ def before_session(holder: dict, env: dict) -> None:
     def _make_env(self, seed: int):
         key = _key(self.task, self.inst, self.depth_enabled, self.physx)
         cached = holder.get("env")
-        fresh_only = env.get("EFE_FRESH_SCENE", os.environ.get("EFE_FRESH_SCENE")) == "1"      # the spec's [runtime] env: no seed resets
-        if cached is not None and (fresh_only or _ref(holder, _ikey(self)) is None or _noreuse(holder, _ikey(self))):
-            # an instance with no fresh-build reference in this service (no tolerance check possible), or one whose seed
+        if cached is not None and (not _reset_allowed(env, self.inst) or _ref(holder, _ikey(self)) is None or _noreuse(holder, _ikey(self))):
+            # seed resets are off, or an instance with no fresh-build reference in this service (no check possible), or one whose seed
             # reset failed the check before: build it fresh in this process (Kit stays booted); a fresh build becomes
             # the reference for later seed resets
-            print("[robodojo plugin] no reference start state for this instance, or its seed reset is off: fresh env build "
+            print("[robodojo plugin] seed reset off, or no reference start state for this instance: fresh env build "
                   "in the booted app", flush=True)
             try:
                 cached["env"].close()
@@ -304,8 +309,7 @@ def before_session(holder: dict, env: dict) -> None:
 
     # The start-state check (server.py compares Session.instance_sha with instance.json's state_sha, exact). A fresh build
     # in this worker is checked as is and its state kept as the reference; a reused env passes when its start state is
-    # within TOL of that reference and has its hash (TOL alone where the task's own resets are not bit-identical:
-    # instance.json "determinism": "verdict"), and then reports the reference's hash. Only the first state_sha() of a
+    # within TOL of that reference and has its hash. Only the first state_sha() of a
     # session (the instance check in Session.__init__) is affected; every later call (live_sha, status) hashes the real state.
     orig_sha = M.Session.state_sha
     first = {"done": False, "refused": None}
@@ -335,7 +339,7 @@ def before_session(holder: dict, env: dict) -> None:
                 rec["refused_reset"] = first["refused"]
         elif ref is not None:
             cmp_ = _compare(ref, cur)
-            if cmp_["ok"] and cur["sha"] != ref["sha"] and (self.inst or {}).get("determinism") != "verdict":
+            if cmp_["ok"] and cur["sha"] != ref["sha"]:
                 # within tolerance is not enough: the same actions can end elsewhere (_restart_physics)
                 cmp_.update(ok=False, why="not bit-identical to the fresh build's start state")
             rec.update(cmp_, ref_sha=ref["sha"])

@@ -4,6 +4,7 @@ whose start state, lights or first images differ from the fresh build's is repla
 (no Isaac: a stand-in adapter module and state reader; needs numpy)."""
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 import types
@@ -75,6 +76,9 @@ class RefusedReset(unittest.TestCase):
         self.p._state_parts = lambda S: {"bodies": {"/World/coin_0_1": ([S.env.x, 0, 0], [1, 0, 0, 0])}, "particles": [],
                                          "joints": [], "lights": S.env.lights, "sha": f"x={S.env.x}", "sha_active": f"x={S.env.x}"}
         self.holder, self.built, self.n = {}, [], 0
+        on = mock.patch.dict("os.environ", {"EFE_SEED_RESET": "1"})       # the default (off) has its own test
+        on.start()
+        self.addCleanup(on.stop)
 
     def session(self, **inst):
         self.n += 1
@@ -92,11 +96,13 @@ class RefusedReset(unittest.TestCase):
         self.assertEqual(len(self.built), 1)
         self.assertTrue(rec["reused"] and rec["ok"] and S.instance_exact)
 
-    def test_fresh_scene_setting_builds_every_session(self):
-        with mock.patch.dict("os.environ", {"EFE_FRESH_SCENE": "1"}):
+    def test_by_default_every_session_is_built_fresh(self):
+        with mock.patch.dict("os.environ"):
+            del os.environ["EFE_SEED_RESET"]
             self.session()
             S, rec = self.session()
         self.assertEqual(len(self.built), 2)
+        self.assertTrue(self.built[0].closed)
         self.assertTrue(S.instance_exact and not rec["reused"] and "refused_reset" not in rec)
 
     def test_a_reset_within_tolerance_but_not_identical_is_refused(self):
@@ -107,12 +113,11 @@ class RefusedReset(unittest.TestCase):
         self.assertIn("bit-identical", rec["refused_reset"]["why"])
         self.assertTrue(S.instance_exact and not rec["reused"])
 
-    def test_tolerance_applies_where_the_task_itself_is_not_bit_identical(self):
+    def test_a_task_that_is_not_bit_identical_itself_is_always_built_fresh(self):
         self.session(determinism="verdict")
-        self.built[0].x = 1e-5
         S, rec = self.session(determinism="verdict")
-        self.assertEqual(len(self.built), 1)
-        self.assertTrue(rec["reused"] and rec["ok"] and S.instance_exact)
+        self.assertEqual(len(self.built), 2)
+        self.assertTrue(S.instance_exact and not rec["reused"] and "refused_reset" not in rec)
 
     def test_another_light_refuses_the_reset(self):
         self.session()

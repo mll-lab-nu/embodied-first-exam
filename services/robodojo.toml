@@ -34,14 +34,13 @@ episode_env = ["RCB_STEP_LIMIT", "RCB_WALL_CLOCK_S", "RCB_AGENT_END", "RCB_START
 max = { cpus = 16, memory_gb = 25, gpu_memory_gb = 16, pids = 2048 }
 
 [reuse]
-# seed: an idle worker keeps its booted Kit app and its loaded task env (plugins/robodojo.py). For a session of the same
-# task the plugin stops the physics scene, deletes the previous episode's objects, spawns this session's from its
-# instance.json and runs RoboDojo's own episode reset.
-# Every such start is compared with this service's fresh build of the same instance: the same state hash (tasks with
-# "determinism": "verdict" in instance.json: poses within 1 mm / 0.01 rad, joints and particles 1e-3), lights and first
-# camera images (data/reuse_check.json). A start that differs is replaced by a fresh env build in the same session, and
-# an instance without a reference on this GPU model is built fresh too.
-# EFE_FRESH_SCENE = "1" in [runtime] env turns these resets off: every session builds its scene, only the Kit app is kept.
+# seed: a session of the task a worker already ran goes to that worker (plugins/robodojo.py). Two modes:
+# - default: the worker keeps its booted Kit app and builds the scene fresh for every session;
+# - EFE_SEED_RESET = "1" in [runtime] env: it also keeps the loaded env. The plugin stops the physics scene, deletes the
+#   previous episode's objects, spawns this session's from its instance.json and runs RoboDojo's own episode reset. The start
+#   is kept only with the state hash, lights and first camera images of this service's fresh build of the same instance
+#   (data/reuse_check.json); otherwise the scene is built fresh in the same session. An instance without a reference on
+#   this GPU model, and every task marked "determinism": "verdict" in instance.json, is built fresh too.
 # max_sessions bounds what a long-lived Kit process accumulates.
 level = "seed"
 plugin = "robodojo"
