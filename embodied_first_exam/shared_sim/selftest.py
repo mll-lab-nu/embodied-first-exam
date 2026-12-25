@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """CPU self-test of shared environment services over the toy adapter (embodied_first_exam/standard/toy_server.py):
 efe-simd (engine `local`: sessiond as a host process), sessiond, workers, the per-trial proxy, the start handshake,
-reset levels, finalize, crash resume and never_started; then lifetimes with short timers: a pool lease (two attempts of
+reset levels, finalize, crash resume, never_started and an agent ended during the start; then lifetimes with short timers: a pool lease (two attempts of
 one task copy), heartbeat loss, lease idle expiry, worker idle reclaim, instance idle stop, version drain. No containers,
 no GPU. Needs numpy + requests.
 
 Each scripted episode also runs on the per-trial path (run.sh, as the sim container runs it) and the verdict fields
 must be identical.
 
-    python3 embodied_first_exam/shared_sim/selftest.py [--ns auto|off]   # off: no namespaces (fallback env rewriting)"""
+    python3 embodied_first_exam/shared_sim/selftest.py [--ns auto|off]   # off: no namespaces (env rewriting, a port per worker)"""
 from __future__ import annotations
 import argparse, json, os, signal, socket, subprocess, sys, tempfile, time
 
@@ -35,6 +35,22 @@ def check(cond: bool, what: str) -> None:
         FAILS.append(what)
 
 
+# the collect command of both paths: `end`, then a dumped episode becomes the verdict (what a real finalize.sh does)
+COLLECT = """import json, os, subprocess, sys
+srv, d = os.environ["RCB_SRV"], os.environ["RCB_DATA"]
+subprocess.run([sys.executable, os.path.join(srv, "rcb_limited.py"), "end", d, "--timeout", "60"])
+fin, ep = os.path.join(d, "final.json"), os.path.join(d, "episode.json")
+if os.path.exists(ep):
+    out = {**json.load(open(fin)), **json.load(open(ep)), "finalized": True, "graded_by": "live"}
+    json.dump(dict(out, live_success=bool(out["success"])), open(fin, "w"))
+"""
+# the toy adapter, up only after TOY_START_DELAY_S (a simulator that loads for long)
+SLOW = """import os, runpy, sys, time
+time.sleep(float(os.environ["TOY_START_DELAY_S"]))
+sys.argv[0] = os.environ["TOY_SERVER"]; runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+
 def drive(url: str, xs) -> None:
     r = rcb_client.Robot(base=url, timeout=60)
     r.spec()
@@ -52,7 +68,7 @@ def pertrial(root: str, name: str, env: dict, xs) -> dict:
     try:
         rcb_client.Robot(base=f"http://127.0.0.1:{port}", timeout=60).wait_ready(60)
         drive(f"http://127.0.0.1:{port}", xs)
-        subprocess.run([sys.executable, os.path.join(STD, "rcb_limited.py"), "end", data, "--timeout", "60"], env=e, capture_output=True)
+        subprocess.run([sys.executable, os.path.join(root, "collect.py")], env={**e, "RCB_SRV": STD}, capture_output=True)
         return json.load(open(os.path.join(data, "final.json")))
     finally:
         os.killpg(p.pid, signal.SIGKILL)
@@ -62,7 +78,7 @@ def lease(st: str, tid: str, ck: str, env: dict, ns: str, digest: str | None = N
     d = os.path.join(st, "trials", tid)
     for x in (("cfg",) if pool else ("cfg", "data", "ctl")):
         os.makedirs(os.path.join(d, x), exist_ok=True)
-    json.dump({"spec": "toy", "config_key": ck, "env": env, "files": {}, "fallback_port": free_port() if ns == "off" else None,
+    json.dump({"spec": "toy", "config_key": ck, "env": env, "files": {},
                "open_timeout_s": 60, "service_digest": digest, "pool": pool}, open(os.path.join(d, "session.json"), "w"))
     code, r = uds.call(os.path.join(st, "broker.sock"), "POST", "/v1/leases", {"trial_id": tid, "spec": "toy", "pool": pool})
     assert code == 201, r
@@ -75,7 +91,7 @@ class Proxy:
         self.dir, self.data = tdir, data
         os.makedirs(data, exist_ok=True)
         self.env = {**os.environ, "EFE_TRIAL_DIR": tdir, "EFE_PROXY_DATA": data, "EFE_HB_S": str(hb_s),
-                    **({"EFE_POOL": "1", "EFE_CLAIM_FILE": os.path.join(data, ".claim.json")} if pool else {})}
+                    "EFE_CLAIM_FILE": os.path.join(data, ".claim.json"), **({"EFE_POOL": "1"} if pool else {})}
         self.port = free_port()
         self.proc = subprocess.Popen([sys.executable, os.path.join(HERE, "proxy.py")], env={**self.env, "EFE_PROXY_PORT": str(self.port)},
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -87,8 +103,8 @@ class Proxy:
             except OSError:
                 time.sleep(0.05)
 
-    def finalize(self) -> tuple[dict, dict]:
-        subprocess.run([sys.executable, os.path.join(HERE, "proxy.py"), "finalize", "120"], env=self.env, capture_output=True)
+    def finalize(self, timeout_s: float = 120) -> tuple[dict, dict]:
+        subprocess.run([sys.executable, os.path.join(HERE, "proxy.py"), "finalize", str(timeout_s)], env=self.env, capture_output=True)
         self.proc.kill()
         fin = json.load(open(os.path.join(self.data, "final.json")))
         try:
@@ -108,7 +124,7 @@ class Trial(Proxy):
 def toy_spec(root: str, nsdata: str, reuse: str, digest: str | None = None) -> dict:
     return {"name": "toy", "image": {}, "service_digest": digest, "runtime": {
         "entry": f"sh {STD}/run.sh", "server": f"{STD}/toy_server.py", "data_dir": nsdata, "workdir": root, "restart_max": 6,
-        "collect": 'python "${RCB_SRV}/rcb_limited.py" end "$RCB_DATA" --timeout 60; true',
+        "collect": f"python {root}/collect.py",
         "env": {"RCB_SERVER": f"{STD}/toy_server.py", "RCB_SRV": STD, "RCB_STEP_LIMIT": "400"}},
         "reuse": {"level": reuse, "purge_roots": [STD + "/"], "prewarm_imports": ["numpy"]},
         "capacity": {"max_workers": 3, "idle_workers": 1}}
@@ -122,6 +138,31 @@ def until(pred, timeout: float, step: float = 0.2):
             return v
         time.sleep(step)
     return pred()
+
+
+def end_during_start(st: str, ns: str, root: str) -> None:
+    """The agent is ended while its first request still waits for the simulator: never "the agent did not start"."""
+    import threading
+    bs = os.path.join(st, "broker.sock")
+    for tid, delay, hook_s in (("early-wait", 3, 120), ("early-cancel", 8, 4)):
+        tr = Trial(st, tid, "A", {"RCB_TOY_MODE": "inprocess", "RCB_SERVER": os.path.join(root, "slow.py"), "TOY_SERVER": f"{STD}/toy_server.py",
+                                  "TOY_START_DELAY_S": str(delay)}, ns)
+        def ask(url=tr.url):
+            try:
+                requests.get(url + "/spec", timeout=60)
+            except requests.RequestException:
+                pass
+        threading.Thread(target=ask, daemon=True).start()
+        until(lambda: any(w["state"] == "busy" for i in uds.call(bs, "GET", "/v1/state")[1]["instances"]["toy"] for w in i["workers"]), 20)
+        fin, _ = tr.finalize(hook_s)
+        if tid == "early-wait":
+            check(fin.get("finalized") is True and not fin.get("infra_error") and fin.get("reason") == "timeout",
+                  f"ended during the start: the session opens and is collected ({fin.get('reason')})")
+        else:
+            check(fin.get("infra_error") == 1 and fin.get("reason") != "never_started",
+                  f"ended during a start longer than the hook: infra, not the agent's failure ({fin.get('reason')})")
+    idle = until(lambda: all(w["state"] != "busy" for i in uds.call(bs, "GET", "/v1/state")[1]["instances"]["toy"] for w in i["workers"]), 20)
+    check(bool(idle), "ended during the start: no worker stays busy")
 
 
 def lifetimes(root: str, ns: str) -> None:
@@ -154,7 +195,7 @@ def lifetimes(root: str, ns: str) -> None:
         check(claims == [1, 2], f"pool: two attempts, claims {claims}")
         for i, ((fin, es), xs) in enumerate(zip(outs, xss)):
             ref = pertrial(root, f"pool-{i}", env, xs)
-            check({k: fin.get(k) for k in VERDICT} == {k: ref.get(k) for k in VERDICT},
+            check(fin.get("finalized") is True and {k: fin.get(k) for k in VERDICT} == {k: ref.get(k) for k in VERDICT},
                   f"pool attempt {i + 1}: its /data has its own verdict == per-trial ({fin.get('live_sha')}, level {es.get('level')})")
         # heartbeat loss: the proxy dies mid-episode; the broker closes the session and discards the worker
         tr = Trial(st, "hb", "A", env, ns, "d1", hb_s=0.5)
@@ -222,16 +263,13 @@ def main() -> int:
     pybin = os.path.join(root, "bin"); os.makedirs(pybin)
     open(os.path.join(pybin, "python"), "w").write(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n'); os.chmod(os.path.join(pybin, "python"), 0o755)
     os.environ["PATH"] = pybin + os.pathsep + os.environ["PATH"]
+    for name, text in (("collect.py", COLLECT), ("slow.py", SLOW)):
+        open(os.path.join(root, name), "w").write(text)
     results = {}
     for reuse in ("config", "none"):
         st = os.path.join(root, f"state-{reuse}"); os.makedirs(os.path.join(st, "specs"))
         nsdata = os.path.join(root, "nsdata"); os.makedirs(nsdata, exist_ok=True)
-        spec = {"name": "toy", "image": {}, "runtime": {
-            "entry": f"sh {STD}/run.sh", "server": f"{STD}/toy_server.py", "data_dir": nsdata, "workdir": root, "restart_max": 6,
-            "collect": 'python "${RCB_SRV}/rcb_limited.py" end "$RCB_DATA" --timeout 60; true',
-            "env": {"RCB_SERVER": f"{STD}/toy_server.py", "RCB_SRV": STD, "RCB_STEP_LIMIT": "400"}},
-            "reuse": {"level": reuse, "purge_roots": [STD + "/"], "prewarm_imports": ["numpy"]},
-            "capacity": {"max_workers": 3, "idle_workers": 1}}
+        spec = toy_spec(root, nsdata, reuse)
         json.dump(spec, open(os.path.join(st, "specs", "toy.json"), "w"))
         log = open(os.path.join(st, "simd.log"), "ab")
         simd = subprocess.Popen([sys.executable, os.path.join(HERE, "simd.py"), "--state", st, "--engine", "local", "--ns", a.ns],
@@ -253,7 +291,7 @@ def main() -> int:
                 fin, es = tr.finalize()
                 levels.append(es.get("level"))
                 ref = pertrial(root, f"{reuse}-{tid}", env, xs)
-                same = {k: fin.get(k) for k in VERDICT} == {k: ref.get(k) for k in VERDICT}
+                same = fin.get("finalized") is True and {k: fin.get(k) for k in VERDICT} == {k: ref.get(k) for k in VERDICT}
                 check(same, f"{tid} ({env['RCB_TOY_MODE']}): verdict == per-trial  {[(k, fin.get(k)) for k in ('success', 'reason', 'live_sha')]}")
                 if not same:
                     print("     shared  ", {k: fin.get(k) for k in VERDICT}); print("     pertrial", {k: ref.get(k) for k in VERDICT})
@@ -289,6 +327,8 @@ def main() -> int:
             tr = Trial(st, "never", "A", {"RCB_TOY_MODE": "inprocess"}, a.ns)
             fin, es = tr.finalize()
             check(fin.get("reason") == "never_started" and fin.get("infra_error") == 0, "never_started: graded failure, not infra")
+            if reuse == "none":
+                end_during_start(st, a.ns, root)
             st_ = uds.call(os.path.join(st, "broker.sock"), "GET", "/v1/state")[1]
             ws = [w for i in st_["instances"].get("toy", []) for w in i["workers"]]
             print(f"  workers at the end: {[(w['wid'], w['state'], w['sessions']) for w in ws]}")

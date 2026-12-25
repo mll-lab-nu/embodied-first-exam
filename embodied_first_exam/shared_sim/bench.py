@@ -3,7 +3,7 @@
 shared environment services (efe-simd + proxy), on the same host, with scripted drivers (no model).
 
   bench.py trial   --path pertrial|shared --task DIR [--seed S] [--driver hold|oracle] [--state DIR] [--gpu I]
-  bench.py batch   --path pertrial|shared --tasks DIR[,DIR...] --k K --concurrency C [...]
+  bench.py batch   --path pertrial|shared --task DIR [--task DIR ...] --k K --concurrency C [...]
 Writes one JSON line per trial to --out: timings (env start, start wait, driver, finalize, teardown), the verdict
 fields of final.json, the level (shared) and the start-state hashes.
 
