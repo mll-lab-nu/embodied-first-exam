@@ -34,14 +34,15 @@ episode_env = ["RCB_STEP_LIMIT", "RCB_WALL_CLOCK_S", "RCB_AGENT_END", "RCB_START
 max = { cpus = 16, memory_gb = 25, gpu_memory_gb = 16, pids = 2048 }
 
 [reuse]
-# seed: an idle worker keeps its booted Kit app and its loaded task env (plugins/robodojo.py); a session of the same
-# task (any seed) re-lays the scene from its instance.json and resets (RoboDojo's own episode reset). Owner D5 (12-23):
-# Standard mode needs the same verdict-relevant start state within tolerance, not bit-exact.
-# The plugin checks every reused start against this worker's fresh build of the same instance: bodies matched by kind
-# and pose within 1 mm / 0.01 rad, joints 1e-3, no unparked leftover body, the same lights and first camera images
-# (data/reuse_check.json); a pass reports the fresh build's hash to the adapter's instance check, a fail is replaced by
-# a fresh env build in the same session. An instance without a reference on this GPU model is built fresh too.
-# RoboDojo parks the previous episode's objects off-screen (100 km), so a worker is replaced after max_sessions.
+# seed: an idle worker keeps its booted Kit app and its loaded task env (plugins/robodojo.py). For a session of the same
+# task the plugin stops the physics scene, deletes the previous episode's objects, spawns this session's from its
+# instance.json and runs RoboDojo's own episode reset.
+# Every such start is compared with this service's fresh build of the same instance: the same state hash (tasks with
+# "determinism": "verdict" in instance.json: poses within 1 mm / 0.01 rad, joints and particles 1e-3), lights and first
+# camera images (data/reuse_check.json). A start that differs is replaced by a fresh env build in the same session, and
+# an instance without a reference on this GPU model is built fresh too.
+# EFE_FRESH_SCENE = "1" in [runtime] env turns these resets off: every session builds its scene, only the Kit app is kept.
+# max_sessions bounds what a long-lived Kit process accumulates.
 level = "seed"
 plugin = "robodojo"
 max_sessions = 12

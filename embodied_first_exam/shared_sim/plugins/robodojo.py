@@ -6,18 +6,20 @@ No adapter file changes: before each session the worker has dropped every /srv m
 it first and patches two things on that fresh module:
 - M._APP = the booted Kit app (M._launch_app() then returns it instead of launching a second app);
 - Session._make_env: for the same (task, depth, physics) as the cached env it returns that env after redoing the
-  per-session tail of _make_env (the step cap, the agent-end hooks bound to the new module); Session.__init__ then
+  per-session tail of _make_env (the step cap, the agent-end hooks bound to the new module) and restarting the physics
+  scene without the previous episode's objects (_restart_physics); Session.__init__ then
   injects the session's frozen layout (instance.json) and runs the full RoboDojo episode reset (scene reload, robot
   reset, settling steps), and checks the start state hash against instance.json as for a fresh process
-  (instance_exact; owner D5 12-23: Standard mode needs the verdict-relevant start state within tolerance).
+  (instance_exact), plus the lights and first camera images against this service's fresh build.
 A session of another task never reaches here (spec reuse.level = seed: sessiond gives it another worker)."""
 from __future__ import annotations
-import hashlib, importlib, json, os, sys, types
+import copy, hashlib, importlib, json, os, sys, types
 
 import numpy as np
 
 SRV = "/srv"
-# the reused env's start state against this worker's fresh build of the same instance (owner D5: within tolerance)
+# the reused env's start state against this worker's fresh build of the same instance; the hash must be equal too, except for
+# tasks whose own resets are not bit-identical
 PARKED_ABS_M = 1000.0   # RoboDojo parks a stale object near (1e5, 1e5, 1e5) m (relocate_offscreen)
 PARK_M = 2.0     # a parked (stale) body is at least this far from every body of the fresh build
 TOL = {"pos_m": 1e-3, "rot_rad": 1e-2, "joint": 1e-3, "particle_m": 1e-3, "image": 25.0}
@@ -136,6 +138,7 @@ def _key(task, inst, depth, physx) -> str:
 
 
 REF_DIR = "/cache/efe-ref-states"   # the service's cache volume: references shared by the instance's workers
+NOREUSE = ".noreuse2"             # the marker of an instance whose resets fail; the number changes with the way a reset is done
 
 
 def _gpu() -> str:
@@ -179,7 +182,7 @@ def _put_ref(holder: dict, ikey: str, cur: dict) -> None:
 
 
 def _noreuse(holder: dict, ikey: str) -> bool:
-    return ikey in holder.setdefault("noreuse", set()) or os.path.exists(os.path.join(REF_DIR, ikey + ".noreuse"))
+    return ikey in holder.setdefault("noreuse", set()) or os.path.exists(os.path.join(REF_DIR, ikey + NOREUSE))
 
 
 def _set_noreuse(holder: dict, ikey: str, rec: dict) -> None:
@@ -187,7 +190,7 @@ def _set_noreuse(holder: dict, ikey: str, rec: dict) -> None:
     holder.setdefault("noreuse", set()).add(ikey)
     try:
         os.makedirs(REF_DIR, exist_ok=True)
-        with open(os.path.join(REF_DIR, ikey + ".noreuse"), "w") as f:
+        with open(os.path.join(REF_DIR, ikey + NOREUSE), "w") as f:
             json.dump(rec, f)
     except OSError:
         pass
@@ -207,13 +210,42 @@ def _drop_render_products(cm) -> None:
         x.clear()
 
 
-def _drop_room(sm, env_id: int) -> None:
-    """RoboDojo's reload deletes <env>/Room, but its rooms live under <env>/Rooms: every reload would add one more room with
-    its ceiling light, and the camera images would get brighter from session to session."""
+def _restart_physics(e, layout: dict) -> None:
+    """Back to the point where a fresh build starts its physics (about 1 s; Kit, the robots' USD, the planners stay).
+
+    RoboDojo's own reload keeps the physics scene: the previous episode's bodies are destroyed or parked off-screen in it,
+    and articulated objects are never spawned again. CPU PhysX without enhanced determinism depends on the bodies in the
+    scene and their order, so an episode after such a reload started within 1e-6 m of a fresh one and still ended elsewhere
+    under the same actions (insert_key: another verdict). So: stop the simulation (the physics scene is released), delete every
+    object and fixture of the previous episode, spawn the articulated ones as SceneManager.initialize() does, and play."""
     from isaacsim.core.utils.prims import delete_prim, is_prim_path_valid
-    path = f"{sm.env_roots[env_id]}/Rooms"
-    if is_prim_path_valid(path):
-        delete_prim(path)
+    sm, lm, sim = e.scene_manager, e.scene_manager.layout_manager, e.sim.sim
+    sim._disable_app_control_on_stop_handle = True      # Isaac Lab would wait for a user to press play; sim.reset() clears it
+    sim.stop()
+    for i in range(int(e.num_envs)):
+        for objs in (sm._rigid_and_dynamic_objects[i], sm._articulation_objects[i], sm._geometry_objects[i], sm._garment_objects[i],
+                     sm._fluid_objects[i]):
+            for obj in list(objs.values()):
+                path = getattr(obj, "usd_prim_path", None) or getattr(obj, "_prim_path", None) or obj.prim_path
+                if is_prim_path_valid(path):
+                    delete_prim(path)
+            objs.clear()
+        sm.delete_fixture_prims(i, "Table")
+        sm._tables[i] = None
+        # RoboDojo's reload deletes <env>/Room, but its rooms live under <env>/Rooms: every reload would add one more room
+        # with its ceiling light, and the camera images would get brighter from session to session
+        if is_prim_path_valid(f"{sm.env_roots[i]}/Rooms"):
+            delete_prim(f"{sm.env_roots[i]}/Rooms")
+    sm.pending_initialization.clear()
+    lm._object_id_counters = lm._far_idx = 0            # the objects get the names a fresh build gives them
+    first = {"articulation"} | ({"rigid"} if sm.device.type == "cuda" else set())
+    for i in range(int(e.num_envs)):
+        lm.set_saved_layout(i, copy.deepcopy(layout))
+        sm.config[f"env{i}"] = lm.load_saved_layout(i)
+        sm._set_env_seed(i)
+        sm.spawn_scene_objects(env_id=i, exclude_types=list(set(sm.spawnable_object_types) - first))
+    sm.setup_scene = True                               # the next reload takes these objects over instead of loading the layout again
+    sim.reset()
 
 
 def before_session(holder: dict, env: dict) -> None:
@@ -227,7 +259,8 @@ def before_session(holder: dict, env: dict) -> None:
     def _make_env(self, seed: int):
         key = _key(self.task, self.inst, self.depth_enabled, self.physx)
         cached = holder.get("env")
-        if cached is not None and (_ref(holder, _ikey(self)) is None or _noreuse(holder, _ikey(self))):
+        fresh_only = env.get("EFE_FRESH_SCENE", os.environ.get("EFE_FRESH_SCENE")) == "1"      # the spec's [runtime] env: no seed resets
+        if cached is not None and (fresh_only or _ref(holder, _ikey(self)) is None or _noreuse(holder, _ikey(self))):
             # an instance with no fresh-build reference in this service (no tolerance check possible), or one whose seed
             # reset failed the check before: build it fresh in this process (Kit stays booted); a fresh build becomes
             # the reference for later seed resets
@@ -248,15 +281,8 @@ def before_session(holder: dict, env: dict) -> None:
             raise RuntimeError("robodojo plugin: a worker holds another task's environment (reuse.level must be seed)")
         e = cached["env"]
         holder["_reused"] = True
-        # RoboDojo's reload with CPU physics destroys the previous episode's rigid objects without removing their prims
-        # (scene_manager.delete_scene_object -> RigidObject.destroy) and spawns the layout's objects again: the old
-        # bodies would stay on the table. Park them off-screen first, as its GPU branch does (relocate_stale_objects).
-        sm = getattr(e, "scene_manager", None)
-        if sm is not None:
-            for env_id in range(int(e.num_envs)):
-                sm.relocate_stale_objects(env_id, ["rigid", "articulation", "geometry"])
-                _drop_room(sm, env_id)
-            e.sim_step(render=False)
+        if getattr(e, "scene_manager", None) is not None:
+            _restart_physics(e, self.inst["layout"])
         if getattr(e, "capture_manager", None) is not None:
             _drop_render_products(e.capture_manager)
         self.robodojo_step_lim = cached["robodojo_step_lim"]
@@ -278,8 +304,9 @@ def before_session(holder: dict, env: dict) -> None:
 
     # The start-state check (server.py compares Session.instance_sha with instance.json's state_sha, exact). A fresh build
     # in this worker is checked as is and its state kept as the reference; a reused env passes when its start state is
-    # within TOL of that reference, and then reports the reference's hash. Only the first state_sha() of a session (the
-    # instance check in Session.__init__) is affected; every later call (live_sha, status) hashes the real state.
+    # within TOL of that reference and has its hash (TOL alone where the task's own resets are not bit-identical:
+    # instance.json "determinism": "verdict"), and then reports the reference's hash. Only the first state_sha() of a
+    # session (the instance check in Session.__init__) is affected; every later call (live_sha, status) hashes the real state.
     orig_sha = M.Session.state_sha
     first = {"done": False, "refused": None}
 
@@ -308,6 +335,9 @@ def before_session(holder: dict, env: dict) -> None:
                 rec["refused_reset"] = first["refused"]
         elif ref is not None:
             cmp_ = _compare(ref, cur)
+            if cmp_["ok"] and cur["sha"] != ref["sha"] and (self.inst or {}).get("determinism") != "verdict":
+                # within tolerance is not enough: the same actions can end elsewhere (_restart_physics)
+                cmp_.update(ok=False, why="not bit-identical to the fresh build's start state")
             rec.update(cmp_, ref_sha=ref["sha"])
             out = ref["sha"] if cmp_["ok"] else cur["sha"]
             if not cmp_["ok"]:

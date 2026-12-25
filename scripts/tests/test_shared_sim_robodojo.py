@@ -76,20 +76,41 @@ class RefusedReset(unittest.TestCase):
                                          "joints": [], "lights": S.env.lights, "sha": f"x={S.env.x}", "sha_active": f"x={S.env.x}"}
         self.holder, self.built, self.n = {}, [], 0
 
-    def session(self):
+    def session(self, **inst):
         self.n += 1
         data = self.tmp / f"data{self.n}"
         data.mkdir()
         M = adapter(self.built)
         with mock.patch.dict(sys.modules, {"rcb_robodojo": M}):
             self.p.before_session(self.holder, {"RCB_DATA": str(data)})
-            S = M.Session("deposit_coin", {"layout": {}, "state_sha": "x=0.0"})
+            S = M.Session("deposit_coin", {"layout": {}, "state_sha": "x=0.0", **inst})
         return S, json.loads((data / "reuse_check.json").read_text())
 
-    def test_reset_within_tolerance_is_reused(self):
+    def test_an_identical_reset_is_reused(self):
         self.session()
-        self.built[0].x = 1e-5
         S, rec = self.session()
+        self.assertEqual(len(self.built), 1)
+        self.assertTrue(rec["reused"] and rec["ok"] and S.instance_exact)
+
+    def test_fresh_scene_setting_builds_every_session(self):
+        with mock.patch.dict("os.environ", {"EFE_FRESH_SCENE": "1"}):
+            self.session()
+            S, rec = self.session()
+        self.assertEqual(len(self.built), 2)
+        self.assertTrue(S.instance_exact and not rec["reused"] and "refused_reset" not in rec)
+
+    def test_a_reset_within_tolerance_but_not_identical_is_refused(self):
+        self.session()
+        self.built[0].x = 1e-7                  # the same actions can still end elsewhere
+        S, rec = self.session()
+        self.assertEqual(len(self.built), 2)
+        self.assertIn("bit-identical", rec["refused_reset"]["why"])
+        self.assertTrue(S.instance_exact and not rec["reused"])
+
+    def test_tolerance_applies_where_the_task_itself_is_not_bit_identical(self):
+        self.session(determinism="verdict")
+        self.built[0].x = 1e-5
+        S, rec = self.session(determinism="verdict")
         self.assertEqual(len(self.built), 1)
         self.assertTrue(rec["reused"] and rec["ok"] and S.instance_exact)
 

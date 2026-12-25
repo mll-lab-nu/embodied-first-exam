@@ -46,8 +46,13 @@ verdict-relevant start state within tolerance, not bit-exact reproducibility, so
   session's server sockets are closed, its signal handlers and startup watchdog disarmed.
 - The adapter's own start check runs for every session (MyoSuite: `instance_mismatch` give-up; RoboDojo:
   `instance_exact`/`instance_sha` in final.json) and is the per-session canary.
-  A RoboDojo seed reset that raises or ends outside the plugin's tolerance is replaced by a fresh env build in the same session (the booted
-  app stays; `refused_reset` in data/reuse_check.json), and that instance's later sessions are built fresh too.
+  A RoboDojo seed reset restarts the physics scene without the previous episode's objects. RoboDojo's own reload keeps them
+  (parked or destroyed) in that scene, and the same actions could then end elsewhere than in a fresh scene (seen on insert-key) although the start
+  poses agreed within 1e-6 m. A reset is kept only when its start state has the fresh build's hash; one that raises or
+  differs is replaced by a fresh env build in the same session (the booted app stays; `refused_reset` in
+  data/reuse_check.json), and that instance's later sessions are built fresh too. Tasks whose own resets are not
+  bit-identical (`"determinism": "verdict"` in instance.json) are held to the plugin's tolerance instead.
+  `EFE_FRESH_SCENE = "1"` in the spec's `[runtime] env` turns seed resets off: every session builds its scene in the booted app.
   The check also compares the scene's lights and the session's first camera images (16 x 16 block means) with the fresh
   build's: what the cameras show is not covered by the body poses.
 - An adapter that would exit after its dump (`os._exit(0)` on the collect hook's SIGUSR1) ends the session instead;
