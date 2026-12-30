@@ -175,23 +175,21 @@ file systems.
    ``crun: controller `cpu` is not available``. An administrator enables it (systemd
    `Delegate=cpu cpuset io memory pids` for `user@.service`); a user cannot.
 
-## Shared simulator services
+## Shared simulators
 
-Optional, off by default: standard and realtime trials on one machine share a long-lived simulator container instead of
-starting one each. Every trial keeps a simulator process, files, `/data` and an address of its own, and Harbor's launch
-stays the same. Start the broker once per machine, then add the switch:
+Optional, off by default: trials on one machine share a simulator container instead of starting one each. Every trial keeps a simulator process,
+files, `/data` and an address of its own, and Harbor's launch stays the same. Start the broker once per machine, then add the switch:
 
 ```bash
 export EFE_SIMD_STATE=~/.cache/efe-simd
-python3 embodied_first_exam/shared_sim/simd.py --state $EFE_SIMD_STATE --engine podman [--gpu 0] &
-EFE_SHARED_SIM_SPECS=any efe run ... --shared-sim
+python3 scripts/shared_sim.py up --engine podman [--gpu 0]
+efe run ... --shared-sim
 ```
 
-`any` takes every standard and realtime task that can share; without it only the services enabled in
-`services/index.toml` are used, none so far. A task that can't share, and every privileged task, runs as usual. Results from shared
-services are reported as such until the suite has its paired record (`services/validation/`). A training program opens
-episodes directly with `embodied_first_exam/shared_sim/client.py`. How it works, what is isolated and what is not yet
-checked: [embodied_first_exam/shared_sim/README.md](../embodied_first_exam/shared_sim/README.md).
+It takes the suites that were compared with their own containers (`services/shared_sim.toml`); `EFE_SHARED_SIM_SUITES=all` takes every task that can share, for
+comparisons. Every other task runs as usual. What was compared, and how to use it from a program:
+[embodied_first_exam/shared_sim/README.md](../embodied_first_exam/shared_sim/README.md). How it works and what is isolated:
+[simshare/README.md](../simshare/README.md).
 
 ## The usage gateway
 

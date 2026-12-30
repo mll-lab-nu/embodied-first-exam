@@ -1,129 +1,80 @@
-# Shared environment services
+# Shared simulators in EFE
 
-Runner-side and service-side code that lets many Standard trials share long-lived simulator services instead of
-starting one `sim` container per trial. The agent side does not change. The per-trial compose path stays the default.
-Standard mode needs the same verdict-relevant start state within tolerance, not bit-exact reproducibility, so worker reuse is
-allowed for `approx` simulators too.
+Many trials can use one simulator container instead of starting one each. The code is [`simshare/`](../../simshare/README.md), a package that knows nothing
+of EFE: its input is a task directory. No task, image or check needs it, and without that folder every task runs as it always did. What EFE adds:
 
-## Pieces
-
-| File | Role |
+| File | What |
 |---|---|
-| `spec.py` | canonical sim side of a task, `service_digest`, per-session split, `config_key` |
-| `../../services/<name>.toml`, `../../services/index.toml` | service specs; task -> spec mapping (globs, `exclude`), `enabled` flag. No task.toml change |
-| `../../scripts/shared_sim.py` | `digest`, `classes`, `check`, `build` (service image), `spec-json`, `attach` |
-| `simd.py` | efe-simd, the host broker: one container per spec instance, per-trial leases (`<state>/trials/<tid>/ctl.sock`), placement |
-| `sessiond.py` | PID 1 of a service container: worker pool, reset levels, collect hook per session, crash resume |
-| `worker.py`, `efe_ns.py` | one worker = the unchanged adapter in its own mount + network namespace; `fresh` (process per session) or `reuse` (in-process, modules from /srv dropped between sessions) |
-| `plugins/robodojo.py` | keeps the booted Kit app in a worker and builds each session's scene fresh; opt-in: keeps the task's Isaac Lab env too (seed reset) |
-| `task.py`, `store.py` | tasks without a spec file: read a task's own sim Dockerfile and compose service, find or build the environment's image, lay out the task's own files |
-| `proxy.py` | the trial's `sim` service: `:8000`, no endpoint of its own (the first request opens the session), byte forwarding to the session's worker, `finalize` = the collect hook |
-| `client.py` | for a program that runs many episodes itself (training): `open`, `reset(seed)`, `switch(task, seed)`, `result`, `close`; the agent's socket stays the same. Its docstring has an example. Not for official results |
-| `selftest.py` | CPU selftest over `toy_server.py` (levels, verdict identity with the per-trial path, crash resume, never_started, an agent ended during the start) |
-| `bench.py` | per-trial vs shared start-up and throughput benchmark with scripted drivers |
+| `scripts/shared_sim.py` | which suites may share, seeds (`task_seed.py`), the files of files-only images from this repository; `attach-dir` and `order` for `run_agent_batch.sh` |
+| `services/shared_sim.toml` | the suites that were compared, and how far |
+| `scripts/check_shared_sim.py` | the comparison with the tasks' own containers |
+| `plugins/robodojo.py` | a plugin of `simshare` that keeps Isaac's app open for RoboDojo |
 
-## Flow of one trial
+## Use it
 
-1. Runner: `task_seed.py materialize` -> `set_agent_egress.py` -> `shared_sim.py attach <copy> --state S --trial-id T`
-   (only with `EFE_SHARED_SIM=1` and an enabled spec). `attach` writes `S/trials/T/{session.json,cfg/,data/}`, rewrites
-   the copy's `sim` service into the proxy (mounts: the trial dir at `/efe`, its `data/` at `/data`, `finalize.sh` at
-   `/srv/finalize.sh`), adds `/data/env_session.json` to the artifacts, and takes a lease (the broker boots an instance
-   if the spec has none).
-2. The agent's first request makes the proxy call `ctl.sock /start`. The broker picks the instance
-   and sessiond the worker, by level: `seed` (idle worker with this config loaded) > `config` (idle reusable worker,
-   another task) > `worker` (prewarmed worker) > `cold` (worker spawned now) > `image` (a new instance). The proxy
-   answers once the adapter serves; the episode clock starts there.
-3. Collect hooks unchanged: the proxy's `sh /srv/finalize.sh` asks the broker to run the spec's real collect command in
-   the session's worker (namespaces, session env). The session's data dir is the proxy's `/data`, so Harbor collects
-   the same artifacts from `sim:/data`. `env_session.json` records level and timings.
-4. The session closes: a cleanly ended session returns its worker to the pool (reuse specs); any abnormal end (crash,
-   resume, give-up, infra verdict) discards the worker.
+```bash
+export EFE_SIMD_STATE=~/.cache/efe-simd
+python3 scripts/shared_sim.py up --engine podman [--gpu 0]
+efe run ... --shared-sim                                 # or EFE_SHARED_SIM=1 with run_agent_batch.sh
+```
 
-## Reuse correctness (what makes a reused worker clean)
+The suites in `services/shared_sim.toml` share; `EFE_SHARED_SIM_SUITES=all` (or names) adds others, for comparisons. Every trial gets a new simulator
+process, and a task that can't share keeps its own container. No broker answering: everything as without the switch.
 
-- Every module loaded from `/srv` (adapter, `rcb_limited`, `rcb_agent_end`, `live_video`, ...) is dropped before the
-  next session, so env-derived globals, module RNGs, budgets and step limits are re-read; `os.environ` is reset to the
-  session's; `/srv/<per-session files>` and `/data` are re-bound in the worker's mount namespace; the previous
-  session's server sockets are closed, its signal handlers and startup watchdog disarmed.
-- The adapter's own start check runs for every session (MyoSuite: `instance_mismatch` give-up; RoboDojo:
-  `instance_exact`/`instance_sha` in final.json) and is the per-session canary.
-  RoboDojo's modes, the check of a seed reset and its fallback: see "RoboDojo: fresh scene or seed reset".
-  The check also compares the scene's lights and the session's first camera images (16 x 16 block means) with the fresh
-  build's: what the cameras show is not covered by the body poses.
-- An adapter that would exit after its dump (`os._exit(0)` on the collect hook's SIGUSR1) ends the session instead;
-  the collect hook runs with a copy of `rcb_limited.py` whose `_alive()` sees the session end (bound only in the
-  hook's mount namespace).
+From a program (training, data collection):
 
-## Tasks without a spec file (`any`)
+```python
+import sys; sys.path[:0] = [EFE, f"{EFE}/scripts"]
+import shared_sim
+from simshare.client import Sims
 
-`EFE_SHARED_SIM_SPECS=any` (or `attach --spec any`) serves every other standard and realtime task as it is, with no file
-in `services/`. `task.py` splits the task's sim Dockerfile after its last RUN: what comes before is the environment
-(tasks with an equal one share an image and a container), what follows are the task's own files. A seed's mounted files
-count as the task's own.
+with Sims(state, seeds=shared_sim.seeds, find=shared_sim.find, files=shared_sim.files, reuse=shared_sim.reuse_of) as sims:
+    s = sims.open("myosuite-arm-reach-i00-standard", seed=1)
+```
 
-- Each session is a process of its own (`fresh`), restarted as the compose file says. It gets a root of its own: the
-  container's files with a writable layer above and the task's files in it, its own `/data`, empty volumes, `/tmp`,
-  `/dev/shm`, network and port 8000. What a session writes is gone when it ends, except `/data`.
-- The runtime specs are written to `<state>/specs/env-*.json`; `EFE_SHARED_SIM_SESSIONS` (8) sessions share a container.
-  A session that finds every place taken queues (`capacity.full_wait_s`, 60 s) before it fails as infra.
-- `<state>/images.json` (optional) maps an image named in a Dockerfile to a local image or directory.
-- A task that can't be read this way (`task.Unsupported` says why) keeps its own container. Privileged tasks have no `sim`
-  service and always do.
-- What is saved is the image and container start. The simulator still starts and loads its scene for each session; a spec
-  with `reuse` saves that too. A spec file's own workers can have private `/tmp` and `/dev/shm` with `[runtime] private = true`.
+`reuse_of` reads `EFE_SHARED_SIM_REUSE`: `1` starts sessions from a process that stays open where the suite was compared, `imports` or `start` for every
+suite ([what that is](../../simshare/README.md#processes-that-stay-open)).
 
-Checked so far: MyoSuite's 22 standard tasks, the same scripted actions in the task's own container and shared, 8 at a
-time: all 22 agree in every camera image, the proprioception, the steps and the verdict (random actions, no success among them).
-A MuJoCo port of RoboDojo kept outside this repository, 49 tasks on the CPU, the same check with small joint moves: all 49 agree. Without
-reuse a start is no faster (median 4.3 s shared, 4.1 s own container, image already present); what is saved is images and containers.
-MyoSuite's own spec (reused processes): 42 sessions of 21 tasks, forwards and then backwards, on at most 3 workers; 39 of them took over a
-worker from another task. All 42 agree with the task's own container; median start 0.27 s against 0.98 s (one aarch64 host, busy with other work).
+## What was compared
 
-## Runner integration (default off)
+`scripts/check_shared_sim.py --reuse start --suites <suite>`: the same actions in the task's own container and in a shared one. "Equal" is every camera
+image, the proprioception, steps, verdict and start hash; also after a session of another task, after a killed and after a dropped one. The actions are small moves: no
+success is among them.
 
-- `efe run ... --shared-sim` (or `EFE_SHARED_SIM=1`): the picked standard tasks whose spec is enabled
-  (`services/index.toml`, or `EFE_SHARED_SIM_SPECS=<names>`) run from stamped copies attached as **pool leases**: Harbor
-  runs one copy K times (`-k`), and every attempt's proxy claims its own session (`POST /claim`, then `/c/<k>/...`; the
-  claim's data is copied into the proxy's `/data` by the collect hook). The broker: `EFE_SIMD_STATE` (default
-  `~/.cache/efe-simd`). No broker answering: everything per-trial.
-- `scripts/run_agent_batch.sh` with `EFE_SHARED_SIM=1` and `EFE_SIMD_STATE` exported (no default here): each job's copy goes through `shared_sim.py attach-dir` before it
-  is stamped (all of the job's copies stay per-trial when the broker stops answering meanwhile); `ORDER=by-scene` groups the tasks by service and scene (`shared_sim.py order`); in SEQ mode the next task's
-  service gets a prewarmed worker (`shared_sim.py hint`).
+**On the suite's published image:** none yet. Those images were not on the test host.
 
-## Resource limits
+**On an image built on the test host** (standard tasks, CPU, one busy aarch64 host):
 
-- The caps of a task's `sim` service (`docs/protocol/resources.md`) are not enforced per session. The instance container
-  gets the spec's `per_session.resources.max` times `max_workers`: memory, processes and CPUs (at most the host's; `--cpus`
-  of simd.py lowers it). One session can therefore use more than its share while others are open; an instance out of
-  memory loses its worker processes, and their sessions resume or end as infra.
-- GPU memory is not capped (`gpu_memory_gb` is for choosing `max_workers`), and the task's monitor sees only the agent's
-  container and the proxy, not the simulator. A rootless engine applies the caps only when its cgroup controllers are
-  delegated to the user.
+| Suite | Sessions equal | Start in the own container, median | Memory added by 1, 2, 4 sessions of one task (PSS, MB) |
+|---|---|---|---|
+| myosuite | 48 of 48, all 22 tasks | 1.1 s | 714, 1436, 2872 with a new process each; 682, 1377, 2753 from an open one |
+| embodied-olympics-fun | 101 of 101, 49 of 79 tasks. The other 30: the local image does not rebuild their frozen start, in their own container either | 2.4 s | 509, 970, 1892; 269, 522, 1026 |
+| RoboDojo port (MuJoCo, not in this repository) | 102 of 102, 49 tasks | 4.6 s | 673, 1325, 2609; 329, 661, 1322 |
 
-## Lifetimes
+These runs used the code as it was before it moved to `simshare/`; the move changed names and paths, and @AFTER@
 
-- The proxy heartbeats (`EFE_HB_S`, 15 s). A live session without one for `--hb-ttl` (90 s) is closed, its worker
-  discarded, `data/final.json` = `lease_expired: heartbeat_lost` (infra). A lease never started expires after
-  `--lease-idle` (2 h), any lease after `--lease-max` (24 h).
-- Idle reclaim: sessiond stops idle workers after `capacity.idle_ttl_s` (900 s) except `idle_workers` scene-free ones;
-  the broker stops an instance without sessions for `--inst-idle` (900 s).
-- Version drain: when `<state>/specs/<name>.json` gets a new service digest, the old instances take no trials of the new
-  digest, finish the trials attached under theirs, and stop `--drain-grace` after their last session; a trial attached
-  under a retired digest with no instance left fails its start as infra (`service_version_retired`), never runs on
-  another version. `POST /v1/specs/<name>/drain` drains now.
+For these suites the gain is memory and containers; a start is seconds of a trial of minutes. @TIMES@ Another seed of a task is another start: it
+gains only the loaded libraries@SEED@.
+
+**Not compared:**
+
+| Suites | What to expect |
+|---|---|
+| autobio, dexhand, dexjoco, embodied-olympics-match, embodied-safety-exam, libero-max, metaworldplus, robocasa, robocasa-gr1, robocasa365, roboengineer, vlabench | `start` (CPU) |
+| abc-sim, bigym2, dextoolbench, humanclaw, humanoidbench, kinder, molmospaces, mujoco-playground, pandadyn, roboarc, robopaint, robotwin-2, robowits | `start` up to the first GPU call. By success rate |
+| ambench, behavior-1k, embodiedswe, ispatialgym, labutopia, maniguard, robodojo, robolab, yamlab | Isaac's app starts on the GPU before the scene and can't be forked: they need a plugin |
+
+The `sim` service of every standard and realtime task can be read, and its start command is known (`scripts/tests/test_shared_sim.py`).
 
 ## RoboDojo: fresh scene or seed reset
 
 | Mode | Setting | What a worker keeps | Session start | Trials/h (per-trial path in the same measurement) |
 |---|---|---|---|---|
 | fresh scene (default) | none | the booted Kit app | 32-50 s | 116 and 114 (46) |
-| seed reset | `EFE_SEED_RESET = "1"` in `[runtime] env` of `services/robodojo.toml`, read when an instance starts | the Kit app and the task's env | 8-9 s | 179 and 183 (46) |
+| seed reset | `env = {"EFE_SEED_RESET": "1"}` in the plugin's settings | the Kit app and the task's env | 8-9 s | 179 and 183 (46) |
 
 Measured on one RTX PRO 6000 Blackwell: align-blocks, 200 replayed steps without an agent, 12 trials per batch, 2 at a time,
 the first two sessions' cold start included; all 60 trials ended in the same state, bit for bit. Not measured in these modes on an L40S.
-
-The mode is part of the spec the broker reads, not of the service digest: after changing it, run `shared_sim.py spec-json
-robodojo --state $S` and let the running instances stop (`--inst-idle`, or restart simd.py when no trial is running).
 
 A seed reset restarts the physics scene without the previous episode's objects. RoboDojo's own reload keeps them (parked or
 destroyed) in that scene, and the same actions could then end elsewhere than in a fresh scene (seen on insert-key) although
@@ -139,21 +90,11 @@ task's startup limit (`RCB_STARTUP_TIMEOUT_S`, 1800 s) then ends the process and
 such a trial opens about 30 min late (seen once, in a fresh build). The limit is part of each task's per-trial environment and
 allows for slow cold starts, so the service does not shorten it.
 
-## Running it
+## What the move to `simshare` dropped
 
-```
-python3 scripts/shared_sim.py build myosuite --engine podman          # service image
-python3 scripts/shared_sim.py spec-json myosuite --state $S
-python3 embodied_first_exam/shared_sim/simd.py --state $S --engine podman [--gpu 0]
-python3 scripts/shared_sim.py attach <copy> --state $S --trial-id T --spec myosuite  # then harbor run on the copy; without --spec: enabled specs only
-python3 embodied_first_exam/shared_sim/selftest.py [--ns off]
-```
-
-Service containers need either CAP_SYS_ADMIN (+ CAP_NET_ADMIN) or nested user namespaces (rootless podman allows
-them); a worker that gets none exits and its session fails as infra. `--ns off` runs without them, only on request: every
-worker gets its own port, and only adapters honouring RCB_PORT/RCB_DATA work.
-
-## Not done yet
-
-CI check script (the `check` subcommand does the digest part); per-session cgroup limits and NVML accounting; a paired check of
-realtime tasks on a host that renders in real time (`any` serves them, unmeasured); multi-host placement; content-addressed blob upload (trial dirs are host dirs today).
+- `services/myosuite.toml` and its workers that ran one task after another in one Python process: a start took 0.27 s against 0.98 s in the own container, over 42 sessions.
+  A forked session starts from a clean process instead.
+- `services/robodojo.toml`. Its settings are the plugin's now: `attach(..., plugin={"path": ".../plugins/robodojo.py", "level": "seed", "processes": 3, "shm_gb": 32, ...})`.
+  The plugin was not run on a GPU since.
+- The service digests and the commands on them (`digest`, `classes`, `check`, `build`, `spec-json`), the prewarmed worker for the next task (`hint`), `bench.py`,
+  and `selftest.py`, whose cases are in `simshare/tests/`.
