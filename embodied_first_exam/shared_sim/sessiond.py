@@ -16,7 +16,7 @@ the broker, efe-simd). Never TCP.
 A reuse worker that crashes mid-session is replaced by a fresh-mode worker that resumes the episode from the session's
 data dir (journal), up to restart_max, as compose's restart did. Abnormal ends never return a worker to the pool."""
 from __future__ import annotations
-import argparse, itertools, json, os, socket, subprocess, sys, threading, time
+import argparse, itertools, json, os, shutil, socket, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -72,13 +72,14 @@ class Sessiond:
         self.ids = itertools.count(1)
         self.slots = 0                   # workers about to be spawned (they count against max_workers)
         self.logdir = os.path.join(a.inst, "logs"); os.makedirs(self.logdir, exist_ok=True)
+        self.scratch = os.path.join(a.inst, "w"); os.makedirs(self.scratch, exist_ok=True)
 
     # ---- workers
     def spawn(self, mode: str | None = None, boot: bool = True, state: str = "booting") -> W:
         mode = mode or ("reuse" if self.reuse in ("seed", "config") else "fresh")
         wid = f"w{next(self.ids)}"
         argv = [sys.executable, os.path.join(HERE, "worker.py"), "--wid", wid, "--mode", mode, "--spec", self.a.spec,
-                "--logdir", self.logdir, "--ns", self.a.ns]
+                "--logdir", self.logdir, "--ns", self.a.ns, "--scratch", self.scratch]
         plugin = self.spec.get("reuse", {}).get("plugin")
         if plugin and mode == "reuse":
             argv += ["--plugin", plugin]
@@ -133,6 +134,7 @@ class Sessiond:
         with LOCK:
             w.state = "dead"
             self.workers.pop(w.wid, None)
+        shutil.rmtree(os.path.join(self.scratch, w.wid), ignore_errors=True)      # its private root's writable layer
         with w.cond:
             w.events.append({"ev": "exit", "rc": w.proc.returncode}); w.cond.notify_all()
         s = self.sessions.get(w.sid)
@@ -285,7 +287,8 @@ class Sessiond:
                         so.bind(("127.0.0.1", 0)); w.port = so.getsockname()[1]
         try:
             w.send(op="open", sid=s["sid"], trial_dir=s["trial_dir"], data=s["data"], ctl_dir=s["ctl_dir"],
-                   files=s.get("files", {}), env=s.get("env", {}), port=w.port)
+                   files=s.get("files", {}), env=s.get("env", {}), port=w.port,
+                   **{k: s[k] for k in ("layers", "dirs", "read_only", "command", "cwd", "restart_max", "shm_mb", "collect") if k in s})
             return True
         except OSError:
             return False
