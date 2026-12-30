@@ -1,7 +1,6 @@
 FROM docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgl1 libosmesa6 && rm -rf /var/lib/apt/lists/*
-COPY nominal-requirements.txt /tmp/nominal-requirements.txt
-RUN pip install --no-cache-dir -r /tmp/nominal-requirements.txt
+RUN pip install --no-cache-dir numpy==2.3.1 mujoco==3.5.0 Pillow==12.2.0
 RUN mkdir -p /app/output
 WORKDIR /app
 COPY public/scripts /app/scripts
