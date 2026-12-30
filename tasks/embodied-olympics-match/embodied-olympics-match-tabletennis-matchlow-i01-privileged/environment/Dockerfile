@@ -1,7 +1,8 @@
 # The image the realtime twin's sim service runs (the same Python, MuJoCo and NumPy builds): the privileged
 # twin replays the same frozen instance on the same simulator binaries (docs/protocol/invariants.md H.7).
-FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-0.1.0@sha256:99255569bf68bcf27f4e4867b58bad55c1d54fe73281920882e97c310836b6c7
-ENV MUJOCO_GL=disable PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+# This task's files, laid out with their permissions in a stage of their own: every task of a simulator then runs the same
+# image, its base, with only files added (docs/protocol/tasks.md, "One image per suite").
+FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-0.1.0@sha256:99255569bf68bcf27f4e4867b58bad55c1d54fe73281920882e97c310836b6c7 AS laid-out
 COPY fullsim/ /opt/fullsim/
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a2551d3ebc4c521a4e8138c0b085c3b901af9fcacd3fef8537787de43b20246 /privileged/environment/fullsim/bodies/limits.py /privileged/environment/fullsim/bodies/selfcollision.py /privileged/environment/fullsim/bodies/trajopt.py /opt/fullsim/bodies/
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a2551d3ebc4c521a4e8138c0b085c3b901af9fcacd3fef8537787de43b20246 /sim/bodies/franka_panda/body.toml /opt/fullsim/bodies/franka_panda/
@@ -37,6 +38,11 @@ COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a2551d3ebc4c521a4e8138c0b085c3b901af9fcacd3fef8537787de43b20246 /privileged/environment/fullsim/sports/badminton/presentation/assets/LICENSE.franka_emika_panda /opt/fullsim/sports/tabletennis/sim/scene/assets/LICENSE.menagerie-franka
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a2551d3ebc4c521a4e8138c0b085c3b901af9fcacd3fef8537787de43b20246 /shared/environment/fullsim/sports/badminton/sim/scene/assets/link0.stl /shared/environment/fullsim/sports/badminton/sim/scene/assets/link1.stl /shared/environment/fullsim/sports/badminton/sim/scene/assets/link2.stl /shared/environment/fullsim/sports/badminton/sim/scene/assets/link3.stl /shared/environment/fullsim/sports/badminton/sim/scene/assets/link4.stl /shared/environment/fullsim/sports/badminton/sim/scene/assets/link5_collision_0.obj /shared/environment/fullsim/sports/badminton/sim/scene/assets/link5_collision_1.obj /shared/environment/fullsim/sports/badminton/sim/scene/assets/link5_collision_2.obj /shared/environment/fullsim/sports/badminton/sim/scene/assets/link6.stl /shared/environment/fullsim/sports/badminton/sim/scene/assets/link7.stl /opt/fullsim/sports/tabletennis/sim/scene/assets/
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a2551d3ebc4c521a4e8138c0b085c3b901af9fcacd3fef8537787de43b20246 /privileged/environment/fullsim/tools/fullsim/adapter.py /privileged/environment/fullsim/tools/fullsim/formal.py /privileged/environment/fullsim/tools/fullsim/session.py /privileged/environment/fullsim/tools/fullsim/worker.py /opt/fullsim/tools/fullsim/
-ENV PYTHONPATH=/opt/fullsim
-WORKDIR /app
 RUN mkdir -p /app/output && chmod -R a+rX /opt/fullsim
+RUN mkdir -p /stage/opt && mv /opt/fullsim /stage/opt/fullsim && mkdir -p /stage && mv /app /stage/app
+
+FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-0.1.0@sha256:99255569bf68bcf27f4e4867b58bad55c1d54fe73281920882e97c310836b6c7
+ENV MUJOCO_GL=disable PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+ENV PYTHONPATH=/opt/fullsim
+COPY --from=laid-out /stage/ /
+WORKDIR /app
