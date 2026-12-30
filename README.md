@@ -116,6 +116,8 @@ With a subscription: `codex login`, then `CODEX_FORCE_AUTH_JSON=1 harbor run ...
 Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The paper counts 35 suites (all but HumanCLAW): 1156 tasks, 2294 task dirs.
 <!-- /quick-start -->
 
+**Many trials on one machine:** the tasks of a suite share their images, and with the [shared simulator services](docs/operations.md#shared-simulator-services) (`efe run ... --shared-sim`, off by default) trials share a simulator container too.
+
 ## Contribute
 
 See [embodied-first-exam.ai/contribute](https://www.embodied-first-exam.ai/contribute/) and [CONTRIBUTING.md](CONTRIBUTING.md).

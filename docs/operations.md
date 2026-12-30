@@ -175,6 +175,24 @@ file systems.
    ``crun: controller `cpu` is not available``. An administrator enables it (systemd
    `Delegate=cpu cpuset io memory pids` for `user@.service`); a user cannot.
 
+## Shared simulator services
+
+Optional, off by default: standard and realtime trials on one machine share a long-lived simulator container instead of
+starting one each. Every trial keeps a simulator process, files, `/data` and an address of its own, and Harbor's launch
+stays the same. Start the broker once per machine, then add the switch:
+
+```bash
+export EFE_SIMD_STATE=~/.cache/efe-simd
+python3 embodied_first_exam/shared_sim/simd.py --state $EFE_SIMD_STATE --engine podman [--gpu 0] &
+EFE_SHARED_SIM_SPECS=any efe run ... --shared-sim
+```
+
+`any` takes every standard and realtime task that can share; without it only the services enabled in
+`services/index.toml` are used, none so far. A task that can't share, and every privileged task, runs as usual. Results from shared
+services are reported as such until the suite has its paired record (`services/validation/`). A training program opens
+episodes directly with `embodied_first_exam/shared_sim/client.py`. How it works, what is isolated and what is not yet
+checked: [embodied_first_exam/shared_sim/README.md](../embodied_first_exam/shared_sim/README.md).
+
 ## The usage gateway
 
 On by default (`GATEWAY=1`); `GATEWAY=0` lets the agent call its API directly, as Harbor runs it, which is not an
