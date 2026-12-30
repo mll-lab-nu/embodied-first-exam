@@ -72,6 +72,18 @@ class Attach(unittest.TestCase):
             sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
             self.assertIn("proxy.py", " ".join(sim["command"])); self.assertNotIn("build", sim)
 
+    def test_a_record_outside_data(self):
+        """BEHAVIOR's data set is mounted at /data and its record is /out: both stay where the task has them."""
+        for suite in ("behavior-1k", "ispatialgym", "maniguard"):
+            c = self.copy(one(suite, "standard"))
+            out = shared_sim.attach(c, self.state, suite, "any", lease=False)
+            spec = json.loads((self.state / "specs" / f"{out['session']['spec']}.json").read_text())
+            self.assertEqual(spec["runtime"]["data_dir"], "/out")
+            sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
+            self.assertIn(f"{out['trial_dir']}/data:/out", sim["volumes"])
+            self.assertEqual(sim["environment"], {"EFE_PROXY_DATA": "/out"})
+            self.assertIn({"source": "/out/env_session.json", "service": "sim"}, tomllib.loads((c / "task.toml").read_text())["artifacts"])
+
     def test_only_when_asked(self):
         t = one("myosuite", "realtime")
         self.assertIsNone(shared_sim.enabled_spec(t))
