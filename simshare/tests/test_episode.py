@@ -68,6 +68,24 @@ class Episode(unittest.TestCase):
             out.append(play(s.reset())); forked = s.forked; out.append(play(s.switch(self.t["count-b"])))
             return [*out, forked]
 
+    def test_the_checkout_may_go_away(self):
+        """Attached, one trial run, then the code is deleted: the open container serves the next trial in a new worker."""
+        gone = self.d / "checkout" / "simshare"; shutil.copytree(example.HERE, gone, ignore=shutil.ignore_patterns("__pycache__"))
+        c, state = Path(shutil.copytree(self.t["count-a"], self.d / "c" / "count-a")), self.d / "s2"
+        cli = lambda *x: sh(sys.executable, str(gone), *x, "--state", str(state))  # noqa: E731
+        pid = int(cli("up", "--engine", ENGINE, "--cpus", "2").split()[-1])
+        try:
+            cli("attach", str(c), "--trial-id", "t", "--pool")
+            sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
+            run = lambda: self.in_box(sim["image"], self.d, sim["volumes"], sim.get("environment", {}), sim["command"], "sh /srv/finalize.sh")  # noqa: E731
+            a = run(); shutil.rmtree(gone.parent); self.assertEqual(run(), a)
+        finally:
+            os.kill(pid, 15)
+            for _ in range(300):
+                if not self.at.broker_up(state):
+                    break
+                time.sleep(.1)
+
     def test_the_same_record(self):
         a, b = self.own(self.t["count-a"]), self.own(self.t["count-b"])
         self.assertEqual((a[1]["steps"], a[0]["seen"], a[1]["x"] != b[1]["x"]), (3, False, True))

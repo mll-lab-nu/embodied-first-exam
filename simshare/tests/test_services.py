@@ -97,6 +97,17 @@ class Caps(unittest.TestCase):
         self.assertEqual(broker.resource_caps({}, 3, host_cpus=32), [])
 
 
+class Code(unittest.TestCase):
+    def test_what_containers_mount_outlives_the_checkout(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "src"; (src / "suites").mkdir(parents=True); (src / "a.py").write_text("1"); (src / "suites/b.py").write_text("2")
+            one = Path(broker.kept_copy(d, str(src))); (src / "__pycache__").mkdir(); (src / "__pycache__/a.pyc").write_text("x")
+            self.assertEqual(broker.kept_copy(d, str(src)), str(one))
+            (src / "a.py").write_text("3"); two = Path(broker.kept_copy(d, str(src))); shutil.rmtree(src)
+            self.assertEqual([(x / "a.py").read_text() + (x / "suites/b.py").read_text() for x in (one, two)], ["12", "32"])
+            self.assertEqual(len(list((Path(d) / "code").iterdir())), 2)
+
+
 class CacheMounts(unittest.TestCase):
     def test_one_volume_per_directory_and_version(self):
         spec = {"name": "x", "version": "1.2", "runtime": {"cache_volume": "/cache", "cache_dirs": ["/root/.nv", "/a/kit/cache"]}}

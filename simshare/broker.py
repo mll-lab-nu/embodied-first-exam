@@ -21,13 +21,34 @@ own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/
 The trial dir is written by attach.py: session.json (spec, config_key, env, files), cfg/ (per-session
 files), data/ (the session's /data: the proxy's /data too, so Harbor collects the artifacts from `sim:/data`)."""
 from __future__ import annotations
-import argparse, hashlib, json, os, shlex, subprocess, sys, threading, time
+import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, threading, time
 
 from .inside import uds
 
 INSIDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "inside")      # the code that runs in the containers
 
 CT_TRIALS, CT_INST, CT_CODE = "/simshare/trials", "/simshare/inst", "/simshare/code"
+
+
+def kept_copy(state: str, src: str) -> str:
+    """A copy of a directory of code under <state>/code, one per content: what containers mount. They stay open for hours, and the checkout the code
+    came from may be updated, moved or deleted meanwhile."""
+    files = sorted(os.path.relpath(os.path.join(d, f), src) for d, _, names in os.walk(src) for f in names if "__pycache__" not in d and not f.endswith(".pyc"))
+    h = hashlib.sha256()
+    for f in files:
+        with open(os.path.join(src, f), "rb") as x:
+            h.update(f"{f}\0".encode() + hashlib.sha256(x.read()).digest())
+    out = os.path.join(os.path.abspath(state), "code", h.hexdigest()[:16])
+    if not os.path.isdir(out):
+        tmp = f"{out}.{os.getpid()}-{threading.get_ident()}"
+        for f in files:
+            os.makedirs(os.path.dirname(os.path.join(tmp, f)), exist_ok=True)
+            shutil.copy2(os.path.join(src, f), os.path.join(tmp, f))
+        try:
+            os.rename(tmp, out)
+        except OSError:                          # somebody else made it meanwhile
+            shutil.rmtree(tmp, ignore_errors=True)
+    return out
 
 
 def cache_mounts(spec: dict) -> list[str]:
@@ -123,13 +144,13 @@ class Broker:
                 argv = [self.a.engine, "run", "-d", "--name", name, "--cap-add", "SYS_ADMIN",
                         "--security-opt", "label=disable", "--network", "none",
                         "-v", f"{inst.dir}:{CT_INST}", "-v", f"{os.path.join(self.state_dir, 'trials')}:{CT_TRIALS}",
-                        "-v", f"{INSIDE}:{CT_CODE}:ro", "-w", "/tmp"]
+                        "-v", f"{kept_copy(self.state_dir, INSIDE)}:{CT_CODE}:ro", "-w", "/tmp"]
                 if rt.get("private"):          # workers mount a root of their own (namespaces.private_root)
                     argv += ["--cap-add", "NET_ADMIN", "--cap-add", "SYS_CHROOT"]
                 for h, c in rt.get("mounts", []):      # data sets, read-only
                     argv += ["-v", f"{h}:{c}:ro"]
                 if rt.get("plugin"):           # its directory, read-only
-                    argv += ["-v", f"{os.path.dirname(rt['plugin'])}:/simshare/plugin:ro"]
+                    argv += ["-v", f"{kept_copy(self.state_dir, os.path.dirname(rt['plugin']))}:/simshare/plugin:ro"]
                 docker = os.path.basename(self.a.engine).startswith("docker")
                 if docker and rt.get("private"):      # its AppArmor profile forbids mounts, whatever the capabilities
                     argv += ["--security-opt", "apparmor=unconfined"]

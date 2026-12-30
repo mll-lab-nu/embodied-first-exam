@@ -94,6 +94,7 @@ request.
 - The agent's container gets no mount and no address of the broker. The proxy offers the service's port and nothing else; only the runner's side
   can reset, end or drop a session. Everything here talks over Unix sockets.
 - The shared container has `SYS_ADMIN`, `NET_ADMIN` and `SYS_CHROOT` and no network. Run only simulators you trust in it.
+- Containers mount copies of this code and of a plugin's folder, kept in `<state>/code`: the checkout may change or go while they are open.
 - Its limits are the task's `sim` limits times `SIMSHARE_SESSIONS` (8); one session can use more than its share.
 - A session whose proxy stops answering for 90 s is closed; an unused lease ends after 2 h, any after 24 h (`up --lease-s`); a container without
   sessions stops after 15 min.

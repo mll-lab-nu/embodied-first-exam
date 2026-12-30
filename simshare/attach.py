@@ -20,7 +20,7 @@ from typing import Any, Callable
 
 import yaml
 
-from . import store
+from . import broker, store
 from . import task as reader
 from .inside import uds
 
@@ -202,7 +202,7 @@ def _rewrite(copy: Path, tdir: Path, fin: Path, records: str, collect: list, poo
     compose["services"]["sim"] = {
         "image": proxy_image, "command": ["python3", "/simshare/code/proxy.py"], "restart": "on-failure:3",
         "working_dir": "/tmp", "cpus": 1, "mem_limit": "512m", "pids_limit": 128,
-        "volumes": [f"{tdir}:/simshare/trial", *([] if pool else [f"{tdir / 'data'}:{records}"]), f"{INSIDE}:/simshare/code:ro", f"{fin}:/srv/finalize.sh:ro"],
+        "volumes": [f"{tdir}:/simshare/trial", *([] if pool else [f"{tdir / 'data'}:{records}"]), f"{broker.kept_copy(str(tdir.parents[1]), str(INSIDE))}:/simshare/code:ro", f"{fin}:/srv/finalize.sh:ro"],
         **({"environment": env} if env else {}),
         **{k: old[k] for k in ("networks", "network_mode", "hostname") if k in old},
     }
