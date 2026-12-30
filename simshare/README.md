@@ -1,0 +1,98 @@
+# simshare: shared simulators for Harbor tasks
+
+A Harbor task whose simulator is a service of its own (`sim` in `environment/docker-compose.yaml`) can run in two ways, from the same
+directory: by Harbor as it is, with a simulator container per trial, or on simulators that many trials share. The agent sees the same service at the
+same address, and the task's own collect hook and verifier decide. Nothing of the task changes, and nothing here knows a benchmark: the
+input is a task directory. Python 3.11, PyYAML, podman or docker; nothing else.
+
+Many sessions share one container. Each has a simulator process, files, `/tmp`, `/data` and network of its own.
+
+## Two ways to use it
+
+**(a) Under Harbor.** Attach a copy of the task; Harbor runs the copy.
+
+```bash
+python simshare up --state $S --engine docker                     # once per machine; prints `up` or `started <pid>`
+cp -r my-task /tmp/copy/my-task
+python simshare attach /tmp/copy/my-task --state $S --trial-id t1 # exit code 3 and the reason: this task keeps its own container
+harbor run -p /tmp/copy/my-task -a claude-code
+python simshare drop --state $S --trial-id t1
+```
+
+`--pool`: the copy is run several times (attempts, retries), and every run gets a session of its own. `SIMSHARE_STATE` stands for `--state`.
+
+**(b) Without Harbor.** A program opens the episodes itself.
+
+```python
+from simshare.client import Sims
+
+with Sims("state", engine="docker") as sims:
+    s = sims.open("my-task")          # the agent talks to s.socket, or to the URL s.serve_tcp()
+    print(s.result())                 # ends the episode with the task's collect hook; its final.json
+    s.reset(seed=1)                   # the next episode; s.socket stays the same
+    s.switch("another-task")
+```
+
+What a seed means is the task's own affair: `Sims(seeds=f)` takes a function `f(task, seed, out)` that makes a copy of the task with that
+seed in place. The task's verifier container is not run here: `result()` is what the service recorded.
+
+## Which tasks
+
+Those whose `sim` service `task.py` can read: a build from `environment/sim/Dockerfile` or an image, named volumes, read-only host
+directories, a restart rule, limits, one GPU reservation. The Dockerfile's part up to the last `RUN` is the *environment*: tasks with an equal one share
+an image and a container. What follows are the task's own files; they belong to the session. Every other task keeps its own container, with the
+reason: a `sim` with `network_mode`, `user` or a writable host directory, a task without a `sim` service.
+
+`<state>/images.json` maps an image named in a Dockerfile to one that is on this machine, or to a directory with a files-only image's content.
+
+## Processes that stay open
+
+Without this every session starts a new simulator process, and what is saved is containers. `--reuse` (or `SIMSHARE_REUSE`, `Sims(reuse=)`) starts
+sessions from a process that is already there:
+
+| Level | What the open process has | One per |
+|---|---|---|
+| `imports` | the libraries the first session loaded | environment |
+| `start` | the scene as well, up to the first renderer, thread, subprocess or GPU call | task and seed; the least used goes first |
+
+The open process never runs an episode. Every session is a `fork()` of it, which enters the session's own namespaces, files and environment and
+then runs the task's unchanged server. So a session can't see what an earlier one left: there is nothing to clean.
+
+- It works for services started as `python <file>`, `python -m <module>`, or by the `run.sh` whose hash is in `inside/open_sims.py`.
+- When a clean copy can't be shown, the session gets a new process, and `env_session.json` says why (`forked.why_not`): a thread that does not
+  end, an open device, pipe or socket, a random generator seeded from the system before the scene is built, an own file with a loaded library's name.
+- Random numbers: a generator the server seeds goes on as in a new process. One nobody seeded gets a new seed in every session.
+- After a crash the service is started again in a process from `imports` or a new one. An open process that dies is made again.
+- Another seed of a task is another start, so it gains only `imports`.
+- `SIMSHARE_STARTS` (4) kept starts of at most `SIMSHARE_STARTS_MB` (4096) together; the container's memory limit grows by that.
+
+Each trial's `env_session.json` says what its simulator process was: `"process": "new"`, `"imports"`, `"start"`, or what a plugin kept. Whether results with
+an open process count is the caller's decision; compare a benchmark with new containers before you trust them.
+
+## Plugins
+
+A simulator that can't be forked, such as one that owns the GPU, can stay open in the worker itself. The caller names one Python file:
+`attach(..., plugin={"path": ..., "level": "config"})`. The worker calls its functions `before_session(holder, env)` and `after_session(holder)`, and
+if they exist `prewarm(holder)`, `level(holder)` and `failed(holder, env)`; `holder` lives as long as the worker. The plugin has to
+leave a clean start itself. `level`: `config` when any task may follow any other, `seed` when a worker keeps one task. All of the task's own files must lie in
+`/srv`. None is part of this folder.
+
+## Safety and limits
+
+- The agent's container gets no mount and no address of the broker. The proxy offers the service's port and nothing else; only the runner's side
+  can reset, end or drop a session. Everything here talks over Unix sockets.
+- The shared container has `SYS_ADMIN`, `NET_ADMIN` and `SYS_CHROOT` and no network. Run only simulators you trust in it.
+- Its limits are the task's `sim` limits times `SIMSHARE_SESSIONS` (8); one session can use more than its share.
+- A session whose proxy stops answering for 90 s is closed; an unused lease ends after 2 h, any after 24 h (`up --lease-s`); a container without
+  sessions stops after 15 min.
+
+## Files
+
+| File | |
+|---|---|
+| `task.py`, `store.py` | read a task; find or build images, lay out its files |
+| `attach.py`, `__main__.py` | attach, up, drop, as functions and as commands |
+| `client.py` | (b) |
+| `broker.py` | one per machine and state directory: containers, leases |
+| `inside/` | what runs in the containers, standard library only: `sessiond.py` (PID 1), `worker.py` (one session), `open_sims.py` and `warm.py` (processes that stay open), `proxy.py` (the trial's `sim`), `namespaces.py`, `uds.py` |
+| `tests/` | `python -m pytest simshare/tests`; or run a file. `test_episode.py` needs podman or docker and is skipped without |
