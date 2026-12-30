@@ -158,7 +158,7 @@ def any_session(task: Path, state: Path, tdir: Path) -> dict:
     spec = {"name": name, "version": "0", "service_digest": f"env:{t.environment.key}", "image": {"ref": image}, "resources": caps,
             "runtime": {"private": True, "gpu": t.environment.gpu, "mounts": [list(m) for m in t.environment.mounts], "python": "python"},
             "reuse": {"level": "none"}, "capacity": {"max_workers": int(os.environ.get("EFE_SHARED_SIM_SESSIONS") or 8), "idle_workers": 1}}
-    tmp = state / "specs" / f"{name}.json.{os.getpid()}"
+    tmp = state / "specs" / f"{name}.json.{os.getpid()}-{tdir.name}"
     tmp.write_text(json.dumps(spec, indent=1)); tmp.rename(state / "specs" / f"{name}.json")
     if layer:
         shutil.copytree(layer, tdir / "cfg" / "layer", symlinks=True)

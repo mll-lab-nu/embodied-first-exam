@@ -21,6 +21,16 @@ def run(cmd: list[str], **kw) -> str:
     return p.stdout
 
 
+def publish(tmp: Path, out: Path) -> None:
+    """tmp becomes out; when another process or thread made the same content first, its copy stays."""
+    try:
+        tmp.rename(out)
+    except OSError:
+        if not out.is_dir():
+            raise
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def copy_file(src: Path, dst: Path, mode: int | None = None) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists():
@@ -52,7 +62,7 @@ class Store:
                 return base
             tag = f"localhost/efe-env:{e.key}"
             if not self.have(tag):
-                recipe = self.state / f"Dockerfile.{e.key}"
+                recipe = self.state / f"Dockerfile.{e.key}.{os.getpid()}-{threading.get_ident()}"
                 recipe.write_text(e.recipe)
                 run([self.engine, "build", "-t", tag, "-f", recipe, e.context])
             return tag
@@ -71,7 +81,7 @@ class Store:
             out = self.state / "files" / hashlib.sha256(image.encode()).hexdigest()[:16]
             if out.is_dir():
                 return out
-            tmp = out.with_suffix(f".{os.getpid()}")
+            tmp = out.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
             shutil.rmtree(tmp, ignore_errors=True)
             if not self.from_repo(image, tmp):
                 shutil.rmtree(tmp, ignore_errors=True)
@@ -83,7 +93,7 @@ class Store:
                     run(["sh", "-c", f'{self.engine} export {c} | tar -x -C "$1"', "sh", tmp])
                 finally:
                     run([self.engine, "rm", "-f", c])
-            tmp.rename(out)
+            publish(tmp, out)
             return out
 
     def from_repo(self, image: str, out: Path) -> bool:
@@ -129,9 +139,9 @@ class Store:
         out = self.state / "layers" / s.hexdigest()[:24]
         with self.locks["layer " + out.name]:
             if not out.is_dir():
-                tmp = out.with_suffix(f".{os.getpid()}")
+                tmp = out.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
                 shutil.rmtree(tmp, ignore_errors=True)
                 for dst, (src, mode) in files.items():
                     copy_file(src, tmp / dst.lstrip("/"), mode)
-                tmp.rename(out)
+                publish(tmp, out)
         return out

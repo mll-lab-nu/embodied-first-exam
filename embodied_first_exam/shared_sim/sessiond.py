@@ -64,6 +64,7 @@ class Sessiond:
         cap = self.spec.get("capacity", {})
         self.max_workers = int(a.max_workers or cap.get("max_workers") or 4)
         self.idle_target = int(cap.get("idle_workers", 1))
+        self.full_wait = float(cap.get("full_wait_s", 60))      # how long a session queues for a place before it fails (infra)
         # an idle worker past this is stopped (15 min), except the idle_target prewarmed workers without a scene
         self.idle_ttl = float(a.idle_ttl if a.idle_ttl is not None else cap.get("idle_ttl_s", 900))
         self.restart_max = int(self.spec.get("runtime", {}).get("restart_max", 6))
@@ -190,7 +191,9 @@ class Sessiond:
     def place(self, ck: str) -> tuple[W, str]:
         """A worker for this session, marked busy in the same step that picks it (LOCK): nobody else can take or stop it."""
         waited: set[str] = set()
+        end = time.time() + self.full_wait
         while True:
+            full = False
             with LOCK:
                 idle = [w for w in self.workers.values() if w.state == "idle"]
                 hit = [w for w in idle if w.config_key == ck]
@@ -206,11 +209,17 @@ class Sessiond:
                 if not booting:
                     victim = None
                     if self._free() <= 0:
-                        if not scene:
-                            raise RuntimeError("no_capacity")
-                        victim = scene[0]; victim.state = "dead"      # evict the least recently used scene
-                    self.slots += 1
-                    break
+                        full = not scene
+                        if scene:
+                            victim = scene[0]; victim.state = "dead"      # evict the least recently used scene
+                    if not full:
+                        self.slots += 1
+                        break
+            if full:                             # every place is taken, maybe by a worker about to boot or to end: queue
+                if time.time() >= end:
+                    raise RuntimeError("no_capacity")
+                time.sleep(0.05)
+                continue
             waited.add(booting[0].wid)           # a prewarm in flight: wait for it rather than spawning another
             self._wait_booted(booting[0])
         if victim is not None:
