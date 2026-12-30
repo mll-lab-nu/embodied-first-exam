@@ -276,7 +276,7 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
             if build is not None and host.startswith(sim_dir + "/") and os.path.isfile(host):
                 copies.append(Copy((os.path.relpath(host, sim_dir),), dst))      # a seed's own file: the session's, not the container's
                 continue
-            inside = "/simhost/m/" + hashlib.sha256(host.encode()).hexdigest()[:10]
+            inside = "/efe-shared/m/" + hashlib.sha256(host.encode()).hexdigest()[:10]
             mounts.append((host, inside))
             binds.append((inside, dst))
     tmpfs = svc.get("tmpfs") or []
