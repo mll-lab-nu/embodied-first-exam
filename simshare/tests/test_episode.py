@@ -9,6 +9,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import example  # noqa: E402
 
+RECORDS = "/data"
 ENGINE = next((e for e in ("podman", "docker") if shutil.which(e)), "")
 MOVES = "import json,sys,urllib.request as u\nfor d in (1, .5, 2):\n u.urlopen(u.Request('http://127.0.0.1:8000/move', data=json.dumps({'d': d}).encode()), timeout=60).read()\nprint(u.urlopen('http://127.0.0.1:8000/', timeout=60).read().decode())\n"
 
@@ -41,9 +42,9 @@ class Episode(unittest.TestCase):
                     break
                 time.sleep(.1)
             seen = json.loads(sh(ENGINE, "exec", n, "python3", "-c", MOVES)); sh(ENGINE, "exec", n, "sh", "-c", collect)
-            said = subprocess.run([ENGINE, "exec", n, "cat", "/data/env_session.json"], capture_output=True, text=True).stdout
+            said = subprocess.run([ENGINE, "exec", n, "cat", RECORDS + "/env_session.json"], capture_output=True, text=True).stdout
             self.process = json.loads(said)["process"] if said else None
-            return seen, json.loads(sh(ENGINE, "exec", n, "cat", "/data/final.json"))
+            return seen, json.loads(sh(ENGINE, "exec", n, "cat", RECORDS + "/final.json"))
         finally:
             subprocess.run([ENGINE, "rm", "-f", "-t", "1", n], capture_output=True)
 

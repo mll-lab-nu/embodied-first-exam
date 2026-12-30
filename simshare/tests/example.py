@@ -20,10 +20,11 @@ IMAGE = "docker.io/library/python:3.12-slim"
 SERVER = '''
 import json, os, random, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
+OUT = "/data"
 START = json.load(open("/srv/start.json"))["x"]
 rng = random.Random(START)
 S = {"x": START, "steps": 0, "loaded": os.getpid(), "task": os.environ["TASK"]}
-seen = os.path.exists("/data/mine") or os.path.exists("/tmp/mine")
+seen = os.path.exists(OUT + "/mine") or os.path.exists("/tmp/mine")
 open("/tmp/mine", "w").close()
 
 
@@ -34,9 +35,9 @@ class H(BaseHTTPRequestHandler):
         b = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         if self.path == "/move":
             S["x"] = round(S["x"] + b["d"] + rng.random(), 6); S["steps"] += 1
-            open("/data/mine", "w").close()
+            open(OUT + "/mine", "w").close()
         if self.path == "/end":
-            json.dump({"success": S["x"] > 3, "x": S["x"], "steps": S["steps"], "finalized": True}, open("/data/final.json", "w"))
+            json.dump({"success": S["x"] > 3, "x": S["x"], "steps": S["steps"], "finalized": True}, open(OUT + "/final.json", "w"))
         self.out({"x": S["x"]})
     def out(self, o):
         d = json.dumps(o).encode(); self.send_response(200); self.send_header("Content-Length", str(len(d))); self.end_headers(); self.wfile.write(d)

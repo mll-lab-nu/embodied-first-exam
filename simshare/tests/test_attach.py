@@ -66,7 +66,7 @@ class Attach(unittest.TestCase):
             self.assertEqual((s["collect"], s["command"]), ("python3 /srv/end.py", ["python", "/srv/server.py"]))
             toml = tomllib.loads((c / "task.toml").read_text())
             self.assertEqual(toml["verifier"]["collect"][0]["command"], "sh /srv/finalize.sh")
-            self.assertIn({"source": "/data/env_session.json", "service": "sim"}, toml["artifacts"])
+            self.assertIn({"source": s["records"] + "/env_session.json", "service": "sim"}, toml["artifacts"])
             sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
             self.assertNotIn("build", sim); self.assertIn("proxy.py", " ".join(sim["command"])); self.assertEqual(sim.get("environment"), {"SIMSHARE_POOL": "1"} if pool else None)
         self.assertEqual(files(self.t), before)
