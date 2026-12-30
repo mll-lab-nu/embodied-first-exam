@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "embodied_first_exam" / "shared_sim")]
-import shared_sim, simd, store, task  # noqa: E402
+import efe_ns, shared_sim, simd, store, task  # noqa: E402
 
 ENV = {"RCB_BEHAVIOR_DATA": "/data/b", "RCB_MANIGUARD_DATA": "/data/m", "RCB_ROBOWITS_BLENDERKIT": "/data/k"}
 
@@ -96,6 +96,15 @@ class Attach(unittest.TestCase):
         with mock.patch.object(task, "read_task", side_effect=task.Unsupported("no")), self.assertRaises(SystemExit):
             shared_sim.attach(c, self.state, "t", "any", lease=False)
         self.assertEqual(shared_sim.snapshot(c), before)
+
+
+class Root(unittest.TestCase):
+    def test_the_drivers_files_and_not_ours(self):
+        """An overlay of / shows an empty file where the engine mounted a driver library: a session's root gets those mounts again."""
+        at = ["/", "/proc", "/dev/shm", "/usr/lib/libcuda.so.1", "/etc/hosts", "/efe-trials", "/efe-inst", "/efe-shared/m/1", "/opt/efe-shared-sim", "/opt/tool"]
+        text = "".join(f"1 2 0:1 / {p} rw - ext4 x rw\n" for p in at)
+        with mock.patch("builtins.open", mock.mock_open(read_data=text)):
+            self.assertEqual(efe_ns.engine_mounts(), ["/etc/hosts", "/opt/tool", "/usr/lib/libcuda.so.1"])
 
 
 class Broker(unittest.TestCase):

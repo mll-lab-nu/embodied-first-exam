@@ -121,11 +121,14 @@ class Broker:
                     argv += ["--cap-add", "NET_ADMIN", "--cap-add", "SYS_CHROOT"]
                 for h, c in rt.get("mounts", []):      # data sets, read-only
                     argv += ["-v", f"{h}:{c}:ro"]
+                docker = os.path.basename(self.a.engine).startswith("docker")
+                if docker and rt.get("private"):      # its AppArmor profile forbids mounts, whatever the capabilities
+                    argv += ["--security-opt", "apparmor=unconfined"]
                 if rt.get("shm_gb"):
                     argv += ["--shm-size", f"{rt['shm_gb']}g"]
                 argv += cache_mounts(inst.spec)
                 if self.a.gpu is not None and rt.get("gpu"):
-                    argv += ["--device", f"nvidia.com/gpu={self.a.gpu}"]
+                    argv += ["--gpus", f"device={self.a.gpu}"] if docker else ["--device", f"nvidia.com/gpu={self.a.gpu}"]
                 argv += resource_caps(inst.spec, int(mw), self.a.cpus)
                 py = rt.get("python", "python")
                 argv += ["--entrypoint", "sh", inst.spec["image"]["ref"], "-c", 'exec "$(command -v "$0" || command -v python3 || command -v python)" "$@"',

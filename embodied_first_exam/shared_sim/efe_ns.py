@@ -117,6 +117,17 @@ def bind(src: str, dst: str, readonly: bool = False) -> None:
         mount(None, dst, None, MS_BIND | 0x20 | 1)   # MS_REMOUNT | MS_RDONLY
 
 
+OURS = ("/proc", "/sys", "/dev", "/tmp", "/run/secrets", "/efe-inst", "/efe-trials", "/efe-shared", "/opt/efe-shared-sim")
+
+
+def engine_mounts() -> list[str]:
+    """What the engine mounted into the container's own tree: above all the GPU driver's files (each a mount over an empty
+    file, which an overlay of / shows instead). Not the service's own directories: a session must not see them."""
+    with open("/proc/self/mountinfo") as f:
+        at = [x.split()[4].encode().decode("unicode_escape") for x in f]
+    return sorted({p for p in at if p != "/" and not any(p == o or p.startswith(o + "/") for o in OURS)})
+
+
 def private_root(d: str, shm_mb: int = 64) -> str:
     """A root of its own for one session, visible only in this mount namespace: the container's files with a writable
     layer above (d/upper), an empty /dev/shm. `d` must not lie on an overlay itself (the instance dir is a host dir)."""
@@ -130,6 +141,9 @@ def private_root(d: str, shm_mb: int = 64) -> str:
         mount("overlay", root, "overlay", 0, "userxattr," + opts)      # in a user namespace
     for x in ("proc", "sys", "dev"):
         mount("/" + x, f"{root}/{x}", None, MS_BIND | MS_REC)
+    for p in engine_mounts():
+        if os.path.exists(p) and not d.startswith(p + "/"):
+            bind(p, root + p)
     os.makedirs(root + "/dev/shm", exist_ok=True)
     mount("shm", root + "/dev/shm", "tmpfs", 0, f"mode=1777,size={int(shm_mb)}m")
     return root
