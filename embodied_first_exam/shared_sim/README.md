@@ -1,4 +1,4 @@
-# Shared environment services (Standard mode)
+# Shared environment services
 
 Runner-side and service-side code that lets many Standard trials share long-lived simulator services instead of
 starting one `sim` container per trial. The agent side does not change. The per-trial compose path stays the default.
@@ -16,7 +16,9 @@ allowed for `approx` simulators too.
 | `sessiond.py` | PID 1 of a service container: worker pool, reset levels, collect hook per session, crash resume |
 | `worker.py`, `efe_ns.py` | one worker = the unchanged adapter in its own mount + network namespace; `fresh` (process per session) or `reuse` (in-process, modules from /srv dropped between sessions) |
 | `plugins/robodojo.py` | keeps the booted Kit app in a worker and builds each session's scene fresh; opt-in: keeps the task's Isaac Lab env too (seed reset) |
+| `task.py`, `store.py` | tasks without a spec file: read a task's own sim Dockerfile and compose service, find or build the environment's image, lay out the task's own files |
 | `proxy.py` | the trial's `sim` service: `:8000`, no endpoint of its own (the first request opens the session), byte forwarding to the session's worker, `finalize` = the collect hook |
+| `client.py` | for a program that runs many episodes itself (training): `open`, `reset(seed)`, `switch(task, seed)`, `result`, `close`; the agent's socket stays the same. Its docstring has an example. Not for official results |
 | `selftest.py` | CPU selftest over `toy_server.py` (levels, verdict identity with the per-trial path, crash resume, never_started, an agent ended during the start) |
 | `bench.py` | per-trial vs shared start-up and throughput benchmark with scripted drivers |
 
@@ -51,6 +53,31 @@ allowed for `approx` simulators too.
 - An adapter that would exit after its dump (`os._exit(0)` on the collect hook's SIGUSR1) ends the session instead;
   the collect hook runs with a copy of `rcb_limited.py` whose `_alive()` sees the session end (bound only in the
   hook's mount namespace).
+
+## Tasks without a spec file (`any`)
+
+`EFE_SHARED_SIM_SPECS=any` (or `attach --spec any`) serves every other standard and realtime task as it is, with no file
+in `services/`. `task.py` splits the task's sim Dockerfile after its last RUN: what comes before is the environment
+(tasks with an equal one share an image and a container), what follows are the task's own files. A seed's mounted files
+count as the task's own.
+
+- Each session is a process of its own (`fresh`), restarted as the compose file says. It gets a root of its own: the
+  container's files with a writable layer above and the task's files in it, its own `/data`, empty volumes, `/tmp`,
+  `/dev/shm`, network and port 8000. What a session writes is gone when it ends, except `/data`.
+- The runtime specs are written to `<state>/specs/env-*.json`; `EFE_SHARED_SIM_SESSIONS` (8) sessions share a container.
+  A session that finds every place taken queues (`capacity.full_wait_s`, 60 s) before it fails as infra.
+- `<state>/images.json` (optional) maps an image named in a Dockerfile to a local image or directory.
+- A task that can't be read this way (`task.Unsupported` says why) keeps its own container. Privileged tasks have no `sim`
+  service and always do.
+- What is saved is the image and container start. The simulator still starts and loads its scene for each session; a spec
+  with `reuse` saves that too. A spec file's own workers can have private `/tmp` and `/dev/shm` with `[runtime] private = true`.
+
+Checked so far: MyoSuite's 22 standard tasks, the same scripted actions in the task's own container and shared, 8 at a
+time: all 22 agree in every camera image, the proprioception, the steps and the verdict (random actions, no success among them).
+A MuJoCo port of RoboDojo kept outside this repository, 49 tasks on the CPU, the same check with small joint moves: all 49 agree. Without
+reuse a start is no faster (median 4.3 s shared, 4.1 s own container, image already present); what is saved is images and containers.
+MyoSuite's own spec (reused processes): 42 sessions of 21 tasks, forwards and then backwards, on at most 3 workers; 39 of them took over a
+worker from another task. All 42 agree with the task's own container; median start 0.27 s against 0.98 s (one aarch64 host, busy with other work).
 
 ## Runner integration (default off)
 
@@ -128,5 +155,5 @@ worker gets its own port, and only adapters honouring RCB_PORT/RCB_DATA work.
 
 ## Not done yet
 
-CI check script (the `check` subcommand does the digest part); per-session cgroup limits and NVML accounting; realtime
-specs (per-trial for now); multi-host placement; content-addressed blob upload (trial dirs are host dirs today).
+CI check script (the `check` subcommand does the digest part); per-session cgroup limits and NVML accounting; a paired check of
+realtime tasks on a host that renders in real time (`any` serves them, unmeasured); multi-host placement; content-addressed blob upload (trial dirs are host dirs today).

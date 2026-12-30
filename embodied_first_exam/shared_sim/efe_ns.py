@@ -117,6 +117,37 @@ def bind(src: str, dst: str, readonly: bool = False) -> None:
         mount(None, dst, None, MS_BIND | 0x20 | 1)   # MS_REMOUNT | MS_RDONLY
 
 
+def private_root(d: str, shm_mb: int = 64) -> str:
+    """A root of its own for one session, visible only in this mount namespace: the container's files with a writable
+    layer above (d/upper), an empty /dev/shm. `d` must not lie on an overlay itself (the instance dir is a host dir)."""
+    for x in ("upper", "work", "root"):
+        os.makedirs(os.path.join(d, x), exist_ok=True)
+    root = os.path.join(d, "root")
+    opts = f"lowerdir=/,upperdir={d}/upper,workdir={d}/work"
+    try:
+        mount("overlay", root, "overlay", 0, opts)
+    except OSError:
+        mount("overlay", root, "overlay", 0, "userxattr," + opts)      # in a user namespace
+    for x in ("proc", "sys", "dev"):
+        mount("/" + x, f"{root}/{x}", None, MS_BIND | MS_REC)
+    os.makedirs(root + "/dev/shm", exist_ok=True)
+    mount("shm", root + "/dev/shm", "tmpfs", 0, f"mode=1777,size={int(shm_mb)}m")
+    return root
+
+
+def private_tmp(shm_mb: int = 64) -> None:
+    """An own /tmp and /dev/shm for a worker that stays in the container's root (reuse mode)."""
+    mount("tmp", "/tmp", "tmpfs", 0, "mode=1777")
+    mount("shm", "/dev/shm", "tmpfs", 0, f"mode=1777,size={int(shm_mb)}m")
+
+
+def into(root: str, cwd: str) -> None:
+    """In a child before its exec: the session's root and working directory."""
+    os.chroot(root)
+    os.makedirs(cwd, exist_ok=True)
+    os.chdir(cwd)
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] != "exec" or "--" not in argv:
         print(__doc__); return 2

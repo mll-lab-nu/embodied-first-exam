@@ -16,7 +16,7 @@ the broker, efe-simd). Never TCP.
 A reuse worker that crashes mid-session is replaced by a fresh-mode worker that resumes the episode from the session's
 data dir (journal), up to restart_max, as compose's restart did. Abnormal ends never return a worker to the pool."""
 from __future__ import annotations
-import argparse, itertools, json, os, socket, subprocess, sys, threading, time
+import argparse, itertools, json, os, shutil, socket, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -64,6 +64,7 @@ class Sessiond:
         cap = self.spec.get("capacity", {})
         self.max_workers = int(a.max_workers or cap.get("max_workers") or 4)
         self.idle_target = int(cap.get("idle_workers", 1))
+        self.full_wait = float(cap.get("full_wait_s", 60))      # how long a session queues for a place before it fails (infra)
         # an idle worker past this is stopped (15 min), except the idle_target prewarmed workers without a scene
         self.idle_ttl = float(a.idle_ttl if a.idle_ttl is not None else cap.get("idle_ttl_s", 900))
         self.restart_max = int(self.spec.get("runtime", {}).get("restart_max", 6))
@@ -72,13 +73,14 @@ class Sessiond:
         self.ids = itertools.count(1)
         self.slots = 0                   # workers about to be spawned (they count against max_workers)
         self.logdir = os.path.join(a.inst, "logs"); os.makedirs(self.logdir, exist_ok=True)
+        self.scratch = os.path.join(a.inst, "w"); os.makedirs(self.scratch, exist_ok=True)
 
     # ---- workers
     def spawn(self, mode: str | None = None, boot: bool = True, state: str = "booting") -> W:
         mode = mode or ("reuse" if self.reuse in ("seed", "config") else "fresh")
         wid = f"w{next(self.ids)}"
         argv = [sys.executable, os.path.join(HERE, "worker.py"), "--wid", wid, "--mode", mode, "--spec", self.a.spec,
-                "--logdir", self.logdir, "--ns", self.a.ns]
+                "--logdir", self.logdir, "--ns", self.a.ns, "--scratch", self.scratch]
         plugin = self.spec.get("reuse", {}).get("plugin")
         if plugin and mode == "reuse":
             argv += ["--plugin", plugin]
@@ -133,6 +135,7 @@ class Sessiond:
         with LOCK:
             w.state = "dead"
             self.workers.pop(w.wid, None)
+        shutil.rmtree(os.path.join(self.scratch, w.wid), ignore_errors=True)      # its private root's writable layer
         with w.cond:
             w.events.append({"ev": "exit", "rc": w.proc.returncode}); w.cond.notify_all()
         s = self.sessions.get(w.sid)
@@ -188,7 +191,9 @@ class Sessiond:
     def place(self, ck: str) -> tuple[W, str]:
         """A worker for this session, marked busy in the same step that picks it (LOCK): nobody else can take or stop it."""
         waited: set[str] = set()
+        end = time.time() + self.full_wait
         while True:
+            full = False
             with LOCK:
                 idle = [w for w in self.workers.values() if w.state == "idle"]
                 hit = [w for w in idle if w.config_key == ck]
@@ -204,11 +209,17 @@ class Sessiond:
                 if not booting:
                     victim = None
                     if self._free() <= 0:
-                        if not scene:
-                            raise RuntimeError("no_capacity")
-                        victim = scene[0]; victim.state = "dead"      # evict the least recently used scene
-                    self.slots += 1
-                    break
+                        full = not scene
+                        if scene:
+                            victim = scene[0]; victim.state = "dead"      # evict the least recently used scene
+                    if not full:
+                        self.slots += 1
+                        break
+            if full:                             # every place is taken, maybe by a worker about to boot or to end: queue
+                if time.time() >= end:
+                    raise RuntimeError("no_capacity")
+                time.sleep(0.05)
+                continue
             waited.add(booting[0].wid)           # a prewarm in flight: wait for it rather than spawning another
             self._wait_booted(booting[0])
         if victim is not None:
@@ -285,7 +296,8 @@ class Sessiond:
                         so.bind(("127.0.0.1", 0)); w.port = so.getsockname()[1]
         try:
             w.send(op="open", sid=s["sid"], trial_dir=s["trial_dir"], data=s["data"], ctl_dir=s["ctl_dir"],
-                   files=s.get("files", {}), env=s.get("env", {}), port=w.port)
+                   files=s.get("files", {}), env=s.get("env", {}), port=w.port,
+                   **{k: s[k] for k in ("layers", "dirs", "read_only", "command", "cwd", "restart_max", "shm_mb", "collect") if k in s})
             return True
         except OSError:
             return False

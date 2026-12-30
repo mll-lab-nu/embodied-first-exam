@@ -19,7 +19,7 @@ Modes
          exits the worker; sessiond resumes the session in a fresh worker (same data dir, journal resume).
 Commands: boot | open | finalize | close | quit. Events: hello, booted, opening, live, crashed, finalized, closed."""
 from __future__ import annotations
-import argparse, importlib, json, os, queue, runpy, shlex, signal, socket, socketserver, subprocess, sys, threading, time
+import argparse, importlib, json, os, queue, runpy, shlex, shutil, signal, socket, socketserver, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -64,6 +64,17 @@ def _pump(a: socket.socket, b: socket.socket) -> None:
             b.shutdown(socket.SHUT_WR)
         except OSError:
             pass
+
+
+def copy_tree(src: str, dst: str) -> None:
+    for d, _, names in os.walk(src):
+        to = os.path.join(dst, os.path.relpath(d, src))
+        os.makedirs(to, exist_ok=True)
+        for n in names:
+            t = os.path.join(to, n)
+            if os.path.lexists(t):
+                os.unlink(t)
+            shutil.copy2(os.path.join(d, n), t)
 
 
 class Bridge:
@@ -121,6 +132,8 @@ def port_open(port: int) -> bool:
 
 # ---------------------------------------------------------------- the worker
 class Worker:
+    root = ""                                       # the session's root as this process sees it; "": the container's
+
     def __init__(self, a, out_fd: int):
         self.a, self.out = a, out_fd
         self.spec = json.load(open(a.spec))
@@ -131,6 +144,11 @@ class Worker:
         self.ns = None if a.ns == "off" else efe_ns.enter(net=True)
         if self.ns is None and a.ns != "off":       # without them sessions would share /data and ports: only on request
             raise SystemExit("[worker] no mount + network namespaces on this host; --ns off runs without them")
+        # `private` specs: a session's writes outside /data stay its own. fresh: a root per session; reuse: /tmp, /dev/shm
+        self.private = bool(rt.get("private")) and self.ns is not None
+        self.shm_mb = int(rt.get("shm_mb") or 64)
+        if self.private and a.mode == "reuse":
+            efe_ns.private_tmp(self.shm_mb)
         self.holder: dict = {}                      # state a plugin keeps across sessions (booted runtime, loaded scene)
         self.plugin = importlib.import_module(f"plugins.{a.plugin}") if a.plugin else None
         self.opens: queue.Queue = queue.Queue()
@@ -196,10 +214,13 @@ class Worker:
         env = dict(self.base_env); env.update(s.get("env", {}))
         data = s["data"]; os.makedirs(data, exist_ok=True)
         if self.ns:
-            efe_ns.bind(data, self.data_dst); self.mounts.append(self.data_dst)
-            for dst, src in s.get("files", {}).items():
-                efe_ns.bind(src, dst); self.mounts.append(dst)
-            env["RCB_DATA"] = self.data_dst
+            if self.private and self.a.mode == "fresh":
+                self.root = efe_ns.private_root(os.path.join(self.a.scratch, self.a.wid), int(s.get("shm_mb") or self.shm_mb))
+                for layer in s.get("layers", []):      # the task's own files, copied as its image would have them
+                    copy_tree(layer, self.root)
+            for dst, src in {self.data_dst: data, **s.get("dirs", {}), **s.get("files", {})}.items():
+                efe_ns.bind(src, self.root + dst, readonly=dst in s.get("read_only", ())); self.mounts.append(self.root + dst)
+            env["RCB_DATA"] = env.get("RCB_DATA") or self.data_dst
         else:                                       # fallback: no namespaces; only adapters honouring these env keys
             env["RCB_DATA"] = data
             env["RCB_PORT"] = env["RCB_TOY_PORT"] = str(self.port)
@@ -240,12 +261,12 @@ class Worker:
             self._run_inprocess(s, env, data)
 
     def _run_fresh(self, s: dict, env: dict, data: str) -> None:
-        entry = self.spec["runtime"]["entry"]; restart_max = int(self.spec["runtime"].get("restart_max", 6))
+        entry = self.spec["runtime"].get("entry", ""); restart_max = int(s.get("restart_max", self.spec["runtime"].get("restart_max", 6)))
         restarts = 0
         while True:
             log = open(os.path.join(s["data"], "container.log"), "ab")
-            self.child = subprocess.Popen(shlex.split(entry), env=env, cwd=self.spec["runtime"].get("workdir", "/tmp"),
-                                          stdout=log, stderr=log, start_new_session=True)
+            cmd, cwd = s.get("command") or shlex.split(entry), s.get("cwd") or self.spec["runtime"].get("workdir", "/tmp")
+            self.child = subprocess.Popen(cmd, env=env, stdout=log, stderr=log, start_new_session=True, **self._place(cwd))
             rc = self.child.wait()
             if self.sess is None or rc == 0 or rc < 0 and self.ended.is_set():
                 return
@@ -253,6 +274,13 @@ class Worker:
                 emit(self.out, ev="crashed", sid=s["sid"], rc=rc, final=True); return
             restarts += 1
             emit(self.out, ev="restart", sid=s["sid"], rc=rc, restarts=restarts)
+
+    def _place(self, cwd: str) -> dict:
+        """Popen's arguments for a command that runs where the session's simulator runs."""
+        if not self.root:
+            return {"cwd": cwd}
+        root = self.root
+        return {"cwd": "/", "preexec_fn": lambda: efe_ns.into(root, cwd)}
 
     def _run_inprocess(self, s: dict, env: dict, data: str) -> None:
         os.environ.clear(); os.environ.update(env)
@@ -319,7 +347,7 @@ class Worker:
         s = self.sess; t0 = time.time()
         if s is None:
             emit(self.out, ev="finalized", rc=125, clean=False, error="no session"); return
-        argv = ["sh", "-c", self.spec["runtime"]["collect"]]
+        argv = ["sh", "-c", s.get("collect") or self.spec["runtime"]["collect"]]
         env = dict(self.env)
         if self.a.mode == "reuse":
             # rcb_limited.py end waits for the service PID to be gone; here the process lives on, so the hook runs with a
@@ -345,7 +373,7 @@ class Worker:
                 env["RCB_SRV"] = env["SRV"] = shim_dir
         try:
             with open(os.path.join(s["data"], "collect.log"), "ab") as log:
-                self.hook = subprocess.Popen(argv, env=env, cwd="/tmp", stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                self.hook = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, **self._place("/tmp"))
             rc = self.hook.wait(float(cmd.get("timeout", 3600)))
         except subprocess.TimeoutExpired:
             rc = 124
@@ -432,6 +460,7 @@ def main() -> None:
     ap.add_argument("--spec", required=True)
     ap.add_argument("--plugin", default="")
     ap.add_argument("--logdir", default="/tmp")
+    ap.add_argument("--scratch", default="/tmp", help="where the private roots lie (a host dir)")
     ap.add_argument("--ns", choices=["auto", "off"], default="auto")
     a = ap.parse_args()
     out_fd = os.dup(1)

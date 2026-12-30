@@ -150,7 +150,7 @@ class Pool(unittest.TestCase):
         p = os.path.join(d, "spec.json"); Path(p).write_text(json.dumps(spec))
         a = types.SimpleNamespace(inst=d, spec=p, ns="off", max_workers=2, idle_ttl=None, plugin=None)
         self.p = sessiond.Sessiond(a)
-        self.p.ensure_idle = lambda: None
+        self.p.ensure_idle = lambda: None; self.p.full_wait = 0
         self.spawned, self.sent, self.killed, self.replies = [], [], [], lambda w, m: None
         self.p.spawn = self.spawn; self.p.kill = self.kill
 
@@ -223,6 +223,22 @@ class Pool(unittest.TestCase):
         ths = [threading.Thread(target=lambda: got.append(self.p.place("A")[0].wid)) for _ in range(2)]
         [t.start() for t in ths]; [t.join() for t in ths]
         self.assertEqual((sorted(self.killed), len(set(got)), len(self.p.workers)), (["w0", "w1"], 2, 2))
+
+    def test_a_full_service_queues(self):
+        self.p.full_wait = 5; a = self.add("busy"); self.add("busy")
+        threading.Timer(0.3, lambda: setattr(a, "state", "idle")).start()
+        self.assertIs(self.p.place("A")[0], a)
+        self.p.full_wait = 0.2
+        with self.assertRaisesRegex(RuntimeError, "no_capacity"):
+            self.p.place("B")
+
+    def test_a_slot_not_yet_a_worker_is_waited_for(self):
+        self.p.full_wait = 5; self.add("busy"); self.p.slots = 1      # a prewarm took the last place and has no process yet
+
+        def prewarmed():
+            w = self.add("idle"); self.p.slots = 0; return w
+        threading.Timer(0.3, prewarmed).start()
+        self.assertEqual(self.p.place("A")[1], "worker")
 
     def test_a_failed_open_leaves_nothing(self):
         self.replies = lambda w, m: None                  # never live

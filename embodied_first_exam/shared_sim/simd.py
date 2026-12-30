@@ -7,7 +7,7 @@
 - Places each trial's session by level: an instance with an idle worker holding the trial's scene (seed) > an idle
   reusable worker (config) > a prewarmed/free worker slot (worker) > a new instance (image).
 
-Broker API (<state>/broker.sock):  POST /v1/leases {trial_id, spec, pool} | GET /v1/state | POST /v1/specs/{name}/prewarm {n}
+Broker API (<state>/broker.sock):  POST /v1/leases {trial_id, spec, pool} | DELETE /v1/leases/<trial_id> | GET /v1/state | POST /v1/specs/{name}/prewarm {n}
                                    | POST /v1/specs/{name}/drain
 Per-trial API (<trial>/ctl.sock):   POST /start | POST /finalize {timeout_s} | POST /heartbeat | GET /status
 Pool lease (one task copy that Harbor runs K times, `attach --pool`): POST /claim -> {claim: k}; then the per-trial API
@@ -117,13 +117,19 @@ class Broker:
                         "--security-opt", "label=disable", "--network", "none",
                         "-v", f"{inst.dir}:{CT_INST}", "-v", f"{os.path.join(self.state_dir, 'trials')}:{CT_TRIALS}",
                         "-v", f"{HERE}:{CT_CODE}:ro", "-w", "/tmp"]
+                if rt.get("private"):          # workers mount a root of their own (efe_ns.private_root)
+                    argv += ["--cap-add", "NET_ADMIN", "--cap-add", "SYS_CHROOT"]
+                for h, c in rt.get("mounts", []):      # data sets, read-only
+                    argv += ["-v", f"{h}:{c}:ro"]
                 if rt.get("shm_gb"):
                     argv += ["--shm-size", f"{rt['shm_gb']}g"]
                 argv += cache_mounts(inst.spec)
                 if self.a.gpu is not None and rt.get("gpu"):
                     argv += ["--device", f"nvidia.com/gpu={self.a.gpu}"]
                 argv += resource_caps(inst.spec, int(mw), self.a.cpus)
-                argv += [inst.spec["image"]["ref"], rt.get("python", "python"), f"{CT_CODE}/sessiond.py",
+                py = rt.get("python", "python")
+                argv += ["--entrypoint", "sh", inst.spec["image"]["ref"], "-c", 'exec "$(command -v "$0" || command -v python3 || command -v python)" "$@"',
+                         py, f"{CT_CODE}/sessiond.py",
                          "--inst", CT_INST, "--spec", f"{CT_INST}/spec.json", "--max-workers", mw, "--ns", self.a.ns,
                          *self._idle_arg()]
                 out = subprocess.run(argv, capture_output=True, text=True)
@@ -220,6 +226,8 @@ class Broker:
         tid = b["trial_id"]
         tdir = os.path.join(self.state_dir, "trials", tid)
         sess = json.load(open(os.path.join(tdir, "session.json")))
+        if self.a.engine != "local" and self.a.gpu is None and self._spec(sess["spec"]).get("runtime", {}).get("gpu"):
+            return 409, {"error": "this service needs a GPU: start simd.py with --gpu"}
         t = self._trial(tid, tdir, sess, os.path.join(tdir, "cfg"))
         t["pool"] = bool(b.get("pool") or sess.get("pool")); t["claims"] = {}
         with self.lock:
@@ -233,6 +241,20 @@ class Broker:
             self._shutdown(old)
         t["srv"] = uds.serve(os.path.join(tdir, "ctl.sock"), lambda m, p, body: self.trial_route(t, m, p, body), mode=0o666)
         return 201, {"lease_id": tid, "ctl": os.path.join(tdir, "ctl.sock"), "pool": t["pool"]}
+
+    def drop(self, tid: str) -> tuple[int, dict]:
+        """The runner is done with a trial (client.py: reset, switch, close). A session still open is ended without a verdict."""
+        with self.lock:
+            t = self.trials.pop(tid, None)
+            live = t is not None and t["state"] == "live"
+            if t is not None and t["state"] != "expired":
+                t["state"] = "closed"
+        if t is None:
+            return 404, {"error": "unknown lease"}
+        if live:
+            self._close_session(t, discard=True)
+        self._shutdown(t)
+        return 200, {}
 
     def claim(self, pool: dict) -> tuple[int, dict]:
         with self.lock:
@@ -277,6 +299,19 @@ class Broker:
         t["start_result"] = {"started": False, "infra_error": 1, "reason": "start_error", "error": repr(exc)}
         return 500, t["start_result"]
 
+    def _own(self, t: dict, s: dict) -> dict:
+        """What a session of a private spec brings along: its files as a layer, its empty volumes, its command."""
+        out = {k: s[k] for k in ("command", "cwd", "restart_max", "shm_mb", "collect") if s.get(k) is not None}
+        if s.get("layers"):
+            out["layers"] = [self.ct_path(os.path.join(t["cfg_dir"], x)) for x in s["layers"]]
+        if s.get("scratch") or s.get("binds"):
+            dirs = dict(s.get("binds", {}))
+            for d in s.get("scratch", []):
+                h = os.path.join(t["dir"], "v", d.strip("/").replace("/", "_")); os.makedirs(h, exist_ok=True)
+                dirs[d] = self.ct_path(h)
+            out.update(dirs=dirs, read_only=sorted(s.get("binds", {})))
+        return out
+
     def _open(self, t: dict, s: dict, inst: Instance, new, t0: float) -> tuple[int, dict]:
             inst.ready.wait(3600)
             if inst.error:
@@ -286,7 +321,7 @@ class Broker:
             body = {"sid": t["tid"], "config_key": s["config_key"], "trial_dir": self.ct_path(t["dir"]),
                     "data": self.ct_path(os.path.join(t["dir"], "data")), "ctl_dir": self.ct_path(os.path.join(t["dir"], "ctl")),
                     "files": {dst: self.ct_path(os.path.join(t["cfg_dir"], rel)) for dst, rel in s.get("files", {}).items()},
-                    "env": s.get("env", {}), "open_timeout_s": float(s.get("open_timeout_s", 1800))}
+                    "env": s.get("env", {}), "open_timeout_s": float(s.get("open_timeout_s", 1800)), **self._own(t, s)}
             code, r = uds.call(inst.sock, "POST", "/v1/sessions", body, timeout=3700)
             if code >= 300:
                 res = {"started": False, "infra_error": 1, "reason": r.get("error", "open_failed")}
@@ -503,6 +538,8 @@ class Broker:
     def route(self, m: str, p: str, b: dict):
         if m == "POST" and p == "/v1/leases":
             return self.lease(b)
+        if m == "DELETE" and p.startswith("/v1/leases/"):
+            return self.drop(p.rsplit("/", 1)[-1])
         if m == "GET" and p == "/v1/state":
             with self.lock:
                 insts_ = {name: list(v) for name, v in self.instances.items()}
