@@ -16,9 +16,10 @@ container against one shared container with two sessions, measured).
 
 With --reuse start (or imports): the same comparison for sessions forked from simulator processes that stay open (simshare/README.md),
 --lanes at a time: every task forwards and backwards, so each also runs after another task; then one whose server is killed at its start (it
-must resume and end the same), one that is dropped without a result, and one after them. Rows `reuse-<level>`, with where each session came
+must resume and end the same), one that is dropped without a result, and one after them; then the reference solution of every task that has one, once in its
+own container and twice shared (`reuse-<level>-solution`). Rows `reuse-<level>`, with where each session came
 from and its start time; `reuse-separate`: no process of a session holds a file or socket of another; `reuse-memory`: 1, 2 and 4 sessions at
-once (proportional set size, so shared pages count once), with and without reuse. services/shared_sim.toml lists a suite after this.
+once (proportional set size, so shared pages count once), with and without reuse, CPU suites only. services/shared_sim.toml lists a suite after this.
 
 On a host shared with others: every container and folder of a run carries the run's own random id and is written to <work>/<id>/created.txt; only
 those are removed at the end. What earlier runs left is listed and left. nvidia-smi is asked about the given GPU only. A pair waits for nothing:
@@ -594,24 +595,25 @@ class Suite:
         if why:
             self.row(check=name, result="not compared", why=why); return
 
-        def alone(t):
-            x = self.one(Own, t, self.kind, "own"); x[1] and x[1].go()
+        def alone(t, kind=self.kind):
+            x = self.one(Own, t, kind, "own"); x[1] and x[1].go()
             r = self.finish(*x); r["first"] = x[0].d / "first.npz"; x[0].close() if hasattr(x[0], "box") else None
             return r
         with cf.ThreadPoolExecutor(1 if gpu else a.lanes) as ex:
-            own = dict(zip([t.name for t in ts], ex.map(alone, ts)))
+            own = dict(zip([(t.name, self.kind) for t in ts], ex.map(alone, ts)))
+        solved = [t for t in ts if (t / "solution/solve.sh").is_file()] if not a.no_solution else []
         os.environ["SIMSHARE_SESSIONS"] = "2" if gpu else str(max(4, a.lanes))
         args = ("--inst-idle", "600", *(("--cpus", str(a.cpus)) if a.cpus else ()))
         with client.Sims(self.state, engine=a.wrapper, gpu=a.gpu, reuse=a.reuse, files=shared_sim.files, broker_args=args) as sims:
             before = threading.local()
             n = iter(range(10 ** 6))
 
-            def session(t: Path, how: str = "") -> None:
+            def session(t: Path, how: str = "", kind: str = self.kind) -> None:
                 d = self.work / f"{next(n)}-{t.name}"[:120]; d.mkdir()
                 after, s = getattr(before, "what", "nothing"), None
                 try:
                     s = sims.open(t); start, forked = s.seconds, s.forked or {}
-                    s.url = s.serve_tcp(); dr = Drive(a, self.kind, s.url, d, t, self.tools[t.name]); dr.ready(a.start_timeout)
+                    s.url = s.serve_tcp(); dr = Drive(a, kind, s.url, d, t, self.tools[t.name]); dr.ready(a.start_timeout)
                     if how == "dropped":
                         dr.kill(); before.what = f"{t.name}, dropped"; return
                     if how == "killed":
@@ -626,15 +628,20 @@ class Suite:
                 before.what = t.name + (f", {how}" if how else "")
                 if how == "killed":
                     r.get("final", {}).pop("resumes", None)
-                o = own[t.name] if how != "killed" else {**own[t.name], "final": {k: v for k, v in own[t.name].get("final", {}).items() if k != "resumes"}}
-                self.compare(t, name, gpu, o, r, d / "first.npz", extra={"after": after, "how": how, "from": (r.get("forked") or {}).get("from"), "why_not": (r.get("forked") or {}).get("why_not")})
+                o = own[t.name, kind]
+                if how == "killed":
+                    o = {**o, "final": {k: v for k, v in o.get("final", {}).items() if k != "resumes"}}
+                self.compare(t, name + ("-solution" if kind == "solution" else ""), gpu, o, r, d / "first.npz", extra={"after": after, "how": how, "from": (r.get("forked") or {}).get("from"), "why_not": (r.get("forked") or {}).get("why_not")})
             session(ts[0])                                      # the first session of an environment writes down its libraries
             self.wait_open(sims)
             with cf.ThreadPoolExecutor(a.lanes) as ex:
                 list(ex.map(session, ts + ts[::-1]))
             session(ts[0], "killed"); session(ts[-1]); session(ts[0], "dropped"); session(ts[0])
+            for t in solved:                                    # its reference solution, once alone and twice shared
+                own[t.name, "solution"] = alone(t, "solution")
+                session(t, kind="solution"); session(t, kind="solution")
             self.separate(sims, ts)
-            if not a.no_memory:
+            if not a.no_memory and not gpu:
                 self.weigh(sims, ts)
 
     def record_of(self, data: Path, fin: dict) -> dict:
@@ -678,8 +685,8 @@ class Suite:
         return out
 
     def separate(self, sims, ts: list[Path]) -> None:
-        """Two sessions of one start and two of others at once: what their processes hold."""
-        ss = [sims.open(t) for t in (ts[0], ts[0], ts[-1], ts[len(ts) // 2])]
+        """Two sessions of one start and two of others at once (a GPU suite: two in all): what their processes hold."""
+        ss = [sims.open(t) for t in ((ts[0], ts[-1]) if self.gpu else (ts[0], ts[0], ts[-1], ts[len(ts) // 2]))]
         rows = self.in_box(ROOTS)
         bad, sockets = [], {}
         for r in rows:
@@ -841,7 +848,7 @@ class Suite:
             res, why = "not compared", [f"its own container is not healthy: {o.get('why')}"]
         elif not s["healthy"]:
             why = [f"the shared session is not healthy: {s.get('why')}"]
-        elif o["drive"].get("rc") != 0 or kind != "solution" and not o["drive"].get("seen"):      # equal failures say nothing
+        elif o["drive"].get("rc") != 0 or not kind.endswith("solution") and not o["drive"].get("seen"):      # equal failures say nothing
             res, why = "not compared", [f"the program did not get through in its own container ({o['drive'].get('rc')}): {(o['drive'].get('tail') or '')[-300:]}"]
         else:
             if o["drive"]["rc"] != s["drive"]["rc"]:
