@@ -51,10 +51,19 @@ success is among them.
 | embodied-olympics-fun | 101 of 101, 49 of 79 tasks. The other 30: the local image does not rebuild their frozen start, in their own container either | 2.4 s | 509, 970, 1892; 269, 522, 1026 |
 | RoboDojo port (MuJoCo, not in this repository) | 102 of 102, 49 tasks | 4.6 s | 673, 1325, 2609; 329, 661, 1322 |
 
-These runs used the code as it was before it moved to `simshare/`; the move changed names and paths, and @AFTER@
+These runs used the code as it was before it moved to `simshare/`; the move changed names and paths. MyoSuite was compared once more
+after it: 48 of 48 sessions equal again. Its reference solution (arm-reach) under plain Harbor, under Harbor with an attached copy, and from a program: every
+verdict success, every end state the same.
 
-For these suites the gain is memory and containers; a start is seconds of a trial of minutes. @TIMES@ Another seed of a task is another start: it
-gains only the loaded libraries@SEED@.
+For these suites the gain is memory and containers; a start is seconds of a trial of minutes. Start of a session, median in seconds, four tasks each, one session at a
+time:
+
+| Suite | New process | Loaded libraries (`imports`) | Making a kept start | From it (`start`) |
+|---|---|---|---|---|
+| myosuite | 0.83 | 0.42 | 0.58 | 0.32 |
+| embodied-olympics-fun | 2.18 | 1.60 | 1.89 | 0.35 |
+
+Another seed of a task is another start, so its first session costs what "making a kept start" says: 0.26 and 1.54 s more than a repeated seed.
 
 **Not compared:**
 
