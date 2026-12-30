@@ -84,8 +84,8 @@ WORKDIR /app
 # Base image = YAMLab + Isaac Lab / Isaac Sim 5.1 + the two tasks' object assets (see images/yamlab/; BUILD_ONLY).
 # Everything task-specific is copied here; YAMLab's demonstrations are not in the image.
 FROM yamlab-base
+RUN mkdir -p /app/output
 COPY instance.json /app/instance.json
 COPY --from=ghcr.io/mll-lab-nu/efe:yamlab-files-0.12.0@sha256:2062a77e78670a0dff9f64a7afc5d6a2e849df89388d36b8c73208688e323614 /privileged/environment/rcb_yamlab.py /opt/tools/rcb_yamlab.py
 ENV PYTHONPATH=/opt/tools
-RUN mkdir -p /app/output
 WORKDIR /app

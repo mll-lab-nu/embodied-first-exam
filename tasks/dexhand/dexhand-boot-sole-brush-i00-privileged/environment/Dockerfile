@@ -1,4 +1,5 @@
 FROM ghcr.io/mll-lab-nu/efe:dexhand-0.3.0@sha256:421f4fd15c878fb05ee19d66ae4b72a3cb5a4d880f6ec90e04f717ecf0120210
+RUN mkdir -p /app/output
 COPY . /opt/tools/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/hands.py /privileged/environment/luna_rig.py /privileged/environment/variants/0ebff40c75/replay.py /privileged/environment/variants/62ee2a7392/runtime.py /privileged/environment/variants/d40e396ec9/scene.py /opt/tools/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/assets/boot/PROVENANCE.json /privileged/environment/assets/boot/inspection.json /privileged/environment/assets/boot/left-clean.obj /opt/tools/assets/boot/
@@ -6,5 +7,4 @@ COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f3
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/assets/boot/textures/rubber_boots_diff_2k.png /privileged/environment/assets/boot/textures/rubber_boots_nor_gl_2k.jpg /opt/tools/assets/boot/textures/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/assets/variants/57c668d596/manifest.json /opt/tools/assets/manifest.json
 ENV PYTHONPATH=/opt/tools
-RUN mkdir -p /app/output
 WORKDIR /app

@@ -60,8 +60,8 @@ WORKDIR /app
 # Base image = RoboLab v0.3.1 + Isaac Lab 2.3.2 / Isaac Sim 5.1 + RoboLab's asset library (see images/robolab/).
 # Everything task-specific is copied here.
 FROM robolab-base
+RUN mkdir -p /app/output
 COPY instance.json /app/instance.json
 COPY --from=ghcr.io/mll-lab-nu/efe:robolab-files-0.13.0@sha256:d89a3035daa185db15355e71a7713bd472d726f6062b863af2e613a4a2867205 /rcb_robolab.py /opt/tools/rcb_robolab.py
 ENV PYTHONPATH=/opt/tools
-RUN mkdir -p /app/output
 WORKDIR /app

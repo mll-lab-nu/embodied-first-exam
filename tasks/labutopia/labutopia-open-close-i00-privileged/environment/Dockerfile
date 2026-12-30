@@ -70,8 +70,8 @@ WORKDIR /app
 # <<< images/labutopia/Dockerfile
 
 FROM labutopia-base
+RUN mkdir -p /app/output
 COPY instance.json /app/instance.json
 COPY rcb_labutopia.py /opt/tools/rcb_labutopia.py
 ENV PYTHONPATH=/opt/tools
-RUN mkdir -p /app/output
 WORKDIR /app

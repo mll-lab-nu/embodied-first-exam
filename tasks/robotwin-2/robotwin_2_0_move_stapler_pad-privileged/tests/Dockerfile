@@ -3,8 +3,8 @@
 # uploads only the declared artifacts (/app/output/), so a patched check_success or a swapped interpreter in
 # the agent container cannot influence the verdict.
 FROM ghcr.io/mll-lab-nu/efe:robotwin-0.1.2
+RUN mkdir -p /app/output /logs/verifier
 COPY grade.py instance.json rcb_traj.py test.sh /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests:/opt/RoboTwin
 WORKDIR /opt/RoboTwin
 # resources (docs/protocol/resources.md) # rcb-monitor

@@ -1,4 +1,5 @@
 FROM ghcr.io/mll-lab-nu/efe:control-transfer-0.2.0-nominal
+RUN mkdir -p /app/output
 WORKDIR /app
 COPY public/ /app/
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8c9639e07a62e4b97a117fb6e94282475b6a986b2f04baf06d0e /anycarbench/model.py /anycarbench/drift.py /app/vehicle_model/
@@ -12,4 +13,3 @@ COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8c9639e07a62e4b97a117fb6e94282475b6a986b2f04baf06d0e /standard/environment/public/control_public/anycar_drift.py /app/scripts/tuning/robot_api/car_drift.py
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8c9639e07a62e4b97a117fb6e94282475b6a986b2f04baf06d0e /standard/environment/public/control_public/anycar_drift_nominal.py /app/scripts/tuning/robot_api/car_drift_nominal.py
 ENV PYTHONPATH=/app OPENBLAS_NUM_THREADS=1 MUJOCO_GL=osmesa
-RUN mkdir -p /app/output

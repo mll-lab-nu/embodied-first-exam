@@ -1,4 +1,5 @@
 FROM ghcr.io/mll-lab-nu/efe:control-transfer-0.2.0-nominal
+RUN mkdir -p /app/output
 WORKDIR /app
 COPY public/ /app/
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8c9639e07a62e4b97a117fb6e94282475b6a986b2f04baf06d0e /anycarbench/LICENSE.f1db /anycarbench/NOTICE /anycarbench/model.py /anycarbench/route_lengths.json /anycarbench/tracks.py /app/vehicle_model/
@@ -16,4 +17,3 @@ COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8c9639e07a62e4b97a117fb6e94282475b6a986b2f04baf06d0e /anycarbench/circuits.json /app/scripts/tuning/components/vehicle_model/circuits.json
 COPY --from=ghcr.io/mll-lab-nu/efe:roboengineer-files-0.5.0@sha256:ddb7a881884e8c9639e07a62e4b97a117fb6e94282475b6a986b2f04baf06d0e /anycarbench/compact_routes.json /app/scripts/tuning/components/vehicle_model/compact_routes.json
 ENV PYTHONPATH=/app OPENBLAS_NUM_THREADS=1 MUJOCO_GL=osmesa
-RUN mkdir -p /app/output

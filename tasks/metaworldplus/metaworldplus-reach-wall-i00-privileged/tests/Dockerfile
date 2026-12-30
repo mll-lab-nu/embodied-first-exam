@@ -1,9 +1,9 @@
 # Separate verifier sandbox: the same image with the verifier's own copies of the tooling and the frozen instance;
 # only the declared artifacts (/app/output/) arrive from the agent.
 FROM ghcr.io/mll-lab-nu/efe:metaworld-0.1.0
+RUN mkdir -p /app/output /logs/verifier
 COPY test.sh instance.npz /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:metaworldplus-files-0.11.0@sha256:d0309d4b6dee6e2a31b08c51ec55f6d0c990ab0ebbaaae1ed78a546d8e8305d8 /privileged/environment/mw_tool.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

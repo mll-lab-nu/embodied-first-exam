@@ -70,8 +70,8 @@ WORKDIR /app
 # <<< images/labutopia/Dockerfile
 
 FROM labutopia-base
+RUN mkdir -p /app/output /logs/verifier
 COPY grade.py instance.json rcb_labutopia.py test.sh /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

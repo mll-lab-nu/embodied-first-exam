@@ -40,8 +40,8 @@ WORKDIR /app
 # <<< images/autobio/Dockerfile
 
 FROM autobio-base
+RUN mkdir -p /app/output
 COPY instance.json /app/instance.json
 COPY rcb_autobio.py /opt/tools/rcb_autobio.py
 ENV PYTHONPATH=/opt/tools
-RUN mkdir -p /app/output
 WORKDIR /app

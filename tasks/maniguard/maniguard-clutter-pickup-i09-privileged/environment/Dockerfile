@@ -142,12 +142,12 @@ WORKDIR /app
 # builds it). Everything task-specific is copied here. The licensed BEHAVIOR dataset is NOT in any image:
 # environment/docker-compose.yaml mounts the host's copy ($RCB_MANIGUARD_DATA, tasks/maniguard/README.md).
 FROM maniguard-base
+RUN mkdir -p /app/output
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.4.0@sha256:c259dff6087e6aee386b6f4b437fa5f3907bdb177ceeeeaad194b6df13cc795b /og_assets.py /opt/og_assets/og_assets.py
+RUN python /opt/og_assets/og_assets.py install
 COPY instance /app/instance
 COPY --from=ghcr.io/mll-lab-nu/efe:maniguard-files-0.13.0@sha256:bcad86c0c82b549ec26797987a080fea828da046c8bab6f1d2dbd423a2cc0fbe /privileged/environment/rcb_maniguard.py /opt/tools/rcb_maniguard.py
 ENV PYTHONPATH=/opt/tools
-RUN mkdir -p /app/output
 # The BEHAVIOR assets come decrypted from the task's og_assets service: OmniGibson's decrypt_file() asks it, and the
 # data directory's key never enters this container (embodied_first_exam/og_assets/og_assets.py).
-COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.4.0@sha256:c259dff6087e6aee386b6f4b437fa5f3907bdb177ceeeeaad194b6df13cc795b /og_assets.py /opt/og_assets/og_assets.py
-RUN python /opt/og_assets/og_assets.py install
 WORKDIR /app

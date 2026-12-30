@@ -142,10 +142,10 @@ WORKDIR /app
 # frozen instance baked in. Nothing the agent did in its container reaches this one: Harbor uploads only the declared
 # artifacts (/app/output/), so a patched monitor, goal check or interpreter in the agent container cannot change the verdict.
 FROM maniguard-base
+RUN mkdir -p /app/output /logs/verifier
 COPY test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:maniguard-files-0.13.0@sha256:bcad86c0c82b549ec26797987a080fea828da046c8bab6f1d2dbd423a2cc0fbe /privileged/environment/rcb_maniguard.py /privileged/tests/grade.py /tests/
 COPY instance /tests/instance
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # The og_assets service's record (embodied_first_exam/og_assets/og_assets.py verdict, run by test.sh after the grader)

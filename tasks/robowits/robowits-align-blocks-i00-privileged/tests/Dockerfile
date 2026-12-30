@@ -3,9 +3,9 @@
 # uploads only the declared artifacts (/app/output/), so a patched success check or a swapped interpreter in
 # the agent container cannot influence the verdict.
 FROM ghcr.io/mll-lab-nu/efe:robowits-0.1.1
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:robowits-files-0.10.0@sha256:b9ef27b87b1ea6a4c25585fb71d61f906153ec7e5614ab2cdf5f6f41ed02f7b3 /privileged/tests/grade.py /privileged/tests/rcb_robowits.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests QD_OFFLINE_CACHE=0
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor
