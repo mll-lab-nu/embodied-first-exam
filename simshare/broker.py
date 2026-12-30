@@ -56,11 +56,10 @@ def resource_caps(spec: dict, workers: int, cpus: float = 0, host_cpus: int | No
     return out
 
 
-def process_of(t: dict, spec: dict) -> str:
+def process_of(t: dict) -> str:
     """Where the session's simulator process came from, always in env_session.json: `new`, or `imports` / `start` (a fork of an open process),
     or what a plugin kept."""
-    kept = spec.get("reuse", {}).get("level", "none") != "none" and t.get("level") in ("seed", "config")
-    return (t.get("forked") or {}).get("from") or ("kept" if kept else "new")
+    return "kept" if (t.get("sim") or {}).get("kept") else (t.get("forked") or {}).get("from") or "new"
 
 
 class Instance:
@@ -341,7 +340,7 @@ class Broker:
                 t["start_result"] = res; return 500, res
             level = "image" if new else r["level"]
             timings = dict(r.get("timings", {}), instance_wait_s=round(t_inst - t0, 3), start_wait_s=round(time.time() - t0, 3))
-            t.update(inst=inst, level=level, timings=timings, last_hb=time.time(), forked=r.get("forked"))
+            t.update(inst=inst, level=level, timings=timings, last_hb=time.time(), forked=r.get("forked"), sim=r.get("sim"))
             with self.lock:
                 gone = t["state"] in ("expired", "closed")
                 if not gone:
@@ -400,7 +399,7 @@ class Broker:
                        "instance": inst.iid, "session_id": t["tid"], "level": t.get("level"), "seed": t["session"].get("seed"),
                        "timings": dict(t.get("timings") or {}, finalize_s=(r or {}).get("finalize_s")),
                        "returned_to_pool": out["returned_to_pool"], "reuse_level": inst.spec.get("reuse", {}).get("level"),
-                       "process": process_of(t, inst.spec), **({"forked": t["forked"]} if t.get("forked") else {})}
+                       "process": process_of(t), **({"forked": t["forked"]} if t.get("forked") else {}), **({"sim": t["sim"]} if t.get("sim") else {})}
         try:
             json.dump(env_session, open(os.path.join(t["dir"], "data", "env_session.json"), "w"), indent=1)
         except OSError:
@@ -497,7 +496,7 @@ class Broker:
                 if i.pending or id(i) in active:
                     continue
                 idle = now - i.last_active
-                if (i.draining and idle > a.drain_grace) or idle > a.inst_idle or i.error:
+                if (i.draining and idle > a.drain_grace) or idle > float((i.spec.get("capacity") or {}).get("inst_idle_s") or a.inst_idle) or i.error:
                     self.stop_instance(i, "drained" if i.draining else ("error" if i.error else "idle"))
 
     def stop_instance(self, i: Instance, why: str) -> None:

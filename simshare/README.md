@@ -73,9 +73,17 @@ an open process count is the caller's decision; compare a benchmark with new con
 
 A simulator that can't be forked, such as one that owns the GPU, can stay open in the worker itself. The caller names one Python file:
 `attach(..., plugin={"path": ..., "level": "config"})`. The worker calls its functions `before_session(holder, env)` and `after_session(holder)`, and
-if they exist `prewarm(holder)`, `level(holder)` and `failed(holder, env)`; `holder` lives as long as the worker. The plugin has to
-leave a clean start itself. `level`: `config` when any task may follow any other, `seed` when a worker keeps one task. All of the task's own files must lie in
+if they exist `prewarm(holder)`, `level(holder)`, `record(holder)`, `failed(holder, env)` and `tidy(holder)`; `holder` lives as long as the worker. The
+plugin has to leave a clean start itself: `tidy` is the place, on the main thread after a session's end and before the next one is taken. When it
+raises, the process ends and the next session gets a new one. `level`: `config` when any task may follow any other, `seed` when a worker keeps one task. All of the task's own files must lie in
 `/srv`. None is part of this folder.
+
+`processes` (how many stay open), `keep_s` (how long an unused one stays), `wait_s` (how long a session waits for a free one) and `max_sessions` (then the
+process is replaced) are settings of the plugin's dict. `env_session.json` says for every session which process it got: `process` (`new`, `kept`, ...) and
+`sim`: worker, pid, sessions before this one, why a new one, and what the plugin's `record` returned.
+
+`attach(..., early=True)`: the session opens when the trial's containers start, as it would in a container of its own, and not at the agent's first
+request.
 
 ## Safety and limits
 

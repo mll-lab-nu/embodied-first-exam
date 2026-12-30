@@ -77,8 +77,8 @@ class Finalize(unittest.TestCase):
 class Record(unittest.TestCase):
     def test_new_or_reused_is_always_said(self):
         f = broker.process_of
-        self.assertEqual([f({}, {}), f({"forked": {"from": None, "why_not": "x"}, "level": "worker"}, {}), f({"forked": {"from": "start"}}, {}),
-                          f({"level": "config"}, {"reuse": {"level": "config"}}), f({"level": "cold"}, {"reuse": {"level": "config"}})], ["new", "new", "start", "kept", "new"])
+        self.assertEqual([f({}), f({"forked": {"from": None, "why_not": "x"}, "level": "worker"}), f({"forked": {"from": "start"}, "sim": {"kept": False}}),
+                          f({"forked": {"from": "app"}, "level": "config", "sim": {"kept": True}}), f({"level": "config", "sim": {"kept": False}})], ["new", "new", "start", "kept", "new"])
 
 
 class Caps(unittest.TestCase):
@@ -161,6 +161,45 @@ assert any(p.endswith("inside") for p in sys.path)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr); self.assertEqual((Path(d) / "out").read_text(), "5")
 
 
+class Tidy(unittest.TestCase):
+    """A plugin's cleaning: on the main thread, before the next session; a failure ends the worker."""
+    PLUGIN = '''
+import threading
+def before_session(holder, env): pass
+def after_session(holder): holder["log"].append("after")
+def tidy(holder):
+    holder["log"].append(threading.current_thread() is threading.main_thread())
+    if holder.get("bad"): raise RuntimeError("left something")
+'''
+
+    def run_worker(self, bad: bool):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "p.py").write_text(self.PLUGIN)
+            code = f'''
+import json, os, sys, threading
+sys.path.insert(0, {str(HERE / "inside")!r})
+import worker
+w = object.__new__(worker.Worker)
+w.plugin, w.holder, w.opens = worker.load_plugin({d + "/p.py"!r}), {{"log": [], "bad": {bad}}}, worker.queue.Queue()
+w.a = type("A", (), dict(mode="reuse"))(); w.ended = threading.Event(); w.ended.set(); w.bridge = w.hook = w.child = None; w.mounts = []; w.base_env = {{}}
+w.sess, w.sessions_done, w.out = {{"sid": "s", "data": "/"}}, 1, os.dup(1)
+w._install_hooks = lambda: None; w.reader = lambda: (w.close({{}}), w.opens.put({{"op": "open"}}))
+def opened(cmd): print(json.dumps(w.holder["log"] + ["open"]), flush=True); worker.REAL_EXIT(0)
+w.run_session = opened
+w.main()
+'''
+            p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+            return p.returncode, [json.loads(x) for x in p.stdout.splitlines()]
+
+    def test_before_the_next_session(self):
+        rc, out = self.run_worker(False)
+        self.assertEqual((rc, out[0]["ev"], out[1]), (0, "closed", ["after", True, "open"]))
+
+    def test_a_failure_ends_the_worker(self):
+        rc, out = self.run_worker(True)
+        self.assertEqual((rc, [x["ev"] for x in out]), (3, ["closed", "untidy"])); self.assertIn("left something", out[1]["why"])
+
+
 class Pool(unittest.TestCase):
     """sessiond.Sessiond with worker processes replaced by records."""
     def setUp(self):
@@ -203,6 +242,22 @@ class Pool(unittest.TestCase):
             self.assertEqual(self.p.open(self.body(sid))[0], 201)
         ports = [m["port"] for _, m in self.sent if m["op"] == "open"]
         self.assertEqual(len(set(ports)), 2); self.assertNotIn(8000, ports)
+
+    def test_which_process_a_session_got(self):
+        live = {"ev": "live", "pid": 7}
+        def sim(sid, **ev):
+            self.replies = lambda w, m: {**live, "sid": m["sid"], **ev} if m["op"] == "open" else None
+            return self.p.open(self.body(sid))[1]["sim"]
+        w = self.add("idle", "B")
+        x = sim("a", why_not="the first session"); self.assertEqual((x["kept"], x["why_new"], x["sessions_before"], x["pid"]), (False, "the first session", 0, 7))
+        w.state, w.sessions = "idle", 3
+        x = sim("b", forked="app", why_not="", record={"start": "exact"})
+        self.assertEqual((x["kept"], x["sessions_before"], x["record"], "why_new" in x), (True, 3, {"start": "exact"}, False))
+        w.state = "idle"
+        self.assertFalse(sim("c", why_not="its simulator was started anew")["kept"])       # what the plugin's level() says
+        s = {"restarts": 1, "wid": "w9", "live": {"pid": 8}, "restarted": 5}                 # the kept process refused or died: another one serves
+        self.assertEqual(self.p._sim(s, w, {"ev": "crashed", "why_not": "Unclean: x"}),
+                         {"kept": False, "worker": "w9", "pid": 8, "sessions_before": 0, "started": 5, "why_new": "Unclean: x"})
 
     def test_a_zero_is_sent_too(self):
         """A task whose service may not restart (restart_max 0) must not get the default."""

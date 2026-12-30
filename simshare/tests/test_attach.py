@@ -97,10 +97,12 @@ class Attach(unittest.TestCase):
 
     def test_a_plugin(self):
         p = self.d / "keeps.py"; p.write_text("x = 1\n")
-        s = at.attach(self.c, self.state, "t", lease=False, plugin={"path": str(p), "level": "seed", "cache_dirs": ["/c"]})["session"]
+        s = at.attach(self.c, self.state, "t", lease=False, plugin={"path": str(p), "level": "seed", "cache_dirs": ["/c"], "processes": 2, "keep_s": 99, "wait_s": 5}, early=True)["session"]
         spec = json.loads((self.state / "specs" / f"{s['spec']}.json").read_text())
         self.assertEqual((spec["reuse"]["plugin"], spec["reuse"]["level"], spec["runtime"]["plugin"], spec["runtime"]["cache_dirs"]),
                          ("/simshare/plugin/keeps.py", "seed", str(p), ["/c"]))
+        cap = spec["capacity"]; self.assertEqual((cap["max_workers"], cap["idle_ttl_s"], cap["inst_idle_s"], cap["full_wait_s"]), (2, 99, 99, 5))
+        self.assertIn("SIMSHARE_EARLY", (self.c / "environment/docker-compose.yaml").read_text())
         shutil.rmtree(self.c); shutil.copytree(self.t, self.c)
         self.assertNotEqual(at.attach(self.c, self.state, "u", lease=False)["session"]["spec"], s["spec"])      # never one container with and without
         shutil.rmtree(self.c); shutil.copytree(self.t, self.c); f = self.c / "environment/sim/Dockerfile"; f.write_text(f.read_text().replace("COPY . /srv/", "COPY . /opt/x/"))

@@ -14,6 +14,7 @@
 - pool mode (SIMSHARE_POOL=1, `attach --pool`: one task copy Harbor runs K times): /simshare/trial is the copy's pool dir; the proxy
   claims its own attempt (POST /claim) when the session opens and talks to /c/<k>/...; the claim's data dir is copied
   into this container's /data by the collect hook (Harbor collects from there).
+- SIMSHARE_EARLY=1: the session opens when the proxy starts (attach's `early`).
 - heartbeat: POST heartbeat every SIMSHARE_HB_S seconds while the proxy runs; the broker closes a session whose proxy stopped
   beating (the trial is gone)."""
 from __future__ import annotations
@@ -186,6 +187,8 @@ async def serve() -> None:
     global START_LOCK
     START_LOCK = asyncio.Lock()
     asyncio.ensure_future(heartbeat())
+    if os.environ.get("SIMSHARE_EARLY") == "1":
+        asyncio.ensure_future(ensure_started())
     srv = await asyncio.start_server(handle, host="0.0.0.0", port=PORT)
     print(f"[simshare] listening on :{PORT} -> {TRIAL}", flush=True)
     async with srv:

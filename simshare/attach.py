@@ -138,22 +138,30 @@ def session_of(task: Path, state: Path, tdir: Path, reuse: str = "", plugin: dic
 
 
 def with_plugin(spec: dict, plugin: dict) -> str:
-    """A plugin's worker keeps the simulator in its own process (README.md, "Plugins"). plugin: {path, level: seed | config, max_sessions, and
-    more keys for `runtime` (env, cache_volume, cache_dirs, shm_gb)}. Returns the spec's new name."""
+    """A plugin's worker keeps the simulator in its own process (README.md, "Plugins"). plugin: {path, level: seed | config, max_sessions,
+    processes (how many at most, SIMSHARE_SESSIONS), keep_s (how long an unused one stays, 900), wait_s (how long a session waits for a place,
+    60), and more keys for `runtime` (env, cache_volume, cache_dirs, shm_gb)}. Returns the spec's new name."""
     path = Path(plugin["path"]).resolve()
     spec["name"] += "-" + sha([path.read_text(), {k: v for k, v in plugin.items() if k != "path"}])[7:13]
     spec["reuse"] = {"level": plugin.get("level", "config"), "plugin": f"/simshare/plugin/{path.name}", "purge_roots": ["/srv/"],
                      "max_sessions": int(plugin.get("max_sessions", 12))}
     spec["runtime"].update({k: v for k, v in plugin.items() if k in ("env", "cache_volume", "cache_dirs", "shm_gb")}, plugin=str(path))
+    cap = spec["capacity"]
+    cap["max_workers"] = int(plugin.get("processes") or cap["max_workers"])
+    if plugin.get("keep_s"):
+        cap["idle_ttl_s"] = cap["inst_idle_s"] = float(plugin["keep_s"])
+    if plugin.get("wait_s"):
+        cap["full_wait_s"] = float(plugin["wait_s"])
     return spec["name"]
 
 
 def attach(copy: Path, state: Path, trial_id: str, *, task: Path | None = None, lease: bool = True, pool: bool = False, reuse: str = "",
-           plugin: dict | None = None, files: Callable[[str, Path], bool] | None = None, proxy_image: str = "") -> dict:
+           plugin: dict | None = None, files: Callable[[str, Path], bool] | None = None, proxy_image: str = "", early: bool = False) -> dict:
     """Attach a copy of a task. CannotShare: it stays as it was and runs in its own container.
 
     task: the task the copy was made from, when the copy's own `sim` was changed (it is replaced anyway). pool: every run of the copy claims a
-    session of its own. reuse: "" a new simulator process per session, or a level of README.md, "Processes that stay open". files: see store.py."""
+    session of its own. reuse: "" a new simulator process per session, or a level of README.md, "Processes that stay open". files: see store.py.
+    early: the session opens when the proxy starts, as a container of its own would, not at the agent's first request."""
     if reuse not in ("", "0", *LEVELS):
         raise ValueError(f"reuse={reuse!r}: expected one of {LEVELS}")
     copy, src = copy.resolve(), Path(task or copy).resolve()
@@ -180,16 +188,16 @@ def attach(copy: Path, state: Path, trial_id: str, *, task: Path | None = None, 
         if code >= 300:
             raise CannotShare(f"{src.name}: lease refused: {r}")
         out["lease"] = r
-    _rewrite(copy, tdir, fin, own["records"], collect, pool, proxy_image or os.environ.get("SIMSHARE_PROXY_IMAGE") or "docker.io/library/python:3.12-slim")
+    _rewrite(copy, tdir, fin, own["records"], collect, pool, early, proxy_image or os.environ.get("SIMSHARE_PROXY_IMAGE") or "docker.io/library/python:3.12-slim")
     return out
 
 
-def _rewrite(copy: Path, tdir: Path, fin: Path, records: str, collect: list, pool: bool, proxy_image: str) -> None:
+def _rewrite(copy: Path, tdir: Path, fin: Path, records: str, collect: list, pool: bool, early: bool, proxy_image: str) -> None:
     """The copy's `sim` becomes the proxy (same name, same networks), its collect hook the proxy's; env_session.json is one more artifact."""
     cpath = copy / "environment" / "docker-compose.yaml"
     compose = yaml.safe_load(cpath.read_text())
     old = compose["services"]["sim"]
-    env = {**({"SIMSHARE_POOL": "1"} if pool else {}), **({"SIMSHARE_RECORDS": records} if records != "/data" else {})}
+    env = {**({"SIMSHARE_POOL": "1"} if pool else {}), **({"SIMSHARE_EARLY": "1"} if early else {}), **({"SIMSHARE_RECORDS": records} if records != "/data" else {})}
     compose["services"]["sim"] = {
         "image": proxy_image, "command": ["python3", "/simshare/code/proxy.py"], "restart": "on-failure:3",
         "working_dir": "/tmp", "cpus": 1, "mem_limit": "512m", "pids_limit": 128,

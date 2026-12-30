@@ -166,6 +166,7 @@ class Worker:
         self.shm_mb = int(rt.get("shm_mb") or 64)
         if self.private and a.mode == "reuse":
             namespaces.private_tmp(self.shm_mb)
+            self.base_env["SIMSHARE_PRIVATE_TMP"] = "1"     # a plugin may delete there what a session left
         self.holder: dict = {}                      # state a plugin keeps across sessions (booted runtime, loaded scene)
         self.plugin = load_plugin(a.plugin) if a.plugin else None
         self.opens: queue.Queue = queue.Queue()
@@ -283,7 +284,14 @@ class Worker:
     def _watch_live(self, t0: float) -> None:
         while self.sess is not None and not self.ended.is_set():
             if port_open(self.port):
-                emit(self.out, ev="live", sid=self.sess["sid"], open_s=round(time.time() - t0, 3), forked=self.forked, why_not=self.why_not); return
+                more = {}
+                if self.plugin and hasattr(self.plugin, "record"):
+                    try:
+                        more["record"] = self.plugin.record(self.holder)
+                    except Exception as exc:  # noqa: BLE001     # it decides nothing
+                        more["record"] = {"error": repr(exc)[:300]}
+                pid = os.getpid() if self.a.mode == "reuse" else getattr(self.child, "pid", None)
+                emit(self.out, ev="live", sid=self.sess["sid"], open_s=round(time.time() - t0, 3), forked=self.forked, why_not=self.why_not, pid=pid, **more); return
             time.sleep(0.05)
 
     def run_session(self, s: dict) -> None:
@@ -532,7 +540,19 @@ class Worker:
             self.plugin.after_session(self.holder)
         os.environ.clear(); os.environ.update(self.base_env)
         self.sess = None
+        if self.plugin and hasattr(self.plugin, "tidy"):
+            self.opens.put({"op": "tidy"})      # before `closed`: the next session is taken after it
         emit(self.out, ev="closed", sid=s and s["sid"], reusable=True, sessions=self.sessions_done)
+
+    def tidy(self) -> None:
+        """The plugin cleans up between two sessions, on the main thread. It fails: this process ends, and a session already sent to it starts in a new one."""
+        try:
+            self.plugin.tidy(self.holder)
+        except BaseException as exc:  # noqa: BLE001
+            import traceback
+            traceback.print_exc()
+            emit(self.out, ev="untidy", why=f"{type(exc).__name__}: {exc}"[:300])
+            REAL_EXIT(3)
 
     # ---- main loop
     def main(self) -> None:
@@ -543,6 +563,8 @@ class Worker:
             cmd = self.opens.get()
             if cmd["op"] == "boot":
                 self.boot()
+            elif cmd["op"] == "tidy":
+                self.tidy()
             else:
                 self.run_session(cmd)
                 if self.a.mode == "fresh":

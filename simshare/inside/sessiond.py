@@ -34,7 +34,7 @@ class W:
         self.config_key: str | None = None
         self.sid: str | None = None
         self.sessions = 0
-        self.last_used = time.time()
+        self.last_used = self.started = time.time()
         self.events: list[dict] = []
         self.cond = threading.Condition()
         self.ns = None
@@ -295,6 +295,7 @@ class Sessiond:
             # a crash while opening: the resume path (fresh worker) may still bring it up
             up = bool(ev) and (ev["ev"] == "live" or self._wait_resumed(s, timeout))
             s["forked"] = {"from": (ev or {}).get("forked"), "why_not": (ev or {}).get("why_not") or ways["why"]}
+            s["sim"] = self._sim(s, w, ev or {})
         else:
             up = False
         with LOCK:
@@ -316,7 +317,19 @@ class Sessiond:
         s["timings"]["open_s"] = round(time.time() - t_place, 3)
         s["timings"]["start_s"] = round(time.time() - t0, 3)
         w.config_key = b["config_key"]
-        return 201, {k: s.get(k) for k in ("sid", "state", "level", "wid", "timings", *(["forked"] if ways["why"] != "off" else []))}
+        return 201, {k: s.get(k) for k in ("sid", "state", "level", "wid", "timings", "sim", *(["forked"] if ways["why"] != "off" else []))}
+
+    def _sim(self, s: dict, w: W, ev: dict) -> dict:
+        """The simulator process this session got, for env_session.json. `kept`: a plugin's worker that had one already (its level() may say
+        that it started anew)."""
+        if s["restarts"]:                        # the worker it was sent to is gone: this is the one that serves
+            live = s.get("live") or {}
+            return {"kept": False, "worker": s["wid"], "pid": live.get("pid"), "sessions_before": 0, "started": s.get("restarted"), "why_new": ev.get("why_not") or "the process ended"}
+        out = {"kept": False, "worker": w.wid, "pid": ev.get("pid"), "sessions_before": w.sessions, "started": round(w.started, 1)}
+        if w.mode == "reuse":
+            out["kept"] = w.sessions > 0 and not (ev.get("why_not") and not ev.get("forked"))
+            out.update({k: v for k, v in (("why_new", None if out["kept"] else ev.get("why_not")), ("record", ev.get("record"))) if v})
+        return out
 
     def _send_open(self, w: W, s: dict) -> bool:
         if self.a.ns == "off":                   # all workers share one network namespace
@@ -353,6 +366,7 @@ class Sessiond:
         if not ok:
             self.kill(w); return
         ev = self._send_open(w, s) and w.wait(lambda e: e.get("ev") in ("live", "crashed", "exit"), float(s.get("open_timeout_s", 1800)))
+        s.update(live=ev or {}, restarted=round(w.started, 1))
         s["resumed"] = bool(ev and ev["ev"] == "live")
 
     def _wait_resumed(self, s: dict, timeout: float) -> bool:
