@@ -132,6 +132,8 @@ def port_open(port: int) -> bool:
 
 # ---------------------------------------------------------------- the worker
 class Worker:
+    root = ""                                       # the session's root as this process sees it; "": the container's
+
     def __init__(self, a, out_fd: int):
         self.a, self.out = a, out_fd
         self.spec = json.load(open(a.spec))
@@ -145,7 +147,6 @@ class Worker:
         # `private` specs: a session's writes outside /data stay its own. fresh: a root per session; reuse: /tmp, /dev/shm
         self.private = bool(rt.get("private")) and self.ns is not None
         self.shm_mb = int(rt.get("shm_mb") or 64)
-        self.root = ""                              # the session's root as this process sees it; "": the container's
         if self.private and a.mode == "reuse":
             efe_ns.private_tmp(self.shm_mb)
         self.holder: dict = {}                      # state a plugin keeps across sessions (booted runtime, loaded scene)
@@ -219,10 +220,6 @@ class Worker:
                     copy_tree(layer, self.root)
             for dst, src in {self.data_dst: data, **s.get("dirs", {}), **s.get("files", {})}.items():
                 efe_ns.bind(src, self.root + dst, readonly=dst in s.get("read_only", ())); self.mounts.append(self.root + dst)
-            if self.root:                              # the other sessions' files are not in it
-                for d in self.spec["runtime"].get("hide", []):
-                    if os.path.isdir(self.root + d):
-                        efe_ns.mount("none", self.root + d, "tmpfs", 1, "size=4k"); self.mounts.append(self.root + d)
             env["RCB_DATA"] = env.get("RCB_DATA") or self.data_dst
         else:                                       # fallback: no namespaces; only adapters honouring these env keys
             env["RCB_DATA"] = data

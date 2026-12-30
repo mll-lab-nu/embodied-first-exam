@@ -18,6 +18,9 @@
 
 EFE_SHARED_SIM=1 is the runner's switch (scripts/efe.py --shared-sim, run_agent_batch.sh); without it nothing here is
 called. A spec is used when services/index.toml enables it or EFE_SHARED_SIM_SPECS (comma-separated names) lists it.
+`any` in EFE_SHARED_SIM_SPECS (or --spec any): every other standard and realtime task too, without a spec file. Its sim
+Dockerfile and compose service are read as they are (task.py); tasks with the same environment share a container, every
+session has a process and a root of its own.
 The broker's state dir: --state, else EFE_SIMD_STATE."""
 from __future__ import annotations
 import argparse, http.client, json, os, re, shutil, sys, tomllib
@@ -27,6 +30,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO / "embodied_first_exam" / "shared_sim"), str(REPO / "scripts")]
 import spec as S  # noqa: E402
+import store  # noqa: E402
+import task as T  # noqa: E402
 import uds  # noqa: E402
 import yaml  # noqa: E402
 
@@ -126,17 +131,51 @@ def cmd_build(a) -> int:
     return 0
 
 
+ANY = {"name": "any"}
+
+
+def any_session(task: Path, state: Path, tdir: Path) -> dict:
+    """The session of a task without a spec file: writes its environment's runtime spec (state/specs/env-*.json), builds or
+    finds the image, lays the task's own files out under tdir/cfg/layer. SystemExit: the task keeps its own container."""
+    images = state / "images.json"                       # optional: {image named in a Dockerfile: image or directory here}
+    try:
+        t = T.read_task(task)
+        if set(t.records) - {"/data"}:
+            raise T.Unsupported(f"records outside /data: {t.records}")
+        if len(t.collect) > 1:
+            raise T.Unsupported("more than one collect command for sim")
+        st = store.Store(state, os.environ.get("EFE_CONTAINER_ENGINE") or ("podman" if shutil.which("podman") else "docker"),
+                         json.loads(images.read_text()) if images.is_file() else None, REPO)
+        image, layer = st.image(t.environment), st.layer(t)
+        command = t.command or st.command(image)
+    except (T.Unsupported, RuntimeError, OSError, KeyError) as exc:
+        raise SystemExit(f"{task.name}: {exc}")
+    sim = tomllib.loads((task / "task.toml").read_text())
+    svc = yaml.safe_load((task / "environment" / "docker-compose.yaml").read_text())["services"]["sim"]
+    caps = {"cpus": t.cpus, "memory_gb": (t.memory_mb or 0) / 1024, "pids": int(svc.get("pids_limit") or 0)}
+    name = f"env-{t.environment.key}-{S.sha(caps)[7:13]}"
+    (state / "specs").mkdir(parents=True, exist_ok=True)
+    spec = {"name": name, "version": "0", "service_digest": f"env:{t.environment.key}", "image": {"ref": image}, "resources": caps,
+            "runtime": {"private": True, "gpu": t.environment.gpu, "mounts": [list(m) for m in t.environment.mounts], "python": "python"},
+            "reuse": {"level": "none"}, "capacity": {"max_workers": int(os.environ.get("EFE_SHARED_SIM_SESSIONS") or 8), "idle_workers": 1}}
+    tmp = state / "specs" / f"{name}.json.{os.getpid()}"
+    tmp.write_text(json.dumps(spec, indent=1)); tmp.rename(state / "specs" / f"{name}.json")
+    if layer:
+        shutil.copytree(layer, tdir / "cfg" / "layer", symlinks=True)
+    return {"spec": name, "service_digest": spec["service_digest"], "config_key": S.sha([spec["service_digest"], task.name]), "env": t.env,
+            "files": {}, "seed": sim.get("metadata", {}).get("instance_seed"), "layers": ["layer"] if layer else [], "command": command, "cwd": t.cwd,
+            "restart_max": t.restarts, "shm_mb": t.shm_mb, "scratch": list(t.scratch), "binds": {dst: src for src, dst in t.binds},
+            "collect": t.collect[0]["command"] if t.collect else "true"}
+
+
 def enabled_spec(task: Path) -> dict | None:
     """The task's spec when the shared path applies: a standard task (realtime stays per-trial) mapped by
     services/index.toml to a spec that is enabled there or listed in EFE_SHARED_SIM_SPECS."""
-    if not task.name.endswith("-standard"):
-        return None
-    found = S.spec_for_task(task)
-    if not found:
-        return None
-    ent, spec = found
     extra = {x.strip() for x in os.environ.get("EFE_SHARED_SIM_SPECS", "").split(",") if x.strip()}
-    return spec if (ent.get("enabled") or spec["name"] in extra) else None
+    found = S.spec_for_task(task) if task.name.endswith("-standard") else None
+    if found and (found[0].get("enabled") or found[1]["name"] in extra):
+        return found[1]
+    return ANY if "any" in extra and task.name.endswith(("-standard", "-realtime")) else None
 
 
 BROKER_GONE = (OSError, http.client.HTTPException)      # what uds.call raises when the broker does not answer
@@ -159,13 +198,14 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     podman_copies): the service digest and the session are the task's, and the changed `sim` is replaced anyway."""
     copy = copy.resolve()
     if spec_name:
-        spec = S.load_spec(spec_name)
+        spec = ANY if spec_name == "any" else S.load_spec(spec_name)
     else:
         spec = enabled_spec(copy)
         if spec is None:
             raise SystemExit(f"{copy.name}: no enabled spec in services/index.toml; leaving the per-trial task")
-    side = S.task_sim_side(Path(task or copy).resolve(), per_session(spec))
-    if spec.get("service_digest") and spec["service_digest"] != side["service_digest"]:
+    any_ = spec is ANY or spec["name"] == "any"
+    side = {} if any_ else S.task_sim_side(Path(task or copy).resolve(), per_session(spec))
+    if not any_ and spec.get("service_digest") and spec["service_digest"] != side["service_digest"]:
         raise SystemExit(f"{copy.name}: service digest {side['service_digest'][:23]} != spec {spec['service_digest'][:23]}")
     toml = tomllib.loads((copy / "task.toml").read_text())
     tdir = state / "trials" / trial_id
@@ -174,17 +214,22 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     (tdir / "cfg").mkdir(parents=True); (tdir / "proxy").mkdir()
     if not pool:
         (tdir / "data").mkdir(); (tdir / "ctl").mkdir()
-    sim_dir = Path(side["sim_dir"])
-    files = {}
-    for dst, name in {**side["config_files"], **side["seed_files"]}.items():
-        if (sim_dir / name).exists():
-            shutil.copy2(sim_dir / name, tdir / "cfg" / name); files[dst] = name
-    env = {k: _interp(v) for k, v in side["env"].items()}
+    if any_:
+        own = any_session(Path(task or copy).resolve(), state, tdir)
+        env = own["env"]; spec = {"name": own["spec"]}
+    else:
+        sim_dir = Path(side["sim_dir"])
+        files = {}
+        for dst, name in {**side["config_files"], **side["seed_files"]}.items():
+            if (sim_dir / name).exists():
+                shutil.copy2(sim_dir / name, tdir / "cfg" / name); files[dst] = name
+        env = {k: _interp(v) for k, v in side["env"].items()}
+        own = {"spec": spec["name"], "service_digest": side["service_digest"],
+               "config_key": S.config_key(side["service_digest"], side, copy), "env": env, "files": files,
+               "seed": toml.get("metadata", {}).get("instance_seed")}
     collect = [c for c in toml.get("verifier", {}).get("collect", []) if c.get("service") == "sim"]
     hook_s = float(collect[0].get("timeout_sec", 3600)) if collect else 3600.0
-    session = {"spec": spec["name"], "service_digest": side["service_digest"],
-               "config_key": S.config_key(side["service_digest"], side, copy), "env": env, "files": files,
-               "seed": toml.get("metadata", {}).get("instance_seed"), "task": copy.name,
+    session = {**own, "task": copy.name,
                "open_timeout_s": float(env.get("RCB_STARTUP_TIMEOUT_S") or 1800), "pool": pool}
     (tdir / "session.json").write_text(json.dumps(session, indent=1))
     fin = tdir / "proxy" / "finalize.sh"
@@ -209,6 +254,9 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     }
     cpath.write_text(yaml.safe_dump(compose, sort_keys=False))
     t = (copy / "task.toml").read_text()
+    if any_ and collect and collect[0]["command"] != "sh /srv/finalize.sh":      # the hook's own text runs in the session
+        old_line = next(ln for ln in t.splitlines() if ln.startswith("command") and tomllib.loads(ln)["command"] == collect[0]["command"])
+        t = t.replace(old_line, 'command = "sh /srv/finalize.sh"', 1); (copy / "task.toml").write_text(t)
     if "/data/env_session.json" not in t:
         t = t.replace('artifacts = [', 'artifacts = [{ source = "/data/env_session.json", service = "sim" }, ', 1)
         (copy / "task.toml").write_text(t)
@@ -254,7 +302,7 @@ def _attach_dir(d: Path, state: Path, job: str, proxy_image: str, out: dict, sna
         if spec is None:
             out["per_trial"][t.name] = "no enabled spec" if t.name.endswith("-standard") else "not standard"
             continue
-        side = S.task_sim_side(t, per_session(spec))
+        side = {} if spec is ANY else S.task_sim_side(t, per_session(spec))
         if spec.get("service_digest") and spec["service_digest"] != side["service_digest"]:
             out["per_trial"][t.name] = "service digest differs from the spec (spec out of date): per-trial"
             continue
