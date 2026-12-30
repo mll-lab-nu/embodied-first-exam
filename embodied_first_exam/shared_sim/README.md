@@ -18,6 +18,7 @@ allowed for `approx` simulators too.
 | `plugins/robodojo.py` | keeps the booted Kit app in a worker and builds each session's scene fresh; opt-in: keeps the task's Isaac Lab env too (seed reset) |
 | `task.py`, `store.py` | tasks without a spec file: read a task's own sim Dockerfile and compose service, find or build the environment's image, lay out the task's own files |
 | `proxy.py` | the trial's `sim` service: `:8000`, no endpoint of its own (the first request opens the session), byte forwarding to the session's worker, `finalize` = the collect hook |
+| `client.py` | for a program that runs many episodes itself (training): `open`, `reset(seed)`, `switch(task, seed)`, `result`, `close`; the agent's socket stays the same. Its docstring has an example. Not for official results |
 | `selftest.py` | CPU selftest over `toy_server.py` (levels, verdict identity with the per-trial path, crash resume, never_started, an agent ended during the start) |
 | `bench.py` | per-trial vs shared start-up and throughput benchmark with scripted drivers |
 

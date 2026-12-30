@@ -7,7 +7,7 @@
 - Places each trial's session by level: an instance with an idle worker holding the trial's scene (seed) > an idle
   reusable worker (config) > a prewarmed/free worker slot (worker) > a new instance (image).
 
-Broker API (<state>/broker.sock):  POST /v1/leases {trial_id, spec, pool} | GET /v1/state | POST /v1/specs/{name}/prewarm {n}
+Broker API (<state>/broker.sock):  POST /v1/leases {trial_id, spec, pool} | DELETE /v1/leases/<trial_id> | GET /v1/state | POST /v1/specs/{name}/prewarm {n}
                                    | POST /v1/specs/{name}/drain
 Per-trial API (<trial>/ctl.sock):   POST /start | POST /finalize {timeout_s} | POST /heartbeat | GET /status
 Pool lease (one task copy that Harbor runs K times, `attach --pool`): POST /claim -> {claim: k}; then the per-trial API
@@ -241,6 +241,20 @@ class Broker:
             self._shutdown(old)
         t["srv"] = uds.serve(os.path.join(tdir, "ctl.sock"), lambda m, p, body: self.trial_route(t, m, p, body), mode=0o666)
         return 201, {"lease_id": tid, "ctl": os.path.join(tdir, "ctl.sock"), "pool": t["pool"]}
+
+    def drop(self, tid: str) -> tuple[int, dict]:
+        """The runner is done with a trial (client.py: reset, switch, close). A session still open is ended without a verdict."""
+        with self.lock:
+            t = self.trials.pop(tid, None)
+            live = t is not None and t["state"] == "live"
+            if t is not None and t["state"] != "expired":
+                t["state"] = "closed"
+        if t is None:
+            return 404, {"error": "unknown lease"}
+        if live:
+            self._close_session(t, discard=True)
+        self._shutdown(t)
+        return 200, {}
 
     def claim(self, pool: dict) -> tuple[int, dict]:
         with self.lock:
@@ -524,6 +538,8 @@ class Broker:
     def route(self, m: str, p: str, b: dict):
         if m == "POST" and p == "/v1/leases":
             return self.lease(b)
+        if m == "DELETE" and p.startswith("/v1/leases/"):
+            return self.drop(p.rsplit("/", 1)[-1])
         if m == "GET" and p == "/v1/state":
             with self.lock:
                 insts_ = {name: list(v) for name, v in self.instances.items()}
