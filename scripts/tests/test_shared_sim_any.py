@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "embodied_first_exam" / "shared_sim")]
-import shared_sim, simd, store, task  # noqa: E402
+import efe_ns, shared_sim, simd, store, task  # noqa: E402
 
 ENV = {"RCB_BEHAVIOR_DATA": "/data/b", "RCB_MANIGUARD_DATA": "/data/m", "RCB_ROBOWITS_BLENDERKIT": "/data/k"}
 
@@ -72,6 +72,18 @@ class Attach(unittest.TestCase):
             sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
             self.assertIn("proxy.py", " ".join(sim["command"])); self.assertNotIn("build", sim)
 
+    def test_a_record_outside_data(self):
+        """BEHAVIOR's data set is mounted at /data and its record is /out: both stay where the task has them."""
+        for suite in ("behavior-1k", "ispatialgym", "maniguard"):
+            c = self.copy(one(suite, "standard"))
+            out = shared_sim.attach(c, self.state, suite, "any", lease=False)
+            spec = json.loads((self.state / "specs" / f"{out['session']['spec']}.json").read_text())
+            self.assertEqual(spec["runtime"]["data_dir"], "/out")
+            sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
+            self.assertIn(f"{out['trial_dir']}/data:/out", sim["volumes"])
+            self.assertEqual(sim["environment"], {"EFE_PROXY_DATA": "/out"})
+            self.assertIn({"source": "/out/env_session.json", "service": "sim"}, tomllib.loads((c / "task.toml").read_text())["artifacts"])
+
     def test_only_when_asked(self):
         t = one("myosuite", "realtime")
         self.assertIsNone(shared_sim.enabled_spec(t))
@@ -84,6 +96,15 @@ class Attach(unittest.TestCase):
         with mock.patch.object(task, "read_task", side_effect=task.Unsupported("no")), self.assertRaises(SystemExit):
             shared_sim.attach(c, self.state, "t", "any", lease=False)
         self.assertEqual(shared_sim.snapshot(c), before)
+
+
+class Root(unittest.TestCase):
+    def test_the_drivers_files_and_not_ours(self):
+        """An overlay of / shows an empty file where the engine mounted a driver library: a session's root gets those mounts again."""
+        at = ["/", "/proc", "/dev/shm", "/usr/lib/libcuda.so.1", "/etc/hosts", "/efe-trials", "/efe-inst", "/efe-shared/m/1", "/opt/efe-shared-sim", "/opt/tool"]
+        text = "".join(f"1 2 0:1 / {p} rw - ext4 x rw\n" for p in at)
+        with mock.patch("builtins.open", mock.mock_open(read_data=text)):
+            self.assertEqual(efe_ns.engine_mounts(), ["/etc/hosts", "/opt/tool", "/usr/lib/libcuda.so.1"])
 
 
 class Broker(unittest.TestCase):

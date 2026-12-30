@@ -140,8 +140,9 @@ def any_session(task: Path, state: Path, tdir: Path) -> dict:
     images = state / "images.json"                       # optional: {image named in a Dockerfile: image or directory here}
     try:
         t = T.read_task(task)
-        if set(t.records) - {"/data"}:
-            raise T.Unsupported(f"records outside /data: {t.records}")
+        if len(t.records) > 1:
+            raise T.Unsupported(f"records in more than one directory: {t.records}")
+        records = (t.records or ("/data",))[0]             # /out where /data is the simulator's data set
         if len(t.collect) > 1:
             raise T.Unsupported("more than one collect command for sim")
         st = store.Store(state, os.environ.get("EFE_CONTAINER_ENGINE") or ("podman" if shutil.which("podman") else "docker"),
@@ -156,7 +157,8 @@ def any_session(task: Path, state: Path, tdir: Path) -> dict:
     name = f"env-{t.environment.key}-{S.sha(caps)[7:13]}"
     (state / "specs").mkdir(parents=True, exist_ok=True)
     spec = {"name": name, "version": "0", "service_digest": f"env:{t.environment.key}", "image": {"ref": image}, "resources": caps,
-            "runtime": {"private": True, "gpu": t.environment.gpu, "mounts": [list(m) for m in t.environment.mounts], "python": "python"},
+            "runtime": {"private": True, "gpu": t.environment.gpu, "mounts": [list(m) for m in t.environment.mounts], "python": "python",
+                        "data_dir": records},
             "reuse": {"level": "none"}, "capacity": {"max_workers": int(os.environ.get("EFE_SHARED_SIM_SESSIONS") or 8), "idle_workers": 1}}
     tmp = state / "specs" / f"{name}.json.{os.getpid()}-{tdir.name}"
     tmp.write_text(json.dumps(spec, indent=1)); tmp.rename(state / "specs" / f"{name}.json")
@@ -165,7 +167,7 @@ def any_session(task: Path, state: Path, tdir: Path) -> dict:
     return {"spec": name, "service_digest": spec["service_digest"], "config_key": S.sha([spec["service_digest"], task.name]), "env": t.env,
             "files": {}, "seed": sim.get("metadata", {}).get("instance_seed"), "layers": ["layer"] if layer else [], "command": command, "cwd": t.cwd,
             "restart_max": t.restarts, "shm_mb": t.shm_mb, "scratch": list(t.scratch), "binds": {dst: src for src, dst in t.binds},
-            "collect": t.collect[0]["command"] if t.collect else "true"}
+            "collect": t.collect[0]["command"] if t.collect else "true", "records": records}
 
 
 def enabled_spec(task: Path) -> dict | None:
@@ -235,6 +237,7 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     fin = tdir / "proxy" / "finalize.sh"
     fin.write_text(f"#!/bin/sh\nexec python3 /opt/efe-proxy/proxy.py finalize {max(60.0, hook_s - 60):.0f}\n"); fin.chmod(0o755)
     out = {"trial_dir": str(tdir), "session": session}
+    records = own.get("records", "/data")                  # where Harbor collects the sim's files
     if lease:                            # the lease first: a refused lease leaves the copy unchanged (per-trial)
         code, r = uds.call(str(state / "broker.sock"), "POST", "/v1/leases", {"trial_id": trial_id, "spec": spec["name"], "pool": pool})
         if code >= 300:
@@ -247,9 +250,9 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     compose["services"]["sim"] = {
         "image": proxy_image, "command": ["python3", "/opt/efe-proxy/proxy.py"], "restart": "on-failure:3",
         "working_dir": "/tmp", "cpus": 1, "mem_limit": "512m", "pids_limit": 128,
-        "volumes": [f"{tdir}:/efe", *([] if pool else [f"{tdir / 'data'}:/data"]),
+        "volumes": [f"{tdir}:/efe", *([] if pool else [f"{tdir / 'data'}:{records}"]),
                     f"{REPO / 'embodied_first_exam' / 'shared_sim'}:/opt/efe-proxy:ro", f"{fin}:/srv/finalize.sh:ro"],
-        **({"environment": {"EFE_POOL": "1"}} if pool else {}),
+        **({"environment": e} if (e := {**({"EFE_POOL": "1"} if pool else {}), **({"EFE_PROXY_DATA": records} if records != "/data" else {})}) else {}),
         **{k: old[k] for k in ("networks", "network_mode", "hostname") if k in old},
     }
     cpath.write_text(yaml.safe_dump(compose, sort_keys=False))
@@ -257,8 +260,8 @@ def attach(copy: Path, state: Path, trial_id: str, spec_name: str | None = None,
     if any_ and collect and collect[0]["command"] != "sh /srv/finalize.sh":      # the hook's own text runs in the session
         old_line = next(ln for ln in t.splitlines() if ln.startswith("command") and tomllib.loads(ln)["command"] == collect[0]["command"])
         t = t.replace(old_line, 'command = "sh /srv/finalize.sh"', 1); (copy / "task.toml").write_text(t)
-    if "/data/env_session.json" not in t:
-        t = t.replace('artifacts = [', 'artifacts = [{ source = "/data/env_session.json", service = "sim" }, ', 1)
+    if f"{records}/env_session.json" not in t:
+        t = t.replace('artifacts = [', f'artifacts = [{{ source = "{records}/env_session.json", service = "sim" }}, ', 1)
         (copy / "task.toml").write_text(t)
     return out
 
