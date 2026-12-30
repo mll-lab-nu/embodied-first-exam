@@ -62,6 +62,9 @@ then runs the task's unchanged server. So a session can't see what an earlier on
 - It works for services started as `python <file>`, `python -m <module>`, or by the `run.sh` whose hash is in `inside/open_sims.py`.
 - When a clean copy can't be shown, the session gets a new process, and `env_session.json` says why (`forked.why_not`): a thread that does not
   end, an open device, pipe or socket, a random generator seeded from the system before the scene is built, an own file with a loaded library's name.
+- **`start` does not work for a simulator that opens the GPU before its scene is built**, by Vulkan, EGL or CUDA. An open GPU device can't be copied by
+  `fork()`. Such a session falls back to `imports` (`why_not`: `an open /dev/nvidiactl`), if the libraries alone don't open the GPU, else to a new process. `start` is for
+  simulators that render on the CPU, or that touch the GPU only at the first picture. For a GPU simulator the gain is then the loading of its libraries.
 - Random numbers: a generator the server seeds goes on as in a new process. One nobody seeded gets a new seed in every session.
 - After a crash the service is started again in a process from `imports` or a new one. An open process that dies is made again.
 - Another seed of a task is another start, so it gains only `imports`.

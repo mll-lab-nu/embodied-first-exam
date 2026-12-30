@@ -187,12 +187,27 @@ json.dump({"seen": seen, "shapes": shapes, "over": over, "cameras": sorted(shape
 '''
 
 
+def drive_env(tools: dict) -> dict:
+    """The program's environment: the client first, then what this host's Python path has (numpy may come from there)."""
+    return {**os.environ, **tools["env"], "PYTHONPATH": os.pathsep.join(x for x in (tools["dir"], os.environ.get("PYTHONPATH")) if x), "PYTHONDONTWRITEBYTECODE": "1"}
+
+
+def drive_problem(tools: dict, task: Path, out: Path) -> str:
+    """What the programs import, imported as they will: "" or what is missing."""
+    names = {"json", "sys"} | ({"numpy", "requests", "rcb_client"} if (Path(tools["dir"]) / "rcb_client.py").is_file() else set())
+    for f in [*(task / "solution").glob("*.py")]:
+        names |= {m for m in re.findall(r"^(?:import|from)\s+([A-Za-z_]\w*)", f.read_text(errors="replace"), re.M) if m != "__future__" and not (f.parent / f"{m}.py").exists()}
+    p = sp.run([sys.executable, "-c", f"import importlib, sys\nfor n in {sorted(names)!r}:\n try: importlib.import_module(n)\n except Exception as e: print(n, repr(e)[:120], end='; ')"],
+               env=drive_env(tools), cwd=out, capture_output=True, text=True, timeout=300)
+    return (p.stdout + (p.stderr[-200:] if p.returncode else "")).strip()
+
+
 class Drive:
     """The agent's program against one address, as a process of this host: `ready` after its first observation, `go`, `end`."""
 
     def __init__(self, a, kind: str, url: str, d: Path, task: Path, tools: dict):
         self.kind, self.d, self.out = kind, d, d / "drive.json"
-        env = {**os.environ, **tools["env"], "PYTHONPATH": tools["dir"], "SIM_URL": url, "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {**drive_env(tools), "SIM_URL": url}
         self.log = open(d / "drive.log", "wb")
         if kind == "solution":
             sol = d / "solution"; shutil.copytree(task / "solution", sol)
@@ -582,7 +597,8 @@ class Suite:
                     how = "here by " + self.images.find(need)[1]
                 except Missing:
                     how = "MISSING"
-                print(f"{self.name:24} {t.name:70} {need.split('@')[0]} {how}; {files}", flush=True)
+                lacks = drive_problem(tools, t, self.work)
+                print(f"{self.name:24} {t.name:70} {need.split('@')[0]} {how}; {files}" + (f"; PROBLEM: the driving programs can't import {lacks}" if lacks else ""), flush=True)
             except Exception as exc:  # noqa: BLE001
                 print(f"{self.name:24} {t.name:70} PROBLEM {exc!r}"[:400], flush=True)
 

@@ -70,7 +70,7 @@ Another seed of a task is another start, so its first session costs what "making
 | Suites | What to expect |
 |---|---|
 | autobio, dexhand, dexjoco, embodied-olympics-match, embodied-safety-exam, libero-max, metaworldplus, robocasa, robocasa-gr1, robocasa365, roboengineer, vlabench | `start` (CPU) |
-| abc-sim, bigym2, dextoolbench, humanclaw, humanoidbench, kinder, molmospaces, mujoco-playground, pandadyn, roboarc, robopaint, robotwin-2, robowits | `start` up to the first GPU call. By success rate |
+| abc-sim, bigym2, dextoolbench, humanclaw, humanoidbench, kinder, molmospaces, mujoco-playground, pandadyn, roboarc, robopaint, robotwin-2, robowits | `imports`. `start` only where the GPU is first opened after the scene is built. PandaDyn on a real GPU: always `imports` (SAPIEN opens Vulkan with the scene). By success rate |
 | ambench, behavior-1k, embodiedswe, ispatialgym, labutopia, maniguard, robodojo, robolab, yamlab | Isaac's app starts on the GPU before the scene and can't be forked: they need a plugin |
 
 The `sim` service of every standard and realtime task can be read, and its start command is known (`scripts/tests/test_shared_sim.py`).

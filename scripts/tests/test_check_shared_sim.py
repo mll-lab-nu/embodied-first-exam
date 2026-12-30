@@ -33,6 +33,18 @@ class Look(unittest.TestCase):
 
 
 class Own(unittest.TestCase):
+    def test_the_programs_environment(self):
+        """numpy may come from PYTHONPATH: the client's directory goes in front of it, and --plan says what can't be imported."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "tools").mkdir(); (d / "host").mkdir(); (d / "task/solution").mkdir(parents=True)
+            (d / "tools/rcb_client.py").write_text("import only_on_this_host\n"); (d / "task/solution/run.py").write_text("import json\nimport no_such_thing\n")
+            tools = {"dir": str(d / "tools"), "env": {}}
+            self.assertIn("rcb_client", C.drive_problem(tools, d / "task", d))
+            (d / "host/only_on_this_host.py").write_text("")
+            with mock.patch.dict(os.environ, {"PYTHONPATH": str(d / "host")}):
+                self.assertEqual(C.drive_env(tools)["PYTHONPATH"], f"{d}/tools:{d}/host")
+                r = C.drive_problem(tools, d / "task", d); self.assertIn("no_such_thing", r); self.assertNotIn("rcb_client", r)
+
     def test_only_what_this_run_made_is_removed(self):
         with tempfile.TemporaryDirectory() as d:
             work = Path(d) / f"run-{C.RUN}"; work.mkdir(); (Path(d) / "run-other").mkdir()
