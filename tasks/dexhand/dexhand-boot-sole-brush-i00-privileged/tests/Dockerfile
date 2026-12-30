@@ -1,4 +1,5 @@
 FROM ghcr.io/mll-lab-nu/efe:dexhand-0.3.0@sha256:421f4fd15c878fb05ee19d66ae4b72a3cb5a4d880f6ec90e04f717ecf0120210
+# this directory: the grader and test.sh (executable in the repository, so the image runs no chmod)
 COPY . /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/hands.py /privileged/tests/grade.py /privileged/tests/checked_replay.py /privileged/environment/luna_rig.py /privileged/environment/variants/0ebff40c75/replay.py /privileged/environment/variants/62ee2a7392/runtime.py /privileged/environment/variants/d40e396ec9/scene.py /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/assets/boot/PROVENANCE.json /privileged/environment/assets/boot/inspection.json /privileged/environment/assets/boot/left-clean.obj /tests/assets/boot/
