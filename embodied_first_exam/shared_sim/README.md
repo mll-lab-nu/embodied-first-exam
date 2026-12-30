@@ -74,6 +74,8 @@ count as the task's own.
 
 Checked so far: MyoSuite's 22 standard tasks, the same scripted actions in the task's own container and shared, 8 at a
 time: all 22 agree in every camera image, the proprioception, the steps and the verdict (random actions, no success among them).
+MyoSuite's own spec (reused processes): 42 sessions of 21 tasks, forwards and then backwards, on at most 3 workers; 39 of them took over a
+worker from another task. All 42 agree with the task's own container; median start 0.27 s against 0.98 s (one aarch64 host, busy with other work).
 
 ## Runner integration (default off)
 
