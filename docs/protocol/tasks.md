@@ -68,6 +68,8 @@ tasks/<benchmark>/<task>/
   stands before the first `COPY` of the task's own files, and is the same in every task. A file a command has to make for
   one task is made in a build stage of its own and copied in (`tasks/roboarc/`, `tasks/ispatialgym/`). The agent and the
   verifier of standard and realtime tasks use the client image with the pinned packages (`client.env`).
+- **No dependency list in a task directory.** Pins stand in the Dockerfile's shared `pip install` line, or once per suite
+  in its image directory (`images/<sim>/`).
 - **No results.** A task directory has no `results/`. Results go to the results site.
 - **Shared files of a sidecar.** A sidecar's directory (`environment/sim/`, `environment/scorer/`, served at `/srv`)
   holds only what is the task's own: its frozen instance, per-task grader data, files no other task has. Shared files
