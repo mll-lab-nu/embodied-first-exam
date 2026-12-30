@@ -348,7 +348,7 @@ class Broker:
             if gone:                               # expired or finalized while opening: close what was opened
                 self._close_session(t, discard=True)
                 return 410, {"started": False, "infra_error": 1, "reason": f"lease_{t['state']}"}
-            t["start_result"] = {"started": True, "level": level, "timings": timings, **({"forked": r["forked"]} if r.get("forked") else {})}
+            t["start_result"] = {"started": True, "level": level, "timings": timings, **{k: r[k] for k in ("forked", "sim") if r.get(k)}}
             return 200, t["start_result"]
 
     def finalize(self, t: dict, b: dict) -> tuple[int, dict]:
@@ -394,7 +394,7 @@ class Broker:
         out["finalize"] = r
         code2, r2 = uds.call(inst.sock, "DELETE", f"/v1/sessions/{t['tid']}", {}, timeout=120)
         out["returned_to_pool"] = r2.get("returned_to_pool")
-        env_session = {"format": "simshare-session/1", "env_path": "shared", "spec": t["session"]["spec"],
+        env_session = {"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
                        "service_digest": t["session"].get("service_digest"), "config_key": t["session"]["config_key"],
                        "instance": inst.iid, "session_id": t["tid"], "level": t.get("level"), "seed": t["session"].get("seed"),
                        "timings": dict(t.get("timings") or {}, finalize_s=(r or {}).get("finalize_s")),

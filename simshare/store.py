@@ -57,6 +57,8 @@ class Store:
     def image(self, e: Environment) -> str:
         """The image of this environment, pulled or built once."""
         with self.locks["image " + e.key]:
+            if e.key in self.alias:              # the caller knows the prebuilt image of this recipe
+                return self.alias[e.key]
             base = self.alias.get(e.base, e.base)
             if not e.recipe:
                 if not self.have(base):

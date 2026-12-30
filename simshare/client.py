@@ -44,7 +44,7 @@ class Session:
         self.task: Path | None = None
         self.seed: int | None = None
         self.trial: Path | None = None              # the broker's trial dir of the current episode
-        self.level = self.seconds = self.forked = None
+        self.level = self.seconds = self.forked = self.started = None      # started: the broker's whole answer to the last start
         self._n, self._doors = 0, []
         s = socket.socket(socket.AF_UNIX); s.bind(self.socket); os.chmod(self.socket, 0o666)
         self._listen(s)
@@ -138,7 +138,7 @@ class Session:
         if not r.get("started"):
             self._leave()
             raise SimError(f"{task.name}: {r.get('reason')} {r.get('error', '')}".strip())
-        self.level, self.seconds, self.forked = r.get("level"), round(time.time() - t0, 3), r.get("forked")
+        self.level, self.seconds, self.forked, self.started = r.get("level"), round(time.time() - t0, 3), r.get("forked"), r
         return self
 
 

@@ -149,6 +149,7 @@ def port_open(port: int) -> bool:
 class Worker:
     roots = 0
     kept: tuple | list = ()                         # directories bound for the worker's whole life
+    env: dict | None = None                         # the session's, once its files are in place
     root = ""                                       # the session's root as this process sees it; "": the container's
 
     def __init__(self, a, out_fd: int):
@@ -298,6 +299,7 @@ class Worker:
         t0 = time.time()
         if not self.ns:
             self.port = int(s["port"])              # sessiond: no two of its workers have the same one
+        self.env = None
         self.sess = s; self.ended.clear(); self.forked = self.why_not = None
         if s.get("open") and os.path.exists(os.path.join(s["data"], "startups.jsonl")):      # an episode to resume: never from a kept start
             s["open"] = [x for x in s.get("open") or [] if x["level"] != "start"]
@@ -481,7 +483,9 @@ class Worker:
         if s is None:
             emit(self.out, ev="finalized", rc=125, clean=False, error="no session"); return
         argv = ["sh", "-c", s.get("collect") or self.spec["runtime"]["collect"]]
-        env = dict(self.env)
+        while self.env is None and time.time() - t0 < 60:       # the hook came right after a crash: this worker is just taking the session over
+            time.sleep(0.05)
+        env = dict(self.env or {})
         if self.a.mode == "reuse":
             # rcb_limited.py end waits for the service PID to be gone; here the process lives on, so the hook runs with a
             # copy of rcb_limited.py whose _alive() also reports the session's end. With namespaces the copy is bound over

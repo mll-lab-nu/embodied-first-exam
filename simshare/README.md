@@ -44,6 +44,7 @@ an image and a container. What follows are the task's own files; they belong to 
 reason: a `sim` with `network_mode`, `user` or a writable host directory, a task without a `sim` service.
 
 `<state>/images.json` maps an image named in a Dockerfile to one that is on this machine, or to a directory with a files-only image's content.
+The key of an environment (`task.read_task(...).environment.key`) can stand there too: the image that was built from its recipe.
 
 ## Processes that stay open
 
