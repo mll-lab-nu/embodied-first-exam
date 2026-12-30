@@ -120,6 +120,7 @@ def session_of(task: Path, state: Path, tdir: Path, reuse: str = "", plugin: dic
                          **({"keep_starts": int(os.environ.get("SIMSHARE_STARTS") or 4),
                              "keep_mb": int(os.environ.get("SIMSHARE_STARTS_MB") or 4096)} if reuse else {})}}
     if plugin:
+        spec["runtime"]["shm_mb"] = t.shm_mb             # its worker has one /dev/shm for all of its sessions
         name = with_plugin(spec, plugin)
     (state / "specs").mkdir(parents=True, exist_ok=True)
     tmp = state / "specs" / f"{name}.json.{os.getpid()}-{tdir.name}"

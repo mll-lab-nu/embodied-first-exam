@@ -416,6 +416,7 @@ class Worker:
         sys.stdout = os.fdopen(os.dup(1), "w", buffering=1); sys.stderr = os.fdopen(os.dup(2), "w", buffering=1)
         server = env.get("RCB_SERVER") or self.spec["runtime"].get("server", "/srv/server.py")
         old_path = list(sys.path)
+        sys.argv[:] = [server]                  # as `python server.py`: a simulator may read the command line itself (Isaac's Kit does)
         # our own modules must not stand in for the simulator's (RoboDojo has a package `task`, this directory a task.py)
         sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
         for k, m in list(sys.modules.items()):

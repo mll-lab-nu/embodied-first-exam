@@ -101,6 +101,7 @@ class Attach(unittest.TestCase):
         spec = json.loads((self.state / "specs" / f"{s['spec']}.json").read_text())
         self.assertEqual((spec["reuse"]["plugin"], spec["reuse"]["level"], spec["runtime"]["plugin"], spec["runtime"]["cache_dirs"]),
                          ("/simshare/plugin/keeps.py", "seed", str(p), ["/c"]))
+        self.assertEqual(spec["runtime"]["shm_mb"], 64)
         cap = spec["capacity"]; self.assertEqual((cap["max_workers"], cap["idle_ttl_s"], cap["inst_idle_s"], cap["full_wait_s"]), (2, 99, 99, 5))
         self.assertIn("SIMSHARE_EARLY", (self.c / "environment/docker-compose.yaml").read_text())
         shutil.rmtree(self.c); shutil.copytree(self.t, self.c)
