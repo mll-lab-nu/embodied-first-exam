@@ -173,8 +173,8 @@ WORKDIR /app
 # Base image = HumanCLAW: Habitat-Sim + Half-Physics, MotionDiT skills, the paper_fullval_v1 weights, the 41 prepared
 # HSSD val scenes (images/humanclaw/). Everything task-specific is copied here: the frozen episode and the tools.
 FROM humanclaw-base
+RUN mkdir -p /app/output
 COPY instance.json /app/instance.json
 COPY --from=ghcr.io/mll-lab-nu/efe:humanclaw-files-0.5.0@sha256:75abe6723ea520fab03572b90b293ff53e575cb3f1076e5478c134e9a108a7b8 /hc_core.py /hc_tools.py /opt/tools/
 ENV PYTHONPATH=/opt/tools HC_INSTANCE=/app/instance.json
-RUN mkdir -p /app/output
 WORKDIR /app

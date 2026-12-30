@@ -1,9 +1,9 @@
 # Separate verifier sandbox (docs/protocol/tasks.md#grading): the MuJoCo image with the verifier's own copies of the tooling and the
 # frozen instance; only the declared artifacts (/app/output/) arrive from the agent.
 FROM ghcr.io/mll-lab-nu/efe:mujoco-0.1.2
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dextoolbench-files-0.11.0@sha256:27a0e9c76d8d9e73c67213005141a63d412031d7699196cb6968c97b1c94ef9f /privileged/environment/rcb_dtb.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

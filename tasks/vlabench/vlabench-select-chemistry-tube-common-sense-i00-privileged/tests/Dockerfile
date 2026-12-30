@@ -43,9 +43,9 @@ WORKDIR /app
 # Separate verifier sandbox: the same VLABench image (stage vlabench-base above) with the verifier's own copies of the tooling and the frozen instance;
 # only the declared artifacts (/app/output/) arrive from the agent.
 FROM vlabench-base
+RUN mkdir -p /app/output /logs/verifier
 COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:vlabench-files-0.12.0@sha256:e98a1685fd376f87714ce4ee3264b4c93b77c24dc8cd77d0547ebe4a82dddadf /privileged/environment/vlb_tool.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests:/opt/VLABench:/opt/rrt-algorithms
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

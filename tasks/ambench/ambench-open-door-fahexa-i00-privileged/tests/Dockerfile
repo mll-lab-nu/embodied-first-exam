@@ -104,9 +104,9 @@ WORKDIR /app
 # artifacts (/app/output/), so a patched success check or a swapped interpreter in the agent container cannot influence
 # the verdict.
 FROM ambench-base
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:ambench-files-0.13.0@sha256:3d06814c65310c52b956c7b3c66ee8fb4d803419a68cc63ec6fb35b1bcf4427f /privileged/environment/rcb_ambench.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

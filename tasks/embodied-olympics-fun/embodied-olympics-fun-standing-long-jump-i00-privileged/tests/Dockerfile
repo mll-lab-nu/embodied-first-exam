@@ -3,6 +3,7 @@
 # the files-only image images/embodied-olympics-fun-files/). Nothing the agent did in its container reaches this one:
 # Harbor uploads only /app/output/.
 FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-0.2.1
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json rfo_task.py test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rcb_rfo.py /tests/rcb_rfo.py
@@ -13,7 +14,6 @@ COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b71
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/referee.py /tests/rfo/referee.py
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/task.py /tests/rfo/task.py
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-fun-files-0.9.0@sha256:8b712117229d90de4a609d46ac72466d8df043993dfa520ee51cf790008541ef /rfo/realhand.py /tests/rfo/realhand.py
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

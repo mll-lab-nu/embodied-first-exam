@@ -1,9 +1,9 @@
 # Separate verifier sandbox (docs/protocol/tasks.md#grading): the MuJoCo image with the verifier's own copies of the tooling and the
 # frozen instance; only the declared artifacts (/app/output/) arrive from the agent.
 FROM ghcr.io/mll-lab-nu/efe:mujoco-0.1.2
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:mujoco-playground-files-0.12.0@sha256:5c3ac78322d83a93fc8266bb5b791112d774e78560e6fcd480331e01ff41078f /privileged/environment/rcb_panda.py /privileged/tests/variants/c5bde2d42e/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

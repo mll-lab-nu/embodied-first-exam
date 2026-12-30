@@ -102,8 +102,8 @@ WORKDIR /app
 # Base image = AM-Bench (scrubbed: no scripted experts) + Isaac Lab / Isaac Sim 5.1 + the baked web assets (see
 # images/ambench/; BUILD_ONLY). Everything task-specific is copied here; no reference solution is in the image.
 FROM ambench-base
+RUN mkdir -p /app/output
 COPY instance.json /app/instance.json
 COPY --from=ghcr.io/mll-lab-nu/efe:ambench-files-0.13.0@sha256:3d06814c65310c52b956c7b3c66ee8fb4d803419a68cc63ec6fb35b1bcf4427f /privileged/environment/rcb_ambench.py /opt/tools/rcb_ambench.py
 ENV PYTHONPATH=/opt/tools
-RUN mkdir -p /app/output
 WORKDIR /app

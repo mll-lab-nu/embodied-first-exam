@@ -29,6 +29,9 @@ WORKDIR /app
 # from the files-only image eai-behavior-files (images/behavior-files/, pinned by digest). The BEHAVIOR dataset is NOT in any image (its license forbids redistribution):
 # environment/docker-compose.yaml mounts the host's licensed copy.
 FROM behavior-base
+RUN mkdir -p /app/output
+COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.4.0@sha256:c259dff6087e6aee386b6f4b437fa5f3907bdb177ceeeeaad194b6df13cc795b /og_assets.py /opt/og_assets/og_assets.py
+RUN python /opt/og_assets/og_assets.py install
 COPY instance.json /app/instance.json
 COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.11.0@sha256:9df40231aa19f470e995b362199719b94b4736c86f77ce6070e43f9e722e6412 /rcb_behavior.py /opt/tools/rcb_behavior.py
 COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.11.0@sha256:9df40231aa19f470e995b362199719b94b4736c86f77ce6070e43f9e722e6412 /r1pro_primitives_eval.yaml /opt/tools/r1pro_primitives_eval.yaml
@@ -39,9 +42,6 @@ COPY sitecustomize.py /opt/tools/sitecustomize.py
 # sets of strings iterate in the same order in every process (with the tooling's stable object hashes, item 16 of the
 # 2026-10-14 failure analysis: a replay must take the same path as the live run)
 ENV PYTHONHASHSEED=0
-RUN mkdir -p /app/output
 # The BEHAVIOR assets come decrypted from the task's og_assets service: OmniGibson's decrypt_file() asks it, and the
 # data directory's key never enters this container (embodied_first_exam/og_assets/og_assets.py).
-COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.4.0@sha256:c259dff6087e6aee386b6f4b437fa5f3907bdb177ceeeeaad194b6df13cc795b /og_assets.py /opt/og_assets/og_assets.py
-RUN python /opt/og_assets/og_assets.py install
 WORKDIR /app

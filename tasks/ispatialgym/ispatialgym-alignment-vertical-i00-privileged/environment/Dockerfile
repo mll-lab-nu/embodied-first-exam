@@ -77,15 +77,26 @@ ENV OMNI_KIT_ACCEPT_EULA=YES HDF5_USE_FILE_LOCKING=FALSE HF_HUB_OFFLINE=1 \
 # that removes what states or solves a task and asserts nothing of it is left (scrub.sh, bind-mounted for the build only),
 # and this task's frozen start (instance.json, the copy the standard twin and the verifier also hold): no goal, no target,
 # no success check here; the verifier has them (tests/).
-FROM ispatialgym-base
+# This task's start-only BDDL problem, made here from the image's own copy; the task's files are checked with it (scrub/task_files.sh)
+FROM ispatialgym-base AS start-problem
+RUN --mount=type=bind,source=scrub,target=/tmp/scrub sh /tmp/scrub/scrub.sh && mkdir -p /app/output
 COPY instance.json /app/instance.json
 COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-goals-files-0.1.0@sha256:a5b14edb2270793a3d97edeb2ff151646532f30221fe40b55867d33732c97e7f /alignment-vertical-i00/goal.png /app/goal.png
 COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.11.0@sha256:6ca7f01d1cdb843f6e2b150fefabc4e3675bf53114762a40132316b87a820674 /privileged/environment/rcb_ispatialgym.py /opt/tools/rcb_ispatialgym.py
-RUN --mount=type=bind,source=scrub,target=/tmp/scrub sh /tmp/scrub/scrub.sh \
-      /opt/ispatialgym/ispatialgym/assets/bddl/activity_definitions/alignment/problem3.bddl && mkdir -p /app/output
-ENV PYTHONPATH=/opt/tools OMNIGIBSON_HEADLESS=1
+COPY --from=ispatialgym-base /opt/ispatialgym/ispatialgym/assets/bddl/activity_definitions/alignment/problem3.bddl /tmp/original/problem0.bddl
+COPY --from=ispatialgym-base /opt/ispatialgym/ispatialgym/eval/instances.py /tmp/original/instances.py
+RUN --mount=type=bind,source=scrub,target=/tmp/scrub sh /tmp/scrub/task_files.sh /tmp/original
+
+# Every iSpatialGym task runs this image: nothing in it states a task or points to a solution (scrub/scrub.sh); then this task's files
+FROM ispatialgym-base
+RUN --mount=type=bind,source=scrub,target=/tmp/scrub sh /tmp/scrub/scrub.sh && mkdir -p /app/output
 # The BEHAVIOR assets come decrypted from the task's og_assets service: OmniGibson's decrypt_file() asks it, and the
 # data directory's key never enters this container (embodied_first_exam/og_assets/og_assets.py).
 COPY --from=ghcr.io/mll-lab-nu/efe:og-assets-files-0.4.0@sha256:c259dff6087e6aee386b6f4b437fa5f3907bdb177ceeeeaad194b6df13cc795b /og_assets.py /opt/og_assets/og_assets.py
 RUN python /opt/og_assets/og_assets.py install && rm -f /data/omnigibson.key
+COPY instance.json /app/instance.json
+COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-goals-files-0.1.0@sha256:a5b14edb2270793a3d97edeb2ff151646532f30221fe40b55867d33732c97e7f /alignment-vertical-i00/goal.png /app/goal.png
+COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.11.0@sha256:6ca7f01d1cdb843f6e2b150fefabc4e3675bf53114762a40132316b87a820674 /privileged/environment/rcb_ispatialgym.py /opt/tools/rcb_ispatialgym.py
+COPY --from=start-problem /opt/tools/activity_definitions/ /opt/tools/activity_definitions/
+ENV PYTHONPATH=/opt/tools OMNIGIBSON_HEADLESS=1
 WORKDIR /app

@@ -1,9 +1,9 @@
 # Separate verifier sandbox (docs/protocol/tasks.md#grading): the same image with the verifier's own copies of the tooling and the frozen
 # instance. Nothing the agent did in its container reaches this one: Harbor uploads only the declared artifacts.
 FROM ghcr.io/mll-lab-nu/efe:mujoco-0.1.3
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:mujoco-playground-files-0.12.0@sha256:5c3ac78322d83a93fc8266bb5b791112d774e78560e6fcd480331e01ff41078f /privileged/environment/rcb_quadruped.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

@@ -86,9 +86,9 @@ WORKDIR /app
 # artifacts (/app/output/), so a patched success check or a swapped interpreter in the agent container cannot influence
 # the verdict.
 FROM yamlab-base
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:yamlab-files-0.12.0@sha256:2062a77e78670a0dff9f64a7afc5d6a2e849df89388d36b8c73208688e323614 /privileged/environment/rcb_yamlab.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

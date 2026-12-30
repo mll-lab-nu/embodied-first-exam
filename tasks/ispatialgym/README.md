@@ -88,8 +88,9 @@ itself.
 - **The privileged agent's image** is the ispatialgym image with a layer that removes, and the build then asserts gone:
   every BDDL problem (goals), the docs, tests, configs and README, the eval data's repository id and folder names, the
   project URLs, and bytecode; the build fails if a scripted expert, planner, sampler or task spec is there (each
-  privileged task's `environment/scrub/scrub.sh`). It writes this task's start-only BDDL problem (objects and positive
-  initial atoms, one neutral goal atom) from the image's own copy. Upstream's success-check code stays in the image;
+  privileged task's `environment/scrub/scrub.sh`). That layer is the same for every task. This task's start-only BDDL
+  problem (objects and positive initial atoms, one neutral goal atom) is made from the image's own copy in a build stage
+  of its own (`scrub/task_files.sh`) and copied in. Upstream's success-check code stays in the image;
   with no goal, target or problem in the container it has nothing to check, and the tooling reports no success. The
   same 300 rows give bit-identical start and final states in the agent's simulator and the verifier's, for all 12 tasks.
 - **Added.** The tooling `rcb_ispatialgym.py` (session, frozen instance, recording, replay, video, FK / IK) and the

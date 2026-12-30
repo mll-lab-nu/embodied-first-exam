@@ -1,9 +1,9 @@
 FROM ghcr.io/mll-lab-nu/efe:dexhand-0.3.0@sha256:421f4fd15c878fb05ee19d66ae4b72a3cb5a4d880f6ec90e04f717ecf0120210
+# this directory: the grader and test.sh (executable in the repository, so the image runs no chmod)
 COPY . /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/hands.py /privileged/tests/grade.py /privileged/tests/checked_replay.py /privileged/environment/luna_rig.py /privileged/environment/variants/c9cac0626c/catalog.json /privileged/environment/variants/a56051b1f3/checker.py /privileged/environment/variants/07358891b9/replay.py /privileged/environment/variants/156a7e18e3/runtime.py /privileged/environment/variants/fe81d9be06/scene.py /privileged/environment/variants/0e8bf25b97/task.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/assets/stapler_base_shell.obj /privileged/environment/assets/stapler_handle_shell.obj /tests/assets/
 ENV PYTHONPATH=/tests
-RUN chmod +x /tests/test.sh
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

@@ -2,9 +2,9 @@
 # the frozen instance baked in. Nothing the agent did in its container reaches this one: Harbor uploads only the declared
 # artifacts (/app/output/), so a patched success check in the agent container cannot count.
 FROM ghcr.io/mll-lab-nu/efe:dexjoco-0.1.2
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.npz test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexjoco-files-0.10.0@sha256:8a4fc068c744b45349ca67cb0838dd13f86de5fde2ae9d8e0f6ee870687f6e9e /privileged/environment/rcb_dexjoco.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 # the thread count the instances and references were made with; it needs 4 CPUs visible to this container, which
 # grade.py checks before it replays (tasks/dexjoco/README.md, Threads)

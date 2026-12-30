@@ -109,9 +109,9 @@ WORKDIR /app
 # artifacts (/app/output/), so a patched success check or a swapped interpreter in the agent container cannot influence
 # the verdict.
 FROM robodojo-base
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:robodojo-files-0.15.0@sha256:12a0bfc4d019faca7638a4039625a8f8f27ded85ec92452e0e56a95c384f93cd /privileged/environment/rcb_robodojo.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

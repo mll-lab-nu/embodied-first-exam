@@ -77,9 +77,9 @@ ENV OMNI_KIT_ACCEPT_EULA=YES HDF5_USE_FILE_LOCKING=FALSE HF_HUB_OFFLINE=1 \
 # success check), the frozen start every copy shares, this task's goal.json (restored onto it and checked against
 # upstream's TRO by sha256), the measured facts and the tooling. Only /app/output/ reaches it.
 FROM ispatialgym-base
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json goal.json facts.json upstream.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:ispatialgym-files-0.11.0@sha256:6ca7f01d1cdb843f6e2b150fefabc4e3675bf53114762a40132316b87a820674 /privileged/environment/rcb_ispatialgym.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV OMNIGIBSON_HEADLESS=1
 WORKDIR /tests
 # The og_assets service's record (embodied_first_exam/og_assets/og_assets.py verdict, run by test.sh after the grader)

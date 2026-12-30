@@ -1,9 +1,9 @@
 FROM ghcr.io/mll-lab-nu/efe:dexhand-0.3.0@sha256:421f4fd15c878fb05ee19d66ae4b72a3cb5a4d880f6ec90e04f717ecf0120210
+# this directory: the grader and test.sh (executable in the repository, so the image runs no chmod)
 COPY . /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/hands.py /privileged/tests/grade.py /privileged/tests/checked_replay.py /privileged/environment/luna_rig.py /privileged/environment/variants/def6391ead/catalog.json /privileged/environment/variants/e13b64a127/checker.py /privileged/environment/variants/8f29be71a6/replay.py /privileged/environment/variants/9ce42597c3/runtime.py /privileged/environment/variants/3dd23af4ee/scene.py /privileged/environment/variants/8fafc99469/task.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:dexhand-files-0.18.0@sha256:beca27e531ad141f382b6e4c8fed20465828094a7a59f59e6627305c861ea170 /privileged/environment/assets/variants/1b428e2fc5/manifest.json /privileged/environment/assets/pan_handle.stl /privileged/environment/assets/pan_handle_0.stl /privileged/environment/assets/pan_handle_1.stl /privileged/environment/assets/pan_handle_2.stl /privileged/environment/assets/pan_handle_3.stl /privileged/environment/assets/pan_handle_4.stl /privileged/environment/assets/pan_shell.stl /privileged/environment/assets/pancake-browning.png /privileged/environment/assets/pancake.obj /privileged/environment/assets/plate_shell.stl /privileged/environment/assets/turner_handle.stl /privileged/environment/assets/turner_handle_0.stl /privileged/environment/assets/turner_handle_1.stl /privileged/environment/assets/turner_handle_2.stl /privileged/environment/assets/turner_neck.stl /privileged/environment/assets/turner_neck_0.stl /privileged/environment/assets/turner_neck_1.stl /tests/assets/
 ENV PYTHONPATH=/tests
-RUN chmod +x /tests/test.sh
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

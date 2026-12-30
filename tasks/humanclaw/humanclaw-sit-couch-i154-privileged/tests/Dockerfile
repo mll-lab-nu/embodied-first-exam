@@ -173,10 +173,10 @@ WORKDIR /app
 # Separate verifier sandbox (docs/protocol/tasks.md#grading): the same simulator image with the verifier's own copies of the tools and
 # the frozen instance. Only the declared artifacts (/app/output/) come over from the agent's container.
 FROM humanclaw-base
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:humanclaw-files-0.5.0@sha256:75abe6723ea520fab03572b90b293ff53e575cb3f1076e5478c134e9a108a7b8 /grade_privileged.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:humanclaw-files-0.5.0@sha256:75abe6723ea520fab03572b90b293ff53e575cb3f1076e5478c134e9a108a7b8 /hc_core.py /hc_tools.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

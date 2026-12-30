@@ -62,9 +62,9 @@ WORKDIR /app
 # uploads only the declared artifacts (/app/output/), so a patched success check or a swapped interpreter in
 # the agent container cannot influence the verdict.
 FROM robolab-base
+RUN mkdir -p /app/output /logs/verifier
 COPY grade.py instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:robolab-files-0.13.0@sha256:d89a3035daa185db15355e71a7713bd472d726f6062b863af2e613a4a2867205 /rcb_robolab.py /tests/rcb_robolab.py
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

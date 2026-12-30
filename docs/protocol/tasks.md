@@ -64,6 +64,10 @@ tasks/<benchmark>/<task>/
   that may not be redistributed carries `images/<name>/BUILD_ONLY` and is tagged
   `ghcr.io/mll-lab-nu/efe-private:<name>-<version>`. Every `FROM` and `image:` is pinned to a tag or a digest. See
   [operations.md](../operations.md#base-images).
+- **One image per suite.** Tasks of a suite share every layer up to the last command: in a task's Dockerfiles each `RUN`
+  stands before the first `COPY` of the task's own files, and is the same in every task. A file a command has to make for
+  one task is made in a build stage of its own and copied in (`tasks/roboarc/`, `tasks/ispatialgym/`). The agent and the
+  verifier of standard and realtime tasks use the client image with the pinned packages (`client.env`).
 - **No results.** A task directory has no `results/`. Results go to the results site.
 - **Shared files of a sidecar.** A sidecar's directory (`environment/sim/`, `environment/scorer/`, served at `/srv`)
   holds only what is the task's own: its frozen instance, per-task grader data, files no other task has. Shared files

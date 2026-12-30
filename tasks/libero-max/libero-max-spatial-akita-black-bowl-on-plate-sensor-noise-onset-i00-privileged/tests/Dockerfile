@@ -1,9 +1,9 @@
 # Separate verifier sandbox: the same image with the verifier's own copies of the tooling and the frozen instance;
 # only the declared artifacts (/app/output/) arrive from the agent.
 FROM ghcr.io/mll-lab-nu/efe:libero-max-0.1.1
+RUN mkdir -p /app/output /logs/verifier
 COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:libero-max-files-0.10.0@sha256:b0c2a0be6203267543c1c7e7947bd09c94b0926cd4b0ce590edeb77a9e481edb /privileged/environment/lmx_tool.py /privileged/tests/grade.py /tests/
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests:/opt/libero-max/overlay:/opt/libero-max/src
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor

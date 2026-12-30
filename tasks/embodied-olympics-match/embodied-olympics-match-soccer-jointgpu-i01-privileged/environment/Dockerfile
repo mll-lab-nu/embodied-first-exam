@@ -1,7 +1,8 @@
 # The image the realtime twin's sim service runs (the same Python, MuJoCo and NumPy builds): the privileged
 # twin replays the same frozen instance on the same simulator binaries (docs/protocol/invariants.md H.7).
-FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-soccer-0.1.0@sha256:b6fbfae73399a7daee9c623eb34cfe18de63b458349b5a2b9d122c00e9f1602b
-ENV MUJOCO_GL=disable PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+# This task's files, laid out with their permissions in a stage of their own: every task of a simulator then runs the same
+# image, its base, with only files added (docs/protocol/tasks.md, "One image per suite").
+FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-soccer-0.1.0@sha256:b6fbfae73399a7daee9c623eb34cfe18de63b458349b5a2b9d122c00e9f1602b AS laid-out
 COPY fullsim/ /opt/fullsim/
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a2551d3ebc4c521a4e8138c0b085c3b901af9fcacd3fef8537787de43b20246 /sim/audit/policy_fingerprint.py /opt/fullsim/audit/
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a2551d3ebc4c521a4e8138c0b085c3b901af9fcacd3fef8537787de43b20246 /privileged/environment/fullsim/bodies/limits.py /privileged/environment/fullsim/bodies/servo.py /privileged/environment/fullsim/bodies/sources.py /opt/fullsim/bodies/
@@ -30,7 +31,12 @@ COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-files-0.5.5@sha256:6a
 # The twin's seat toolkit and GPU training stack (its main container's image)
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-soccer-joint-gpu-0.1.3@sha256:7dee4b99af4bd5ec5c0d974176d09c6452c581645fc07295889c8fb4c8b22c69 /opt/robot /opt/robot
 COPY --from=ghcr.io/mll-lab-nu/efe:embodied-olympics-match-soccer-joint-gpu-0.1.3@sha256:7dee4b99af4bd5ec5c0d974176d09c6452c581645fc07295889c8fb4c8b22c69 /opt/train /opt/train
+RUN mkdir -p /app/output && chmod -R a+rX /opt/fullsim
+RUN mkdir -p /stage/opt && mv /opt/fullsim /stage/opt/fullsim && mkdir -p /stage && mv /app /stage/app
+
+FROM ghcr.io/mll-lab-nu/efe:embodied-olympics-match-soccer-0.1.0@sha256:b6fbfae73399a7daee9c623eb34cfe18de63b458349b5a2b9d122c00e9f1602b
+ENV MUJOCO_GL=disable PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 ENV RCB_SOCCER_DIR=/opt/robot/train2v2/soccer WARP_CACHE_PATH=/opt/train/warp-cache
 ENV PYTHONPATH=/opt/fullsim
+COPY --from=laid-out /stage/ /
 WORKDIR /app
-RUN mkdir -p /app/output && chmod -R a+rX /opt/fullsim

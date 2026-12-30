@@ -31,11 +31,11 @@ WORKDIR /app
 # one — Harbor uploads only the declared artifacts (/app/output/), so a patched success check or a swapped
 # interpreter in the agent container cannot influence the verdict.
 FROM behavior-base
+RUN mkdir -p /app/output /logs/verifier
 COPY instance.json test.sh /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.11.0@sha256:9df40231aa19f470e995b362199719b94b4736c86f77ce6070e43f9e722e6412 /privileged/grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.11.0@sha256:9df40231aa19f470e995b362199719b94b4736c86f77ce6070e43f9e722e6412 /rcb_behavior.py /tests/rcb_behavior.py
 COPY --from=ghcr.io/mll-lab-nu/efe:behavior-files-0.11.0@sha256:9df40231aa19f470e995b362199719b94b4736c86f77ce6070e43f9e722e6412 /r1pro_primitives_eval.yaml /tests/r1pro_primitives_eval.yaml
-RUN chmod +x /tests/test.sh && mkdir -p /app/output /logs/verifier
 ENV PYTHONPATH=/tests
 # this task's state-dump patch (sitecustomize.py, imported at startup from PYTHONPATH): the state can be dumped on the
 # step a log is split; the shared tooling is unchanged
