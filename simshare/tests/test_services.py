@@ -97,6 +97,13 @@ class Caps(unittest.TestCase):
         self.assertEqual(broker.resource_caps({}, 3, host_cpus=32), [])
 
 
+class CacheMounts(unittest.TestCase):
+    def test_one_volume_per_directory_and_version(self):
+        spec = {"name": "x", "version": "1.2", "runtime": {"cache_volume": "/cache", "cache_dirs": ["/root/.nv", "/a/kit/cache"]}}
+        self.assertEqual(broker.cache_mounts(spec), ["-v", "simshare-cache-x:/cache", "-v", "simshare-cache-x-1.2-nv:/root/.nv", "-v", "simshare-cache-x-1.2-cache:/a/kit/cache"])
+        self.assertEqual(broker.cache_mounts({"name": "x"}), [])
+
+
 class Namespaces(unittest.TestCase):
     def enter(self, **fail):
         """enter() with the kernel calls recorded; fail: {call name: the call numbers that fail}."""
