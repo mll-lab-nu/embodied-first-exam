@@ -258,7 +258,9 @@ class Worker:
                 for layer in s["layers"]:
                     copy_tree(layer, own)
                 for dst, src in dirs.items():                    # an empty volume: here a cache of the app, which stays with the app
-                    if dst not in self.kept:
+                    if dst not in self.kept and dst in s.get("read_only", ()):
+                        self.kept.append(dst); namespaces.bind(src, dst, readonly=True)          # a data set: the same for every session of this container
+                    elif dst not in self.kept:
                         self.kept.append(dst); keep = os.path.join(self.a.scratch, self.a.wid, "kept" + dst.replace("/", "_"))
                         os.makedirs(keep, exist_ok=True); namespaces.bind(keep, dst)
                 dirs = {"/srv": own + "/srv"}
