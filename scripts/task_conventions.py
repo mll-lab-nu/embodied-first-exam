@@ -2193,9 +2193,11 @@ def readme_quick_start(tasks_dir: Path | None = None) -> str:
         "With a subscription: `codex login`, then `CODEX_FORCE_AUTH_JSON=1 harbor run ...`; or put the `claude "
         "setup-token` token in `.env` as `CLAUDE_CODE_OAUTH_TOKEN`, then `CLAUDE_FORCE_OAUTH=1 harbor run ... "
         "-a claude-code -m anthropic/claude-opus-5-5`.", "",
-        "Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The paper counts "
-        f"{len({p.parent.name for p in paper})} suites (all but HumanCLAW): {len({base_of(p) for p in paper})} tasks, "
-        f"{len(paper)} task dirs.", "",
+        "Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`.", "",
+        "The [paper (v1, Tables 1 and 2)](https://arxiv.org/html/2611.12177v1#A1.T2) reports 1,156 tasks, "
+        "2,288 tests and 456 core tasks across 35 suites. This repository extends RoboDojo beyond v1. "
+        f"Excluding HumanCLAW, the checkout contains {len({base_of(p) for p in paper}):,} tasks "
+        f"in {len(paper):,} task dirs.", "",
     ])
 
 
