@@ -6,7 +6,7 @@
 - the container gets the per-session caps times its sessions;
 - an idle worker goes to one session, the worker slots are never exceeded, nothing of a failed open is kept, a closed session is not resumed;
 - a long socket path leaves no open descriptor; a collect command that times out leaves no process."""
-import contextlib, json, os, shutil, subprocess, sys, tempfile, threading, time, types, unittest
+import contextlib, json, os, shutil, socket, subprocess, sys, tempfile, threading, time, types, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -15,6 +15,49 @@ from example import HERE, module  # noqa: E402
 import namespaces, sessiond, uds, worker  # noqa: E402
 
 broker = module("broker")
+
+
+class Proxy(unittest.TestCase):
+    """inside/proxy.py between an agent that waits for an answer and a session that dies."""
+    def ask(self, session, then=None):
+        """What the agent gets for a long request, and after how long."""
+        import asyncio
+        import proxy
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+
+        async def go():
+            up = await asyncio.start_unix_server(session, os.path.join(d, "rcb.sock")); srv = await asyncio.start_server(proxy.handle, "127.0.0.1", 0)
+            r, w = await asyncio.open_connection(*srv.sockets[0].getsockname()); t0 = time.time()
+            w.write(b"POST /submit HTTP/1.1\r\nContent-Length: 300000\r\n\r\n" + b"x" * 300000)
+            if then:
+                asyncio.get_running_loop().call_later(.3, then, proxy)
+            try:
+                got = await asyncio.wait_for(r.read(), 10)
+            except ConnectionError:
+                got = b""
+            took = time.time() - t0; w.close(); srv.close(); up.close()
+            for _ in range(100):
+                if proxy.OPEN:
+                    await asyncio.sleep(.05)
+            self.assertEqual(proxy.OPEN, set())
+            return got, took
+        with mock.patch.dict(proxy.START, {"started": True, "dir": d}, clear=True):
+            return asyncio.run(go())
+
+    def test_it_dies_with_a_request_half_read(self):
+        async def dies(r, w):
+            await r.readexactly(10); w.transport.abort()
+        got, s = self.ask(dies); self.assertEqual(got, b""); self.assertLess(s, 5)
+
+    def test_it_is_lost_while_the_agent_waits(self):
+        async def silent(r, w):
+            await r.read()
+        got, s = self.ask(silent, lambda proxy: proxy.lost("simulator_lost")); self.assertEqual(got, b""); self.assertLess(s, 5)
+
+    def test_an_answer_before_the_request_is_read(self):
+        async def early(r, w):
+            await r.readexactly(10); w.write(b"HTTP/1.0 413 Too Large\r\n\r\nno"); await w.drain(); w.write_eof(); await r.read()
+        self.assertTrue(self.ask(early)[0].endswith(b"no"))
 
 
 class Finalize(unittest.TestCase):
@@ -41,6 +84,27 @@ class Finalize(unittest.TestCase):
         th = threading.Thread(target=lambda: out.append(self.b.start(self.t))); th.start()
         self.assertTrue(self.opening.wait(10), self.t)
         return th, out
+
+    def test_a_container_that_is_gone(self):
+        """Refused or missing: gone. Busy, starting or stopped by us: not."""
+        i = broker.Instance("i-1", {"name": "s"}, self.dir); self.assertFalse(i.gone())                    # not up yet
+        i.ready.set(); self.assertTrue(i.gone())
+        s = socket.socket(socket.AF_UNIX); self.addCleanup(s.close); s.bind(i.sock); self.assertTrue(i.gone())
+        s.listen(1); self.assertFalse(i.gone())                                                          # it need not answer
+        s.close(); i.stopped = True; self.assertFalse(i.gone())
+
+    def test_its_sessions_are_lost_and_the_next_gets_a_new_one(self):
+        os.makedirs(os.path.join(self.dir, "specs")); json.dump({"name": "s"}, open(os.path.join(self.dir, "specs", "s.json"), "w"))
+        b = broker.Broker(self.b.a); i = broker.Instance("s-1", {"name": "s"}, self.dir); i.ready.set(); b.instances["s"] = [i]
+        os.makedirs(os.path.join(self.dir, "data")); final = os.path.join(self.dir, "data", "final.json"); json.dump({"success": True, "finalized": False}, open(final, "w"))
+        self.t.update(state="live", inst=i, session={"spec": "s", "config_key": "c", "task": "x"}); b.trials["p"] = {"pool": True, "claims": {"a1": self.t}, "state": "leased"}
+        new = object()
+        with mock.patch.object(b, "start_instance", return_value=new):
+            self.assertEqual(b.choose("s", "c"), (new, "image"))
+        self.assertEqual((b.instances["s"], self.t["state"]), ([], "expired"))
+        self.assertEqual(b._route_one(self.t, "POST", "/heartbeat", {}), (410, {"state": "expired", "why": "simulator_lost"}))
+        self.assertEqual(b.finalize(self.t, {"timeout_s": 5})[0], 410)
+        f = json.load(open(final)); self.assertEqual((f["success"], f["infra_error"], f["reason"]), (False, 1, "lease_expired: simulator_lost"))
 
     def test_waits_for_the_start_and_collects(self):
         th, out = self.start()

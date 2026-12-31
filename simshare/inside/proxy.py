@@ -28,6 +28,7 @@ CLAIM_FILE, OWN, SERVED = (os.path.join(HOME, n) for n in ("claim.json", "own", 
 START_S = float(os.environ.get("SIMSHARE_START_S", "7200"))      # longer than the broker's own limits: it always answers first
 CTL_ERRORS = (OSError, http.client.HTTPException, ValueError)
 HB_S = float(os.environ.get("SIMSHARE_HB_S", "15"))
+GONE_S = float(os.environ.get("SIMSHARE_GONE_S", "30"))
 CHUNK = 1 << 16
 
 
@@ -145,7 +146,12 @@ def run(argv: list) -> None:
     asyncio.run(serve())
 
 
-async def pipe(r, w):
+OPEN: set = set()          # both ends of every connection that is served
+
+
+async def pipe(r, w, answers: bool = False):
+    """answers: from the session to the agent. When that breaks off, the agent's side is cut as well: a session that died with a request half read resets its
+    end, and the agent would wait for the answer. In the other direction an answer may still come."""
     try:
         while True:
             d = await r.read(CHUNK)
@@ -155,7 +161,8 @@ async def pipe(r, w):
         if w.can_write_eof():
             w.write_eof()
     except (ConnectionError, OSError):
-        pass
+        if answers:
+            w.transport.abort()
 
 
 def reply(w, code: int, obj: dict) -> None:
@@ -174,7 +181,7 @@ async def handle(cr, cw):
             head += d
         st = START
         if not st.get("started"):            # as a per-trial service that gave up on the episode (the reason is in proxy_start.json)
-            reply(cw, 409, {"error": "episode finished", "reason": "the sim service could not start this episode",
+            reply(cw, 409, {"error": "episode finished", "reason": "the sim service " + ("ended during this episode" if st.get("lost") else "could not start this episode"),
                             "gave_up": True, "infra_error": 1})
             await cw.drain(); cw.close(); return
         try:
@@ -182,8 +189,12 @@ async def handle(cr, cw):
                 ur, uw = await asyncio.open_unix_connection(p)
         except OSError:
             cw.close(); return               # restarting: a dropped connection, as from the per-trial service meanwhile
-        uw.write(head); await uw.drain()
-        await asyncio.gather(pipe(cr, uw), pipe(ur, cw))
+        OPEN.update((cw, uw))
+        try:
+            uw.write(head)
+            await asyncio.gather(pipe(cr, uw), pipe(ur, cw, True))
+        finally:
+            OPEN.difference_update((cw, uw))
         for w in (uw, cw):
             try:
                 w.close()
@@ -197,16 +208,43 @@ async def handle(cr, cw):
 
 
 async def heartbeat() -> None:
-    """Tell the broker this trial is alive: the lease (single mode) from the start, the attempt once claimed (pool)."""
-    loop = asyncio.get_running_loop()
+    """Tell the broker this trial is alive: the lease (single mode) from the start, the attempt once claimed (pool). And hear from it that the session is
+    over (its container is gone): the agent is told so, instead of dropped connections until its time is up. The same without a broker for half a minute, when
+    nobody serves the session either."""
+    loop = asyncio.get_running_loop(); heard = time.time()
     while True:
         c = claimed()
         if c is not None:
             try:
-                await loop.run_in_executor(None, lambda: ctl("POST", c["prefix"] + "/heartbeat", timeout=10))
+                code, r = await loop.run_in_executor(None, lambda: ctl("POST", c["prefix"] + "/heartbeat", timeout=10))
+                heard = time.time()
+                if code == 410:
+                    lost(r.get("why") or "lease_expired")
             except CTL_ERRORS:
-                pass
+                if time.time() - heard > GONE_S and not served(c["dir"]):
+                    lost("broker_gone")
         await asyncio.sleep(HB_S)
+
+
+def lost(reason: str) -> None:
+    if START.get("started"):
+        START.update(started=False, lost=reason)
+        for w in list(OPEN):                     # whoever still waits for an answer
+            w.transport.abort()
+        print(f"[simshare] the session is lost: {reason}", flush=True)
+
+
+def served(d: str) -> bool:
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(5)
+        try:
+            with _short(os.path.join(d, "rcb.sock")) as p:
+                s.connect(p)
+        except (ConnectionRefusedError, FileNotFoundError):
+            return False
+        except OSError:
+            pass
+    return True
 
 
 async def serve() -> None:
@@ -260,10 +298,20 @@ def finalize(timeout_s: float) -> int:
         if os.path.isdir(os.path.join(c["dir"], "data")):
             copy_back(os.path.join(c["dir"], "data"))
     print(json.dumps({"finalize": code, **r}), flush=True)
-    if code != 200 and not os.path.exists(os.path.join(DATA, "final.json")):
-        note(os.path.join(DATA, "final.json"), {"success": False, "reason": r.get("reason") or ("lease_expired" if code == 410 else "session_lost"), "infra_error": 1,
+    final = os.path.join(DATA, "final.json")
+    if code != 200 and (not os.path.exists(final) or code in (410, 599) and not finished(final)):      # the session is gone: the service's running record is no verdict
+        if os.path.exists(final):
+            os.replace(final, os.path.join(DATA, "final.unfinalized.json"))
+        note(final, {"success": False, "reason": r.get("reason") or ("lease_expired" if code == 410 else "session_lost"), "infra_error": 1,
                                                 "finalized": True, "error": r.get("error")})
     return 0
+
+
+def finished(final: str) -> bool:
+    try:
+        return bool(json.load(open(final)).get("finalized"))
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def own_record() -> int:
