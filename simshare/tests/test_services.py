@@ -97,6 +97,17 @@ class Caps(unittest.TestCase):
         self.assertEqual(broker.resource_caps({}, 3, host_cpus=32), [])
 
 
+class Code(unittest.TestCase):
+    def test_what_containers_mount_outlives_the_checkout(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "src"; (src / "suites").mkdir(parents=True); (src / "a.py").write_text("1"); (src / "suites/b.py").write_text("2")
+            one = Path(broker.kept_copy(d, str(src))); (src / "__pycache__").mkdir(); (src / "__pycache__/a.pyc").write_text("x")
+            self.assertEqual(broker.kept_copy(d, str(src)), str(one))
+            (src / "a.py").write_text("3"); two = Path(broker.kept_copy(d, str(src))); shutil.rmtree(src)
+            self.assertEqual([(x / "a.py").read_text() + (x / "suites/b.py").read_text() for x in (one, two)], ["12", "32"])
+            self.assertEqual(len(list((Path(d) / "code").iterdir())), 2)
+
+
 class CacheMounts(unittest.TestCase):
     def test_one_volume_per_directory_and_version(self):
         spec = {"name": "x", "version": "1.2", "runtime": {"cache_volume": "/cache", "cache_dirs": ["/root/.nv", "/a/kit/cache"]}}
@@ -149,6 +160,19 @@ class Namespaces(unittest.TestCase):
 
 
 class InProcess(unittest.TestCase):
+    def test_a_volume_starts_as_the_images_directory(self):
+        """Isaac's images have links into /cache: with an empty volume they lead nowhere, and the simulator does not come up."""
+        with tempfile.TemporaryDirectory() as d:
+            image, home = Path(d, "cache"), Path(d, "home"); (image / "ov-cache/x").mkdir(parents=True); (image / "ov-cache/x/f").write_text("1"); (image / "l").symlink_to("ov-cache"); home.mkdir()
+            vols = [Path(d, n) for n in ("one", "two")]
+            for v in vols:
+                v.mkdir(); worker.fill_volume(str(image), str(v))
+                self.assertEqual((v / "ov-cache/x/f").read_text(), "1"); self.assertTrue((v / "l").is_symlink())
+            (vols[0] / "ov-cache/x/f").write_text("2")                                    # a private copy each
+            self.assertEqual([(p / "ov-cache/x/f").read_text() for p in (image, vols[1])], ["1", "1"])
+            worker.fill_volume(str(image), str(vols[0])); self.assertEqual((vols[0] / "ov-cache/x/f").read_text(), "2", "what a session wrote stays")
+            (e := Path(d, "e")).mkdir(); worker.fill_volume(str(Path(d, "none")), str(e)); self.assertEqual(os.listdir(e), [])
+
     def test_our_modules_do_not_hide_the_simulators(self):
         """A simulator may have a package `uds`; the worker runs from a directory with a uds.py."""
         import subprocess

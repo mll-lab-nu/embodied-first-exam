@@ -70,9 +70,12 @@ class SimSpec:
     memory_mb: int | None
     shm_mb: int
     records: tuple[str, ...]        # directories whose files the runner collects, such as /data
-    scratch: tuple[str, ...]        # named volumes: empty at the start of each session
+    scratch: tuple[str, ...]        # named volumes: at the start of each session what the image has there, as an engine fills a new volume
     binds: tuple[tuple[str, str], ...] = ()           # container path (of Environment.mounts) -> path in the session
     collect: tuple[dict[str, Any], ...] = field(default=())
+    tmpfs: tuple[str, ...] = ()     # those of scratch that start empty
+    prebuilt: str = ""              # build.cache_from: the image that was made from this Dockerfile's recipe
+    image_entry: bool = False       # the command goes through the ENTRYPOINT of the base image (it may set the environment: conda)
 
 
 def instructions(text: str) -> list[tuple[str, str, str]]:
@@ -230,6 +233,18 @@ def is_ignored(rel: str, rules: list[str]) -> bool:
     return any(fnmatch.fnmatch("/".join(parts[:n]), r) for r in rules for n in range(1, len(parts) + 1))
 
 
+OBSERVERS = ("rcb_monitor",)       # services that only watch: a volume of theirs is no reason to keep a task to itself
+
+
+def shared_volumes(compose: dict, service: str) -> list[str]:
+    """Named volumes this service has in common with another one. A session has volumes of its own, so neither would see what the other writes."""
+    def used(svc: dict) -> set[str]:
+        return {v.split(":")[0] if isinstance(v, str) else v.get("source", "") for v in svc.get("volumes") or []} & set(compose.get("volumes") or {})
+    services = compose.get("services") or {}
+    seen = {n for o in OBSERVERS for n in used(services.get(o) or {})}
+    return sorted(f"{n} ({o})" for o, svc in services.items() if o != service for n in (used(services[service]) & used(svc or {})) - seen)
+
+
 def read_task(path: str | Path, environ: dict[str, str] | None = None, service: str = "sim") -> SimSpec:
     path = Path(path).resolve()
     environ = dict(os.environ if environ is None else environ)
@@ -244,6 +259,8 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
         raise Unsupported(f"the sim service sets {', '.join(extra)}")
     if svc.get("user") not in (None, "root", 0, "0") or svc.get("ipc"):
         raise Unsupported("the sim service sets user or ipc")
+    if both := shared_volumes(compose, service):
+        raise Unsupported(f"the sim service shares a volume with another service: {', '.join(both)}")
     build = svc.get("build")
     if build is None:
         env0, copies, env, cwd, command, entry = Environment(expand(svc["image"], environ)), [], {}, None, None, []
@@ -279,7 +296,8 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
             mounts.append((host, inside))
             binds.append((inside, dst))
     tmpfs = svc.get("tmpfs") or []
-    scratch += [t.split(":")[0] for t in ([tmpfs] if isinstance(tmpfs, str) else tmpfs)]
+    tmpfs = [t.split(":")[0] for t in ([tmpfs] if isinstance(tmpfs, str) else tmpfs)]
+    scratch += tmpfs
     gpu = any("gpu" in (d.get("capabilities") or []) for d in (((svc.get("deploy") or {}).get("resources") or {}).get("reservations") or {}).get("devices") or [])
     limits = ((svc.get("deploy") or {}).get("resources") or {}).get("limits") or {}
     restart = str(svc.get("restart") or "no")
@@ -291,5 +309,7 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
         name=path.name, mode=mode if mode in ("standard", "realtime") else "standard", path=path, environment=env0, copies=tuple(copies), env=env,
         command=command, cwd=svc.get("working_dir") or cwd, restarts=restarts, cpus=int(float(svc.get("cpus") or limits.get("cpus") or 0)),
         memory_mb=megabytes(svc["mem_limit"]) if svc.get("mem_limit") else None, shm_mb=megabytes(svc.get("shm_size", "64m")),
-        records=tuple(r for r in records if r not in scratch), scratch=tuple(scratch), binds=tuple(binds),
+        records=tuple(r for r in records if r not in scratch), scratch=tuple(scratch), tmpfs=tuple(tmpfs), binds=tuple(binds),
+        prebuilt=expand(next(iter(build.get("cache_from") or []), ""), environ) if isinstance(build, dict) else "",
+        image_entry=svc.get("entrypoint") is None and svc.get("command") is not None and not entry,
         collect=tuple(c for c in (toml.get("verifier") or {}).get("collect") or [] if c.get("service") == service))

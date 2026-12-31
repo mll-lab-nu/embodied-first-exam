@@ -5,8 +5,8 @@ of EFE: its input is a task directory. No task, image or check needs it, and wit
 
 | File | What |
 |---|---|
-| `scripts/shared_sim.py` | which suites may share, seeds (`task_seed.py`), the files of files-only images from this repository; `attach-dir` and `order` for `run_agent_batch.sh` |
-| `services/shared_sim.toml` | the suites that were compared, and how far |
+| `scripts/shared_sim.py` | what was compared, seeds (`task_seed.py`), the files of files-only images from this repository; `attach-dir` and `order` for `run_agent_batch.sh` |
+| `services/shared_sim.toml` | what is known about each suite: what was compared, on what card, with which result; and the suites that are off (none) |
 | `scripts/check_shared_sim.py` | the comparison with the tasks' own containers |
 | `plugins/robodojo.py` | a plugin of `simshare` that keeps Isaac's app open for RoboDojo |
 
@@ -18,8 +18,18 @@ python3 scripts/shared_sim.py up --engine podman [--gpu 0]
 efe run ... --shared-sim                                 # or EFE_SHARED_SIM=1 with run_agent_batch.sh
 ```
 
-The suites in `services/shared_sim.toml` share; `EFE_SHARED_SIM_SUITES=all` (or names) adds others, for comparisons. Every trial gets a new simulator
-process, and a task that can't share keeps its own container. No broker answering: everything as without the switch.
+With the switch on, **every standard and realtime task shares that can**, compared or not. The run names the suites that share without a comparison
+(`python3 scripts/shared_sim.py suites` says what was compared). `EFE_SHARED_SIM_SUITES` limits it to the suites it names. Without the switch nothing changes.
+
+Every trial gets a new simulator process, and nothing is lost when sharing does not work:
+
+- A task that can't share keeps its own container (four match tasks so far: their simulator shares a volume with another service). The log says why.
+- A session that does not open (the simulator does not come up, no place, no broker): the task's own server starts in the task's own container, before the service's
+  port is open. `env_session.json` says `"process": "own container"` and why, and so does the run's log. What it costs is the time the shared start took: seconds after an
+  error, at most the task's own startup limit when the simulator hangs. The agent's clock runs meanwhile, as in any slow start.
+- No broker answering when the run starts: everything as without the switch.
+
+Each trial still has its `sim` container, which only forwards. So with a new process per trial little is saved; the gain comes with processes that stay open.
 
 From a program (training, data collection):
 
@@ -70,7 +80,7 @@ Another seed of a task is another start, so its first session costs what "making
 | Suites | What to expect |
 |---|---|
 | autobio, dexhand, dexjoco, embodied-olympics-match, embodied-safety-exam, libero-max, metaworldplus, robocasa, robocasa-gr1, robocasa365, roboengineer, vlabench | `start` (CPU) |
-| abc-sim, bigym2, dextoolbench, humanclaw, humanoidbench, kinder, molmospaces, mujoco-playground, pandadyn, roboarc, robopaint, robotwin-2, robowits | `start` up to the first GPU call. By success rate |
+| abc-sim, bigym2, dextoolbench, humanclaw, humanoidbench, kinder, molmospaces, mujoco-playground, pandadyn, roboarc, robopaint, robotwin-2, robowits | `imports`. `start` only where the GPU is first opened after the scene is built. PandaDyn on a real GPU: always `imports` (SAPIEN opens Vulkan with the scene). By success rate |
 | ambench, behavior-1k, embodiedswe, ispatialgym, labutopia, maniguard, robodojo, robolab, yamlab | Isaac's app starts on the GPU before the scene and can't be forked: they need a plugin |
 
 The `sim` service of every standard and realtime task can be read, and its start command is known (`scripts/tests/test_shared_sim.py`).

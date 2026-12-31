@@ -1,8 +1,8 @@
 """The runner's side: start a broker, attach a copy of a task to it, drop a trial.
 
-attach() changes a copy of a task directory so that its `sim` service is a small proxy (inside/proxy.py) to a session in a shared container;
-Harbor then runs the copy as any other task. The agent finds the service at the same address, and the task's own collect hook and verifier
-decide. What the broker needs of the task is written to <state>/trials/<trial id>/ and <state>/specs/."""
+attach() changes a copy of a task directory so that its `sim` container leads to a session in a shared container (inside/proxy.py); when none opens, the
+task's own server starts in it, as without us. Harbor then runs the copy as any other task. The agent finds the service at the same address, and the task's own
+collect hook and verifier decide. What the broker needs of the task is written to <state>/trials/<trial id>/ and <state>/specs/."""
 from __future__ import annotations
 
 import fcntl
@@ -11,6 +11,7 @@ import http.client
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -20,7 +21,7 @@ from typing import Any, Callable
 
 import yaml
 
-from . import store
+from . import broker, store
 from . import task as reader
 from .inside import uds
 
@@ -102,7 +103,7 @@ def session_of(task: Path, state: Path, tdir: Path, reuse: str = "", plugin: dic
         if len(t.collect) > 1:
             raise reader.Unsupported("more than one collect command for sim")
         st = store.Store(state, engine_here(), json.loads(images.read_text()) if images.is_file() else None, files)
-        image, layer = st.image(t.environment), st.layer(t)
+        image, layer = st.image(t.environment, t.prebuilt), st.layer(t)
         command = t.command or st.command(image)
         if plugin and layer and any(p.parts[0] != "srv" for p in (f.relative_to(layer) for f in layer.rglob("*") if f.is_file())):
             raise reader.Unsupported("a plugin needs all of the task's own files in /srv")
@@ -111,9 +112,9 @@ def session_of(task: Path, state: Path, tdir: Path, reuse: str = "", plugin: dic
     sim = reader.tomllib.loads((task / "task.toml").read_text())
     svc = yaml.safe_load((task / "environment" / "docker-compose.yaml").read_text())["services"]["sim"]
     caps = {"cpus": t.cpus, "memory_gb": (t.memory_mb or 0) / 1024, "pids": int(svc.get("pids_limit") or 0)}
-    name = f"env-{t.environment.key}-{sha(caps)[7:13]}"
+    name = f"env-{t.environment.key}-{sha([caps, t.image_entry])[7:13]}"
     spec = {"name": name, "version": "0", "service_digest": f"env:{t.environment.key}", "image": {"ref": image}, "resources": caps,
-            "runtime": {"private": True, "gpu": t.environment.gpu, "mounts": [list(m) for m in t.environment.mounts], "python": "python",
+            "runtime": {"private": True, "gpu": t.environment.gpu, "image_entry": t.image_entry, "mounts": [list(m) for m in t.environment.mounts], "python": "python",
                         "data_dir": records},
             "reuse": {"level": "none"},
             "capacity": {"max_workers": int(os.environ.get("SIMSHARE_SESSIONS") or 8), "idle_workers": 1,
@@ -130,7 +131,7 @@ def session_of(task: Path, state: Path, tdir: Path, reuse: str = "", plugin: dic
         shutil.copytree(layer, tdir / "cfg" / "layer", symlinks=True)
     out = {"spec": name, "service_digest": spec["service_digest"], "config_key": sha([spec["service_digest"], task.name]), "env": t.env,
            "seed": sim.get("metadata", {}).get("instance_seed"), "layers": ["layer"] if layer else [], "command": command, "cwd": t.cwd,
-           "restart_max": t.restarts, "shm_mb": t.shm_mb, "scratch": list(t.scratch), "binds": {dst: src for src, dst in t.binds},
+           "restart_max": t.restarts, "shm_mb": t.shm_mb, "scratch": list(t.scratch), "tmpfs": list(t.tmpfs), "binds": {dst: src for src, dst in t.binds},
            "collect": t.collect[0]["command"] if t.collect else "true", "records": records}
     if reuse:
         key = [t.environment.key, layer.name if layer else "", t.env, command, t.cwd, t.shm_mb, list(t.scratch), [list(b) for b in t.binds]]
@@ -157,12 +158,11 @@ def with_plugin(spec: dict, plugin: dict) -> str:
 
 
 def attach(copy: Path, state: Path, trial_id: str, *, task: Path | None = None, lease: bool = True, pool: bool = False, reuse: str = "",
-           plugin: dict | None = None, files: Callable[[str, Path], bool] | None = None, proxy_image: str = "", early: bool = False) -> dict:
+           plugin: dict | None = None, files: Callable[[str, Path], bool] | None = None) -> dict:
     """Attach a copy of a task. CannotShare: it stays as it was and runs in its own container.
 
     task: the task the copy was made from, when the copy's own `sim` was changed (it is replaced anyway). pool: every run of the copy claims a
-    session of its own. reuse: "" a new simulator process per session, or a level of README.md, "Processes that stay open". files: see store.py.
-    early: the session opens when the proxy starts, as a container of its own would, not at the agent's first request."""
+    session of its own. reuse: "" a new simulator process per session, or a level of README.md, "Processes that stay open". files: see store.py."""
     if reuse not in ("", "0", *LEVELS):
         raise ValueError(f"reuse={reuse!r}: expected one of {LEVELS}")
     copy, src = copy.resolve(), Path(task or copy).resolve()
@@ -180,38 +180,84 @@ def attach(copy: Path, state: Path, trial_id: str, *, task: Path | None = None, 
     hook_s = float(collect[0].get("timeout_sec", 3600)) if collect else 3600.0
     session = {**own, "task": copy.name, "open_timeout_s": float(own["env"].get("RCB_STARTUP_TIMEOUT_S") or 1800), "pool": pool}
     (tdir / "session.json").write_text(json.dumps(session, indent=1))
-    fin = tdir / "proxy" / "finalize.sh"
-    fin.write_text(f"#!/bin/sh\nexec python3 /simshare/code/proxy.py finalize {max(60.0, hook_s - 60):.0f}\n")
-    fin.chmod(0o755)
+    (tdir / "proxy" / "run.sh").write_text(RUN)
+    (tdir / "proxy" / "own.sh").write_text(own["collect"] + "\n")
+    (tdir / "proxy" / "finalize.sh").write_text(FINALIZE.format(s=f"{max(60.0, hook_s - 60):.0f}"))
     out = {"trial_dir": str(tdir), "session": session}
     if lease:                            # the lease first: a refused lease leaves the copy unchanged
         code, r = uds.call(str(state / "broker.sock"), "POST", "/v1/leases", {"trial_id": trial_id, "spec": own["spec"], "pool": pool})
         if code >= 300:
             raise CannotShare(f"{src.name}: lease refused: {r}")
         out["lease"] = r
-    _rewrite(copy, tdir, fin, own["records"], collect, pool, early, proxy_image or os.environ.get("SIMSHARE_PROXY_IMAGE") or "docker.io/library/python:3.12-slim")
+    out["proxy"] = _rewrite(copy, tdir, own, collect, pool, session["open_timeout_s"])
     return out
 
 
-def _rewrite(copy: Path, tdir: Path, fin: Path, records: str, collect: list, pool: bool, early: bool, proxy_image: str) -> None:
-    """The copy's `sim` becomes the proxy (same name, same networks), its collect hook the proxy's; env_session.json is one more artifact."""
+# What the trial's `sim` container runs in place of the task's command, with that command as its arguments. A container without a usable Python runs it at once.
+RUN = """#!/bin/sh
+p=$(command -v python3 || command -v python)
+if [ -n "$p" ] && "$p" -I -c 'import asyncio, http.client, json' 2>/dev/null; then exec "$p" -I /simshare/code/proxy.py run "$@"; fi
+exec "$@"
+"""
+FINALIZE = """#!/bin/sh
+p=$(command -v python3 || command -v python)
+if [ -n "$p" ] && "$p" -I -c 'import asyncio, http.client, json' 2>/dev/null; then
+  "$p" -I /simshare/code/proxy.py finalize {s}; rc=$?
+  [ $rc -ne 77 ] && exit $rc
+  sh /simshare/trial/proxy/own.sh; rc=$?
+  "$p" -I /simshare/code/proxy.py own-record
+  exit $rc
+fi
+exec sh /simshare/trial/proxy/own.sh
+"""
+
+
+def _words(v: str | list | None) -> list[str]:
+    return shlex.split(v) if isinstance(v, str) else [str(x) for x in v or []]
+
+
+def _seconds(v: str | None) -> float:
+    """A compose duration, such as 1m30s."""
+    unit = {"h": 3600, "m": 60, "s": 1, "ms": 0.001, "us": 1e-6, "ns": 1e-9}
+    return sum(float(n) * unit[u] for n, u in re.findall(r"([\d.]+)(ms|us|ns|h|m|s)", v or ""))
+
+
+def _rewrite(copy: Path, tdir: Path, own: dict, collect: list, pool: bool, open_s: float) -> dict:
+    """The copy's `sim` stays the task's own service, but proxy.py comes first; its collect hook is ours, and env_session.json is one more artifact.
+    Returns what the proxy alone needs, to run it in a container of another image."""
     cpath = copy / "environment" / "docker-compose.yaml"
     compose = yaml.safe_load(cpath.read_text())
-    old = compose["services"]["sim"]
-    env = {**({"SIMSHARE_POOL": "1"} if pool else {}), **({"SIMSHARE_EARLY": "1"} if early else {}), **({"SIMSHARE_RECORDS": records} if records != "/data" else {})}
-    compose["services"]["sim"] = {
-        "image": proxy_image, "command": ["python3", "/simshare/code/proxy.py"], "restart": "on-failure:3",
-        "working_dir": "/tmp", "cpus": 1, "mem_limit": "512m", "pids_limit": 128,
-        "volumes": [f"{tdir}:/simshare/trial", *([] if pool else [f"{tdir / 'data'}:{records}"]), f"{INSIDE}:/simshare/code:ro", f"{fin}:/srv/finalize.sh:ro"],
-        **({"environment": env} if env else {}),
-        **{k: old[k] for k in ("networks", "network_mode", "hostname") if k in old},
-    }
+    sim, records = compose["services"]["sim"], own["records"]
+    wrap = ["sh", "/simshare/trial/proxy/run.sh"]
+    if sim.get("entrypoint") is not None:
+        sim["entrypoint"] = wrap + _words(sim["entrypoint"])
+    elif sim.get("command") is not None:                 # the image's own ENTRYPOINT still comes before it
+        sim["command"] = wrap + _words(sim["command"])
+    else:
+        sim["entrypoint"] = wrap + [x.replace("$", "$$") for x in own["command"]]
+    env = {"SIMSHARE_START_S": f"{open_s + 900:.0f}", **({"SIMSHARE_POOL": "1"} if pool else {}), **({"SIMSHARE_RECORDS": records} if records != "/data" else {})}
+    if isinstance(sim.get("environment"), list):
+        sim["environment"] = sim["environment"] + [f"{k}={v}" for k, v in env.items()]
+    else:
+        sim["environment"] = {**(sim.get("environment") or {}), **env}
+    mounts = [f"{tdir}:/simshare/trial", f"{broker.kept_copy(str(tdir.parents[1]), str(INSIDE))}:/simshare/code:ro"]
+    sim["volumes"] = [*(sim.get("volumes") or []), *mounts]
+    if (sim.get("healthcheck") or {}).get("test"):       # a runner may wait for it: a session that does not open costs time before the own server starts
+        sim["healthcheck"]["start_period"] = f"{_seconds(sim['healthcheck'].get('start_period')) + open_s + 60:.0f}s"
     cpath.write_text(yaml.safe_dump(compose, sort_keys=False))
-    t = before = (copy / "task.toml").read_text()
-    if collect and collect[0]["command"] != "sh /srv/finalize.sh":      # the hook's own text runs in the session
+    t = (copy / "task.toml").read_text()
+    hook = 'command = "sh /simshare/trial/proxy/finalize.sh"'
+    if collect:                                          # the hook's own text runs in the session, or in own.sh
         line = next(ln for ln in t.splitlines() if ln.startswith("command") and reader.tomllib.loads(ln)["command"] == collect[0]["command"])
-        t = t.replace(line, 'command = "sh /srv/finalize.sh"', 1)
+        t = t.replace(line, hook, 1)
+    else:
+        t = t.rstrip("\n") + f'\n\n[[verifier.collect]]\nservice = "sim"\n{hook}\ntimeout_sec = 3600\n'
     if f"{records}/env_session.json" not in t:
         t = t.replace('artifacts = [', f'artifacts = [{{ source = "{records}/env_session.json", service = "sim" }}, ', 1)
-    if t != before:
-        (copy / "task.toml").write_text(t)
+    (copy / "task.toml").write_text(t)
+    return {"volumes": mounts, "environment": env, "command": ["python3", "/simshare/code/proxy.py", "serve"], "finalize": ["sh", "/simshare/trial/proxy/finalize.sh"]}
+
+
+def fell_back(state: Path, trial_id: str) -> list[str]:
+    """Why containers of this trial (a pool: of its runs) took the task's own server after all. To ask before drop()."""
+    return [json.loads(f.read_text()).get("reason", "") for f in sorted((state / "trials" / trial_id / "own").glob("*.json"))]

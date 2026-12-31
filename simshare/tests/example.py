@@ -21,6 +21,9 @@ SERVER = '''
 import json, os, random, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 OUT = "/data"
+os.makedirs(OUT, exist_ok=True)
+if os.environ.get("ONLY_OWN") and not os.path.exists("/simshare/own"):
+    sys.exit(int(os.environ["ONLY_OWN"]))                 # a simulator that does not come up in the shared container
 START = json.load(open("/srv/start.json"))["x"]
 rng = random.Random(START)
 S = {"x": START, "steps": 0, "loaded": os.getpid(), "task": os.environ["TASK"]}
@@ -30,7 +33,7 @@ open("/tmp/mine", "w").close()
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def do_GET(self): self.out({"x": S["x"], "steps": S["steps"], "task": S["task"], "seen": seen})
+    def do_GET(self): self.out({"x": S["x"], "steps": S["steps"], "task": S["task"], "seen": seen, "cache": os.path.exists("/root/link/f"), "entry": os.environ.get("ENTRY"), "shared": os.environ.get("SIMSHARE_POOL")})
     def do_POST(self):
         b = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         if self.path == "/move":
@@ -69,13 +72,14 @@ COMPOSE = '''services:
     cpus: 1
     mem_limit: 256m
     pids_limit: 64
-    environment: {TASK: "%(name)s"}
+    environment: {TASK: "%(name)s"%(env)s}
     volumes:
       - ./sim/start.json:/srv/start.json:ro
-'''
+%(volumes)s'''
 
 
-def make(root: Path, name: str = "count-a", x: float = 0.0, dockerfile: str = f"FROM {IMAGE}\nCOPY . /srv/\nWORKDIR /tmp\n", restart: str = "on-failure:3") -> Path:
+def make(root: Path, name: str = "count-a", x: float = 0.0, dockerfile: str = f"FROM {IMAGE}\nCOPY . /srv/\nWORKDIR /tmp\n", restart: str = "on-failure:3",
+         env: str = "", volumes: str = "", top: str = "") -> Path:
     d = root / name
     sim = d / "environment" / "sim"
     sim.mkdir(parents=True)
@@ -83,6 +87,6 @@ def make(root: Path, name: str = "count-a", x: float = 0.0, dockerfile: str = f"
     (sim / "server.py").write_text(SERVER)
     (sim / "end.py").write_text(END)
     (sim / "start.json").write_text(f'{{"x": {x}}}')
-    (d / "environment" / "docker-compose.yaml").write_text(COMPOSE % {"name": name, "restart": restart})
+    (d / "environment" / "docker-compose.yaml").write_text(COMPOSE % {"name": name, "restart": restart, "env": env, "volumes": volumes} + top)
     (d / "task.toml").write_text(TOML)
     return d

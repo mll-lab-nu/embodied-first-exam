@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One small task, three ways: its own container, a copy attached for Harbor, and a program with client.py, each with a new process and with one
 that stays open. The same moves must give the same record. Needs podman or docker and the image of example.py; skipped without them."""
-import json, os, shutil, subprocess, sys, tempfile, time, unittest, uuid
+import json, os, shutil, subprocess, sys, tempfile, time, tomllib, unittest, uuid
 from pathlib import Path
 
 import yaml
@@ -43,21 +43,23 @@ class Episode(unittest.TestCase):
                 time.sleep(.1)
             seen = json.loads(sh(ENGINE, "exec", n, "python3", "-c", MOVES)); sh(ENGINE, "exec", n, "sh", "-c", collect)
             said = subprocess.run([ENGINE, "exec", n, "cat", RECORDS + "/env_session.json"], capture_output=True, text=True).stdout
-            self.process = json.loads(said)["process"] if said else None
+            self.said = json.loads(said) if said else {}; self.process = self.said.get("process")
             return seen, json.loads(sh(ENGINE, "exec", n, "cat", RECORDS + "/final.json"))
         finally:
             subprocess.run([ENGINE, "rm", "-f", "-t", "1", n], capture_output=True)
 
-    def own(self, t: Path) -> tuple:
-        data = self.d / f"own-{t.name}"; data.mkdir()
-        return self.in_box(example.IMAGE, data, [f"{t}/environment/sim:/srv:ro", f"{data}:/data"], {"TASK": t.name}, ["python", "/srv/server.py"], "python3 /srv/end.py")
+    def harbor(self, t: Path, image: str = example.IMAGE) -> tuple:
+        """A task's `sim` as Harbor starts it from the compose file: a task as it is, or an attached copy."""
+        sim = yaml.safe_load((t / "environment/docker-compose.yaml").read_text())["services"]["sim"]
+        hook = tomllib.loads((t / "task.toml").read_text())["verifier"]["collect"][0]["command"]
+        volumes = [v.split(":", 1)[1] if v.startswith("cache:") else v for v in sim["volumes"] if not v.startswith("./")]       # a named volume of this trial alone
+        return self.in_box(image, self.d, [f"{t}/environment/sim:/srv:ro", *volumes], sim["environment"], sim["command"] if isinstance(sim["command"], list) else sim["command"].split(), hook)
 
-    def attached(self, state: Path, t: Path, reuse: str, runs: int = 2) -> list:
+    def attached(self, state: Path, t: Path, reuse: str, runs: int = 2, image: str = example.IMAGE) -> list:
         """(a): what Harbor runs is the copy's `sim`; here twice, as two attempts of one copy."""
         c = Path(shutil.copytree(t, self.d / f"copy-{uuid.uuid4().hex[:6]}" / t.name))
         self.at.attach(c, state, f"{t.name}-{reuse or 'new'}", pool=True, reuse=reuse)
-        sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
-        return [self.in_box(sim["image"], self.d, sim["volumes"], sim.get("environment", {}), sim["command"], "sh /srv/finalize.sh") for _ in range(runs)]
+        return [self.harbor(c, image) for _ in range(runs)]
 
     def program(self, state: Path, reuse: str) -> list:
         """(b): a program opens, resets and switches."""
@@ -68,8 +70,59 @@ class Episode(unittest.TestCase):
             out.append(play(s.reset())); forked = s.forked; out.append(play(s.switch(self.t["count-b"])))
             return [*out, forked]
 
+    def test_the_checkout_may_go_away(self):
+        """Attached, one trial run, then the code is deleted: the open container serves the next trial in a new worker."""
+        gone = self.d / "checkout" / "simshare"; shutil.copytree(example.HERE, gone, ignore=shutil.ignore_patterns("__pycache__"))
+        c, state = Path(shutil.copytree(self.t["count-a"], self.d / "c" / "count-a")), self.d / "s2"
+        cli = lambda *x: sh(sys.executable, str(gone), *x, "--state", str(state))  # noqa: E731
+        pid = int(cli("up", "--engine", ENGINE, "--cpus", "2").split()[-1])
+        try:
+            cli("attach", str(c), "--trial-id", "t", "--pool")
+            a = self.harbor(c); self.assertEqual(self.process, "new"); shutil.rmtree(gone.parent); self.assertEqual((self.harbor(c), self.process), (a, "new"))
+        finally:
+            self.stop(pid, state)
+
+    def stop(self, pid: int, state: Path) -> None:
+        os.kill(pid, 15)
+        for _ in range(300):
+            if not self.at.broker_up(state):
+                break
+            time.sleep(.1)
+
+    def test_no_session_no_harm(self):
+        """The simulator does not come up in the shared container, no broker answers, a server that crashes: the task's own server runs, in its own container."""
+        t2 = example.make(self.d / "plain", "count-c", 1.0)
+        want = self.harbor(t2); state = self.d / "s"; pid = self.at.up(state, ENGINE, cpus="2")
+        try:
+            for code in "10":                             # one that says at once that it can't, with success as its exit code, is as good as gone too
+                t = example.make(self.d / f"tasks{code}", "count-c", 1.0, env=f", ONLY_OWN: '{code}'")
+                c = Path(shutil.copytree(t, self.d / f"c{code}" / t.name)); self.at.attach(c, state, "t" + code, pool=True)
+                for n in (1, 2):
+                    self.assertEqual((self.harbor(c), self.process, self.said["task"]), (want, "own container", "count-c"))
+                    self.assertIn(f"the server ended before it served ({code})", self.said["why_own"])          # said only without a second try
+                    self.assertEqual(self.at.fell_back(state, "t" + code), [self.said["why_own"]] * n)
+            self.assertIn("t1.a1: no session: open_failed", (state / "broker.log").read_text())
+        finally:
+            self.stop(pid, state)
+        c = Path(shutil.copytree(self.t["count-a"], self.d / "c" / "count-a")); own = self.harbor(self.t["count-a"]); self.at.attach(c, state, "u", pool=True, lease=False)
+        self.assertEqual((self.harbor(c), self.process), (own, "own container")); self.assertIn("broker_unreachable", self.said["why_own"])
+
+    def test_a_volume_and_an_entrypoint_as_isaacs_images_have_them(self):
+        """Links into a volume that the image fills, and an entrypoint that sets the environment: the same in a shared container."""
+        recipe = f"FROM {example.IMAGE}\nRUN mkdir -p /cache/a && echo 1 > /cache/a/f && ln -s /cache/a /root/link && printf '#!/bin/sh\\nexport ENTRY=1\\nexec \"$@\"\\n' > /entry.sh && chmod +x /entry.sh\n"
+        base = f"localhost/simshare-test:{uuid.uuid4().hex[:8]}"
+        sh(ENGINE, "build", "-q", "-t", base, "-", input=recipe + 'ENTRYPOINT ["/entry.sh"]\n')
+        t = example.make(self.d / "tasks", "count-c", 1.0, f"FROM {base}\nCOPY . /srv/\n", volumes="      - cache:/cache\n", top="volumes: {cache: }\n")
+        state = self.d / "s"; pid = self.at.up(state, ENGINE, cpus="2")
+        try:
+            own = self.harbor(t, base); self.assertEqual((own[0]["cache"], own[0]["entry"]), (True, "1"))
+            for reuse in ("", "start"):
+                self.assertEqual(self.attached(state, t, reuse, image=base), [own, own]); self.assertEqual(self.process, reuse or "new")
+        finally:
+            self.stop(pid, state); subprocess.run([ENGINE, "rmi", base], capture_output=True)
+
     def test_the_same_record(self):
-        a, b = self.own(self.t["count-a"]), self.own(self.t["count-b"])
+        a, b = self.harbor(self.t["count-a"]), self.harbor(self.t["count-b"])
         self.assertEqual((a[1]["steps"], a[0]["seen"], a[1]["x"] != b[1]["x"]), (3, False, True))
         state = self.d / "s"; pid = self.at.up(state, ENGINE, cpus="2")
         try:
@@ -81,11 +134,7 @@ class Episode(unittest.TestCase):
                 if reuse:
                     self.assertEqual(got[3]["from"], reuse, got[3])          # the reset; count-b sets another variable: another environment
         finally:
-            os.kill(pid, 15)
-            for _ in range(300):
-                if not self.at.broker_up(state):
-                    break
-                time.sleep(.1)
+            self.stop(pid, state)
 
 
 if __name__ == "__main__":

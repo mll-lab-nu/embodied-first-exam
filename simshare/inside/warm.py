@@ -52,7 +52,10 @@ def problem() -> str | None:
             if len(p) > 5 and p[5].startswith(DEVICES):
                 return "a mapped GPU device"
     if threads() > 1:                           # OpenBLAS ends its threads before a fork and starts them again when needed
-        pid = os.fork()
+        import warnings
+        with warnings.catch_warnings():         # Python 3.12 warns of just what this fork finds out, into the server's log
+            warnings.simplefilter("ignore")
+            pid = os.fork()
         if pid == 0:
             os._exit(0)
         os.waitpid(pid, 0)
@@ -630,7 +633,8 @@ def main() -> None:
         os._exit(3)
     gc.collect(); gc.freeze()
     s = socket.socket(socket.AF_UNIX)
-    s.bind(sock); s.listen(64)
+    s.bind(sock + ".new"); s.listen(64)
+    os.rename(sock + ".new", sock)              # who sees it can connect
     req, fds, conn = Forks(s, life=0).next()
     session(req, fds, conn, r["env"])
 

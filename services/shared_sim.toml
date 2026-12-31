@@ -1,11 +1,21 @@
-# The suites whose tasks may run on shared simulators (`efe run --shared-sim`, EFE_SHARED_SIM=1; scripts/shared_sim.py). A suite is listed only after its
-# comparison with the tasks' own containers (scripts/check_shared_sim.py). EFE_SHARED_SIM_SUITES names others: for the comparison itself.
-#   modes   the modes that were compared
+# Shared simulators (`efe run --shared-sim`, EFE_SHARED_SIM=1; scripts/shared_sim.py): what is known about each suite. This decides nothing but `off`: with the switch
+# on, every suite shares whose tasks the engine can read. A run names those without a row here. `python3 scripts/shared_sim.py suites` prints this.
+#   modes, card, result, record   what was compared with the tasks' own containers (scripts/check_shared_sim.py), on what, and how it came out
 #   reuse   up to which level a session was compared that starts from a simulator process that stays open (simshare/README.md): used with
 #           EFE_SHARED_SIM_REUSE=1, never by `efe run` and run_agent_batch.sh
-#   record  what was compared, on what
+
+# Suites that are known not to work shared: `<suite> = "why"`. They keep their own containers.
+[off]
 
 [suite.myosuite]
 modes = ["standard"]
+card = "CPU"
+result = "equal"
 reuse = "start"
-record = "all 22 tasks, 48 sessions against own containers: camera images, proprioception, steps, verdict and start hash equal; CPU, aarch64, image built on that host"
+record = "all 22 tasks, 48 sessions: camera images, proprioception, steps, verdict and start hash; aarch64, image built on that host"
+
+[suite.embodied-olympics-fun]
+modes = ["standard"]
+card = "CPU"
+result = "equal where it could be compared"
+record = "49 of 79 tasks, 101 sessions; the image built on that host does not rebuild the frozen start of the other 30, in their own containers either; aarch64"

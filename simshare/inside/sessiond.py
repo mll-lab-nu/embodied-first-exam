@@ -293,7 +293,8 @@ class Sessiond:
         if self._send_open(w, s):
             ev = w.wait(lambda e: e.get("ev") in ("live", "crashed", "exit") and e.get("sid", sid) == sid, timeout)
             # a crash while opening: the resume path (fresh worker) may still bring it up
-            up = bool(ev) and (ev["ev"] == "live" or self._wait_resumed(s, timeout))
+            again = bool(ev) and (w.mode == "reuse" or ev["ev"] == "exit" and ev.get("rc") != 0)       # its process may have died of what is not the task's; a server that ended has not
+            up = bool(ev) and (ev["ev"] == "live" or again and self._wait_resumed(s, timeout))
             s["forked"] = {"from": (ev or {}).get("forked"), "why_not": (ev or {}).get("why_not") or ways["why"]}
             s["sim"] = self._sim(s, w, ev or {})
         else:
@@ -313,7 +314,7 @@ class Sessiond:
             for x in held:
                 self.kill(x)
             threading.Thread(target=self.ensure_idle, daemon=True).start()
-            return 500, {"error": "open_failed", "event": ev}
+            return 500, {"error": "open_failed", "why": (ev or {}).get("why") or (f"no answer within {timeout:.0f} s" if not ev else str(ev)[:300]), "event": ev}
         s["timings"]["open_s"] = round(time.time() - t_place, 3)
         s["timings"]["start_s"] = round(time.time() - t0, 3)
         w.config_key = b["config_key"]
@@ -341,7 +342,7 @@ class Sessiond:
                         so.bind(("127.0.0.1", 0)); w.port = so.getsockname()[1]
         try:
             w.send(op="open", sid=s["sid"], trial_dir=s["trial_dir"], data=s["data"], ctl_dir=s["ctl_dir"],
-                   files=s.get("files", {}), env=s.get("env", {}), port=w.port,
+                   files=s.get("files", {}), env=s.get("env", {}), port=w.port, resuming=s.get("state") == "live",
                    **{k: s[k] for k in ("layers", "dirs", "read_only", "command", "cwd", "restart_max", "shm_mb", "collect", "open", "server", "record", "hold", "reuse") if s.get(k) is not None})
             return True
         except OSError:

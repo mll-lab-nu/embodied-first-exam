@@ -21,13 +21,40 @@ own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/
 The trial dir is written by attach.py: session.json (spec, config_key, env, files), cfg/ (per-session
 files), data/ (the session's /data: the proxy's /data too, so Harbor collects the artifacts from `sim:/data`)."""
 from __future__ import annotations
-import argparse, hashlib, json, os, shlex, subprocess, sys, threading, time
+import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, threading, time
 
 from .inside import uds
 
 INSIDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "inside")      # the code that runs in the containers
 
 CT_TRIALS, CT_INST, CT_CODE = "/simshare/trials", "/simshare/inst", "/simshare/code"
+
+
+def kept_copy(state: str, src: str) -> str:
+    """A copy of a directory of code under <state>/code, one per content: what containers mount. They stay open for hours, and the checkout the code
+    came from may be updated, moved or deleted meanwhile."""
+    files = sorted(os.path.relpath(os.path.join(d, f), src) for d, _, names in os.walk(src) for f in names if "__pycache__" not in d and not f.endswith(".pyc"))
+    h = hashlib.sha256()
+    for f in files:
+        with open(os.path.join(src, f), "rb") as x:
+            h.update(f"{f}\0".encode() + hashlib.sha256(x.read()).digest())
+    out = os.path.join(os.path.abspath(state), "code", h.hexdigest()[:16])
+    if not os.path.isdir(out):
+        tmp = f"{out}.{os.getpid()}-{threading.get_ident()}"
+        for f in files:
+            os.makedirs(os.path.dirname(os.path.join(tmp, f)), exist_ok=True)
+            shutil.copy2(os.path.join(src, f), os.path.join(tmp, f))
+        try:
+            os.rename(tmp, out)
+        except OSError:                          # somebody else made it meanwhile
+            shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+
+def image_entrypoint(engine: str, image: str) -> list[str]:
+    p = subprocess.run([engine, "image", "inspect", "--format", "{{json .Config.Entrypoint}}", image], capture_output=True, text=True)
+    out = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+    return [out] if isinstance(out, str) else out or []
 
 
 def cache_mounts(spec: dict) -> list[str]:
@@ -123,13 +150,13 @@ class Broker:
                 argv = [self.a.engine, "run", "-d", "--name", name, "--cap-add", "SYS_ADMIN",
                         "--security-opt", "label=disable", "--network", "none",
                         "-v", f"{inst.dir}:{CT_INST}", "-v", f"{os.path.join(self.state_dir, 'trials')}:{CT_TRIALS}",
-                        "-v", f"{INSIDE}:{CT_CODE}:ro", "-w", "/tmp"]
+                        "-v", f"{kept_copy(self.state_dir, INSIDE)}:{CT_CODE}:ro", "-w", "/tmp"]
                 if rt.get("private"):          # workers mount a root of their own (namespaces.private_root)
                     argv += ["--cap-add", "NET_ADMIN", "--cap-add", "SYS_CHROOT"]
                 for h, c in rt.get("mounts", []):      # data sets, read-only
                     argv += ["-v", f"{h}:{c}:ro"]
                 if rt.get("plugin"):           # its directory, read-only
-                    argv += ["-v", f"{os.path.dirname(rt['plugin'])}:/simshare/plugin:ro"]
+                    argv += ["-v", f"{kept_copy(self.state_dir, os.path.dirname(rt['plugin']))}:/simshare/plugin:ro"]
                 docker = os.path.basename(self.a.engine).startswith("docker")
                 if docker and rt.get("private"):      # its AppArmor profile forbids mounts, whatever the capabilities
                     argv += ["--security-opt", "apparmor=unconfined"]
@@ -140,7 +167,9 @@ class Broker:
                     argv += ["--gpus", f"device={self.a.gpu}"] if docker else ["--device", f"nvidia.com/gpu={self.a.gpu}"]
                 argv += resource_caps(inst.spec, int(mw), self.a.cpus)
                 py = rt.get("python", "python")
-                argv += ["--entrypoint", "sh", inst.spec["image"]["ref"], "-c", 'exec "$(command -v "$0" || command -v python3 || command -v python)" "$@"',
+                through = image_entrypoint(self.a.engine, inst.spec["image"]["ref"]) if rt.get("image_entry") else []       # as the task's own container starts
+                argv += ["--entrypoint", *(through[:1] or ["sh"]), inst.spec["image"]["ref"], *(through[1:] + ["sh"] if through else []),
+                         "-c", 'exec "$(command -v "$0" || command -v python3 || command -v python)" "$@"',
                          py, f"{CT_CODE}/sessiond.py",
                          "--inst", CT_INST, "--spec", f"{CT_INST}/spec.json", "--max-workers", mw, "--ns", self.a.ns,
                          *self._idle_arg()]
@@ -321,7 +350,7 @@ class Broker:
             for d in s.get("scratch", []):
                 h = os.path.join(t["dir"], "v", d.strip("/").replace("/", "_")); os.makedirs(h, exist_ok=True)
                 dirs[d] = self.ct_path(h)
-            out.update(dirs=dirs, read_only=sorted(s.get("binds", {})))
+            out.update(dirs=dirs, read_only=sorted(s.get("binds", {})), tmpfs=s.get("tmpfs") or [])
         return out
 
     def _open(self, t: dict, s: dict, inst: Instance, new, t0: float) -> tuple[int, dict]:
@@ -336,7 +365,7 @@ class Broker:
                     "env": s.get("env", {}), "open_timeout_s": float(s.get("open_timeout_s", 1800)), **self._own(t, s)}
             code, r = uds.call(inst.sock, "POST", "/v1/sessions", body, timeout=3700)
             if code >= 300:
-                res = {"started": False, "infra_error": 1, "reason": r.get("error", "open_failed")}
+                res = {"started": False, "infra_error": 1, "reason": r.get("error", "open_failed"), **({"why": r["why"]} if r.get("why") else {})}
                 t["start_result"] = res; return 500, res
             level = "image" if new else r["level"]
             timings = dict(r.get("timings", {}), instance_wait_s=round(t_inst - t0, 3), start_wait_s=round(time.time() - t0, 3))
@@ -538,7 +567,10 @@ class Broker:
 
     def _route_one(self, t: dict, m: str, p: str, b: dict):
         if m == "POST" and p == "/start":
-            return self.start(t)
+            code, r = self.start(t)
+            if not r.get("started"):
+                print(f"[simshare] {t['tid']}: no session: {r.get('reason')} {r.get('why') or r.get('error', '')}".rstrip()[:600], flush=True)
+            return code, r
         if m == "POST" and p == "/finalize":
             return self.finalize(t, b)
         if m == "POST" and p == "/heartbeat":

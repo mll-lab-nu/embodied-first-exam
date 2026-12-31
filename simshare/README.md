@@ -7,6 +7,9 @@ input is a task directory. Python 3.11, PyYAML, podman or docker; nothing else.
 
 Many sessions share one container. Each has a simulator process, files, `/tmp`, `/data` and network of its own.
 
+**Sharing never costs a trial.** The attached copy keeps the task's own `sim` container; a small program in it asks for a session and forwards to it. When none opens, for
+whatever reason, the task's own server starts there, before the port is open. `env_session.json` says so (`"process": "own container"`, `why_own`).
+
 ## Two ways to use it
 
 **(a) Under Harbor.** Attach a copy of the task; Harbor runs the copy.
@@ -41,14 +44,14 @@ seed in place. The task's verifier container is not run here: `result()` is what
 Those whose `sim` service `task.py` can read: a build from `environment/sim/Dockerfile` or an image, named volumes, read-only host
 directories, a restart rule, limits, one GPU reservation. The Dockerfile's part up to the last `RUN` is the *environment*: tasks with an equal one share
 an image and a container. What follows are the task's own files; they belong to the session. Every other task keeps its own container, with the
-reason: a `sim` with `network_mode`, `user` or a writable host directory, a task without a `sim` service.
+reason: a `sim` with `network_mode`, `user`, a writable host directory or a volume it shares with another service, a task without a `sim` service.
 
 `<state>/images.json` maps an image named in a Dockerfile to one that is on this machine, or to a directory with a files-only image's content.
 The key of an environment (`task.read_task(...).environment.key`) can stand there too: the image that was built from its recipe.
 
 ## Processes that stay open
 
-Without this every session starts a new simulator process, and what is saved is containers. `--reuse` (or `SIMSHARE_REUSE`, `Sims(reuse=)`) starts
+Without this every session starts a new simulator process in the shared container. `--reuse` (or `SIMSHARE_REUSE`, `Sims(reuse=)`) starts
 sessions from a process that is already there:
 
 | Level | What the open process has | One per |
@@ -62,6 +65,9 @@ then runs the task's unchanged server. So a session can't see what an earlier on
 - It works for services started as `python <file>`, `python -m <module>`, or by the `run.sh` whose hash is in `inside/open_sims.py`.
 - When a clean copy can't be shown, the session gets a new process, and `env_session.json` says why (`forked.why_not`): a thread that does not
   end, an open device, pipe or socket, a random generator seeded from the system before the scene is built, an own file with a loaded library's name.
+- **`start` does not work for a simulator that opens the GPU before its scene is built**, by Vulkan, EGL or CUDA. An open GPU device can't be copied by
+  `fork()`. Such a session falls back to `imports` (`why_not`: `an open /dev/nvidiactl`), if the libraries alone don't open the GPU, else to a new process. `start` is for
+  simulators that render on the CPU, or that touch the GPU only at the first picture. For a GPU simulator the gain is then the loading of its libraries.
 - Random numbers: a generator the server seeds goes on as in a new process. One nobody seeded gets a new seed in every session.
 - After a crash the service is started again in a process from `imports` or a new one. An open process that dies is made again.
 - Another seed of a task is another start, so it gains only `imports`.
@@ -83,14 +89,12 @@ raises, the process ends and the next session gets a new one. `level`: `config` 
 process is replaced) are settings of the plugin's dict. `env_session.json` says for every session which process it got: `process` (`new`, `kept`, ...) and
 `sim`: worker, pid, sessions before this one, why a new one, and what the plugin's `record` returned.
 
-`attach(..., early=True)`: the session opens when the trial's containers start, as it would in a container of its own, and not at the agent's first
-request.
-
 ## Safety and limits
 
 - The agent's container gets no mount and no address of the broker. The proxy offers the service's port and nothing else; only the runner's side
   can reset, end or drop a session. Everything here talks over Unix sockets.
 - The shared container has `SYS_ADMIN`, `NET_ADMIN` and `SYS_CHROOT` and no network. Run only simulators you trust in it.
+- Containers mount copies of this code and of a plugin's folder, kept in `<state>/code`: the checkout may change or go while they are open.
 - Its limits are the task's `sim` limits times `SIMSHARE_SESSIONS` (8); one session can use more than its share.
 - A session whose proxy stops answering for 90 s is closed; an unused lease ends after 2 h, any after 24 h (`up --lease-s`); a container without
   sessions stops after 15 min.

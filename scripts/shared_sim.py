@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """EFE's side of the shared simulators. The simulators are simshare/ (its README.md): a package of its own that knows nothing of EFE. Here is
-what it can't know: which suites may share, what a seed is, where an image's files lie in this repository. Without the folder simshare/
+what it can't know: what was compared, what a seed is, where an image's files lie in this repository. Without the folder simshare/
 every task runs in its own container.
 
   shared_sim.py up | drop | attach ...                 as `python simshare ...` (each has --help)
   shared_sim.py attach-dir <dir of copies> --job NAME  attach every task copy in <dir> that may share, for any number of runs; prints a JSON summary;
         exit 3 and every copy as it was when the broker does not answer or an attachment fails
+  shared_sim.py fell-back --job NAME                   after the job: its trials whose session did not open, and why
+  shared_sim.py suites                                 what was compared with the tasks' own containers, and which suites are off (services/shared_sim.toml)
   shared_sim.py order <task name>...                   the names with those that share a container next to each other (ORDER=by-scene)
 
-EFE_SHARED_SIM=1 (or `efe run --shared-sim`) is the runners' switch; without it nothing here is called.
+EFE_SHARED_SIM=1 (or `efe run --shared-sim`) is the runners' switch; without it nothing here is called. With it every standard and realtime task shares that
+the engine can read, compared or not; a run names the suites that were not. A session that does not open costs no trial: the task's own server starts instead.
 EFE_SIMD_STATE           the broker's state directory (else --state)
-EFE_SHARED_SIM_SUITES    `all`, or suites (folder names under tasks/, comma-separated) besides those of services/shared_sim.toml: for comparisons
+EFE_SHARED_SIM_SUITES    only these suites (folder names under tasks/, comma-separated); unset or `all`: every one that is not off
 EFE_SHARED_SIM_REUSE     1: sessions start from a simulator process that stays open, where services/shared_sim.toml has it; imports, start: that level for every
                          suite. Read by reuse_of() for training clients and comparisons; `efe run` and attach-dir always use a new process
-SIMSHARE_SESSIONS, SIMSHARE_STARTS, SIMSHARE_STARTS_MB, SIMSHARE_PROXY_IMAGE: simshare/README.md"""
+SIMSHARE_SESSIONS, SIMSHARE_STARTS, SIMSHARE_STARTS_MB: simshare/README.md"""
 from __future__ import annotations
 
 import argparse
@@ -45,21 +48,54 @@ def split(name: str) -> tuple[str, str]:
     """(suite, mode) of a task by its name: a runner's copy lies elsewhere."""
     import task_conventions as tc
     try:
-        return tc.task_dir(name).parent.name, name.rsplit("-", 1)[-1]
+        d = tc.task_dir(name)
+        return (d.parent.name, name.rsplit("-", 1)[-1]) if d.is_dir() else ("", "")
     except Exception:  # noqa: BLE001
         return "", ""
 
 
+def table() -> dict:
+    return tomllib.loads(TABLE.read_text())
+
+
 def row_of(name: str) -> dict:
+    """What was compared for this task's suite and mode; {}: nothing."""
     suite, mode = split(name)
-    row = tomllib.loads(TABLE.read_text()).get("suite", {}).get(suite, {})
+    row = table().get("suite", {}).get(suite, {})
     return row if mode in row.get("modes", ()) else {}
 
 
-def may_share(name: str) -> bool:
+def why_not(name: str) -> str:
+    """"" when this task may share."""
     suite, mode = split(name)
     asked = {x.strip() for x in os.environ.get("EFE_SHARED_SIM_SUITES", "").split(",") if x.strip()}
-    return engine is not None and mode in MODES and bool(row_of(name) or asked & {"all", suite})
+    if engine is None:
+        return f"no simshare here ({WHY})"
+    if mode not in MODES:
+        return "no simulator service of its own (not a standard or realtime task)"
+    if suite in table().get("off", {}):
+        return "off in services/shared_sim.toml: " + table()["off"][suite]
+    return "" if not asked or asked & {"all", suite} else "not in EFE_SHARED_SIM_SUITES"
+
+
+def may_share(name: str) -> bool:
+    return not why_not(name)
+
+
+def not_compared(names: list[str]) -> str:
+    """One line for a run's log: the suites that share although nobody compared them with their own containers; "" when there is none."""
+    suites = sorted({"-".join(split(n)) for n in names if not row_of(n)})
+    return f"sharing without a comparison (services/shared_sim.toml): {', '.join(suites)}" if suites else ""
+
+
+def fell_back(state: Path, job: str) -> list[str]:
+    """After a job: a line for each of its containers in which the task's own server ran after all."""
+    pre = tid_of(job, "")
+    return [f"a trial of {d.name[len(pre):]} ran in its own container: {why}" for d in sorted((state / "trials").glob(pre + "*")) for why in engine.fell_back(state, d.name)] if engine else []
+
+
+def tid_of(job: str, name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]", "_", f"{job}--{name}")[:180]
 
 
 def reuse_of(task: Path, ask: str | None = None) -> str:
@@ -121,9 +157,9 @@ def attach_dir(d: Path, state: Path, job: str) -> dict:
     try:
         for t in sorted(p for p in d.iterdir() if (p / "task.toml").is_file()):
             if not may_share(t.name):
-                out["per_trial"][t.name] = "not in services/shared_sim.toml"
+                out["per_trial"][t.name] = why_not(t.name)
                 continue
-            tid = re.sub(r"[^A-Za-z0-9._-]", "_", f"{job}--{t.name}")[:180]
+            tid = tid_of(job, t.name)
             snaps.append(snapshot(t))
             try:
                 r = attach(t, state, tid, pool=True)
@@ -136,6 +172,7 @@ def attach_dir(d: Path, state: Path, job: str) -> dict:
         for snap in snaps:
             restore(snap)
         raise
+    out["note"] = not_compared(list(out["attached"]))
     return out
 
 
@@ -150,6 +187,16 @@ def cmd_attach_dir(a) -> int:
         print(json.dumps({"error": f"attaching failed ({exc!r}): every task stays per-trial"}))
         return 3
     print(json.dumps(out, indent=1))
+    return 0
+
+
+def cmd_suites(a) -> int:
+    t = table()
+    for name, row in t.get("suite", {}).items():
+        print(f"{name:24} compared: {', '.join(row.get('modes', []))}; {row.get('card', '?')}; {row.get('result', '')}. {row.get('record', '')}")
+    for name, why in t.get("off", {}).items():
+        print(f"{name:24} off: {why}")
+    print("every other suite: not compared; it shares all the same")
     return 0
 
 
@@ -182,6 +229,11 @@ def main(argv: list[str]) -> int:
     p.add_argument("--state", default=state, required=not state)
     p.add_argument("--job", required=True)
     p.set_defaults(f=cmd_attach_dir)
+    p = sp.add_parser("fell-back")
+    p.add_argument("--state", default=state, required=not state)
+    p.add_argument("--job", required=True)
+    p.set_defaults(f=lambda a: print(*fell_back(Path(a.state).resolve(), a.job), sep="\n") or 0)
+    sp.add_parser("suites").set_defaults(f=cmd_suites)
     p = sp.add_parser("order")
     p.add_argument("names", nargs="+")
     p.set_defaults(f=cmd_order)

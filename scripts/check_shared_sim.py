@@ -187,12 +187,27 @@ json.dump({"seen": seen, "shapes": shapes, "over": over, "cameras": sorted(shape
 '''
 
 
+def drive_env(tools: dict) -> dict:
+    """The program's environment: the client first, then what this host's Python path has (numpy may come from there)."""
+    return {**os.environ, **tools["env"], "PYTHONPATH": os.pathsep.join(x for x in (tools["dir"], os.environ.get("PYTHONPATH")) if x), "PYTHONDONTWRITEBYTECODE": "1"}
+
+
+def drive_problem(tools: dict, task: Path, out: Path) -> str:
+    """What the programs import, imported as they will: "" or what is missing."""
+    names = {"json", "sys"} | ({"numpy", "requests", "rcb_client"} if (Path(tools["dir"]) / "rcb_client.py").is_file() else set())
+    for f in [*(task / "solution").glob("*.py")]:
+        names |= {m for m in re.findall(r"^(?:import|from)\s+([A-Za-z_]\w*)", f.read_text(errors="replace"), re.M) if m != "__future__" and not (f.parent / f"{m}.py").exists()}
+    p = sp.run([sys.executable, "-c", f"import importlib, sys\nfor n in {sorted(names)!r}:\n try: importlib.import_module(n)\n except Exception as e: print(n, repr(e)[:120], end='; ')"],
+               env=drive_env(tools), cwd=out, capture_output=True, text=True, timeout=300)
+    return (p.stdout + (p.stderr[-200:] if p.returncode else "")).strip()
+
+
 class Drive:
     """The agent's program against one address, as a process of this host: `ready` after its first observation, `go`, `end`."""
 
     def __init__(self, a, kind: str, url: str, d: Path, task: Path, tools: dict):
         self.kind, self.d, self.out = kind, d, d / "drive.json"
-        env = {**os.environ, **tools["env"], "PYTHONPATH": tools["dir"], "SIM_URL": url, "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {**drive_env(tools), "SIM_URL": url}
         self.log = open(d / "drive.log", "wb")
         if kind == "solution":
             sol = d / "solution"; shutil.copytree(task / "solution", sol)
@@ -446,29 +461,29 @@ class Own(Session):
 
 class Shared(Session):
     def open(self) -> float:
-        import shared_sim, yaml
+        import shared_sim
         a = self.c.a
         self.tid = f"{TAG}-{self.d.name}"
         copy = Path(shutil.copytree(self.task, self.d / "copy" / self.task.name, symlinks=True))
         try:
-            at = shared_sim.attach(copy, self.c.state, self.tid, proxy_image=a.proxy_image, task=self.task)
+            at = shared_sim.attach(copy, self.c.state, self.tid, task=self.task)
         except shared_sim.CannotShare as exc:
             raise Missing(f"can't share: {exc}")
-        self.trial = Path(at["trial_dir"])
-        svc = yaml.safe_load((copy / "environment/docker-compose.yaml").read_text())["services"]["sim"]
+        self.trial, px = Path(at["trial_dir"]), at["proxy"]      # the proxy alone: a session that does not open must show here, not fall back
         self.box = f"{TAG}-px-{self.d.name}"[:120]; a.made.add(self.box)
         cmd = [a.engine, "run", "-d", "--name", self.box, "-p", f"127.0.0.1:{self.port}:8000", "--security-opt", "label=disable", "-w", "/tmp"]
-        for v in svc["volumes"]:
+        for v in px["volumes"]:
             cmd += ["-v", v]
-        for k, v in (svc.get("environment") or {}).items():
+        for k, v in px["environment"].items():
             cmd += ["-e", f"{k}={v}"]
-        t0 = time.time(); sh(*cmd, svc["image"], *svc["command"], check=True)
+        self.hook = px["finalize"]
+        t0 = time.time(); sh(*cmd, a.proxy_image, *px["command"], check=True)
         wait_http(self.url, a.start_timeout, self.alive)
         return round(time.time() - t0, 2)
 
     def collect(self) -> dict:
         t0 = time.time()
-        p = sh(self.c.a.engine, "exec", self.box, "sh", "/srv/finalize.sh", timeout=7200)
+        p = sh(self.c.a.engine, "exec", self.box, *self.hook, timeout=7200)
         r = {"collect_s": round(time.time() - t0, 1), **self.record()}
         try:
             e = json.loads(self.file("env_session.json")); r["level"] = e.get("level")
@@ -551,7 +566,7 @@ class Suite:
         if not ok:
             return
         self.store = store.Store(self.state, self.a.wrapper, {}, shared_sim.files)
-        store.Store.image = lambda _, e: self.use[e.key]    # attach() asks it: the image found above, under its own name
+        store.Store.image = lambda _, e, *more: self.use[e.key]    # attach() asks it: the image found above, under its own name
         self.tools = {t.name: client_dir(t, self.work / "tools" / t.name, self.store, self.a.repo) for t in ok}
         gpu = self.read(ok[0]).environment.gpu or self.a.loose
         first = "nop" if gpu or not (Path(self.tools[ok[0].name]["dir"]) / "rcb_client.py").is_file() else "actions"
@@ -582,7 +597,8 @@ class Suite:
                     how = "here by " + self.images.find(need)[1]
                 except Missing:
                     how = "MISSING"
-                print(f"{self.name:24} {t.name:70} {need.split('@')[0]} {how}; {files}", flush=True)
+                lacks = drive_problem(tools, t, self.work)
+                print(f"{self.name:24} {t.name:70} {need.split('@')[0]} {how}; {files}" + (f"; PROBLEM: the driving programs can't import {lacks}" if lacks else ""), flush=True)
             except Exception as exc:  # noqa: BLE001
                 print(f"{self.name:24} {t.name:70} PROBLEM {exc!r}"[:400], flush=True)
 
