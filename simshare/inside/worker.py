@@ -84,6 +84,13 @@ def copy_as_is(src: str, dst: str) -> None:
         subprocess.run(["cp", "-dR", "--preserve=mode,timestamps", src + "/.", dst + "/"], check=True, capture_output=True)
 
 
+def fill_volume(image_dir: str, volume: str) -> None:
+    """A new volume starts as a copy of the image's directory, as docker and podman do it. Isaac's images have links into /cache (/root/.cache/ov ->
+    /cache/ov-cache): with an empty one Kit does not come up."""
+    if os.path.isdir(image_dir) and not os.listdir(volume):
+        copy_as_is(image_dir, volume)
+
+
 def load_plugin(path: str):
     """A plugin is one Python file, given by its path (README.md, "Plugins")."""
     import importlib.util
@@ -247,6 +254,9 @@ class Worker:
                 else:
                     for layer in s.get("layers", []):  # the task's own files, copied as its image would have them
                         copy_tree(layer, self.root)
+                    for dst, src in dirs.items():
+                        if dst not in s.get("read_only", ()) and dst not in s.get("tmpfs", ()):
+                            fill_volume(self.root + dst, src)
                 if s.get("reuse"):                     # compiled shaders, looked up by content: the pictures are the same, the first one comes sooner
                     cache = os.path.join(self.a.scratch, "..", "mesa"); os.makedirs(cache, exist_ok=True)
                     dirs["/simshare/mesa"] = cache; env["MESA_SHADER_CACHE_DIR"] = "/simshare/mesa"
@@ -257,12 +267,15 @@ class Worker:
                     copy_tree(layer, own + "/srv")
                 for layer in s["layers"]:
                     copy_tree(layer, own)
-                for dst, src in dirs.items():                    # an empty volume: here a cache of the app, which stays with the app
+                for dst, src in dirs.items():                    # a volume: here a cache of the app, one per worker, which stays with the app
                     if dst not in self.kept and dst in s.get("read_only", ()):
                         self.kept.append(dst); namespaces.bind(src, dst, readonly=True)          # a data set: the same for every session of this container
                     elif dst not in self.kept:
                         self.kept.append(dst); keep = os.path.join(self.a.scratch, self.a.wid, "kept" + dst.replace("/", "_"))
-                        os.makedirs(keep, exist_ok=True); namespaces.bind(keep, dst)
+                        os.makedirs(keep, exist_ok=True)
+                        if dst not in s.get("tmpfs", ()):
+                            fill_volume(dst, keep)
+                        namespaces.bind(keep, dst)
                 dirs = {"/srv": own + "/srv"}
             for dst, src in {self.data_dst: data, **dirs, **s.get("files", {})}.items():
                 namespaces.bind(src, self.root + dst, readonly=dst in s.get("read_only", ())); self.mounts.append(self.root + dst)

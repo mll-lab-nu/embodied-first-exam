@@ -70,9 +70,11 @@ class SimSpec:
     memory_mb: int | None
     shm_mb: int
     records: tuple[str, ...]        # directories whose files the runner collects, such as /data
-    scratch: tuple[str, ...]        # named volumes: empty at the start of each session
+    scratch: tuple[str, ...]        # named volumes: at the start of each session what the image has there, as an engine fills a new volume
     binds: tuple[tuple[str, str], ...] = ()           # container path (of Environment.mounts) -> path in the session
     collect: tuple[dict[str, Any], ...] = field(default=())
+    tmpfs: tuple[str, ...] = ()     # those of scratch that start empty
+    image_entry: bool = False       # the command goes through the ENTRYPOINT of the base image (it may set the environment: conda)
 
 
 def instructions(text: str) -> list[tuple[str, str, str]]:
@@ -279,7 +281,8 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
             mounts.append((host, inside))
             binds.append((inside, dst))
     tmpfs = svc.get("tmpfs") or []
-    scratch += [t.split(":")[0] for t in ([tmpfs] if isinstance(tmpfs, str) else tmpfs)]
+    tmpfs = [t.split(":")[0] for t in ([tmpfs] if isinstance(tmpfs, str) else tmpfs)]
+    scratch += tmpfs
     gpu = any("gpu" in (d.get("capabilities") or []) for d in (((svc.get("deploy") or {}).get("resources") or {}).get("reservations") or {}).get("devices") or [])
     limits = ((svc.get("deploy") or {}).get("resources") or {}).get("limits") or {}
     restart = str(svc.get("restart") or "no")
@@ -291,5 +294,6 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
         name=path.name, mode=mode if mode in ("standard", "realtime") else "standard", path=path, environment=env0, copies=tuple(copies), env=env,
         command=command, cwd=svc.get("working_dir") or cwd, restarts=restarts, cpus=int(float(svc.get("cpus") or limits.get("cpus") or 0)),
         memory_mb=megabytes(svc["mem_limit"]) if svc.get("mem_limit") else None, shm_mb=megabytes(svc.get("shm_size", "64m")),
-        records=tuple(r for r in records if r not in scratch), scratch=tuple(scratch), binds=tuple(binds),
+        records=tuple(r for r in records if r not in scratch), scratch=tuple(scratch), tmpfs=tuple(tmpfs), binds=tuple(binds),
+        image_entry=svc.get("entrypoint") is None and svc.get("command") is not None and not entry,
         collect=tuple(c for c in (toml.get("verifier") or {}).get("collect") or [] if c.get("service") == service))

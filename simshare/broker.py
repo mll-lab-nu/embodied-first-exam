@@ -51,6 +51,12 @@ def kept_copy(state: str, src: str) -> str:
     return out
 
 
+def image_entrypoint(engine: str, image: str) -> list[str]:
+    p = subprocess.run([engine, "image", "inspect", "--format", "{{json .Config.Entrypoint}}", image], capture_output=True, text=True)
+    out = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+    return [out] if isinstance(out, str) else out or []
+
+
 def cache_mounts(spec: dict) -> list[str]:
     """The service's named cache volumes. A cache_dirs entry is a directory of the image that the simulator writes compiled
     code to; its volume starts as a copy of the image's directory (the engine fills an empty named volume) and is
@@ -161,7 +167,9 @@ class Broker:
                     argv += ["--gpus", f"device={self.a.gpu}"] if docker else ["--device", f"nvidia.com/gpu={self.a.gpu}"]
                 argv += resource_caps(inst.spec, int(mw), self.a.cpus)
                 py = rt.get("python", "python")
-                argv += ["--entrypoint", "sh", inst.spec["image"]["ref"], "-c", 'exec "$(command -v "$0" || command -v python3 || command -v python)" "$@"',
+                through = image_entrypoint(self.a.engine, inst.spec["image"]["ref"]) if rt.get("image_entry") else []       # as the task's own container starts
+                argv += ["--entrypoint", *(through[:1] or ["sh"]), inst.spec["image"]["ref"], *(through[1:] + ["sh"] if through else []),
+                         "-c", 'exec "$(command -v "$0" || command -v python3 || command -v python)" "$@"',
                          py, f"{CT_CODE}/sessiond.py",
                          "--inst", CT_INST, "--spec", f"{CT_INST}/spec.json", "--max-workers", mw, "--ns", self.a.ns,
                          *self._idle_arg()]
@@ -342,7 +350,7 @@ class Broker:
             for d in s.get("scratch", []):
                 h = os.path.join(t["dir"], "v", d.strip("/").replace("/", "_")); os.makedirs(h, exist_ok=True)
                 dirs[d] = self.ct_path(h)
-            out.update(dirs=dirs, read_only=sorted(s.get("binds", {})))
+            out.update(dirs=dirs, read_only=sorted(s.get("binds", {})), tmpfs=s.get("tmpfs") or [])
         return out
 
     def _open(self, t: dict, s: dict, inst: Instance, new, t0: float) -> tuple[int, dict]:

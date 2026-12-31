@@ -120,7 +120,7 @@ def session_of(task: Path, state: Path, tdir: Path, reuse: str = "", plugin: dic
                          **({"keep_starts": int(os.environ.get("SIMSHARE_STARTS") or 4),
                              "keep_mb": int(os.environ.get("SIMSHARE_STARTS_MB") or 4096)} if reuse else {})}}
     if plugin:
-        spec["runtime"]["shm_mb"] = t.shm_mb             # its worker has one /dev/shm for all of its sessions
+        spec["runtime"].update(shm_mb=t.shm_mb, image_entry=t.image_entry)      # its worker has one /dev/shm for all of its sessions, and the container's environment
         name = with_plugin(spec, plugin)
     (state / "specs").mkdir(parents=True, exist_ok=True)
     tmp = state / "specs" / f"{name}.json.{os.getpid()}-{tdir.name}"
@@ -130,7 +130,7 @@ def session_of(task: Path, state: Path, tdir: Path, reuse: str = "", plugin: dic
         shutil.copytree(layer, tdir / "cfg" / "layer", symlinks=True)
     out = {"spec": name, "service_digest": spec["service_digest"], "config_key": sha([spec["service_digest"], task.name]), "env": t.env,
            "seed": sim.get("metadata", {}).get("instance_seed"), "layers": ["layer"] if layer else [], "command": command, "cwd": t.cwd,
-           "restart_max": t.restarts, "shm_mb": t.shm_mb, "scratch": list(t.scratch), "binds": {dst: src for src, dst in t.binds},
+           "restart_max": t.restarts, "shm_mb": t.shm_mb, "scratch": list(t.scratch), "tmpfs": list(t.tmpfs), "binds": {dst: src for src, dst in t.binds},
            "collect": t.collect[0]["command"] if t.collect else "true", "records": records}
     if reuse:
         key = [t.environment.key, layer.name if layer else "", t.env, command, t.cwd, t.shm_mb, list(t.scratch), [list(b) for b in t.binds]]
