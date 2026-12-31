@@ -41,7 +41,7 @@ seed in place. The task's verifier container is not run here: `result()` is what
 Those whose `sim` service `task.py` can read: a build from `environment/sim/Dockerfile` or an image, named volumes, read-only host
 directories, a restart rule, limits, one GPU reservation. The Dockerfile's part up to the last `RUN` is the *environment*: tasks with an equal one share
 an image and a container. What follows are the task's own files; they belong to the session. Every other task keeps its own container, with the
-reason: a `sim` with `network_mode`, `user` or a writable host directory, a task without a `sim` service.
+reason: a `sim` with `network_mode`, `user`, a writable host directory or a volume it shares with another service, a task without a `sim` service.
 
 `<state>/images.json` maps an image named in a Dockerfile to one that is on this machine, or to a directory with a files-only image's content.
 The key of an environment (`task.read_task(...).environment.key`) can stand there too: the image that was built from its recipe.

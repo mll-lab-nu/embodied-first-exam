@@ -40,6 +40,12 @@ class Read(unittest.TestCase):
             c.write_text(whole.split("    volumes:")[0] + line + "\n")
             with self.assertRaisesRegex(task.Unsupported, why):
                 task.read_task(t)
+        own = "".join(f"  {o}: {{volumes: ['gate:/g:ro', 'seen:/s:ro']}}\n" for o in ("practice",)) + "  rcb_monitor: {volumes: ['seen:/s']}\n"
+        with_volumes = lambda v: whole.rstrip("\n") + f"\n      - {v}\n" + own + "volumes: {gate: , seen: }\n"  # noqa: E731
+        c.write_text(with_volumes("gate:/g"))
+        with self.assertRaisesRegex(task.Unsupported, r"shares a volume with another service: gate \(practice\)"):
+            task.read_task(t)
+        c.write_text(with_volumes("seen:/s:ro")); self.assertEqual(task.read_task(t).scratch, ("/s",))      # the monitor's: it only watches
         c.write_text("services: {main: {}}\n")
         with self.assertRaisesRegex(task.Unsupported, "no simulator service"):
             task.read_task(t)

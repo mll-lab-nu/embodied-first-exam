@@ -232,6 +232,18 @@ def is_ignored(rel: str, rules: list[str]) -> bool:
     return any(fnmatch.fnmatch("/".join(parts[:n]), r) for r in rules for n in range(1, len(parts) + 1))
 
 
+OBSERVERS = ("rcb_monitor",)       # services that only watch: a volume of theirs is no reason to keep a task to itself
+
+
+def shared_volumes(compose: dict, service: str) -> list[str]:
+    """Named volumes this service has in common with another one. A session has volumes of its own, so neither would see what the other writes."""
+    def used(svc: dict) -> set[str]:
+        return {v.split(":")[0] if isinstance(v, str) else v.get("source", "") for v in svc.get("volumes") or []} & set(compose.get("volumes") or {})
+    services = compose.get("services") or {}
+    seen = {n for o in OBSERVERS for n in used(services.get(o) or {})}
+    return sorted(f"{n} ({o})" for o, svc in services.items() if o != service for n in (used(services[service]) & used(svc or {})) - seen)
+
+
 def read_task(path: str | Path, environ: dict[str, str] | None = None, service: str = "sim") -> SimSpec:
     path = Path(path).resolve()
     environ = dict(os.environ if environ is None else environ)
@@ -246,6 +258,8 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
         raise Unsupported(f"the sim service sets {', '.join(extra)}")
     if svc.get("user") not in (None, "root", 0, "0") or svc.get("ipc"):
         raise Unsupported("the sim service sets user or ipc")
+    if both := shared_volumes(compose, service):
+        raise Unsupported(f"the sim service shares a volume with another service: {', '.join(both)}")
     build = svc.get("build")
     if build is None:
         env0, copies, env, cwd, command, entry = Environment(expand(svc["image"], environ)), [], {}, None, None, []
