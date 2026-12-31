@@ -5,6 +5,7 @@ task's own server starts in it, as without us. Harbor then runs the copy as any 
 collect hook and verifier decide. What the broker needs of the task is written to <state>/trials/<trial id>/ and <state>/specs/."""
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import hashlib
 import http.client
@@ -51,7 +52,7 @@ def broker_up(state: Path) -> bool:
 
 def up(state: Path, engine: str = "", *, gpu: str = "", cpus: str = "", lease_s: str = "") -> int:
     """The pid of the broker started here, 0 when one answered already. Several processes may call it at once."""
-    state.mkdir(parents=True, exist_ok=True)
+    uds.private_dir(state)
     more = [x for k, v in (("--gpu", gpu), ("--cpus", cpus), ("--lease-idle", lease_s), ("--lease-max", lease_s)) if v for x in (k, str(v))]
     with open(state / "up.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -69,14 +70,48 @@ def up(state: Path, engine: str = "", *, gpu: str = "", cpus: str = "", lease_s:
     raise RuntimeError(f"the broker did not start: {state}/broker.log")
 
 
-def drop(state: Path, trial_id: str) -> None:
+def _trial_dir(state: Path, trial_id: str) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", trial_id):
         raise ValueError(f"not a trial id: {trial_id!r}")
+    return state / "trials" / trial_id
+
+
+@contextlib.contextmanager
+def _locked(trial: Path):
+    """Serialize attach/drop for one directory generation, including the broker round trip."""
     try:
-        uds.call(str(state / "broker.sock"), "DELETE", f"/v1/leases/{trial_id}", timeout=150)
-    except BROKER_GONE:
-        pass                                             # and its sessions with it
-    shutil.rmtree(state / "trials" / trial_id, ignore_errors=True)
+        fd = os.open(trial, os.O_DIRECTORY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        yield False
+        return
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            current = os.path.samestat(os.fstat(fd), trial.lstat())
+        except FileNotFoundError:
+            current = False
+        yield current
+    finally:
+        os.close(fd)
+
+
+def drop(state: Path, trial_id: str, *, keep: bool = False) -> None:
+    """An older broker may acknowledge DELETE without closing pool claims. Keep unresolved mounts."""
+    trial = _trial_dir(state, trial_id)
+    with _locked(trial) as current:
+        if not current:
+            return
+        try:
+            code, reply = uds.call(str(state / "broker.sock"), "DELETE", f"/v1/leases/{trial_id}", timeout=150)
+        except BROKER_GONE:
+            code, reply = (503 if (state / "broker.sock").exists() else 404), {}
+        released = code == 200 and reply.get("released")
+        unleased = code == 404 and not (trial / "ctl.sock").exists()
+        if not (released or unleased):
+            print(f"[simshare] retaining {trial_id}: lease release unconfirmed ({code})", file=sys.stderr)
+            return
+        if not keep:
+            shutil.rmtree(trial)
 
 
 def snapshot(copy: Path) -> dict[Path, bytes]:
@@ -166,31 +201,41 @@ def attach(copy: Path, state: Path, trial_id: str, *, task: Path | None = None, 
     if reuse not in ("", "0", *LEVELS):
         raise ValueError(f"reuse={reuse!r}: expected one of {LEVELS}")
     copy, src = copy.resolve(), Path(task or copy).resolve()
-    tdir = state / "trials" / trial_id
-    if tdir.exists():
-        shutil.rmtree(tdir)
-    (tdir / "cfg").mkdir(parents=True)
-    (tdir / "proxy").mkdir()
-    if not pool:
-        (tdir / "data").mkdir()
-        (tdir / "ctl").mkdir()
-    own = session_of(src, state, tdir, "" if reuse == "0" else reuse, plugin, files)
-    toml = reader.tomllib.loads((copy / "task.toml").read_text())
-    collect = [c for c in toml.get("verifier", {}).get("collect", []) if c.get("service") == "sim"]
-    hook_s = float(collect[0].get("timeout_sec", 3600)) if collect else 3600.0
-    session = {**own, "task": copy.name, "open_timeout_s": float(own["env"].get("RCB_STARTUP_TIMEOUT_S") or 1800), "pool": pool}
-    (tdir / "session.json").write_text(json.dumps(session, indent=1))
-    (tdir / "proxy" / "run.sh").write_text(RUN)
-    (tdir / "proxy" / "own.sh").write_text(own["collect"] + "\n")
-    (tdir / "proxy" / "finalize.sh").write_text(FINALIZE.format(s=f"{max(60.0, hook_s - 60):.0f}"))
-    out = {"trial_dir": str(tdir), "session": session}
-    if lease:                            # the lease first: a refused lease leaves the copy unchanged
-        code, r = uds.call(str(state / "broker.sock"), "POST", "/v1/leases", {"trial_id": trial_id, "spec": own["spec"], "pool": pool})
-        if code >= 300:
-            raise CannotShare(f"{src.name}: lease refused: {r}")
-        out["lease"] = r
-    out["proxy"] = _rewrite(copy, tdir, own, collect, pool, session["open_timeout_s"])
-    return out
+    tdir = _trial_dir(state, trial_id)
+    uds.private_dir(state)
+    tdir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with _locked(tdir) as current:
+        if not current or (tdir / "ctl.sock").exists():
+            raise CannotShare(f"trial {trial_id} already leased or being dropped")
+        tdir.chmod(0o700)
+        for child in tdir.iterdir():
+            if child.is_dir() and not child.is_symlink():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+        (tdir / "cfg").mkdir()
+        (tdir / "proxy").mkdir()
+        (tdir / "own").mkdir()       # the proxy writes fallback reasons here as container root
+        if not pool:
+            (tdir / "data").mkdir()
+            (tdir / "ctl").mkdir()
+        own = session_of(src, state, tdir, "" if reuse == "0" else reuse, plugin, files)
+        toml = reader.tomllib.loads((copy / "task.toml").read_text())
+        collect = [c for c in toml.get("verifier", {}).get("collect", []) if c.get("service") == "sim"]
+        hook_s = float(collect[0].get("timeout_sec", 3600)) if collect else 3600.0
+        session = {**own, "task": copy.name, "open_timeout_s": float(own["env"].get("RCB_STARTUP_TIMEOUT_S") or 1800), "pool": pool}
+        (tdir / "session.json").write_text(json.dumps(session, indent=1))
+        (tdir / "proxy" / "run.sh").write_text(RUN)
+        (tdir / "proxy" / "own.sh").write_text(own["collect"] + "\n")
+        (tdir / "proxy" / "finalize.sh").write_text(FINALIZE.format(s=f"{max(60.0, hook_s - 60):.0f}"))
+        out = {"trial_dir": str(tdir), "session": session}
+        if lease:                            # the lease first: a refused lease leaves the copy unchanged
+            code, r = uds.call(str(state / "broker.sock"), "POST", "/v1/leases", {"trial_id": trial_id, "spec": own["spec"], "pool": pool})
+            if code >= 300:
+                raise CannotShare(f"{src.name}: lease refused: {r}")
+            out["lease"] = r
+        out["proxy"] = _rewrite(copy, tdir, own, collect, pool, session["open_timeout_s"])
+        return out
 
 
 # What the trial's `sim` container runs in place of the task's command, with that command as its arguments. A container without a usable Python runs it at once.
@@ -244,6 +289,8 @@ def _rewrite(copy: Path, tdir: Path, own: dict, collect: list, pool: bool, open_
     sim["volumes"] = [*(sim.get("volumes") or []), *mounts]
     if (sim.get("healthcheck") or {}).get("test"):       # a runner may wait for it: a session that does not open costs time before the own server starts
         sim["healthcheck"]["start_period"] = f"{_seconds(sim['healthcheck'].get('start_period')) + open_s + 60:.0f}s"
+    if broker.selinux_enforcing() and "label=disable" not in (sim.get("security_opt") or []):
+        sim["security_opt"] = [*(sim.get("security_opt") or []), "label=disable"]
     cpath.write_text(yaml.safe_dump(compose, sort_keys=False))
     t = (copy / "task.toml").read_text()
     hook = 'command = "sh /simshare/trial/proxy/finalize.sh"'

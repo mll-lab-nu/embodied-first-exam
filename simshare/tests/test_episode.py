@@ -3,6 +3,7 @@
 that stays open. The same moves must give the same record. Needs podman or docker and the image of example.py; skipped without them."""
 import hashlib, json, os, shutil, subprocess, sys, tempfile, threading, time, tomllib, unittest, uuid
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -28,14 +29,29 @@ def can() -> bool:
 @unittest.skipUnless(can(), f"needs podman or docker with {example.IMAGE}")
 class Episode(unittest.TestCase):
     def setUp(self):
-        d = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.addCleanup(d.cleanup); self.d = Path(d.name)
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(self.cleanup, d)
+        self.d = Path(d.name)
         self.at, self.client = example.module("attach"), example.module("client")
+        self.security = ["--security-opt", "label=disable"] if self.at.broker.selinux_enforcing() else []
         self.t = {n: example.make(self.d / "tasks", n, x) for n, x in (("count-a", 0.0), ("count-b", 5.0))}
+
+    def cleanup(self, tmp):
+        try:
+            tmp.cleanup()
+        except PermissionError:
+            # A failed run may not have reached session close. Mount only this disposable tree.
+            sh(ENGINE, "run", "--rm", "--network", "none", *self.security, "-v", f"{self.d}:/cleanup", example.IMAGE,
+               "python3", "-c", "import os, shutil; os.chdir('/cleanup')\n"
+               "for n in os.listdir():\n"
+               "    if os.path.isdir(n) and not os.path.islink(n): shutil.rmtree(n)\n"
+               "    else: os.unlink(n)")
+            tmp.cleanup()
 
     def in_box(self, image: str, data: Path, volumes: list, env: dict, command: list, collect: str, look=None) -> tuple:
         """The moves and the collect hook in the network of one container, as Harbor would have them."""
         n = f"simshare-test-{uuid.uuid4().hex[:8]}"
-        sh(ENGINE, "run", "-d", "--name", n, "--network", "none", *(x for v in volumes for x in ("-v", v)), *(x for k, v in env.items() for x in ("-e", f"{k}={v}")), image, *command)
+        sh(ENGINE, "run", "-d", "--name", n, "--network", "none", *self.security, *(x for v in volumes for x in ("-v", v)), *(x for k, v in env.items() for x in ("-e", f"{k}={v}")), image, *command)
         try:
             for _ in range(200):
                 if subprocess.run([ENGINE, "exec", n, "python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 1)"], capture_output=True).returncode == 0:
@@ -46,7 +62,7 @@ class Episode(unittest.TestCase):
             self.said = json.loads(said) if said else {}; self.process = self.said.get("process")
             return seen, json.loads(sh(ENGINE, "exec", n, "cat", RECORDS + "/final.json"))
         finally:
-            subprocess.run([ENGINE, "rm", "-f", "-t", "1", n], capture_output=True)
+            sh(ENGINE, "rm", "-f", "-v", n)
 
     def harbor(self, t: Path, image: str = example.IMAGE, look=None) -> tuple:
         """A task's `sim` as Harbor starts it from the compose file: a task as it is, or an attached copy."""
@@ -104,7 +120,7 @@ class Episode(unittest.TestCase):
                     self.assertEqual((self.harbor(c), self.process, self.said["task"]), (want, "own container", "count-c"))
                     self.assertIn(f"the server ended before it served ({code})", self.said["why_own"])          # said only without a second try
                     self.assertEqual(self.at.fell_back(state, "t" + code), [self.said["why_own"]] * n)
-            self.assertIn("t1.a1: no session: open_failed", (state / "broker.log").read_text())
+            self.assertIn("t1~a1: no session: open_failed", (state / "broker.log").read_text())
         finally:
             self.stop(pid, state)
         c = Path(shutil.copytree(self.t["count-a"], self.d / "c" / "count-a")); own = self.harbor(self.t["count-a"]); self.at.attach(c, state, "u", pool=True, lease=False)
@@ -128,7 +144,7 @@ class Episode(unittest.TestCase):
         try:
             broken(kill)
             self.assertEqual((self.harbor(c), self.process), (own, "new"))
-            broken(lambda: self.stop(pid, state, 9) or kill("rm", "-f", "-t", "0"))          # nobody else would remove it
+            broken(lambda: self.stop(pid, state, 9) or kill("rm", "-f", "-v"))          # nobody else would remove it
         finally:
             self.stop(pid, state)
 
@@ -150,6 +166,7 @@ class Episode(unittest.TestCase):
         a, b = self.harbor(self.t["count-a"]), self.harbor(self.t["count-b"])
         self.assertEqual((a[1]["steps"], a[0]["seen"], a[1]["x"] != b[1]["x"]), (3, False, True))
         state = self.d / "s"; pid = self.at.up(state, ENGINE, cpus="2")
+        self.assertGreater(pid, 0)
         try:
             for reuse in ("", "imports", "start"):
                 self.assertEqual(self.attached(state, self.t["count-a"], reuse), [a, a], reuse)
@@ -159,7 +176,33 @@ class Episode(unittest.TestCase):
                 if reuse:
                     self.assertEqual(got[3]["from"], reuse, got[3])          # the reset; count-b sets another variable: another environment
         finally:
-            self.stop(pid, state)
+            os.kill(pid, 15)
+            _, status = os.waitpid(pid, 0)
+            self.assertEqual(status, 0)
+        shutil.rmtree(state)
+
+
+class HostCleanup(unittest.TestCase):
+    def test_passing_episode_removes_state_before_fallback(self):
+        case = Episode("test_the_same_record")
+        a, b = ({"seen": False}, {"steps": 3, "x": 0}), ({}, {"x": 1})
+        case.t = {"count-a": "a", "count-b": "b"}
+        case.harbor = mock.Mock(side_effect=[a, b])
+        case.at = mock.Mock()
+        case.at.up.return_value = 1
+
+        def attached(state, task, reuse):
+            case.process = reuse or "new"
+            return [a, a]
+
+        case.attached = attached
+        case.program = lambda state, reuse: [a, a, b, {"from": reuse}]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(os, "kill"), mock.patch.object(os, "waitpid", return_value=(1, 0)):
+            case.d = Path(d)
+            state = case.d / "s"
+            state.mkdir()
+            case.test_the_same_record()
+            self.assertFalse(state.exists())
 
 
 if __name__ == "__main__":

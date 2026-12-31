@@ -60,13 +60,19 @@ class Proxy(unittest.TestCase):
         self.assertTrue(self.ask(early)[0].endswith(b"no"))
 
 
+def reap_and_wait(b, now):
+    """Run the reaper's jobs before advancing the simulated clock or checking the filesystem."""
+    with mock.patch.object(threading.Thread, "start", threading.Thread.run):
+        b.reap_leases(now)
+
+
 class Finalize(unittest.TestCase):
     """broker.Broker: the collect hook arrives while the first request still waits for the session."""
     def setUp(self):
         self.dir = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.dir, True)
         self.b = broker.Broker(types.SimpleNamespace(state=self.dir, engine="local", max_instances=1, hb_ttl=90))
         self.gate, self.opening, self.calls = threading.Event(), threading.Event(), []
-        inst = types.SimpleNamespace(sock="inst", pending=0, last_active=0, ready=threading.Event(), error=None, iid="i", spec={}, started_at=0)
+        inst = broker.Instance("i", {"name": "s"}, self.dir)
         inst.ready.set()
         self.b.choose = lambda *a: (inst, False)
         self.t = {"tid": "t", "dir": self.dir, "cfg_dir": self.dir, "state": "leased", "lock": threading.Lock(), "session": {"spec": "s", "config_key": "c"}, "parent": "p"}
@@ -128,6 +134,14 @@ class Finalize(unittest.TestCase):
         self.assertLess(time.time() - t0, 5)
         self.gate.set(); th.join()
 
+    def test_drop_during_open_discards_the_new_session(self):
+        th, out = self.start()
+        self.t["dropping"] = True
+        self.gate.set()
+        th.join(2)
+        self.assertEqual((out[0][0], out[0][1]["started"]), (410, False))
+        self.assertEqual(self.calls[-1], ("DELETE", "/v1/sessions/t"))
+
     def test_no_request_is_the_agents(self):
         self.assertEqual(self.b.finalize(self.t, {"timeout_s": 5})[0], 409)
 
@@ -138,6 +152,270 @@ class Finalize(unittest.TestCase):
         self.assertEqual((code, r["infra_error"]), (503, 1))
 
 
+class Leases(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.b = broker.Broker(types.SimpleNamespace(state=tmp.name, engine="local", max_instances=1,
+                                                    hb_ttl=30, lease_idle=3600, lease_max=7200))
+        self.inst = broker.Instance("i", {"name": "s"}, tmp.name)
+        self.inst.ready.set()
+        self.b.instances["s"] = [self.inst]
+        self.calls = self.enterContext(mock.patch.object(broker.uds, "call", return_value=(200, {})))
+        self.pool = self.make_pool("one")
+        self.claim = self.pool["claims"]["1"]
+
+    def make_pool(self, name):
+        d = os.path.join(self.b.state_dir, "trials", name)
+        t = self.b._trial(name, d, {"spec": "s"}, d)
+        t.update(pool=True, claims={})
+        self.b.trials[name] = t
+        self.b.claim(t)
+        t["claims"]["1"].update(state="live", inst=self.inst)
+        return t
+
+    def test_drop_owns_only_its_claims(self):
+        other = self.make_pool("two")
+        self.b.claim(self.pool)
+        self.b.claim(self.pool)
+        self.pool["claims"]["3"].update(state="live", inst=self.inst)
+        self.assertEqual(self.b.drop("one")[0], 200)
+        self.b.drop("one")
+        self.assertEqual([c.args[2] for c in self.calls.call_args_list], ["/v1/sessions/one~a1", "/v1/sessions/one~a3"])
+        self.assertTrue(all(c.args[3]["discard"] for c in self.calls.call_args_list))
+        self.assertEqual(other["claims"]["1"]["state"], "live")
+        self.assertEqual(self.b.claim(self.pool)[0], 410)
+        self.assertEqual(self.b.start(self.pool["claims"]["2"])[0], 410)
+
+    def test_claim_cannot_alias_a_single_trial(self):
+        # A single trial can legally use this name on the same sessiond.
+        self.assertNotEqual(self.claim["tid"], "one.a1")
+
+    def test_parent_age_limit_also_closes_recent_claims(self):
+        self.b.a.lease_idle = self.b.a.hb_ttl = 3600
+        self.b.a.lease_max = 60
+        self.pool["t_lease"] -= 120
+        reap_and_wait(self.b, time.monotonic())
+        self.assertEqual(self.claim["state"], "expired")
+        self.calls.assert_called_once()
+
+    def test_failed_release_is_retryable(self):
+        self.calls.side_effect = [TimeoutError(), (503, {}), (200, {})]
+        for _ in range(2):
+            self.assertEqual(self.b.drop("one")[0], 503)
+            self.assertIn("one", self.b.trials)
+        self.assertEqual(self.b.drop("one"), (200, {"released": True}))
+        self.assertNotIn("one", self.b.trials)
+
+    def test_reap_retries_a_failed_drop_and_leaves_proof_of_release(self):
+        ctl = Path(self.pool["dir"], "ctl.sock")
+        ctl.touch()
+        self.calls.side_effect = [(503, {}), (200, {})]
+        self.assertEqual(self.b.drop("one")[0], 503)
+        self.assertTrue(ctl.exists())
+        reap_and_wait(self.b, time.monotonic())
+        self.assertFalse(ctl.exists())
+        self.assertNotIn("one", self.b.trials)
+
+    def test_drop_skips_locked_claims_and_closes_the_rest(self):
+        self.b.claim(self.pool)
+        other = self.pool["claims"]["2"]
+        other.update(state="live", inst=self.inst)
+        results = []
+        th = threading.Thread(target=lambda: results.append(self.b.drop("one")))
+        try:
+            with self.claim["lock"]:
+                th.start()
+                th.join(2)
+                self.assertFalse(th.is_alive())
+                self.assertEqual((results[0][0], other["state"]), (503, "closed"))
+                self.assertEqual(self.b.claim(self.pool)[0], 410)
+        finally:
+            th.join(2)
+        self.assertEqual(self.b.drop("one")[0], 200)
+        self.assertEqual([c.args[2] for c in self.calls.call_args_list], ["/v1/sessions/one~a2", "/v1/sessions/one~a1"])
+
+    def test_drop_of_locked_single_lease_still_closes_the_session(self):
+        t = self.b._trial("single", self.b.state_dir, {"spec": "s"}, self.b.state_dir)
+        t.update(state="live", inst=self.inst)
+        self.b.trials["single"] = t
+        result = []
+        th = threading.Thread(target=lambda: result.append(self.b.drop("single")))
+        try:
+            with t["lock"]:
+                th.start()
+                th.join(2)
+                self.assertFalse(th.is_alive())
+                self.assertEqual(result[0][0], 503)
+        finally:
+            th.join(2)
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.calls.assert_called_once()
+
+    def test_failed_delete_does_not_extend_instance_lifetime(self):
+        self.calls.side_effect = TimeoutError()
+        self.inst.last_active = 10
+        self.assertEqual(self.b.drop("one")[0], 503)
+        self.assertEqual(self.inst.last_active, 10)
+
+    def test_stopped_instance_releases_pending_claim(self):
+        self.calls.side_effect = OSError()
+        self.assertEqual(self.b.drop("one")[0], 503)
+        self.inst.stopped = True
+        self.assertEqual(self.b.drop("one")[0], 200)
+        self.assertNotIn("pending_close", self.claim)
+        self.assertNotIn("one", self.b.trials)
+
+    def test_dead_process_frees_the_only_instance_slot(self):
+        self.inst.proc = mock.Mock()
+        self.inst.proc.poll.return_value = 1
+        self.calls.side_effect = ConnectionRefusedError()
+        self.assertEqual(self.b.drop("one")[0], 200)
+        with mock.patch.object(self.b, "start_instance") as boot:
+            self.assertEqual(self.b.choose("s", "key"), (boot.return_value, "image"))
+
+    def test_dead_instance_expires_siblings_during_drop(self):
+        other = self.make_pool("two")["claims"]["1"]
+        self.inst.proc = mock.Mock()
+        self.inst.proc.poll.return_value = 1
+        self.calls.side_effect = ConnectionRefusedError()
+        self.assertEqual(self.b.drop("one")[0], 200)
+        self.assertEqual((other["state"], other["expired"]), ("expired", "simulator_lost"))
+        self.assertEqual(self.b._route_one(other, "POST", "/heartbeat", {})[0], 410)
+
+    def test_container_exit_must_be_confirmed(self):
+        self.b.a.engine = "engine"
+        self.inst.container = "container"
+        self.calls.side_effect = OSError()
+        with mock.patch.object(self.b, "_remove"), mock.patch.object(subprocess, "run") as run:
+            for code, status in ((1, ""), (0, "running"), (0, "exited")):
+                run.return_value = subprocess.CompletedProcess([], code, status, "")
+                self.assertEqual(self.b.drop("one")[0], 200 if status == "exited" else 503)
+            self.assertTrue(self.inst.stopped)
+            self.assertIn("inspect", run.call_args_list[0].args[0])
+
+    def test_finalize_disconnect_preserves_records_and_collects_once(self):
+        for error in (TimeoutError(), broker.http.client.HTTPException()):
+            with self.subTest(error=error):
+                t = self.make_pool(type(error).__name__)["claims"]["1"]
+                records = [Path(t["dir"], "data", name) for name in ("final.json", "env_session.json")]
+                for record in records:
+                    record.write_text('{"success":true}')
+                self.calls.reset_mock()
+                self.calls.side_effect = [(200, {"rc": 0}), error, (200, {})]
+                with mock.patch.object(self.inst, "gone", return_value=False):
+                    result = self.b.finalize(t, {})
+                self.assertEqual((result[0], result[1]["infra_error"]), (503, 1))
+                self.assertIs(t["pending_close"], self.inst)
+                self.assertEqual(self.b.finalize(t, {}), result)
+                self.assertEqual(self.calls.call_count, 2)
+                self.b.expire(t, "heartbeat_lost")
+                self.assertEqual([p.read_text() for p in records], ['{"success":true}'] * 2)
+
+    def test_reap_confirms_exit_after_finalize_transport_error(self):
+        self.inst.last_active = 10
+        self.calls.side_effect = broker.http.client.HTTPException()
+        with mock.patch.object(self.inst, "gone", return_value=False):
+            self.assertEqual(self.b.finalize(self.claim, {})[0], 503)
+        self.assertIs(self.claim["pending_close"], self.inst)
+        self.inst.proc = mock.Mock()
+        self.inst.proc.poll.return_value = 1
+        reap_and_wait(self.b, time.monotonic())
+        self.assertNotIn("pending_close", self.claim)
+        self.assertTrue(self.inst.stopped)
+        self.assertEqual(self.inst.last_active, 10)
+
+    def check_stalled_close(self, mode):
+        if mode == "drop":
+            self.calls.return_value = (503, {})
+            self.assertEqual(self.b.drop("one")[0], 503)
+        elif mode == "pending":
+            self.claim.update(state="closed", pending_close=self.inst)
+        sibling = self.make_pool("two")["claims"]["1"]
+        sibling.update(inst=broker.Instance("other", {"name": "s"}, self.b.state_dir + "/other"))
+        blocked, release, recovered = threading.Event(), threading.Event(), threading.Event()
+        calls = []
+
+        def close(sock, *args, **kwargs):
+            calls.append(sock)
+            if sock == self.inst.sock:
+                blocked.set()
+                release.wait(5)
+            else:
+                recovered.set()
+            return 200, {}
+
+        self.calls.side_effect = close
+        now = sibling["last_hb"] + 32
+        sweep = threading.Thread(target=self.b.reap_leases, args=(now,))
+        sweep.start()
+        try:
+            self.assertTrue(blocked.wait(2))
+            sweep.join(1)
+            self.assertFalse(sweep.is_alive())
+            self.assertTrue(recovered.wait(1))
+            self.assertEqual(sibling["expired"], "heartbeat_lost")
+            self.b.reap_leases(now + 2)
+            self.assertEqual(calls.count(self.inst.sock), 1)
+        finally:
+            release.set()
+            sweep.join(2)
+            for x in (self.claim, sibling):
+                with x["lock"]:
+                    pass
+
+    def test_stalled_drop_retry_cannot_block_heartbeat_recovery(self):
+        self.check_stalled_close("drop")
+
+    def test_stalled_pending_close_cannot_block_heartbeat_recovery(self):
+        self.check_stalled_close("pending")
+
+    def test_stalled_expiry_cannot_block_heartbeat_recovery(self):
+        self.check_stalled_close("expiry")
+
+    def test_client_heartbeat_budget(self):
+        client = module("client")
+        stop = mock.Mock()
+        stop.wait.side_effect = [False, True]
+        client.Session._beat(types.SimpleNamespace(_stop=stop, trial=Path(self.claim["dir"])))
+        self.assertEqual((stop.wait.call_args.args[0], self.calls.call_args.kwargs["timeout"]), (4, 2))
+        self.assertEqual((broker.HB_TTL, broker.HB_REAP), (30, 2))
+
+    def test_slow_step_keeps_its_lease(self):
+        import asyncio, proxy
+        client = module("client")
+        self.assertLessEqual(max(proxy.HB_S, client.HB_S), broker.HB_TTL / 3)
+        self.b.a.hb_ttl = broker.HB_TTL
+        self.b.a.lease_idle = self.b.a.lease_max = 3600
+        now = self.claim["last_hb"]
+        start = now
+
+        async def execute(_, fn):
+            return fn()
+
+        def beat(method, path, timeout):
+            self.assertEqual((proxy.HB_S, timeout), (4, 2))
+            self.assertLessEqual(5 * (proxy.HB_S + timeout), broker.HB_TTL)
+            return self.b.trial_route(self.pool, method, path, {})
+
+        async def step(seconds):
+            nonlocal now
+            now += seconds
+            self.b.reap_leases(now)
+            if now - start > 120:
+                raise asyncio.CancelledError
+
+        loop = types.SimpleNamespace(run_in_executor=execute)
+        clock = types.SimpleNamespace(get_running_loop=lambda: loop, sleep=step)
+        with mock.patch.object(proxy, "claimed", return_value={"prefix": "/c/1"}), \
+                mock.patch.object(proxy, "ctl", beat), mock.patch.object(proxy, "asyncio", clock), \
+                mock.patch.object(broker, "time", types.SimpleNamespace(monotonic=lambda: now)), \
+                self.assertRaises(asyncio.CancelledError):
+            asyncio.run(proxy.heartbeat())
+        self.assertEqual(self.claim["state"], "live")
+        self.calls.assert_not_called()
+
+
 class Record(unittest.TestCase):
     def test_new_or_reused_is_always_said(self):
         f = broker.process_of
@@ -146,6 +424,62 @@ class Record(unittest.TestCase):
 
 
 class Caps(unittest.TestCase):
+    def argv(self, engine="docker", ns="auto", private=True):
+        with tempfile.TemporaryDirectory() as d:
+            a = types.SimpleNamespace(state=d, engine=engine, ns=ns, max_workers=1, gpu=None, cpus=0, worker_idle=None)
+            b = broker.Broker(a)
+            inst = broker.Instance("s", {"name": "s", "runtime": {"private": private}, "image": {"ref": "image"}}, d)
+            Path(inst.sock).touch()
+            with mock.patch.object(subprocess, "run", return_value=types.SimpleNamespace(returncode=0)) as run, \
+                    mock.patch.object(broker.uds, "call"):
+                b._boot(inst)
+                self.assertIsNone(inst.error)
+                argv = run.call_args.args[0]
+                b.instances["s"] = [inst]
+                b.stop_all()
+                self.assertIn("-v", run.call_args.args[0])
+                if engine == "docker":
+                    self.assertNotIn("-t", run.call_args.args[0])
+                return argv
+
+    def test_private_roots_are_disposable(self):
+        argv = self.argv()
+        self.assertIn("/simshare/work", [argv[i + 1] for i, v in enumerate(argv) if v == "-v"])
+        self.assertEqual(argv[argv.index("--work") + 1], "/simshare/work")
+
+    def test_apparmor_exception_requires_enabled_module(self):
+        with mock.patch.object(os.path, "exists", return_value=True):
+            for flag in ("Y", "N", None):
+                with self.subTest(flag=flag), mock.patch("builtins.open", mock.mock_open(read_data=f"{flag}\n")) as read:
+                    if flag is None:
+                        read.side_effect = PermissionError()
+                    args = broker.isolation_args("auto", True, True)
+                    self.assertEqual("apparmor=unconfined" in args, flag == "Y")
+
+    def test_namespace_caps(self):
+        for engine in ("docker", "podman"):
+            for ns, private in (("off", True), ("auto", False), ("auto", True)):
+                argv = self.argv(engine, ns, private)
+                self.assertIn("--cap-drop", argv)
+                self.assertIn("ALL", argv)
+                caps = {argv[i + 1] for i, v in enumerate(argv) if v == "--cap-add"}
+                wanted = {"CHOWN", "DAC_OVERRIDE", "FOWNER"}
+                if ns == "auto":
+                    wanted.update(("SYS_ADMIN", "NET_ADMIN"))
+                    if private:
+                        wanted.add("SYS_CHROOT")
+                self.assertEqual(caps, wanted)
+                if engine != "docker" or ns == "off":
+                    self.assertNotIn("apparmor=unconfined", argv)
+
+    def test_socket_belongs_to_host_directory_owner(self):
+        with mock.patch.object(uds.os, "stat", return_value=types.SimpleNamespace(st_uid=123)), \
+                mock.patch.object(uds.os, "geteuid", return_value=0), mock.patch.object(uds.os, "chown") as owner, \
+                mock.patch.object(uds.os, "chmod") as mode:
+            uds.private_socket("trial/rcb.sock")
+        owner.assert_called_once_with("trial/rcb.sock", 123, -1, follow_symlinks=False)
+        mode.assert_called_once_with("trial/rcb.sock", 0o600)
+
     def test_per_session_caps_times_sessions(self):
         for m, workers in (({"cpus": 4, "memory_gb": 5, "pids": 1024}, 8), ({"cpus": 16, "memory_gb": 25, "pids": 2048}, 3)):
             a = broker.resource_caps({"resources": m}, workers, host_cpus=1000)
@@ -303,6 +637,7 @@ class Pool(unittest.TestCase):
         p = os.path.join(d, "spec.json"); Path(p).write_text(json.dumps(spec))
         a = types.SimpleNamespace(inst=d, spec=p, ns="off", max_workers=2, idle_ttl=None, plugin=None)
         self.p = sessiond.Sessiond(a)
+        self.default_wait = self.p.full_wait
         self.p.ensure_idle = lambda: None; self.p.full_wait = 0
         self.spawned, self.sent, self.killed, self.replies = [], [], [], lambda w, m: None
         self.p.spawn = self.spawn; self.p.kill = self.kill
@@ -402,6 +737,89 @@ class Pool(unittest.TestCase):
         ths = [threading.Thread(target=lambda: got.append(self.p.place("A")[0].wid)) for _ in range(2)]
         [t.start() for t in ths]; [t.join() for t in ths]
         self.assertEqual((sorted(self.killed), len(set(got)), len(self.p.workers)), (["w0", "w1"], 2, 2))
+
+    def test_dead_claim_frees_a_full_service_before_timeout(self):
+        b = broker.Broker(types.SimpleNamespace(state=self.d, engine="local", hb_ttl=broker.HB_TTL,
+                                                lease_max=3600, lease_idle=3600))
+        t = b._trial("t", self.d, {"spec": "s"}, self.d)
+        t.update(pool=True, claims={})
+        b.trials["t"] = t
+        b.claim(t)
+        x = t["claims"]["1"]
+        x.update(state="live", inst=broker.Instance("i", {"name": "s"}, self.d))
+        w = self.add("busy")
+        self.add("busy")
+        self.p.sessions[x["tid"]] = dict(self.body(x["tid"]), wid=w.wid, restarts=0)
+        self.p.full_wait = self.default_wait
+        now = start = x["last_hb"]
+        poll = start + broker.HB_REAP
+
+        def tick(dt):
+            nonlocal now, poll
+            now += dt
+            if now >= poll:
+                poll += broker.HB_REAP
+                reap_and_wait(b, now)
+
+        def call(sock, method, path, body, **kw):
+            return self.p.route(method, path, body)
+        with mock.patch.object(broker.uds, "call", call), mock.patch.object(time, "time", lambda: now), \
+                mock.patch.object(time, "sleep", tick):
+            self.assertEqual(self.p.place("A")[1], "cold")
+        self.assertEqual(x["state"], "expired")
+        self.assertLessEqual(now - start + 2, 34)  # allow the full quit grace period
+        self.assertNotIn(w.wid, self.p.workers)
+
+    def test_discard_does_not_wait_for_a_collect_hook(self):
+        w = self.add("busy")
+        self.p.sessions["a"] = dict(self.body("a"), wid=w.wid, restarts=0)
+        w.wait = mock.Mock(return_value=None)
+        self.p.kill = sessiond.Sessiond.kill.__get__(self.p)
+        w.proc.wait = mock.Mock(side_effect=[subprocess.TimeoutExpired("worker", 2), 0])
+        w.proc.kill = mock.Mock()
+        self.p.close("a", {"discard": True})
+        w.wait.assert_not_called()
+        self.assertLessEqual(w.proc.wait.call_args_list[0].args[0], 2)
+        w.proc.kill.assert_called_once()
+        self.assertNotIn(w.wid, self.p.workers)
+
+    def test_return_nested_trial_directories_without_following_links(self):
+        trial = Path(self.d, "trial")
+        nested = trial / "data/private"
+        nested.mkdir(parents=True)
+        nested.chmod(0o500)
+        other = Path(self.d, "outside")
+        other.mkdir(mode=0o500)
+        (nested.parent / "link").symlink_to(other)
+        sessiond.return_dirs(str(trial))
+        self.assertEqual(nested.stat().st_mode & 0o700, 0o700)
+        self.assertEqual(other.stat().st_mode & 0o700, 0o500)
+
+    def test_cleanup_retry_releases_kept_start_once(self):
+        ways = {"start": "a"}
+        self.p.sessions["a"] = dict(self.body("a"), wid=None, ways=ways)
+        with mock.patch.object(self.p.open_sims, "done") as done, \
+                mock.patch.object(sessiond, "return_dirs", side_effect=[PermissionError(), None]):
+            with self.assertRaises(PermissionError):
+                self.p.close("a", {})
+            self.assertEqual(self.p.close("a", {})[0], 200)
+            done.assert_called_once_with(ways)
+
+    def test_host_can_read_private_records_without_following_links(self):
+        trial = Path(self.d, "trial")
+        external = Path(self.d, "unrelated")
+        external.touch(mode=0o600)
+        for name in ("data", "ctl"):
+            root = trial / name
+            root.mkdir(parents=True)
+            for file in ("final.json", "env_session.json"):
+                (root / file).touch(mode=0o600)
+            (root / "sub").mkdir()
+            (root / "sub/final.json").symlink_to(external)
+        sessiond.return_dirs(str(trial))
+        for record in trial.glob("*/*.json"):
+            self.assertEqual(record.stat().st_mode & 0o777, 0o644)
+        self.assertEqual(external.stat().st_mode & 0o777, 0o600)
 
     def test_a_full_service_queues(self):
         self.p.full_wait = 5; a = self.add("busy"); self.add("busy")

@@ -96,7 +96,16 @@ class Store:
                     run([self.engine, "pull", name])
                 c = run([self.engine, "create", name, "true"]).strip()
                 try:
-                    run(["sh", "-c", f'{self.engine} export {c} | tar -x -C "$1"', "sh", tmp])
+                    with subprocess.Popen([self.engine, "export", c], stdout=subprocess.PIPE) as export:
+                        try:
+                            run(["tar", "-x", "-C", tmp], stdin=export.stdout)
+                        finally:
+                            export.stdout.close()
+                        if export.wait():
+                            raise RuntimeError(f"export of {name} failed: exit {export.returncode}")
+                except Exception:
+                    shutil.rmtree(tmp, ignore_errors=True)
+                    raise
                 finally:
                     run([self.engine, "rm", "-f", c])
             publish(tmp, out)

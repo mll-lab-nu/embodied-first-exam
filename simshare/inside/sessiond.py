@@ -16,7 +16,7 @@ the broker). Never TCP.
 A reuse worker that crashes mid-session is replaced by a fresh-mode worker that resumes the episode from the session's
 data dir (journal), up to restart_max, as compose's restart did. Abnormal ends never return a worker to the pool."""
 from __future__ import annotations
-import argparse, itertools, json, os, shutil, socket, subprocess, sys, threading, time
+import argparse, itertools, json, os, shutil, socket, stat, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,6 +24,36 @@ import open_sims  # noqa: E402
 import uds  # noqa: E402
 
 LOCK = threading.RLock()
+
+
+def return_dirs(trial: str) -> None:
+    """Return writable directory trees to the host after the worker exits. Unlinking files
+    only needs access to their parent. Never traverse a simulator's symlinks or its input layer."""
+    def failed(exc):
+        raise exc
+
+    uid = os.stat(trial).st_uid
+    for name in ("data", "ctl", "v"):
+        tree = os.path.join(trial, name)
+        if not os.path.isdir(tree):
+            continue
+        for _, _, files, fd in os.fwalk(tree, onerror=failed, follow_symlinks=False):
+            st = os.fstat(fd)
+            if st.st_uid != uid:
+                os.fchown(fd, uid, -1)
+            if st.st_mode & 0o700 != 0o700:
+                os.fchmod(fd, (st.st_mode & 0o777) | 0o700)
+            if name == "v":
+                continue
+            # Collect hooks may atomically publish root-owned mkstemp files with mode 0600.
+            for record in {"final.json", "env_session.json"}.intersection(files):
+                info = os.stat(record, dir_fd=fd, follow_symlinks=False)
+                if stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
+                    out = os.open(record, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+                    try:
+                        os.fchmod(out, 0o644)
+                    finally:
+                        os.close(out)
 
 
 class W:
@@ -75,8 +105,9 @@ class Sessiond:
         self.ids = itertools.count(1)
         self.slots = 0                   # workers about to be spawned (they count against max_workers)
         self.logdir = os.path.join(a.inst, "logs"); os.makedirs(self.logdir, exist_ok=True)
-        self.scratch = os.path.join(a.inst, "w"); os.makedirs(self.scratch, exist_ok=True)
-        self.open_sims = open_sims.OpenSims(self, a.inst, self.spec)
+        work = getattr(a, "work", None) or a.inst
+        self.scratch = os.path.join(work, "w"); os.makedirs(self.scratch, exist_ok=True)
+        self.open_sims = open_sims.OpenSims(self, work, self.spec)
 
     # ---- workers
     def spawn(self, mode: str | None = None, boot: bool = True, state: str = "booting", keep: bool = False) -> W:
@@ -154,9 +185,10 @@ class Sessiond:
         except OSError:
             pass
         try:
-            w.proc.wait(5)
+            w.proc.wait(2)
         except subprocess.TimeoutExpired:
             w.proc.kill()
+            w.proc.wait()
         with LOCK:
             w.state = "dead"; self.workers.pop(w.wid, None)
 
@@ -313,6 +345,7 @@ class Sessiond:
             self.open_sims.done(ways)
             for x in held:
                 self.kill(x)
+            return_dirs(s["trial_dir"])
             threading.Thread(target=self.ensure_idle, daemon=True).start()
             return 500, {"error": "open_failed", "why": (ev or {}).get("why") or (f"no answer within {timeout:.0f} s" if not ev else str(ev)[:300]), "event": ev}
         s["timings"]["open_s"] = round(time.time() - t_place, 3)
@@ -401,13 +434,19 @@ class Sessiond:
 
     def close(self, sid: str, b: dict) -> tuple[int, dict]:
         with LOCK:
-            s = self.sessions.pop(sid, None)
-            w = self.workers.get(s["wid"]) if s else None
-        if not s:
-            return 404, {"error": "unknown session"}
+            s = self.sessions.get(sid)
+            if not s:
+                return 404, {"error": "unknown session"}
+            if s.get("state") == "closing":
+                return 409, {"error": "closing"}
+            s["state"] = "closing"
+            w = self.workers.get(s["wid"])
         back = False
-        if w is not None:
-            discard = (bool(b.get("discard")) or not s.get("clean") or s["restarts"] > 0 or w.mode != "reuse"
+        if w is not None and b.get("discard"):
+            # Abandoned sessions have no verdict to wait for. Quit kills the adapter's group.
+            self.kill(w)
+        elif w is not None:
+            discard = (not s.get("clean") or s["restarts"] > 0 or w.mode != "reuse"
                        or (self.max_sessions is not None and w.sessions + 1 >= self.max_sessions))
             try:
                 w.send(op="close", discard=discard)
@@ -425,7 +464,19 @@ class Sessiond:
                     w.proc.wait(10)
                 except subprocess.TimeoutExpired:
                     w.proc.kill()
-        self.open_sims.done(s.get("ways") or {})
+                    w.proc.wait()
+        ways = s.pop("ways", None)
+        if ways is not None:
+            self.open_sims.done(ways)
+        try:
+            return_dirs(s["trial_dir"])
+        except OSError:
+            # A retry may finish cleanup, but must never kill a worker now serving a sibling.
+            with LOCK:
+                s.update(state="cleanup", wid=None)
+            raise
+        with LOCK:
+            self.sessions.pop(sid, None)
         threading.Thread(target=self.ensure_idle, daemon=True).start()
         return 200, {"returned_to_pool": back, "timings": s.get("timings"), "level": s.get("level")}
 
@@ -449,6 +500,7 @@ class Sessiond:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--inst", required=True, help="instance dir (holds sessiond.sock, logs/)")
+    ap.add_argument("--work", help="disposable volume for overlay roots, caches and kept starts")
     ap.add_argument("--spec", required=True, help="runtime spec JSON (attach.py writes it)")
     ap.add_argument("--max-workers", type=int, default=0)
     ap.add_argument("--ns", choices=["auto", "off"], default="auto")
@@ -466,7 +518,7 @@ def main() -> None:
         os._exit(0)
     signal.signal(signal.SIGTERM, _term)
     threading.Thread(target=d.reclaim, daemon=True).start()
-    uds.serve(os.path.join(a.inst, "sessiond.sock"), d.route, mode=0o666)
+    uds.serve(os.path.join(a.inst, "sessiond.sock"), d.route)
     d.ensure_idle()
     print(f"[sessiond] ready: spec {d.spec.get('name')} reuse={d.reuse} max_workers={d.max_workers}", flush=True)
     while True:

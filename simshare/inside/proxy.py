@@ -27,7 +27,7 @@ HOME = os.environ.get("SIMSHARE_HOME", "/simshare")      # container-local, and 
 CLAIM_FILE, OWN, SERVED = (os.path.join(HOME, n) for n in ("claim.json", "own", "served"))      # this container's attempt; which way was taken
 START_S = float(os.environ.get("SIMSHARE_START_S", "7200"))      # longer than the broker's own limits: it always answers first
 CTL_ERRORS = (OSError, http.client.HTTPException, ValueError)
-HB_S = float(os.environ.get("SIMSHARE_HB_S", "15"))
+HB_S = float(os.environ.get("SIMSHARE_HB_S", "4"))
 GONE_S = float(os.environ.get("SIMSHARE_GONE_S", "30"))
 CHUNK = 1 << 16
 
@@ -216,7 +216,7 @@ async def heartbeat() -> None:
         c = claimed()
         if c is not None:
             try:
-                code, r = await loop.run_in_executor(None, lambda: ctl("POST", c["prefix"] + "/heartbeat", timeout=10))
+                code, r = await loop.run_in_executor(None, lambda: ctl("POST", c["prefix"] + "/heartbeat", timeout=2))
                 heard = time.time()
                 if code == 410:
                     lost(r.get("why") or "lease_expired")

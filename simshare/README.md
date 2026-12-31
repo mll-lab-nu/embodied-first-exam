@@ -96,11 +96,25 @@ process is replaced) are settings of the plugin's dict. `env_session.json` says 
 
 - The agent's container gets no mount and no address of the broker. The proxy offers the service's port and nothing else; only the runner's side
   can reset, end or drop a session. Everything here talks over Unix sockets.
-- The shared container has `SYS_ADMIN`, `NET_ADMIN` and `SYS_CHROOT` and no network. Run only simulators you trust in it.
 - Containers mount copies of this code and of a plugin's folder, kept in `<state>/code`: the checkout may change or go while they are open.
-- Its limits are the task's `sim` limits times `SIMSHARE_SESSIONS` (8); one session can use more than its share.
-- A session whose proxy stops answering for 90 s is closed; an unused lease ends after 2 h, any after 24 h (`up --lease-s`); a container without
-  sessions stops after 15 min.
+- Use a dedicated state directory. The broker sets it and socket directories to `0700`. Sockets are `0600` and belong to the
+  directory owner. Rootless Podman maps container root to that user. With rootful Docker, sessiond and workers transfer
+  socket ownership to the host user and the root proxy needs its default DAC override. No shared group is required.
+- The service has no external network. Run only trusted simulators. It drops all capabilities and adds back
+  `DAC_OVERRIDE` to access host-owned mounts, `CHOWN` to return sockets and output directories, and `FOWNER` to set their modes.
+  Namespace mode also needs `SYS_ADMIN` for unshare and mounts and `NET_ADMIN` for each worker's loopback interface.
+  Only private roots need `SYS_CHROOT` for the simulator and its collect hook. Docker's default AppArmor profile blocks
+  mounts, so Docker namespace mode runs unconfined only when AppArmor is enabled. On enforcing SELinux hosts, both the
+  service and proxy disable labeling for shared bind mounts.
+  `--ns off` skips namespace privileges and the AppArmor exception. It does not isolate workers from each other.
+- Overlay roots and kept starts live in an anonymous volume removed with the instance. Logs and records stay in the state directory.
+  Drop closes only the named lease and its claims. If the broker cannot confirm release, the runner retains the directory.
+  Upgrade the broker and clients together before reusing state.
+- Its limits are the task's `sim` limits times `SIMSHARE_SESSIONS` (8). One session can use more than its share.
+- Clients and proxies heartbeat every 4 s with a 2 s timeout, independently of simulator requests. After 30 s of silence the
+  broker discards the live session on its next 2 s sweep. Discard allows 2 s for worker exit, giving a default recovery
+  budget of 34 s within the 60 s capacity wait. An episode can span many connections, so a disconnect alone does not end it.
+- An unused lease ends after 2 h, any after 24 h (`up --lease-s`). A container without sessions stops after 15 min.
 
 ## Files
 

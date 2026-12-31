@@ -89,7 +89,7 @@ class OpenSims:
     def __init__(self, d, inst: str, spec: dict):
         self.d, self.spec = d, spec
         cap = spec.get("capacity", {})
-        self.dir = os.path.join(inst, "open"); shutil.rmtree(self.dir, ignore_errors=True); os.makedirs(self.dir)
+        self.dir = os.path.join(inst, "open"); shutil.rmtree(self.dir, ignore_errors=True); os.makedirs(self.dir, mode=0o700)
         self.keep, self.keep_mb = int(cap.get("keep_starts", 4)), int(cap.get("keep_mb", 4096))
         self.max_imports = int(cap.get("open_processes", 4))
         self.imports: dict[str, Open] = {}
@@ -264,7 +264,8 @@ class OpenSims:
     def make(self, s: Open, b: dict, way: dict, server: dict) -> None:
         """A worker opens the session's files in a scratch place and runs the server up to its kept start."""
         n = f"s{next(self.n)}"
-        d = os.path.join(self.dir, n); os.makedirs(os.path.join(d, "data")); os.makedirs(os.path.join(d, "ctl"))
+        d = os.path.join(self.dir, n); os.mkdir(d, 0o700)
+        os.makedirs(os.path.join(d, "data")); os.makedirs(os.path.join(d, "ctl"))
         s.sock = os.path.join(d, "start.sock")
         dirs = {}
         for dst, src in b.get("dirs", {}).items():
