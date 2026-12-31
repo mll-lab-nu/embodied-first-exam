@@ -174,6 +174,211 @@ class Leases(unittest.TestCase):
         t["claims"]["1"].update(state="live", inst=self.inst)
         return t
 
+    def single_final(self, finalized=False):
+        d = os.path.join(self.b.state_dir, "trials", "single")
+        t = self.b._trial("single", d, {"spec": "s", "config_key": "k"}, d)
+        t.update(state="live", inst=self.inst)
+        self.b.trials["single"] = t
+        final = Path(d, "data", "final.json")
+        final.parent.mkdir(parents=True)
+        final.write_text(json.dumps({"success": True, "finalized": finalized}, indent=2) + "\n")
+        return final
+
+    def test_drop_unfinalized(self):
+        final = self.single_final()
+        original = final.read_bytes()
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(json.loads(final.read_bytes()), {"success": False, "reason": "lease_closed", "infra_error": 1, "finalized": True})
+        self.assertEqual(final.with_name("final.unfinalized.json").read_bytes(), original)
+
+    def test_drop_closed_without_finalized_flag(self):
+        final = self.single_final()
+        original = b'{"success": true}\n'
+        final.write_bytes(original)
+        self.assertEqual(self.b.finalize(self.b.trials["single"], {})[0], 200)
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(final.read_bytes(), original)
+        self.assertFalse(final.with_name("final.unfinalized.json").exists())
+
+    def test_drop_after_finalize_pending_close(self):
+        final = self.single_final()
+        original = b'{"success": true}\n'
+        final.write_bytes(original)
+        self.calls.side_effect = [(200, {}), (503, {}), (503, {}), (404, {})]
+        t = self.b.trials["single"]
+        self.assertEqual(self.b.finalize(t, {})[0], 503)
+        self.assertTrue(t["final_result"])
+        self.assertEqual(self.b.drop("single")[0], 503)
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(final.read_bytes(), original)
+        self.assertFalse(final.with_name("final.unfinalized.json").exists())
+
+    def test_closing_with_final_result_skips_verdict(self):
+        final = self.single_final()
+        t = self.b.trials["single"]
+        t.update(state="closing", final_result=(503, {}), pending_close=self.inst)
+        original = final.read_bytes()
+        with mock.patch.object(broker, "_mark_unfinalized") as mark:
+            self.assertEqual(self.b.drop("single")[0], 200)
+            mark.assert_not_called()
+        self.assertEqual(final.read_bytes(), original)
+
+    def test_expiry_respects_verdict_owner(self):
+        self.single_final()
+        t = self.b.trials["single"]
+        t.update(state="closing", verdict_done=True)
+        self.claim["final_result"] = (200, {})
+        with mock.patch.object(broker, "_mark_unfinalized") as mark:
+            self.b.expire(t, "lease_max")
+            self.b.expire(self.claim, "lease_max")
+            mark.assert_not_called()
+
+    def test_drop_marks_only_after_confirmed_retry(self):
+        final = self.single_final()
+        original = final.read_bytes()
+        self.calls.side_effect = [(503, {}), (200, {})]
+        self.assertEqual(self.b.drop("single")[0], 503)
+        self.assertEqual(final.read_bytes(), original)
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(json.loads(final.read_bytes())["reason"], "lease_closed")
+        self.assertEqual(final.with_name("final.unfinalized.json").read_bytes(), original)
+
+    def check_interleaved_verdict(self, expire_first):
+        final = self.single_final()
+        original = final.read_bytes()
+        t = self.b.trials["single"]
+        publish = broker._mark_unfinalized
+        reasons = []
+
+        def interleave(session, reason, **kwargs):
+            if session is t:
+                reasons.append(reason)
+                if len(reasons) == 1:  # Run the competing transition before the first write.
+                    if expire_first:
+                        self.assertEqual(self.b.drop("single")[0], 200)
+                    else:
+                        self.b.expire(t, "simulator_lost")
+            publish(session, reason, **kwargs)
+
+        with mock.patch.object(broker, "_mark_unfinalized", interleave):
+            if expire_first:
+                self.b.lose(self.inst)
+            else:
+                self.assertEqual(self.b.drop("single")[0], 200)
+        expected = "lease_expired: simulator_lost" if expire_first else "lease_closed"
+        self.assertEqual(reasons, [expected])
+        self.assertEqual(json.loads(final.read_bytes())["reason"], expected)
+        self.assertEqual(final.with_name("final.unfinalized.json").read_bytes(), original)
+
+    def test_drop_during_loss(self):
+        self.check_interleaved_verdict(True)
+
+    def test_expiry_during_drop(self):
+        self.check_interleaved_verdict(False)
+
+    def test_drop_corrupt_final(self):
+        final = self.single_final()
+        final.write_bytes(b'{"success":')
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(final.with_name("final.unfinalized.json").read_bytes(), b'{"success":')
+        self.assertEqual(json.loads(final.read_bytes()), {"success": False, "reason": "lease_closed", "infra_error": 1, "finalized": True})
+
+    def test_drop_skips_symlink(self):
+        final = self.single_final()
+        target = final.rename(final.with_name("target"))
+        final.symlink_to(target)
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertTrue(final.is_symlink())
+        self.assertFalse(final.with_name("final.unfinalized.json").exists())
+
+    def test_drop_skips_fifo(self):
+        final = self.single_final()
+        final.unlink()
+        os.mkfifo(final)
+        real_open = os.open
+
+        def nonblocking(path, flags):
+            self.assertTrue(flags & os.O_NONBLOCK)
+            return real_open(path, flags)
+
+        with mock.patch.object(os, "open", nonblocking):
+            self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertTrue(final.is_fifo())
+        self.assertFalse(final.with_name("final.unfinalized.json").exists())
+
+    def test_pool_claim_verdict(self):
+        final = Path(self.claim["dir"], "data", "final.json")
+        final.write_bytes(b"{}")
+        parent = Path(self.pool["dir"], "data", "final.json")
+        parent.parent.mkdir()
+        parent.write_bytes(b"{}")
+        self.assertEqual(self.b.drop("one")[0], 200)
+        self.assertEqual(json.loads(final.read_bytes())["reason"], "lease_closed")
+        self.assertEqual(final.with_name("final.unfinalized.json").read_bytes(), b"{}")
+        self.assertEqual(parent.read_bytes(), b"{}")
+
+    def test_drop_finalized(self):
+        final = self.single_final(True)
+        original = final.read_bytes()
+        self.assertEqual(self.b.finalize(self.b.trials["single"], {})[0], 200)
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(final.read_bytes(), original)
+        self.assertFalse(final.with_name("final.unfinalized.json").exists())
+
+    def test_lose_unfinalized(self):
+        final = self.single_final()
+        original = final.read_bytes()
+        self.b.lose(self.inst)
+        self.assertEqual(json.loads(final.read_bytes()), {"success": False, "reason": "lease_expired: simulator_lost", "infra_error": 1, "finalized": True})
+        self.assertEqual(final.with_name("final.unfinalized.json").read_bytes(), original)
+
+    def test_loss_during_finalize(self):
+        final = self.single_final()
+        self.calls.side_effect = ConnectionResetError()
+        with mock.patch.object(self.inst, "gone", return_value=True):
+            self.assertEqual(self.b.finalize(self.b.trials["single"], {})[0], 410)
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(json.loads(final.read_bytes())["reason"], "lease_expired: simulator_lost")
+
+    def test_no_placeholder_on_expiry(self):
+        final = self.single_final()
+        final.unlink()
+        self.b.lose(self.inst)
+        self.assertEqual(json.loads(final.read_bytes()), {"success": False, "reason": "lease_expired: simulator_lost", "infra_error": 1, "finalized": True})
+        self.assertEqual(final.stat().st_mode & 0o777, 0o644)
+        self.assertFalse(final.with_name("final.unfinalized.json").exists())
+
+    def test_drop_without_final(self):
+        final = self.single_final()
+        final.unlink()
+        self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertFalse(final.exists())
+
+    def test_expiry_preserves_corrupt_final(self):
+        final = self.single_final()
+        final.write_bytes(b"{")
+        self.b.lose(self.inst)
+        self.assertEqual(json.loads(final.read_bytes())["infra_error"], 1)
+        self.assertEqual(final.with_name("final.unfinalized.json").read_bytes(), b"{")
+
+    def test_unfinalized_atomic_publication(self):
+        final = self.single_final()
+        replace = os.replace
+        published = []
+
+        def publish(src, dst):
+            if Path(dst) == final:
+                self.assertEqual(Path(src).parent, final.parent)
+                self.assertEqual(Path(src).stat().st_mode & 0o777, 0o644)
+                self.assertTrue(final.exists())
+                published.append(json.loads(Path(src).read_bytes()))
+            replace(src, dst)
+
+        with mock.patch.object(os, "replace", publish):
+            self.assertEqual(self.b.drop("single")[0], 200)
+        self.assertEqual(published, [json.loads(final.read_bytes())])
+        self.assertEqual(final.stat().st_mode & 0o777, 0o644)
+
     def test_drop_owns_only_its_claims(self):
         other = self.make_pool("two")
         self.b.claim(self.pool)

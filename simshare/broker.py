@@ -21,7 +21,7 @@ own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/
 The trial dir is written by attach.py: session.json (spec, config_key, env, files), cfg/ (per-session
 files), data/ (the session's /data: the proxy's /data too, so Harbor collects the artifacts from `sim:/data`)."""
 from __future__ import annotations
-import argparse, hashlib, http.client, json, os, re, shutil, socket, subprocess, sys, threading, time
+import argparse, hashlib, http.client, json, os, re, shutil, socket, stat, subprocess, sys, tempfile, threading, time
 
 from .inside import uds
 
@@ -111,6 +111,61 @@ def resource_caps(spec: dict, workers: int, cpus: float = 0, host_cpus: int | No
     if c:
         out += ["--cpus", str(min(*c, host_cpus or os.cpu_count() or 1))]
     return out
+
+
+def _claim_verdict(t: dict) -> bool:
+    """Called under the broker lock during a terminal transition. Only claims have data in a pool."""
+    if t.get("pool") or t.get("final_result") or t.get("verdict_done"):
+        return False
+    t["verdict_done"] = True
+    return True
+
+
+def _publish(path: str, content: bytes) -> None:
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+    try:
+        try:
+            os.fchmod(fd, 0o644)
+            with os.fdopen(fd, "wb", closefd=False) as f:
+                f.write(content)
+        finally:
+            os.close(fd)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def _mark_unfinalized(t: dict, reason: str, *, create: bool = False) -> None:
+    """Preserve the adapter's running record and publish an infra verdict after teardown."""
+    data = os.path.join(t["dir"], "data")
+    final = os.path.join(data, "final.json")
+    try:
+        try:
+            rfd = os.open(final, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except FileNotFoundError:
+            if not create or not os.path.isdir(data):
+                return
+        else:
+            try:
+                if not stat.S_ISREG(os.fstat(rfd).st_mode):
+                    return
+                with os.fdopen(rfd, "rb", closefd=False) as f:
+                    raw = f.read()
+            finally:
+                os.close(rfd)
+            try:
+                prev = json.loads(raw)
+            except ValueError:
+                pass  # A torn write is still an adapter record worth preserving.
+            else:
+                if not isinstance(prev, dict) or prev.get("finalized"):
+                    return
+            _publish(os.path.join(data, "final.unfinalized.json"), raw)
+        verdict = {"success": False, "reason": reason, "infra_error": 1, "finalized": True}
+        _publish(final, json.dumps(verdict).encode())
+    except (OSError, ValueError):
+        pass
 
 
 def process_of(t: dict) -> str:
@@ -381,12 +436,18 @@ class Broker:
                 failed = True                    # open or collect still owns this claim
                 continue
             try:
-                if x["state"] == "live" or x.get("pending_close"):
-                    if not self._close_session(x, discard=True):
-                        x["state"] = "closing"
-                        failed = True
-                        continue
-                x["state"] = "closed"
+                if (x["state"] == "live" or x.get("pending_close")) and not self._close_session(x, discard=True):
+                    with self.lock:
+                        if x["state"] == "live":
+                            x["state"] = "closing"
+                    failed = True
+                    continue
+                with self.lock:
+                    mark = x["state"] in ("live", "closing") and _claim_verdict(x)
+                    if x["state"] != "expired":
+                        x["state"] = "closed"
+                if mark:
+                    _mark_unfinalized(x, "lease_closed")
             finally:
                 x["lock"].release()
         with self.lock:
@@ -395,7 +456,8 @@ class Broker:
                 if t.get("pool"):
                     t["state"] = "closing"
                 return 503, {"error": "session close unconfirmed"}
-            t["state"] = "closed"
+            if t.get("pool"):
+                t["state"] = "closed"
             self._forget(t)
         return 200, {"released": True}
 
@@ -586,25 +648,17 @@ class Broker:
         with self.lock:
             if t["state"] in ("closed", "expired"):
                 return
+            mark = _claim_verdict(t)
             was_live = t["state"] == "live"
             t["state"] = "expired"; t["expired"] = why
         print(f"[simshare] {t['tid']}: lease expired ({why})", flush=True)
         if was_live:
             self._close_session(t, discard=True)
+        if mark:
+            _mark_unfinalized(t, f"lease_expired: {why}", create=True)
         if not t.get("pool"):
             data = os.path.join(t["dir"], "data")
             try:
-                fj = os.path.join(data, "final.json")
-                prev = None
-                try:
-                    prev = json.load(open(fj))
-                except (OSError, ValueError):
-                    pass
-                if prev is not None and not prev.get("finalized"):      # the adapter's running record, never collected
-                    os.replace(fj, os.path.join(data, "final.unfinalized.json")); prev = None
-                if os.path.isdir(data) and prev is None:
-                    json.dump({"success": False, "reason": f"lease_expired: {why}", "infra_error": 1, "finalized": True},
-                              open(os.path.join(data, "final.json"), "w"))
                 json.dump({"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
                            "session_id": t["tid"], "level": t.get("level"), "expired": why, **({"process": process_of(t), "instance": t["inst"].iid} if t.get("inst") else {})},
                           open(os.path.join(data, "env_session.json"), "w"), indent=1)
