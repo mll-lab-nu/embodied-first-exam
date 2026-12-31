@@ -2,7 +2,7 @@
 (worker.py), places sessions on them by reset level, and runs each session's collect hook in its worker.
 
 Control API: HTTP over the Unix socket <inst>/sessiond.sock (a host dir mounted only into this container and read by
-the broker, efe-simd). Never TCP.
+the broker). Never TCP.
 
   GET    /v1/state                          workers (state, loaded config_key, sessions served), capacity
   POST   /v1/workers        {n}             prewarm n workers (boot: imports, plugin runtime boot)
@@ -20,6 +20,7 @@ import argparse, itertools, json, os, shutil, socket, subprocess, sys, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import open_sims  # noqa: E402
 import uds  # noqa: E402
 
 LOCK = threading.RLock()
@@ -33,7 +34,7 @@ class W:
         self.config_key: str | None = None
         self.sid: str | None = None
         self.sessions = 0
-        self.last_used = time.time()
+        self.last_used = self.started = time.time()
         self.events: list[dict] = []
         self.cond = threading.Condition()
         self.ns = None
@@ -69,14 +70,17 @@ class Sessiond:
         self.idle_ttl = float(a.idle_ttl if a.idle_ttl is not None else cap.get("idle_ttl_s", 900))
         self.restart_max = int(self.spec.get("runtime", {}).get("restart_max", 6))
         self.workers: dict[str, W] = {}
+        self.spawned: list[subprocess.Popen] = []        # every worker process not yet waited for
         self.sessions: dict[str, dict] = {}
         self.ids = itertools.count(1)
         self.slots = 0                   # workers about to be spawned (they count against max_workers)
         self.logdir = os.path.join(a.inst, "logs"); os.makedirs(self.logdir, exist_ok=True)
         self.scratch = os.path.join(a.inst, "w"); os.makedirs(self.scratch, exist_ok=True)
+        self.open_sims = open_sims.OpenSims(self, a.inst, self.spec)
 
     # ---- workers
-    def spawn(self, mode: str | None = None, boot: bool = True, state: str = "booting") -> W:
+    def spawn(self, mode: str | None = None, boot: bool = True, state: str = "booting", keep: bool = False) -> W:
+        """keep: it holds a kept start (open_sims.py) and is no place for a session."""
         mode = mode or ("reuse" if self.reuse in ("seed", "config") else "fresh")
         wid = f"w{next(self.ids)}"
         argv = [sys.executable, os.path.join(HERE, "worker.py"), "--wid", wid, "--mode", mode, "--spec", self.a.spec,
@@ -85,9 +89,11 @@ class Sessiond:
         if plugin and mode == "reuse":
             argv += ["--plugin", plugin]
         p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=HERE)
+        self.spawned = [x for x in self.spawned if x.returncode is None] + [p]
         w = W(wid, mode, p); w.state = state
         with LOCK:
-            self.workers[wid] = w
+            if not keep:
+                self.workers[wid] = w
         threading.Thread(target=self._events, args=(w,), daemon=True).start()
         if boot:
             try:
@@ -161,11 +167,28 @@ class Sessiond:
             n = self.idle_target - len(spare)
         self._spawn_free(n)
 
+    def reap(self) -> None:
+        """As PID 1, collect what killed sessions leave (their shells, their simulator): each would stay as a zombie and count
+        against the container's process limit. Never a process that a Popen of ours waits for."""
+        me = os.getpid()
+        with LOCK:
+            ours = {w.proc.pid for w in self.workers.values()} | {o.proc.pid for o in self.open_sims.all()}
+        for d in os.listdir("/proc"):
+            if d.isdigit() and int(d) not in ours:
+                try:
+                    with open(f"/proc/{d}/stat") as f:
+                        state, parent = f.read().rsplit(")", 1)[1].split()[:2]
+                    if state == "Z" and int(parent) == me and not any(p.pid == int(d) for p in self.spawned):
+                        os.waitpid(int(d), os.WNOHANG)
+                except (OSError, ValueError, IndexError):
+                    pass
+
     def reclaim(self) -> None:
         """Idle reclaim, every few seconds: idle workers unused for idle_ttl are stopped; idle_target scene-free
         prewarmed workers stay (the oldest scene-holding ones go first)."""
         while True:
             time.sleep(min(5.0, max(0.5, self.idle_ttl / 4)))
+            self.reap()
             now = time.time()
             with LOCK:
                 idle = sorted((w for w in self.workers.values() if w.state == "idle"), key=lambda w: w.last_used)
@@ -184,7 +207,7 @@ class Sessiond:
         with LOCK:
             return {"workers": [{"wid": w.wid, "state": w.state, "mode": w.mode, "config_key": w.config_key, "sid": w.sid,
                                  "sessions": w.sessions, "ns": w.ns} for w in self.workers.values()],
-                    "max_workers": self.max_workers, "reuse": self.reuse,
+                    "max_workers": self.max_workers, "reuse": self.reuse, "open": self.open_sims.state(),
                     "sessions": {k: {x: v.get(x) for x in ("state", "level", "wid")} for k, v in self.sessions.items()}}
 
     # ---- placement
@@ -247,12 +270,18 @@ class Sessiond:
             s = self.sessions[sid]
             return 200, {k: s.get(k) for k in ("sid", "state", "level", "wid", "timings")}
         t0 = time.time()
+        ways = self.open_sims.ways(b)
+        t_ways = time.time()
         try:
             w, level = self.place(b["config_key"])
         except RuntimeError as exc:
+            self.open_sims.done(ways); self.open_sims.lives(ways, False)
             return 503, {"error": str(exc)}
         t_place = time.time(); timeout = float(b.get("open_timeout_s", 1800))
-        s = dict(b, state="opening", level=level, wid=w.wid, restarts=0, timings={"place_s": round(t_place - t0, 3)})
+        s = dict(b, state="opening", level=level, wid=w.wid, restarts=0, timings={"place_s": round(t_place - t_ways, 3)},
+                 open=ways["ways"], server=ways["server"], record=ways["record"], ways=ways)
+        if ways["why"] != "off":
+            s["timings"]["kept_start_s"] = round(t_ways - t0, 3)
         os.makedirs(b["ctl_dir"], exist_ok=True)
         try:
             os.remove(os.path.join(b["ctl_dir"], "ended"))
@@ -265,6 +294,8 @@ class Sessiond:
             ev = w.wait(lambda e: e.get("ev") in ("live", "crashed", "exit") and e.get("sid", sid) == sid, timeout)
             # a crash while opening: the resume path (fresh worker) may still bring it up
             up = bool(ev) and (ev["ev"] == "live" or self._wait_resumed(s, timeout))
+            s["forked"] = {"from": (ev or {}).get("forked"), "why_not": (ev or {}).get("why_not") or ways["why"]}
+            s["sim"] = self._sim(s, w, ev or {})
         else:
             up = False
         with LOCK:
@@ -276,7 +307,9 @@ class Sessiond:
                 if self.sessions.get(sid) is s:
                     del self.sessions[sid]
             held = [x for x in self.workers.values() if x.sid == sid]
+        self.open_sims.lives(ways, up and s["restarts"] == 0)
         if not up:
+            self.open_sims.done(ways)
             for x in held:
                 self.kill(x)
             threading.Thread(target=self.ensure_idle, daemon=True).start()
@@ -284,7 +317,19 @@ class Sessiond:
         s["timings"]["open_s"] = round(time.time() - t_place, 3)
         s["timings"]["start_s"] = round(time.time() - t0, 3)
         w.config_key = b["config_key"]
-        return 201, {k: s.get(k) for k in ("sid", "state", "level", "wid", "timings")}
+        return 201, {k: s.get(k) for k in ("sid", "state", "level", "wid", "timings", "sim", *(["forked"] if ways["why"] != "off" else []))}
+
+    def _sim(self, s: dict, w: W, ev: dict) -> dict:
+        """The simulator process this session got, for env_session.json. `kept`: a plugin's worker that had one already (its level() may say
+        that it started anew)."""
+        if s["restarts"]:                        # the worker it was sent to is gone: this is the one that serves
+            live = s.get("live") or {}
+            return {"kept": False, "worker": s["wid"], "pid": live.get("pid"), "sessions_before": 0, "started": s.get("restarted"), "why_new": ev.get("why_not") or "the process ended"}
+        out = {"kept": False, "worker": w.wid, "pid": ev.get("pid"), "sessions_before": w.sessions, "started": round(w.started, 1)}
+        if w.mode == "reuse":
+            out["kept"] = w.sessions > 0 and not (ev.get("why_not") and not ev.get("forked"))
+            out.update({k: v for k, v in (("why_new", None if out["kept"] else ev.get("why_not")), ("record", ev.get("record"))) if v})
+        return out
 
     def _send_open(self, w: W, s: dict) -> bool:
         if self.a.ns == "off":                   # all workers share one network namespace
@@ -297,7 +342,7 @@ class Sessiond:
         try:
             w.send(op="open", sid=s["sid"], trial_dir=s["trial_dir"], data=s["data"], ctl_dir=s["ctl_dir"],
                    files=s.get("files", {}), env=s.get("env", {}), port=w.port,
-                   **{k: s[k] for k in ("layers", "dirs", "read_only", "command", "cwd", "restart_max", "shm_mb", "collect") if k in s})
+                   **{k: s[k] for k in ("layers", "dirs", "read_only", "command", "cwd", "restart_max", "shm_mb", "collect", "open", "server", "record", "hold", "reuse") if s.get(k) is not None})
             return True
         except OSError:
             return False
@@ -321,6 +366,7 @@ class Sessiond:
         if not ok:
             self.kill(w); return
         ev = self._send_open(w, s) and w.wait(lambda e: e.get("ev") in ("live", "crashed", "exit"), float(s.get("open_timeout_s", 1800)))
+        s.update(live=ev or {}, restarted=round(w.started, 1))
         s["resumed"] = bool(ev and ev["ev"] == "live")
 
     def _wait_resumed(self, s: dict, timeout: float) -> bool:
@@ -378,6 +424,7 @@ class Sessiond:
                     w.proc.wait(10)
                 except subprocess.TimeoutExpired:
                     w.proc.kill()
+        self.open_sims.done(s.get("ways") or {})
         threading.Thread(target=self.ensure_idle, daemon=True).start()
         return 200, {"returned_to_pool": back, "timings": s.get("timings"), "level": s.get("level")}
 
@@ -401,7 +448,7 @@ class Sessiond:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--inst", required=True, help="instance dir (holds sessiond.sock, logs/)")
-    ap.add_argument("--spec", required=True, help="runtime spec JSON (shared_sim.py spec-json)")
+    ap.add_argument("--spec", required=True, help="runtime spec JSON (attach.py writes it)")
     ap.add_argument("--max-workers", type=int, default=0)
     ap.add_argument("--ns", choices=["auto", "off"], default="auto")
     ap.add_argument("--idle-ttl", type=float, default=None, help="seconds (default: spec capacity.idle_ttl_s, else 900)")
@@ -410,7 +457,7 @@ def main() -> None:
     import signal
 
     def _term(*_):
-        for w in list(d.workers.values()):
+        for w in [*d.workers.values(), *d.open_sims.all()]:
             try:
                 w.proc.kill()
             except OSError:

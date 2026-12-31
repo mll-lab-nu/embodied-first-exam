@@ -1,26 +1,22 @@
-"""Shared simulators for a program that runs many episodes itself (training, data collection), without Harbor:
+"""Without Harbor: a program opens sessions itself (training, data collection).
 
-    with Sims(state) as sims:                          # a running simd.py's state dir; or Sims(engine="podman", gpu=0)
-        s = sims.open("myosuite-arm-reach-i00-standard", seed=0)
+    with Sims(state) as sims:                          # a running broker's state directory; or Sims(engine="podman", gpu=0)
+        s = sims.open("path/to/a-task")
         ...                                            # the agent talks to the task's service over s.socket (or s.serve_tcp())
         print(s.result())                              # ends the episode as the task's own collect hook does; its final.json
         s.reset(seed=1)                                # a new episode of the same task; s.socket stays the same
-        s.switch("myosuite-soccer-i00-standard")       # another task, whatever its simulator is
+        s.switch("path/to/another-task")               # another task, whatever its simulator is
 
-`seed` names one of the task's committed starts (`[metadata] instance_seed`, `[metadata.seeds]`); None: its default. Which
-container and which level (seed, config, worker, cold, image) a call gets is the broker's choice. Only this side resets:
-the agent gets the socket, which carries the task's own service and nothing else. Official results use one Harbor trial per
-episode (docs/protocol/running.md), not this."""
+A task is a directory. What a seed means is the task's own affair: `seeds` is a function that puts one in place. Which container and
+which level (seed, config, worker, cold, image) a call gets is the broker's choice. Only this side resets: the agent gets the socket, which carries
+the task's own service and nothing else."""
 from __future__ import annotations
 import json, os, shutil, socket, subprocess, sys, tempfile, threading, time, uuid
 from pathlib import Path
+from typing import Callable
 
-HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[1]
-for _p in (str(HERE), str(REPO / "scripts")):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-import uds  # noqa: E402
+from . import attach as at
+from .inside import uds
 
 
 class SimError(RuntimeError):
@@ -43,12 +39,12 @@ def _splice(a: socket.socket, b: socket.socket) -> None:
 class Session:
     def __init__(self, sims: "Sims"):
         self._sims, self.id = sims, uuid.uuid4().hex[:12]
-        self.dir = Path(tempfile.mkdtemp(prefix="efe-session-"))
+        self.dir = Path(tempfile.mkdtemp(prefix="simshare-"))
         self.socket = str(self.dir / "sim.sock")
         self.task: Path | None = None
         self.seed: int | None = None
         self.trial: Path | None = None              # the broker's trial dir of the current episode
-        self.level = self.seconds = None
+        self.level = self.seconds = self.forked = self.started = None      # started: the broker's whole answer to the last start
         self._n, self._doors = 0, []
         s = socket.socket(socket.AF_UNIX); s.bind(self.socket); os.chmod(self.socket, 0o666)
         self._listen(s)
@@ -125,48 +121,53 @@ class Session:
                 shutil.rmtree(t, ignore_errors=True)
 
     def _go(self, task: Path, seed: int | None) -> "Session":
-        import shared_sim
         t0 = time.time()
         copy = self._sims.copy(task, seed, self.dir / f"copy{self._n}")
         self._leave()
         self._n += 1; tid = f"{self.id}.{self._n}"
-        spec = (shared_sim.enabled_spec(task) or shared_sim.ANY)["name"]
+        o = self._sims
         try:
-            at = shared_sim.attach(copy, self._sims.state, tid, spec, lease=True, task=copy)
-        except SystemExit as exc:
+            got = at.attach(copy, o.state, tid, reuse=o.reuse(task) if callable(o.reuse) else o.reuse, plugin=o.plugin and o.plugin(task), files=o.files)
+        except at.CannotShare as exc:
             raise SimError(str(exc)) from None
         finally:
-            shutil.rmtree(copy.parent, ignore_errors=True)
-        trial = Path(at["trial_dir"])
+            shutil.rmtree(self.dir / f"copy{self._n - 1}", ignore_errors=True)
+        trial = Path(got["trial_dir"])
         code, r = uds.call(str(trial / "ctl.sock"), "POST", "/start", {}, timeout=3700)
         self.task, self.seed, self.trial = task, seed, trial
         if not r.get("started"):
             self._leave()
             raise SimError(f"{task.name}: {r.get('reason')} {r.get('error', '')}".strip())
-        self.level, self.seconds = r.get("level"), round(time.time() - t0, 3)
+        self.level, self.seconds, self.forked, self.started = r.get("level"), round(time.time() - t0, 3), r.get("forked"), r
         return self
 
 
 class Sims:
     def __init__(self, state: str | Path | None = None, *, engine: str = "podman", gpu: int | str | None = None, images: dict[str, str] | None = None,
-                 keep: bool = False, broker_args: tuple[str, ...] = ()):
-        """state: the state dir of a running simd.py. Without a broker answering there, one is started and ended with this object.
-        images: {image named in a Dockerfile: local image or directory}. keep: leave the episodes' records in <state>/trials."""
-        self.state = Path(state or tempfile.mkdtemp(prefix="efe-sims-")).resolve()
+                 keep: bool = False, broker_args: tuple[str, ...] = (), reuse: str | Callable[[Path], str] = "",
+                 seeds: Callable[[Path, int, Path], Path] | None = None, find: Callable[[str], Path] | None = None,
+                 files: Callable[[str, Path], bool] | None = None, plugin: Callable[[Path], dict | None] | None = None):
+        """state: the state directory of a running broker. Without one answering there, one is started and ended with this object.
+        images: {image named in a Dockerfile: local image or directory}. keep: leave the episodes' records in <state>/trials.
+        reuse: "", "imports" or "start" (README.md, "Processes that stay open"), or a function of the task that says which.
+        seeds(task, seed, out): makes a copy of the task with this seed's files under `out` and returns it. find(name): a task's directory by name.
+        files, plugin: see attach.py."""
+        self.reuse, self.seeds, self.by_name, self.files, self.plugin = reuse, seeds, find, files, plugin
+        self.state = Path(state or tempfile.mkdtemp(prefix="simshare-")).resolve()
         self.state.mkdir(parents=True, exist_ok=True)
         self.broker, self.keep, self.sessions, self._proc = str(self.state / "broker.sock"), keep, set(), None
         self._stop = threading.Event()
         if images:
             (self.state / "images.json").write_text(json.dumps(images))
         if not self._up():
-            log = open(self.state / "simd.log", "ab")
-            self._proc = subprocess.Popen([sys.executable, str(HERE / "simd.py"), "--state", str(self.state), "--engine", engine,
+            log = open(self.state / "broker.log", "ab")
+            self._proc = subprocess.Popen([sys.executable, str(at.INSIDE.parent), "broker", "--state", str(self.state), "--engine", engine,
                                            *(["--gpu", str(gpu)] if gpu is not None else []), *broker_args], stdout=log, stderr=log)
             log.close()
             end = time.time() + 30
             while not self._up():
                 if self._proc.poll() is not None or time.time() > end:
-                    raise SimError(f"the broker did not start: {(self.state / 'simd.log').read_text()[-500:]}")
+                    raise SimError(f"the broker did not start: {(self.state / 'broker.log').read_text()[-500:]}")
                 time.sleep(0.05)
         threading.Thread(target=self._beat, daemon=True).start()
 
@@ -188,8 +189,7 @@ class Sims:
     def find(self, task: str | Path) -> Path:
         if (Path(task) / "task.toml").is_file():
             return Path(task).resolve()
-        import task_conventions as tc
-        d = Path(tc.task_dir(str(task))).resolve()
+        d = Path(self.by_name(str(task)) if self.by_name else task).resolve()
         if not (d / "task.toml").is_file():
             raise FileNotFoundError(f"no task {task}")
         return d
@@ -198,11 +198,9 @@ class Sims:
         """A runner's copy of the task with this seed's files in place."""
         if seed is None:
             return Path(shutil.copytree(task, out / task.name, symlinks=True, ignore=shutil.ignore_patterns("seeds")))
-        p = subprocess.run([sys.executable, str(REPO / "scripts/task_seed.py"), "materialize", str(task), "--seed", str(seed), "--out", str(out)],
-                           capture_output=True, text=True)
-        if p.returncode:
-            raise SimError(f"{task.name} seed {seed}: {(p.stderr or p.stdout).strip()[-300:]}")
-        return out / task.name
+        if self.seeds is None:
+            raise SimError(f"{task.name}: seed {seed}: no `seeds` function given")
+        return Path(self.seeds(task, seed, out))
 
     def open(self, task: str | Path, seed: int | None = None) -> Session:
         s = Session(self); self.sessions.add(s)

@@ -1,0 +1,11 @@
+# The suites whose tasks may run on shared simulators (`efe run --shared-sim`, EFE_SHARED_SIM=1; scripts/shared_sim.py). A suite is listed only after its
+# comparison with the tasks' own containers (scripts/check_shared_sim.py). EFE_SHARED_SIM_SUITES names others: for the comparison itself.
+#   modes   the modes that were compared
+#   reuse   up to which level a session was compared that starts from a simulator process that stays open (simshare/README.md): used with
+#           EFE_SHARED_SIM_REUSE=1, never by `efe run` and run_agent_batch.sh
+#   record  what was compared, on what
+
+[suite.myosuite]
+modes = ["standard"]
+reuse = "start"
+record = "all 22 tasks, 48 sessions against own containers: camera images, proprioception, steps, verdict and start hash equal; CPU, aarch64, image built on that host"

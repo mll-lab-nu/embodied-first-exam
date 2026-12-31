@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""embodied_first_exam/shared_sim/client.py against a stand-in broker (no engine): one address over reset and switch, every episode
+"""client.py against a stand-in broker (no engine): one address over reset and switch, every episode
 its own lease, the old lease dropped, a failed start is an error and never a result, nothing left behind after close."""
 import json, os, shutil, socket, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "embodied_first_exam" / "shared_sim")]
-import client, shared_sim, uds  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import example  # noqa: E402
+import uds  # noqa: E402
 
-A, B = "myosuite-arm-reach-i00-standard", "myosuite-bimanual-i00-standard"
+attach, client = example.module("attach"), example.module("client")
+A, B = "count-a", "count-b"
 
 
 class Client(unittest.TestCase):
@@ -18,14 +19,15 @@ class Client(unittest.TestCase):
         self.dropped, self.fail, self.servers = [], False, []
         self.servers.append(uds.serve(str(self.state / "broker.sock"), self.broker))
         self.addCleanup(lambda: [s.server_close() for s in self.servers])
-        self.enterContext(mock.patch.object(shared_sim, "attach", self.attach))
+        self.tasks = {n: example.make(self.state / "tasks", n) for n in (A, B)}
+        self.enterContext(mock.patch.object(attach, "attach", self.attach))
 
     def broker(self, m, p, b):
         if m == "DELETE":
             self.dropped.append(p.rsplit("/", 1)[-1])
         return 200, {}
 
-    def attach(self, copy, state, tid, spec, lease=True, task=None):
+    def attach(self, copy, state, tid, **_):
         d = state / "trials" / tid; (d / "data").mkdir(parents=True)
         name = copy.name.encode()
 
@@ -51,13 +53,18 @@ class Client(unittest.TestCase):
         threading.Thread(target=serve, daemon=True).start()
         return {"trial_dir": str(d)}
 
+    def seeds(self, task, seed, out):
+        if seed == 987654:
+            raise client.SimError("no such seed")
+        d = Path(shutil.copytree(task, out / task.name)); (d / "environment/sim/start.json").write_text(json.dumps({"x": seed})); return d
+
     def ask(self, path):
         with socket.socket(socket.AF_UNIX) as c:
             c.settimeout(10); c.connect(path); c.sendall(b"hi")
             return b"".join(iter(lambda: c.recv(100), b"")).decode()
 
     def test_life(self):
-        with client.Sims(self.state) as sims:
+        with client.Sims(self.state, seeds=self.seeds, find=lambda n: self.tasks.get(n, self.state / "none")) as sims:
             s = sims.open(A); path = s.socket
             self.assertEqual((self.ask(path), s.result()["task"]), (A, A))
             s.switch(B, seed=1)
@@ -68,7 +75,7 @@ class Client(unittest.TestCase):
         self.assertEqual((len(self.dropped), os.path.exists(path), list((self.state / "trials").iterdir())), (3, False, []))
 
     def test_failures(self):
-        with client.Sims(self.state) as sims:
+        with client.Sims(self.state, seeds=self.seeds, find=lambda n: self.tasks.get(n, self.state / "none")) as sims:
             s = sims.open(A)
             with self.assertRaises(FileNotFoundError):
                 s.switch("no-such-task")

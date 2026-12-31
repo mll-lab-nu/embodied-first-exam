@@ -10,8 +10,9 @@ import subprocess
 import threading
 from collections import defaultdict
 from pathlib import Path
+from typing import Callable
 
-from task import Environment, SimSpec, Unsupported, ignored, is_ignored
+from .task import Environment, SimSpec, Unsupported, ignored, is_ignored
 
 
 def run(cmd: list[str], **kw) -> str:
@@ -43,8 +44,9 @@ def copy_file(src: Path, dst: Path, mode: int | None = None) -> None:
 class Store:
     """state/images.json, state/files/<image>/ (the files of a files-only image), state/layers/<hash>/ (a task's files)."""
 
-    def __init__(self, state: Path, engine: str, images: dict[str, str] | None = None, repo: Path | None = None):
-        self.state, self.engine, self.alias, self.repo = state, engine, images or {}, repo
+    def __init__(self, state: Path, engine: str, images: dict[str, str] | None = None, files: Callable[[str, Path], bool] | None = None):
+        """files(image, out): may write the content of a files-only image to `out` without pulling it; False: it can't."""
+        self.state, self.engine, self.alias, self.files = state, engine, images or {}, files
         self.locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
         for d in ("files", "layers"):
             (state / d).mkdir(parents=True, exist_ok=True)
@@ -55,12 +57,14 @@ class Store:
     def image(self, e: Environment) -> str:
         """The image of this environment, pulled or built once."""
         with self.locks["image " + e.key]:
+            if e.key in self.alias:              # the caller knows the prebuilt image of this recipe
+                return self.alias[e.key]
             base = self.alias.get(e.base, e.base)
             if not e.recipe:
                 if not self.have(base):
                     run([self.engine, "pull", base])
                 return base
-            tag = f"localhost/efe-env:{e.key}"
+            tag = f"localhost/simshare-env:{e.key}"
             if not self.have(tag):
                 recipe = self.state / f"Dockerfile.{e.key}.{os.getpid()}-{threading.get_ident()}"
                 recipe.write_text(e.recipe)
@@ -72,8 +76,7 @@ class Store:
         return (c.get("Entrypoint") or []) + (c.get("Cmd") or [])
 
     def files_of(self, image: str) -> Path:
-        """The content of a files-only image: from the repository it was made from if every file is the same there, else
-        from the image."""
+        """The content of a files-only image: from the caller's hook if it has it, else from the image."""
         name = self.alias.get(image, image)
         if os.path.isdir(name):
             return Path(name)
@@ -83,7 +86,7 @@ class Store:
                 return out
             tmp = out.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
             shutil.rmtree(tmp, ignore_errors=True)
-            if not self.from_repo(image, tmp):
+            if not (self.files and self.files(image, tmp)):
                 shutil.rmtree(tmp, ignore_errors=True)
                 tmp.mkdir()
                 if not self.have(name):
@@ -95,18 +98,6 @@ class Store:
                     run([self.engine, "rm", "-f", c])
             publish(tmp, out)
             return out
-
-    def from_repo(self, image: str, out: Path) -> bool:
-        for f in self.repo.glob("images/*/FILES.json") if self.repo else []:
-            listing = json.loads(f.read_text())
-            if listing.get("image") == image:
-                for rel, sha in listing["files"].items():
-                    src = self.repo / listing["source"] / rel
-                    if not src.is_file() or hashlib.sha256(src.read_bytes()).hexdigest() != sha:
-                        return False
-                    copy_file(src, out / rel)
-                return True
-        return False
 
     def layer(self, spec: SimSpec) -> Path | None:
         """The task's own files as they lie in its image: one read-only directory, made once per content."""

@@ -1,5 +1,4 @@
-"""Read a Harbor task directory in Embodied First Exam's form, unchanged, and say how its `sim` service runs in a shared
-container.
+"""Read a Harbor task directory and say how its `sim` service runs in a shared container.
 
 A task's `environment/sim/Dockerfile` has two parts. Everything up to its last RUN makes the *environment*: the simulator
 and its libraries. What follows only copies the task's own files. Tasks whose first parts are equal share one
@@ -276,7 +275,7 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
             if build is not None and host.startswith(sim_dir + "/") and os.path.isfile(host):
                 copies.append(Copy((os.path.relpath(host, sim_dir),), dst))      # a seed's own file: the session's, not the container's
                 continue
-            inside = "/efe-shared/m/" + hashlib.sha256(host.encode()).hexdigest()[:10]
+            inside = "/simshare/data/" + hashlib.sha256(host.encode()).hexdigest()[:10]
             mounts.append((host, inside))
             binds.append((inside, dst))
     tmpfs = svc.get("tmpfs") or []

@@ -1,4 +1,4 @@
-"""efe-simd: the host broker of shared environment services. One per host, run by the trusted user that runs Harbor.
+"""The broker of the shared simulators. One per host, run by the trusted user that runs Harbor.
 
 - Starts one service container per spec instance (podman/docker; `local` runs sessiond as a host process, for tests)
   and talks to its sessiond over <state>/inst/<iid>/sessiond.sock.
@@ -18,23 +18,23 @@ closed (its worker discarded, data/final.json = lease_expired, infra); a lease n
 (2 h), any lease after --lease-max (24 h). An instance without sessions for --inst-idle (15 min) is stopped. Version
 drain: an instance whose service digest is no longer the spec's takes no new trials of the new version, finishes its
 own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/drain drains every instance now).
-The trial dir is written by `shared_sim.py attach`: session.json (spec, config_key, env, files), cfg/ (per-session
+The trial dir is written by attach.py: session.json (spec, config_key, env, files), cfg/ (per-session
 files), data/ (the session's /data: the proxy's /data too, so Harbor collects the artifacts from `sim:/data`)."""
 from __future__ import annotations
-import argparse, json, os, shlex, subprocess, sys, threading, time
+import argparse, hashlib, json, os, shlex, subprocess, sys, threading, time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import uds  # noqa: E402
+from .inside import uds
 
-CT_TRIALS, CT_INST, CT_CODE = "/efe-trials", "/efe-inst", "/opt/efe-shared-sim"
+INSIDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "inside")      # the code that runs in the containers
+
+CT_TRIALS, CT_INST, CT_CODE = "/simshare/trials", "/simshare/inst", "/simshare/code"
 
 
 def cache_mounts(spec: dict) -> list[str]:
     """The service's named cache volumes. A cache_dirs entry is a directory of the image that the simulator writes compiled
     code to; its volume starts as a copy of the image's directory (the engine fills an empty named volume) and is
     kept per service version, so a new instance starts as fast as a used one."""
-    rt, name = spec.get("runtime", {}), f"efe-svc-cache-{spec['name']}"
+    rt, name = spec.get("runtime", {}), f"simshare-cache-{spec['name']}"
     out = ["-v", f"{name}:{rt['cache_volume']}"] if rt.get("cache_volume") else []
     for d in rt.get("cache_dirs", []):
         out += ["-v", f"{name}-{spec.get('version', '0')}-{d.strip('/').rsplit('/', 1)[-1].strip('.')}:{d}"]
@@ -47,13 +47,19 @@ def resource_caps(spec: dict, workers: int, cpus: float = 0, host_cpus: int | No
     m = spec.get("resources") or {}
     out = []
     if m.get("memory_gb"):
-        out += ["--memory", f"{int(m['memory_gb'] * workers * 1024)}m"]
+        out += ["--memory", f"{int(m['memory_gb'] * workers * 1024) + int((spec.get('capacity') or {}).get('keep_mb') or 0)}m"]   # + the kept starts
     if m.get("pids"):
         out += ["--pids-limit", str(int(m["pids"] * workers))]
     c = [x for x in (cpus, m.get("cpus", 0) * workers) if x]
     if c:
         out += ["--cpus", str(min(*c, host_cpus or os.cpu_count() or 1))]
     return out
+
+
+def process_of(t: dict) -> str:
+    """Where the session's simulator process came from, always in env_session.json: `new`, or `imports` / `start` (a fork of an open process),
+    or what a plugin kept."""
+    return "kept" if (t.get("sim") or {}).get("kept") else (t.get("forked") or {}).get("from") or "new"
 
 
 class Instance:
@@ -105,22 +111,25 @@ class Broker:
         mw = str(self.a.max_workers or inst.spec.get("capacity", {}).get("max_workers", 4))
         try:
             if self.a.engine == "local":
-                code = HERE
+                code = INSIDE
                 log = open(os.path.join(inst.dir, "sessiond.log"), "ab")
                 inst.proc = subprocess.Popen([sys.executable, os.path.join(code, "sessiond.py"), "--inst", inst.dir,
                                               "--spec", os.path.join(inst.dir, "spec.json"), "--max-workers", mw, "--ns", self.a.ns,
                                               *self._idle_arg()],
                                              stdout=log, stderr=log)
             else:
-                name = f"efe-svc-{inst.iid}"
+                name = f"simshare-{inst.iid}-{hashlib.sha256(self.state_dir.encode()).hexdigest()[:6]}"      # several brokers on one host
+                subprocess.run([self.a.engine, "rm", "-f", "-t", "2", name], capture_output=True)       # left by a broker of this state that was killed
                 argv = [self.a.engine, "run", "-d", "--name", name, "--cap-add", "SYS_ADMIN",
                         "--security-opt", "label=disable", "--network", "none",
                         "-v", f"{inst.dir}:{CT_INST}", "-v", f"{os.path.join(self.state_dir, 'trials')}:{CT_TRIALS}",
-                        "-v", f"{HERE}:{CT_CODE}:ro", "-w", "/tmp"]
-                if rt.get("private"):          # workers mount a root of their own (efe_ns.private_root)
+                        "-v", f"{INSIDE}:{CT_CODE}:ro", "-w", "/tmp"]
+                if rt.get("private"):          # workers mount a root of their own (namespaces.private_root)
                     argv += ["--cap-add", "NET_ADMIN", "--cap-add", "SYS_CHROOT"]
                 for h, c in rt.get("mounts", []):      # data sets, read-only
                     argv += ["-v", f"{h}:{c}:ro"]
+                if rt.get("plugin"):           # its directory, read-only
+                    argv += ["-v", f"{os.path.dirname(rt['plugin'])}:/simshare/plugin:ro"]
                 docker = os.path.basename(self.a.engine).startswith("docker")
                 if docker and rt.get("private"):      # its AppArmor profile forbids mounts, whatever the capabilities
                     argv += ["--security-opt", "apparmor=unconfined"]
@@ -173,7 +182,7 @@ class Broker:
             for i in self.instances.get(name, []):
                 if cur and i.digest and i.digest != cur and not i.draining:
                     i.draining = True
-                    print(f"[efe-simd] {i.iid}: draining (service digest {str(i.digest)[:19]} -> {cur[:19]})", flush=True)
+                    print(f"[simshare] {i.iid}: draining (service digest {str(i.digest)[:19]} -> {cur[:19]})", flush=True)
         return cur
 
     def choose(self, name: str, ck: str, digest: str | None = None) -> tuple[Instance | None, str | None]:
@@ -230,7 +239,7 @@ class Broker:
         tdir = os.path.join(self.state_dir, "trials", tid)
         sess = json.load(open(os.path.join(tdir, "session.json")))
         if self.a.engine != "local" and self.a.gpu is None and self._spec(sess["spec"]).get("runtime", {}).get("gpu"):
-            return 409, {"error": "this service needs a GPU: start simd.py with --gpu"}
+            return 409, {"error": "this service needs a GPU: start the broker with --gpu"}
         t = self._trial(tid, tdir, sess, os.path.join(tdir, "cfg"))
         t["pool"] = bool(b.get("pool") or sess.get("pool")); t["claims"] = {}
         with self.lock:
@@ -304,7 +313,7 @@ class Broker:
 
     def _own(self, t: dict, s: dict) -> dict:
         """What a session of a private spec brings along: its files as a layer, its empty volumes, its command."""
-        out = {k: s[k] for k in ("command", "cwd", "restart_max", "shm_mb", "collect") if s.get(k) is not None}
+        out = {k: s[k] for k in ("command", "cwd", "restart_max", "shm_mb", "collect", "reuse", "start_key") if s.get(k) is not None}
         if s.get("layers"):
             out["layers"] = [self.ct_path(os.path.join(t["cfg_dir"], x)) for x in s["layers"]]
         if s.get("scratch") or s.get("binds"):
@@ -331,7 +340,7 @@ class Broker:
                 t["start_result"] = res; return 500, res
             level = "image" if new else r["level"]
             timings = dict(r.get("timings", {}), instance_wait_s=round(t_inst - t0, 3), start_wait_s=round(time.time() - t0, 3))
-            t.update(inst=inst, level=level, timings=timings, last_hb=time.time())
+            t.update(inst=inst, level=level, timings=timings, last_hb=time.time(), forked=r.get("forked"), sim=r.get("sim"))
             with self.lock:
                 gone = t["state"] in ("expired", "closed")
                 if not gone:
@@ -339,7 +348,7 @@ class Broker:
             if gone:                               # expired or finalized while opening: close what was opened
                 self._close_session(t, discard=True)
                 return 410, {"started": False, "infra_error": 1, "reason": f"lease_{t['state']}"}
-            t["start_result"] = {"started": True, "level": level, "timings": timings}
+            t["start_result"] = {"started": True, "level": level, "timings": timings, **{k: r[k] for k in ("forked", "sim") if r.get(k)}}
             return 200, t["start_result"]
 
     def finalize(self, t: dict, b: dict) -> tuple[int, dict]:
@@ -385,11 +394,12 @@ class Broker:
         out["finalize"] = r
         code2, r2 = uds.call(inst.sock, "DELETE", f"/v1/sessions/{t['tid']}", {}, timeout=120)
         out["returned_to_pool"] = r2.get("returned_to_pool")
-        env_session = {"format": "efe-env-session/1", "env_path": "shared", "spec": t["session"]["spec"],
+        env_session = {"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
                        "service_digest": t["session"].get("service_digest"), "config_key": t["session"]["config_key"],
                        "instance": inst.iid, "session_id": t["tid"], "level": t.get("level"), "seed": t["session"].get("seed"),
                        "timings": dict(t.get("timings") or {}, finalize_s=(r or {}).get("finalize_s")),
-                       "returned_to_pool": out["returned_to_pool"], "reuse_level": inst.spec.get("reuse", {}).get("level")}
+                       "returned_to_pool": out["returned_to_pool"], "reuse_level": inst.spec.get("reuse", {}).get("level"),
+                       "process": process_of(t), **({"forked": t["forked"]} if t.get("forked") else {}), **({"sim": t["sim"]} if t.get("sim") else {})}
         try:
             json.dump(env_session, open(os.path.join(t["dir"], "data", "env_session.json"), "w"), indent=1)
         except OSError:
@@ -420,7 +430,7 @@ class Broker:
                 return
             was_live = t["state"] == "live"
             t["state"] = "expired"; t["expired"] = why
-        print(f"[efe-simd] {t['tid']}: lease expired ({why})", flush=True)
+        print(f"[simshare] {t['tid']}: lease expired ({why})", flush=True)
         if was_live:
             self._close_session(t, discard=True)
         if not t.get("pool"):
@@ -437,7 +447,7 @@ class Broker:
                 if os.path.isdir(data) and prev is None:
                     json.dump({"success": False, "reason": f"lease_expired: {why}", "infra_error": 1, "finalized": True},
                               open(os.path.join(data, "final.json"), "w"))
-                json.dump({"format": "efe-env-session/1", "env_path": "shared", "spec": t["session"]["spec"],
+                json.dump({"format": "simshare-session/1", "env_path": "shared", "spec": t["session"]["spec"],
                            "session_id": t["tid"], "level": t.get("level"), "expired": why},
                           open(os.path.join(data, "env_session.json"), "w"), indent=1)
             except OSError:
@@ -486,7 +496,7 @@ class Broker:
                 if i.pending or id(i) in active:
                     continue
                 idle = now - i.last_active
-                if (i.draining and idle > a.drain_grace) or idle > a.inst_idle or i.error:
+                if (i.draining and idle > a.drain_grace) or idle > float((i.spec.get("capacity") or {}).get("inst_idle_s") or a.inst_idle) or i.error:
                     self.stop_instance(i, "drained" if i.draining else ("error" if i.error else "idle"))
 
     def stop_instance(self, i: Instance, why: str) -> None:
@@ -497,7 +507,7 @@ class Broker:
             lst = self.instances.get(i.spec["name"], [])
             if i in lst:
                 lst.remove(i)
-        print(f"[efe-simd] {i.iid}: stopped ({why})", flush=True)
+        print(f"[simshare] {i.iid}: stopped ({why})", flush=True)
         if i.proc:
             i.proc.terminate()
             try:
@@ -588,8 +598,10 @@ class Broker:
                     subprocess.run([self.a.engine, "rm", "-f", "-t", "2", i.container], capture_output=True)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
+def main(argv: list[str] | None = None) -> None:
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    ap = argparse.ArgumentParser(prog="simshare broker")
     ap.add_argument("--state", required=True)
     ap.add_argument("--engine", default="podman", help="podman | docker | local")
     ap.add_argument("--ns", choices=["auto", "off"], default="auto")
@@ -604,12 +616,12 @@ def main() -> None:
     ap.add_argument("--drain-grace", type=float, default=60.0, help="a draining instance is stopped this long after its last session")
     ap.add_argument("--reap-s", type=float, default=5.0)
     ap.add_argument("--worker-idle", type=float, default=None, help="sessiond idle worker TTL (default: the spec's, else 900)")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     os.makedirs(os.path.join(a.state, "trials"), exist_ok=True)
     b = Broker(a)
     uds.serve(os.path.join(a.state, "broker.sock"), b.route, mode=0o660)
     threading.Thread(target=b.reap, daemon=True).start()
-    print(f"[efe-simd] ready on {a.state}/broker.sock (engine {a.engine})", flush=True)
+    print(f"[simshare] ready on {a.state}/broker.sock (engine {a.engine})", flush=True)
     try:
         while True:
             time.sleep(3600)
@@ -617,9 +629,3 @@ def main() -> None:
         pass
     finally:
         b.stop_all()
-
-
-if __name__ == "__main__":
-    import signal
-    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
-    main()

@@ -7,7 +7,7 @@ A worker gets its own mount and network namespace, so the unchanged adapter sees
 (e.g. a host without unprivileged user namespaces), `enter()` returns None, with the process back in its original
 namespaces.
 
-CLI (used for the collect hook): python efe_ns.py exec [--bind SRC:DST]... -- CMD ARGS...
+CLI (used for the collect hook): python namespaces.py exec [--bind SRC:DST]... -- CMD ARGS...
   enters a fresh mount namespace (child of the caller's), applies the binds, then execs CMD."""
 from __future__ import annotations
 import ctypes, ctypes.util, errno, fcntl, os, socket, struct, sys
@@ -117,7 +117,7 @@ def bind(src: str, dst: str, readonly: bool = False) -> None:
         mount(None, dst, None, MS_BIND | 0x20 | 1)   # MS_REMOUNT | MS_RDONLY
 
 
-OURS = ("/proc", "/sys", "/dev", "/tmp", "/run/secrets", "/efe-inst", "/efe-trials", "/efe-shared", "/opt/efe-shared-sim")
+OURS = ("/proc", "/sys", "/dev", "/tmp", "/run/secrets", "/simshare")
 
 
 def engine_mounts() -> list[str]:
@@ -169,7 +169,7 @@ def main(argv: list[str]) -> int:
     binds = [opts[k + 1].split(":", 1) for k in range(len(opts)) if opts[k] == "--bind"]
     if binds:
         if enter(net=False) is None:
-            print("efe_ns: no mount namespace available", file=sys.stderr); return 125
+            print("namespaces: no mount namespace available", file=sys.stderr); return 125
         for s, d in binds:
             bind(s, d)
     os.execvp(cmd[0], cmd)

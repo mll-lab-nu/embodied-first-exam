@@ -1,7 +1,7 @@
-"""efe-sim-proxy: the trial's `sim` service on the shared path (stdlib only, Python 3.8+). A thin trusted forwarder:
+"""The trial's `sim` service on the shared path (stdlib only, Python 3.8+). A thin trusted forwarder:
 
 - listens on :8000 in the network namespace it shares with the agent (as the per-trial sim did); nothing else;
-- upstream is only Unix sockets in its own trial dir (/efe): ctl.sock (the broker's per-trial control socket) and
+- upstream is only Unix sockets in its own trial dir (/simshare/trial): ctl.sock (the broker's per-trial control socket) and
   rcb.sock (the session's worker), mounted into this container only, never into `main`;
 - the start handshake is implicit: the agent's first request of any kind opens the session (seed + config are
   trusted-side only); the episode clock starts when the session serves; every byte is forwarded verbatim (RCB1 streams
@@ -11,23 +11,24 @@
   collect command in the worker, the session's data dir is this container's /data (Harbor collects from sim:/data).
   The agent never sent a request: final.json = never_started (a graded agent failure, infra_error 0). It did, and no
   session opened: infra_error 1.
-- pool mode (EFE_POOL=1, `attach --pool`: one task copy Harbor runs K times): /efe is the copy's pool dir; the proxy
+- pool mode (SIMSHARE_POOL=1, `attach --pool`: one task copy Harbor runs K times): /simshare/trial is the copy's pool dir; the proxy
   claims its own attempt (POST /claim) when the session opens and talks to /c/<k>/...; the claim's data dir is copied
   into this container's /data by the collect hook (Harbor collects from there).
-- heartbeat: POST heartbeat every EFE_HB_S seconds while the proxy runs; the broker closes a session whose proxy stopped
+- SIMSHARE_EARLY=1: the session opens when the proxy starts (attach's `early`).
+- heartbeat: POST heartbeat every SIMSHARE_HB_S seconds while the proxy runs; the broker closes a session whose proxy stopped
   beating (the trial is gone)."""
 from __future__ import annotations
 import asyncio, contextlib, json, os, socket, sys, time
 import http.client
 
-TRIAL = os.environ.get("EFE_TRIAL_DIR", "/efe")
-DATA = os.environ.get("EFE_PROXY_DATA", "/data")
-PORT = int(os.environ.get("EFE_PROXY_PORT", "8000"))
-POOL = os.environ.get("EFE_POOL", "") == "1"
-CLAIM_FILE = os.environ.get("EFE_CLAIM_FILE", "/tmp/efe-claim.json")   # container-local: this proxy's attempt
+TRIAL = os.environ.get("SIMSHARE_TRIAL_DIR", "/simshare/trial")
+DATA = os.environ.get("SIMSHARE_RECORDS", "/data")
+PORT = int(os.environ.get("SIMSHARE_PORT", "8000"))
+POOL = os.environ.get("SIMSHARE_POOL", "") == "1"
+CLAIM_FILE = os.environ.get("SIMSHARE_CLAIM_FILE", "/tmp/simshare-claim.json")   # container-local: this proxy's attempt
 REQ_FILE = CLAIM_FILE + ".requested"       # container-local: the agent sent a request (it tried to start)
 CTL_ERRORS = (OSError, http.client.HTTPException, ValueError)
-HB_S = float(os.environ.get("EFE_HB_S", "15"))
+HB_S = float(os.environ.get("SIMSHARE_HB_S", "15"))
 CHUNK = 1 << 16
 
 
@@ -186,8 +187,10 @@ async def serve() -> None:
     global START_LOCK
     START_LOCK = asyncio.Lock()
     asyncio.ensure_future(heartbeat())
+    if os.environ.get("SIMSHARE_EARLY") == "1":
+        asyncio.ensure_future(ensure_started())
     srv = await asyncio.start_server(handle, host="0.0.0.0", port=PORT)
-    print(f"[efe-sim-proxy] listening on :{PORT} -> {TRIAL}", flush=True)
+    print(f"[simshare] listening on :{PORT} -> {TRIAL}", flush=True)
     async with srv:
         await srv.serve_forever()
 
@@ -203,7 +206,7 @@ def copy_back(src: str) -> None:
             elif os.path.isfile(a):
                 shutil.copy2(a, b)
         except OSError as exc:
-            print(f"[efe-sim-proxy] copy {name}: {exc!r}", flush=True)
+            print(f"[simshare] copy {name}: {exc!r}", flush=True)
 
 
 def finalize(timeout_s: float) -> int:
