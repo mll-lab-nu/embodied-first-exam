@@ -17,6 +17,49 @@ import namespaces, sessiond, uds, worker  # noqa: E402
 broker = module("broker")
 
 
+class Proxy(unittest.TestCase):
+    """inside/proxy.py between an agent that waits for an answer and a session that dies."""
+    def ask(self, session, then=None):
+        """What the agent gets for a long request, and after how long."""
+        import asyncio
+        import proxy
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+
+        async def go():
+            up = await asyncio.start_unix_server(session, os.path.join(d, "rcb.sock")); srv = await asyncio.start_server(proxy.handle, "127.0.0.1", 0)
+            r, w = await asyncio.open_connection(*srv.sockets[0].getsockname()); t0 = time.time()
+            w.write(b"POST /submit HTTP/1.1\r\nContent-Length: 300000\r\n\r\n" + b"x" * 300000)
+            if then:
+                asyncio.get_running_loop().call_later(.3, then, proxy)
+            try:
+                got = await asyncio.wait_for(r.read(), 10)
+            except ConnectionError:
+                got = b""
+            took = time.time() - t0; w.close(); srv.close(); up.close()
+            for _ in range(100):
+                if proxy.OPEN:
+                    await asyncio.sleep(.05)
+            self.assertEqual(proxy.OPEN, set())
+            return got, took
+        with mock.patch.dict(proxy.START, {"started": True, "dir": d}, clear=True):
+            return asyncio.run(go())
+
+    def test_it_dies_with_a_request_half_read(self):
+        async def dies(r, w):
+            await r.readexactly(10); w.transport.abort()
+        got, s = self.ask(dies); self.assertEqual(got, b""); self.assertLess(s, 5)
+
+    def test_it_is_lost_while_the_agent_waits(self):
+        async def silent(r, w):
+            await r.read()
+        got, s = self.ask(silent, lambda proxy: proxy.lost("simulator_lost")); self.assertEqual(got, b""); self.assertLess(s, 5)
+
+    def test_an_answer_before_the_request_is_read(self):
+        async def early(r, w):
+            await r.readexactly(10); w.write(b"HTTP/1.0 413 Too Large\r\n\r\nno"); await w.drain(); w.write_eof(); await r.read()
+        self.assertTrue(self.ask(early)[0].endswith(b"no"))
+
+
 class Finalize(unittest.TestCase):
     """broker.Broker: the collect hook arrives while the first request still waits for the session."""
     def setUp(self):

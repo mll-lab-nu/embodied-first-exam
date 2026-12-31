@@ -146,7 +146,12 @@ def run(argv: list) -> None:
     asyncio.run(serve())
 
 
-async def pipe(r, w):
+OPEN: set = set()          # both ends of every connection that is served
+
+
+async def pipe(r, w, answers: bool = False):
+    """answers: from the session to the agent. When that breaks off, the agent's side is cut as well: a session that died with a request half read resets its
+    end, and the agent would wait for the answer. In the other direction an answer may still come."""
     try:
         while True:
             d = await r.read(CHUNK)
@@ -156,7 +161,8 @@ async def pipe(r, w):
         if w.can_write_eof():
             w.write_eof()
     except (ConnectionError, OSError):
-        pass
+        if answers:
+            w.transport.abort()
 
 
 def reply(w, code: int, obj: dict) -> None:
@@ -183,8 +189,12 @@ async def handle(cr, cw):
                 ur, uw = await asyncio.open_unix_connection(p)
         except OSError:
             cw.close(); return               # restarting: a dropped connection, as from the per-trial service meanwhile
-        uw.write(head); await uw.drain()
-        await asyncio.gather(pipe(cr, uw), pipe(ur, cw))
+        OPEN.update((cw, uw))
+        try:
+            uw.write(head)
+            await asyncio.gather(pipe(cr, uw), pipe(ur, cw, True))
+        finally:
+            OPEN.difference_update((cw, uw))
         for w in (uw, cw):
             try:
                 w.close()
@@ -219,6 +229,8 @@ async def heartbeat() -> None:
 def lost(reason: str) -> None:
     if START.get("started"):
         START.update(started=False, lost=reason)
+        for w in list(OPEN):                     # whoever still waits for an answer
+            w.transport.abort()
         print(f"[simshare] the session is lost: {reason}", flush=True)
 
 
