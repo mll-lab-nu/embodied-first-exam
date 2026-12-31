@@ -21,7 +21,7 @@ own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/
 The trial dir is written by attach.py: session.json (spec, config_key, env, files), cfg/ (per-session
 files), data/ (the session's /data: the proxy's /data too, so Harbor collects the artifacts from `sim:/data`)."""
 from __future__ import annotations
-import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, threading, time
+import argparse, hashlib, http.client, json, os, shlex, shutil, socket, subprocess, sys, threading, time
 
 from .inside import uds
 
@@ -105,6 +105,25 @@ class Instance:
             return uds.call(self.sock, "GET", "/v1/state", timeout=10)[1]
         except OSError:
             return {"workers": [], "max_workers": 0}
+
+    def gone(self) -> bool:
+        """Its container ended. Nobody listens on its socket any more: that is refused at once, also on a host where the engine is slow to
+        answer; one that is only busy takes the connection or keeps it waiting."""
+        if not self.ready.is_set() or self.error or self.stopped:
+            return False
+        for n in range(3):
+            time.sleep(0.3 * bool(n))
+            with socket.socket(socket.AF_UNIX) as s:
+                s.settimeout(5)
+                try:
+                    with uds.short(self.sock) as p:
+                        s.connect(p)
+                    return False
+                except (ConnectionRefusedError, FileNotFoundError):
+                    pass
+                except OSError:
+                    return False
+        return True
 
 
 class Broker:
@@ -227,6 +246,10 @@ class Broker:
                     return None, "retired"
             else:
                 insts = [i for i in insts if not i.draining]
+        for i in [i for i in insts if i.gone()]:
+            self.lose(i); insts.remove(i)
+        if not insts and digest and cur and digest != cur:
+            return None, "retired"
         for inst in insts:
             if not inst.ready.is_set() or inst.error:
                 if not inst.error:
@@ -418,10 +441,17 @@ class Broker:
                 return 503, {"error": "start_failed", "reason": sr.get("reason"), "infra_error": 1}
             return 409, {"error": "not_started"}
         inst.last_active = time.time()
-        code, r = uds.call(inst.sock, "POST", f"/v1/sessions/{t['tid']}/finalize", {"timeout_s": b.get("timeout_s", 3600)},
-                           timeout=float(b.get("timeout_s", 3600)) + 60)
-        out["finalize"] = r
-        code2, r2 = uds.call(inst.sock, "DELETE", f"/v1/sessions/{t['tid']}", {}, timeout=120)
+        try:
+            code, r = uds.call(inst.sock, "POST", f"/v1/sessions/{t['tid']}/finalize", {"timeout_s": b.get("timeout_s", 3600)},
+                               timeout=float(b.get("timeout_s", 3600)) + 60)
+            out["finalize"] = r
+            code2, r2 = uds.call(inst.sock, "DELETE", f"/v1/sessions/{t['tid']}", {}, timeout=120)
+        except (OSError, http.client.HTTPException):
+            if inst.gone():
+                self.lose(inst)
+            if t["state"] != "expired":
+                raise
+            return 410, {"error": "lease_expired", "why": t.get("expired")}
         out["returned_to_pool"] = r2.get("returned_to_pool")
         env_session = {"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
                        "service_digest": t["session"].get("service_digest"), "config_key": t["session"]["config_key"],
@@ -476,8 +506,8 @@ class Broker:
                 if os.path.isdir(data) and prev is None:
                     json.dump({"success": False, "reason": f"lease_expired: {why}", "infra_error": 1, "finalized": True},
                               open(os.path.join(data, "final.json"), "w"))
-                json.dump({"format": "simshare-session/1", "env_path": "shared", "spec": t["session"]["spec"],
-                           "session_id": t["tid"], "level": t.get("level"), "expired": why},
+                json.dump({"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
+                           "session_id": t["tid"], "level": t.get("level"), "expired": why, **({"process": process_of(t), "instance": t["inst"].iid} if t.get("inst") else {})},
                           open(os.path.join(data, "env_session.json"), "w"), indent=1)
             except OSError:
                 pass
@@ -522,6 +552,8 @@ class Broker:
             for name in list(self.instances):
                 self._mark_drain(name)
             for i in insts:
+                if i.gone():
+                    self.lose(i); continue
                 if i.pending or id(i) in active:
                     continue
                 idle = now - i.last_active
@@ -537,6 +569,25 @@ class Broker:
             if i in lst:
                 lst.remove(i)
         print(f"[simshare] {i.iid}: stopped ({why})", flush=True)
+        self._remove(i)
+
+    def lose(self, i: Instance) -> None:
+        """Its container ended by itself or was killed. Its sessions are over: their trials are ours to run again, and each proxy hears it with its next
+        heartbeat. The next session gets a new container."""
+        with self.lock:
+            if i.stopped:
+                return
+            i.stopped = True
+            lst = self.instances.get(i.spec["name"], [])
+            if i in lst:
+                lst.remove(i)
+            hit = [x for t in self.trials.values() for x in (t["claims"].values() if t.get("pool") else [t]) if x["state"] == "live" and x.get("inst") is i]
+        print(f"[simshare] {i.iid}: its container is gone, with {len(hit)} session(s)", flush=True)
+        for x in hit:
+            self.expire(x, "simulator_lost")
+        threading.Thread(target=self._remove, args=(i,), daemon=True).start()
+
+    def _remove(self, i: Instance) -> None:
         if i.proc:
             i.proc.terminate()
             try:

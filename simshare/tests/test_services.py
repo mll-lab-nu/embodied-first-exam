@@ -6,7 +6,7 @@
 - the container gets the per-session caps times its sessions;
 - an idle worker goes to one session, the worker slots are never exceeded, nothing of a failed open is kept, a closed session is not resumed;
 - a long socket path leaves no open descriptor; a collect command that times out leaves no process."""
-import contextlib, json, os, shutil, subprocess, sys, tempfile, threading, time, types, unittest
+import contextlib, json, os, shutil, socket, subprocess, sys, tempfile, threading, time, types, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -41,6 +41,27 @@ class Finalize(unittest.TestCase):
         th = threading.Thread(target=lambda: out.append(self.b.start(self.t))); th.start()
         self.assertTrue(self.opening.wait(10), self.t)
         return th, out
+
+    def test_a_container_that_is_gone(self):
+        """Refused or missing: gone. Busy, starting or stopped by us: not."""
+        i = broker.Instance("i-1", {"name": "s"}, self.dir); self.assertFalse(i.gone())                    # not up yet
+        i.ready.set(); self.assertTrue(i.gone())
+        s = socket.socket(socket.AF_UNIX); self.addCleanup(s.close); s.bind(i.sock); self.assertTrue(i.gone())
+        s.listen(1); self.assertFalse(i.gone())                                                          # it need not answer
+        s.close(); i.stopped = True; self.assertFalse(i.gone())
+
+    def test_its_sessions_are_lost_and_the_next_gets_a_new_one(self):
+        os.makedirs(os.path.join(self.dir, "specs")); json.dump({"name": "s"}, open(os.path.join(self.dir, "specs", "s.json"), "w"))
+        b = broker.Broker(self.b.a); i = broker.Instance("s-1", {"name": "s"}, self.dir); i.ready.set(); b.instances["s"] = [i]
+        os.makedirs(os.path.join(self.dir, "data")); final = os.path.join(self.dir, "data", "final.json"); json.dump({"success": True, "finalized": False}, open(final, "w"))
+        self.t.update(state="live", inst=i, session={"spec": "s", "config_key": "c", "task": "x"}); b.trials["p"] = {"pool": True, "claims": {"a1": self.t}, "state": "leased"}
+        new = object()
+        with mock.patch.object(b, "start_instance", return_value=new):
+            self.assertEqual(b.choose("s", "c"), (new, "image"))
+        self.assertEqual((b.instances["s"], self.t["state"]), ([], "expired"))
+        self.assertEqual(b._route_one(self.t, "POST", "/heartbeat", {}), (410, {"state": "expired", "why": "simulator_lost"}))
+        self.assertEqual(b.finalize(self.t, {"timeout_s": 5})[0], 410)
+        f = json.load(open(final)); self.assertEqual((f["success"], f["infra_error"], f["reason"]), (False, 1, "lease_expired: simulator_lost"))
 
     def test_waits_for_the_start_and_collects(self):
         th, out = self.start()

@@ -10,6 +10,9 @@ Many sessions share one container. Each has a simulator process, files, `/tmp`, 
 **Sharing never costs a trial.** The attached copy keeps the task's own `sim` container; a small program in it asks for a session and forwards to it. When none opens, for
 whatever reason, the task's own server starts there, before the port is open. `env_session.json` says so (`"process": "own container"`, `why_own`).
 
+There is no such way back once a session has served. A simulator process that dies is started again, as in a container of its own. If the whole shared container dies, its sessions
+end within a minute: the agent gets a 409 with `gave_up`, `final.json` has `infra_error: 1`, and the trial is one to run again. The next session gets a new container.
+
 ## Two ways to use it
 
 **(a) Under Harbor.** Attach a copy of the task; Harbor runs the copy.
