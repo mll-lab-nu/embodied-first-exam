@@ -31,9 +31,9 @@ subcommand. Before any `harbor run` on docker or podman (-e), the images Harbor'
 are pulled by their full name if missing (prepull). With -e podman, the picked tasks run from stamped copies where needed
 (podman_copies): GPU requests as CDI devices (podman ignores `driver: nvidia`), and a base image's recipe stage as
 `FROM` the prebuilt image when podman can pull it (podman ignores `cache_from`; EFE_PODMAN_BUILD_FROM_SOURCE=1: off).
---shared-sim (or EFE_SHARED_SIM=1; default off): tasks of the suites in services/shared_sim.toml (or EFE_SHARED_SIM_SUITES) run from
-copies whose `sim` leads to a shared simulator of the broker at EFE_SIMD_STATE (embodied_first_exam/shared_sim/README.md); no broker
-answering: every task stays per-trial."""
+--shared-sim (or EFE_SHARED_SIM=1; default off): every standard and realtime task that can (EFE_SHARED_SIM_SUITES: only these suites) runs from
+a copy whose `sim` leads to a shared simulator of the broker at EFE_SIMD_STATE (embodied_first_exam/shared_sim/README.md); no broker
+answering: every task stays per-trial. A session that does not open: that trial's own server starts in its own container."""
 import fnmatch, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -381,6 +381,9 @@ def podman_copies(pick: list[str], out: str, run=subprocess.run) -> dict[str, st
     return copies
 
 
+SHARED: list[tuple[Path, str]] = []                      # the broker's state directory and the job of attached copies
+
+
 def shared_copies(pick: list[str], out: str, where: dict[str, str]) -> dict[str, str]:
     """--shared-sim: each picked task that may share, as a stamped copy (the podman copy when
     there is one) attached to the broker as a pool lease (every attempt of the job claims its own session). Returns
@@ -396,6 +399,8 @@ def shared_copies(pick: list[str], out: str, where: dict[str, str]) -> dict[str,
     for t in pick:
         src = Path(tc.task_dir(t))
         if not shared_sim.may_share(t):
+            if not t.endswith("-privileged"):            # those have no simulator service
+                print(f"--shared-sim: {t}: {shared_sim.why_not(t)}; per-trial", file=sys.stderr)
             continue
         dst = Path(where[t]) if t in where else Path(stamp_mtimes.stage(str(src), os.path.join(out, src.parent.name)))
         snaps.append(shared_sim.snapshot(dst))
@@ -417,6 +422,9 @@ def shared_copies(pick: list[str], out: str, where: dict[str, str]) -> dict[str,
             continue
         stamp_mtimes.stamp_tree(str(dst), full=True)
         done[t] = str(dst)
+    if note := shared_sim.not_compared(list(done)):
+        print(f"--shared-sim: {note}", file=sys.stderr)
+    SHARED.append((state, job))
     return done
 
 
@@ -550,6 +558,9 @@ def run(argv: list[str], app=None) -> int:
             return harbor(["run", "-c", cfg, *rest], app)
         finally:
             os.unlink(cfg)
+            while SHARED:
+                for line in _Scripts("shared_sim").fell_back(*SHARED.pop()):
+                    print(f"--shared-sim: {line}", file=sys.stderr)
     finally:
         if staged:
             shutil.rmtree(staged, ignore_errors=True)

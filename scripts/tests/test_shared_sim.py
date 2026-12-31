@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """EFE's side of the shared simulators (scripts/shared_sim.py, `efe run --shared-sim`), without a simulator or a container:
 
-- the `sim` service of every standard and realtime task can be read, a suite's tasks share their environment, and every start command is known;
-- only listed or named suites share; a level is used only where it was compared, and never by attach-dir;
+- the `sim` service of every standard and realtime task can be read (but four), a suite's tasks share their environment, and every start command is known;
+- every suite shares but those that are off, and a run names those without a comparison; a level is used only where it was compared, and never by attach-dir;
 - a seed's files come from task_seed.py, an image's files from the repository;
 - attaching is all or nothing when the broker goes away, and a refused lease leaves only that copy per-trial; a podman copy (CDI devices)
   attaches by the task it was made from;
@@ -29,32 +29,47 @@ class EveryTask(unittest.TestCase):
     def test_read_and_start_command(self):
         run_sh = ROOT / "embodied_first_exam/standard/run.sh"
         self.assertIn(hashlib.sha256(run_sh.read_bytes()).hexdigest(), open_sims.RUN_SH)
-        envs: dict[str, set[str]] = {}
+        envs: dict[str, set[str]] = {}; refused = {}
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(d + "/srv"); shutil.copy(run_sh, d + "/srv/run.sh")
             for t in tc.iter_tasks():
                 if not t.name.endswith(("-standard", "-realtime")):
                     continue
-                s = task.read_task(t, ENV)
+                try:
+                    s = task.read_task(t, ENV)
+                except task.Unsupported as exc:
+                    refused[t.name] = str(exc); continue
                 envs.setdefault(t.parent.name, set()).add(s.environment.key)
                 r = open_sims.server_of(s.command, s.env, d)
                 self.assertIsNotNone(r, (t.name, s.command))
                 self.assertEqual(bool(r["first"]), "stage_instance" in " ".join(s.command))
         self.assertGreater(len(envs), 30)
+        self.assertTrue(len(refused) == 4 and all("tabletennisg1" in n and "shares a volume" in why for n, why in refused.items()), refused)
         self.assertEqual({k: len(v) for k, v in envs.items() if len(v) > 3}, {}, "tasks of a suite share their environment")
 
 
 class Which(unittest.TestCase):
     def test_suites(self):
-        self.assertEqual(sorted(shared_sim.tomllib.loads(shared_sim.TABLE.read_text())["suite"]), ["myosuite"])
+        real = next(t.name for t in tc.iter_tasks() if t.parent.name == "myosuite" and t.name.endswith("-realtime"))
         lab = next(t.name for t in tc.iter_tasks() if t.parent.name == "robolab" and t.name.endswith("-standard"))
         may = shared_sim.may_share
-        self.assertEqual([may(n) for n in (TASKS[0], TASKS[0].replace("-standard", "-realtime"), TASKS[0].replace("-standard", "-privileged"), lab, "no-such-standard")],
-                         [True, False, False, False, False])
-        for v, want in (("all", (True, True)), ("robolab", (True, True)), ("libero", (True, False))):
+        self.assertEqual([may(n) for n in (TASKS[0], real, TASKS[0].replace("-standard", "-privileged"), lab, "no-such-standard")],
+                         [True, True, False, True, False])
+        note = shared_sim.not_compared([TASKS[0], lab, real]); self.assertTrue(note.endswith(": myosuite-realtime, robolab-standard"), note)
+        self.assertEqual(shared_sim.not_compared(TASKS), "")
+        for v, want in (("all", (True, True)), ("robolab", (False, True)), ("myosuite,libero", (True, False))):
             with mock.patch.dict(os.environ, {"EFE_SHARED_SIM_SUITES": v}):
                 self.assertEqual((may(TASKS[0]), may(lab)), want)
                 self.assertFalse(may(TASKS[0].replace("-standard", "-privileged")))
+
+    def test_the_table(self):
+        """It says what is known and, with `off`, what must not share: every suite in it exists."""
+        t = shared_sim.table(); suites = {p.name for p in (ROOT / "tasks").iterdir()}
+        self.assertEqual({*t["suite"], *t["off"]} - suites, set())
+        for row in t["suite"].values():
+            self.assertTrue(row["modes"] and row["card"] and row["result"] and row["record"])
+        with mock.patch.object(shared_sim, "table", return_value={**t, "off": {"myosuite": "it hangs"}}):
+            self.assertIn("it hangs", shared_sim.why_not(TASKS[0]))
 
     def test_levels(self):
         t, r = tc.task_dir(TASKS[0]), Path("/x/robolab-something-standard")
@@ -82,7 +97,7 @@ class Attach(unittest.TestCase):
             shutil.copytree(tc.task_dir(t), self.copies / t)
         (self.d / "layer/srv").mkdir(parents=True)
         for name, value in (("image", "localhost/x"), ("layer", self.d / "layer")):
-            self.enterContext(mock.patch.object(store.Store, name, lambda s, e, value=value: value))
+            self.enterContext(mock.patch.object(store.Store, name, lambda s, e, *more, value=value: value))
         self.enterContext(mock.patch.dict(os.environ, {**ENV, "EFE_SIMD_STATE": str(self.state), "SIMSHARE_ENGINE": "none", "EFE_SHARED_SIM_REUSE": "start"}))
         self.leases = 0
 
@@ -100,10 +115,14 @@ class Attach(unittest.TestCase):
     def test_attached(self):
         with self.broker((201, {})):
             r = shared_sim.attach_dir(self.copies, self.state, "j")
-        self.assertEqual((sorted(r["attached"]), r["per_trial"]), (TASKS, {}))
+        self.assertEqual((sorted(r["attached"]), r["per_trial"], r["note"]), (TASKS, {}, ""))
         for t in r["attached"].values():                 # a new process per trial, whatever the variable says
             s = json.loads((self.state / "trials" / t["trial_id"] / "session.json").read_text())
             self.assertNotIn("reuse", s); self.assertTrue(s["pool"])
+
+    def test_what_a_run_says_afterwards(self):
+        d = self.state / "trials" / f"j--{TASKS[0]}" / "own"; d.mkdir(parents=True); (d / "c1.json").write_text('{"reason": "open_failed: x"}')
+        self.assertEqual(shared_sim.fell_back(self.state, "j"), [f"a trial of {TASKS[0]} ran in its own container: open_failed: x"]); self.assertEqual(shared_sim.fell_back(self.state, "k"), [])
 
     def test_broker_gone(self):
         before = files(self.copies)
@@ -129,7 +148,7 @@ class Attach(unittest.TestCase):
             with self.broker((201, {})):
                 done = efe.shared_copies([t], str(self.d / "out2"), dict(where))
         self.assertEqual(done, where, err.getvalue())
-        self.assertIn("proxy.py", (Path(where[t]) / "environment/docker-compose.yaml").read_text())
+        c = (Path(where[t]) / "environment/docker-compose.yaml").read_text(); self.assertIn("proxy/run.sh", c); self.assertIn("driver: cdi", c)      # its own container is what it was
 
     def test_efe_refused_then_broker_gone(self):
         """The refused task's staged copy is removed; the broker going away later still leaves everything per-trial."""

@@ -47,8 +47,8 @@
 #   Every job runs from its own copy of its tasks ($JOBS/.tasks/<job>/, removed afterwards), every file's mtime derived
 #   from its content (scripts/stamp_mtimes.py): Docker's BuildKit can otherwise build one task's image with another
 #   task's equal-size, equal-mtime file (issue #258, docs/protocol/running.md "Building task images")
-#   EFE_SHARED_SIM  0 (default) = every trial starts its own simulator (`sim` sidecar), as the task says; 1 = the
-#                tasks of the suites in services/shared_sim.toml (or EFE_SHARED_SIM_SUITES) run on the shared
+#   EFE_SHARED_SIM  0 (default) = every trial starts its own simulator (`sim` sidecar), as the task says; 1 = every
+#                standard and realtime task that can (EFE_SHARED_SIM_SUITES: only these suites) runs on the shared
 #                simulators of the broker at EFE_SIMD_STATE (embodied_first_exam/shared_sim/README.md): each job's copy
 #                is attached as a pool lease (scripts/shared_sim.py attach-dir); no broker answering = per-trial, logged
 #   ORDER        given (default) = the tasks in the order named; by-scene = grouped by simulator environment
@@ -472,7 +472,7 @@ run_job() {  # <job> <concurrency> <harbor -i args...>
   if [ "$EFE_SHARED_SIM" = 1 ]; then    # copies that may share: `sim` = the proxy to a shared simulator (pool lease)
     local att; att=$(python3 "$R/scripts/shared_sim.py" attach-dir "$root/tasks" --job "$job" 2>&1); local arc=$?
     if [ $arc -eq 0 ]; then
-      log "[$job] shared simulator services: $(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(len(d["attached"]), "attached:", " ".join(d["attached"]) or "-", "| per-trial:", len(d["per_trial"]))' <<< "$att" 2>/dev/null || echo "$att" | tail -1)"
+      log "[$job] shared simulator services: $(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(len(d["attached"]), "attached:", " ".join(d["attached"]) or "-", "| per-trial:", "; ".join(f"{k}: {v}" for k, v in d["per_trial"].items()) or "-", "|", d.get("note") or "all compared before")' <<< "$att" 2>/dev/null || echo "$att" | tail -1)"
     else
       log "[$job] shared simulator services not used (rc $arc): $(tail -1 <<< "$att" | cut -c1-300); per-trial"
     fi
@@ -494,6 +494,7 @@ PY
   log "start $job: $* (concurrency $n, attempts $K)"
   (cd "$root" && harbor run -p tasks "$@" "${AGENT_ARGS[@]}" "${envf[@]}" -n "$n" -k "$K" -y -o "$JOBS" --job-name "$job") > "$JOBS/$job.harbor.log" 2>&1
   log "done $job (harbor rc=$?)"
+  [ "$EFE_SHARED_SIM" = 1 ] && python3 "$R/scripts/shared_sim.py" fell-back --job "$job" 2>/dev/null | sed "/^$/d; s#^#[$job] shared simulator services: #" >> "$LOG"
   rm -rf "$root"
   return 0
 }

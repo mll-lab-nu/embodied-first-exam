@@ -7,6 +7,9 @@ input is a task directory. Python 3.11, PyYAML, podman or docker; nothing else.
 
 Many sessions share one container. Each has a simulator process, files, `/tmp`, `/data` and network of its own.
 
+**Sharing never costs a trial.** The attached copy keeps the task's own `sim` container; a small program in it asks for a session and forwards to it. When none opens, for
+whatever reason, the task's own server starts there, before the port is open. `env_session.json` says so (`"process": "own container"`, `why_own`).
+
 ## Two ways to use it
 
 **(a) Under Harbor.** Attach a copy of the task; Harbor runs the copy.
@@ -48,7 +51,7 @@ The key of an environment (`task.read_task(...).environment.key`) can stand ther
 
 ## Processes that stay open
 
-Without this every session starts a new simulator process, and what is saved is containers. `--reuse` (or `SIMSHARE_REUSE`, `Sims(reuse=)`) starts
+Without this every session starts a new simulator process in the shared container. `--reuse` (or `SIMSHARE_REUSE`, `Sims(reuse=)`) starts
 sessions from a process that is already there:
 
 | Level | What the open process has | One per |

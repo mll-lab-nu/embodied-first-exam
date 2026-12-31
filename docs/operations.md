@@ -186,8 +186,8 @@ python3 scripts/shared_sim.py up --engine podman [--gpu 0]
 efe run ... --shared-sim
 ```
 
-It takes the suites that were compared with their own containers (`services/shared_sim.toml`); `EFE_SHARED_SIM_SUITES=all` takes every task that can share, for
-comparisons. Every other task runs as usual. What was compared, and how to use it from a program:
+It takes every standard and realtime task that can share; the others run as usual, and a trial whose session does not open runs in its own container. The run names
+the suites that were not compared with their own containers (`python3 scripts/shared_sim.py suites`). What was compared, and how to use it from a program:
 [embodied_first_exam/shared_sim/README.md](../embodied_first_exam/shared_sim/README.md). How it works and what is isolated:
 [simshare/README.md](../simshare/README.md).
 
