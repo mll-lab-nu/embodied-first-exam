@@ -461,29 +461,29 @@ class Own(Session):
 
 class Shared(Session):
     def open(self) -> float:
-        import shared_sim, yaml
+        import shared_sim
         a = self.c.a
         self.tid = f"{TAG}-{self.d.name}"
         copy = Path(shutil.copytree(self.task, self.d / "copy" / self.task.name, symlinks=True))
         try:
-            at = shared_sim.attach(copy, self.c.state, self.tid, proxy_image=a.proxy_image, task=self.task)
+            at = shared_sim.attach(copy, self.c.state, self.tid, task=self.task)
         except shared_sim.CannotShare as exc:
             raise Missing(f"can't share: {exc}")
-        self.trial = Path(at["trial_dir"])
-        svc = yaml.safe_load((copy / "environment/docker-compose.yaml").read_text())["services"]["sim"]
+        self.trial, px = Path(at["trial_dir"]), at["proxy"]      # the proxy alone: a session that does not open must show here, not fall back
         self.box = f"{TAG}-px-{self.d.name}"[:120]; a.made.add(self.box)
         cmd = [a.engine, "run", "-d", "--name", self.box, "-p", f"127.0.0.1:{self.port}:8000", "--security-opt", "label=disable", "-w", "/tmp"]
-        for v in svc["volumes"]:
+        for v in px["volumes"]:
             cmd += ["-v", v]
-        for k, v in (svc.get("environment") or {}).items():
+        for k, v in px["environment"].items():
             cmd += ["-e", f"{k}={v}"]
-        t0 = time.time(); sh(*cmd, svc["image"], *svc["command"], check=True)
+        self.hook = px["finalize"]
+        t0 = time.time(); sh(*cmd, a.proxy_image, *px["command"], check=True)
         wait_http(self.url, a.start_timeout, self.alive)
         return round(time.time() - t0, 2)
 
     def collect(self) -> dict:
         t0 = time.time()
-        p = sh(self.c.a.engine, "exec", self.box, "sh", "/srv/finalize.sh", timeout=7200)
+        p = sh(self.c.a.engine, "exec", self.box, *self.hook, timeout=7200)
         r = {"collect_s": round(time.time() - t0, 1), **self.record()}
         try:
             e = json.loads(self.file("env_session.json")); r["level"] = e.get("level")
@@ -566,7 +566,7 @@ class Suite:
         if not ok:
             return
         self.store = store.Store(self.state, self.a.wrapper, {}, shared_sim.files)
-        store.Store.image = lambda _, e: self.use[e.key]    # attach() asks it: the image found above, under its own name
+        store.Store.image = lambda _, e, *more: self.use[e.key]    # attach() asks it: the image found above, under its own name
         self.tools = {t.name: client_dir(t, self.work / "tools" / t.name, self.store, self.a.repo) for t in ok}
         gpu = self.read(ok[0]).environment.gpu or self.a.loose
         first = "nop" if gpu or not (Path(self.tools[ok[0].name]["dir"]) / "rcb_client.py").is_file() else "actions"

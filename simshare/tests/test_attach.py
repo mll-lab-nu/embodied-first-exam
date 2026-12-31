@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import example  # noqa: E402
 
 at, store, task = example.module("attach"), example.module("store"), example.module("task")
+IMAGE = store.Store.image
 STAGES = "FROM a:1 AS files\nFROM b:1\nRUN make\nENV Z=1\nCOPY . /srv/\nCOPY --from=c:1 /x.py /srv/x.py\nWORKDIR /tmp\n"
 
 
@@ -55,7 +56,7 @@ class Attach(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup); self.d = Path(d.name)
         self.state = self.d / "state"; self.state.mkdir()
-        self.enterContext(mock.patch.object(store.Store, "image", lambda s, e: "localhost/x"))
+        self.enterContext(mock.patch.object(store.Store, "image", lambda s, e, *more: "localhost/x"))
         self.t = example.make(self.d / "tasks", "count-a", 2.0)
         self.c = Path(shutil.copytree(self.t, self.d / "copy" / self.t.name))
 
@@ -71,10 +72,15 @@ class Attach(unittest.TestCase):
             self.assertEqual(json.loads((Path(out["trial_dir"]) / "cfg/layer/srv/start.json").read_text()), {"x": 2.0})
             self.assertEqual((s["collect"], s["command"]), ("python3 /srv/end.py", ["python", "/srv/server.py"]))
             toml = tomllib.loads((c / "task.toml").read_text())
-            self.assertEqual(toml["verifier"]["collect"][0]["command"], "sh /srv/finalize.sh")
+            self.assertEqual(toml["verifier"]["collect"][0]["command"], "sh /simshare/trial/proxy/finalize.sh")
+            self.assertEqual((Path(out["trial_dir"]) / "proxy/own.sh").read_text(), "python3 /srv/end.py\n")
             self.assertIn({"source": s["records"] + "/env_session.json", "service": "sim"}, toml["artifacts"])
             sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
-            self.assertNotIn("build", sim); self.assertIn("proxy.py", " ".join(sim["command"])); self.assertEqual(sim.get("environment"), {"SIMSHARE_POOL": "1"} if pool else None)
+            whole = yaml.safe_load((self.t / "environment/docker-compose.yaml").read_text())["services"]["sim"]       # everything of the task's own service is still there
+            self.assertEqual({k: v for k, v in sim.items() if k not in ("command", "environment", "volumes")}, {k: v for k, v in whole.items() if k not in ("command", "environment", "volumes")})
+            self.assertEqual(sim["command"], ["sh", "/simshare/trial/proxy/run.sh", "python", "/srv/server.py"])
+            self.assertEqual({k: v for k, v in sim["environment"].items() if k != "SIMSHARE_START_S"}, {"TASK": "count-a", **({"SIMSHARE_POOL": "1"} if pool else {})})
+            self.assertEqual(sim["volumes"][:-2], whole["volumes"])
         self.assertEqual(files(self.t), before)
 
     def test_another_seed_is_another_start(self):
@@ -89,7 +95,37 @@ class Attach(unittest.TestCase):
             (d / "task.toml").write_text((d / "task.toml").read_text().replace("/data/", "/out/"))
         out = at.attach(self.c, self.state, "t", lease=False)
         sim = yaml.safe_load((self.c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
-        self.assertIn(f"{out['trial_dir']}/data:/out", sim["volumes"]); self.assertEqual(sim["environment"], {"SIMSHARE_RECORDS": "/out"})
+        self.assertEqual(sim["environment"]["SIMSHARE_RECORDS"], "/out"); self.assertIn(f"{out['trial_dir']}:/simshare/trial", sim["volumes"])
+
+    def test_how_the_own_command_is_kept(self):
+        """compose's and the image's own rules: an entrypoint, no command, a list, a health check a runner waits for, no collect hook."""
+        c = self.c / "environment/docker-compose.yaml"; whole = c.read_text(); wrap = ["sh", "/simshare/trial/proxy/run.sh"]
+
+        def sim(change, dockerfile=None):
+            shutil.rmtree(self.c); shutil.copytree(self.t, self.c); c.write_text(change(whole))
+            if dockerfile:
+                (self.c / "environment/sim/Dockerfile").write_text(dockerfile)
+            at.attach(self.c, self.state, "t", lease=False)
+            return yaml.safe_load(c.read_text())["services"]["sim"]
+        line = "    command: python /srv/server.py\n"
+        s = sim(lambda x: x.replace(line, "    entrypoint: [a, b]\n    command: [c, \"$$X\"]\n")); self.assertEqual((s["entrypoint"], s["command"]), ([*wrap, "a", "b"], ["c", "$$X"]))
+        s = sim(lambda x: x.replace(line, ""), f"FROM {example.IMAGE}\nCOPY . /srv/\nENTRYPOINT [\"e\"]\nCMD [\"$Y\"]\n"); self.assertEqual((s["entrypoint"], s.get("command")), ([*wrap, "e", "$$Y"], None))
+        s = sim(lambda x: x.replace(line, line + "    healthcheck: {test: [CMD, x], start_period: 1m30s}\n")); self.assertEqual(s["healthcheck"]["start_period"], "1950s")
+        s = sim(lambda x: x.replace('environment: {TASK: "count-a"}', "environment: [TASK=count-a]")); self.assertEqual(s["environment"][0], "TASK=count-a")
+        (self.c / "task.toml").write_text('artifacts = [{ source = "/data/", service = "sim" }]\n'); at.attach(self.c, self.state, "u", lease=False, task=self.t)
+        self.assertEqual(tomllib.loads((self.c / "task.toml").read_text())["verifier"]["collect"][0]["service"], "sim")
+
+    def test_a_prebuilt_image_is_not_built_again(self):
+        calls = []
+
+        def ran(argv, **k):
+            calls.append([str(x) for x in argv[1:3]]); return mock.Mock(returncode=0 if argv[1] == "pull" else 1, stdout="", stderr="")
+        t = example.make(self.d / "p", "p", 0, STAGES); c = t / "environment/docker-compose.yaml"
+        c.write_text(c.read_text().replace("build: {context: sim}", "build: {context: sim, cache_from: [ready:1]}"))
+        x = task.read_task(t); self.assertEqual(x.prebuilt, "ready:1"); mock.patch.stopall()
+        with mock.patch.object(store.subprocess, "run", ran):
+            self.assertEqual(IMAGE(store.Store(self.state, "podman"), x.environment, x.prebuilt), "ready:1")
+        self.assertIn(["pull", "ready:1"], calls); self.assertNotIn("build", [a[0] for a in calls])
 
     def test_a_refused_copy_is_as_before(self):
         before = files(self.c)
@@ -103,13 +139,12 @@ class Attach(unittest.TestCase):
 
     def test_a_plugin(self):
         p = self.d / "keeps.py"; p.write_text("x = 1\n")
-        s = at.attach(self.c, self.state, "t", lease=False, plugin={"path": str(p), "level": "seed", "cache_dirs": ["/c"], "processes": 2, "keep_s": 99, "wait_s": 5}, early=True)["session"]
+        s = at.attach(self.c, self.state, "t", lease=False, plugin={"path": str(p), "level": "seed", "cache_dirs": ["/c"], "processes": 2, "keep_s": 99, "wait_s": 5})["session"]
         spec = json.loads((self.state / "specs" / f"{s['spec']}.json").read_text())
         self.assertEqual((spec["reuse"]["plugin"], spec["reuse"]["level"], spec["runtime"]["plugin"], spec["runtime"]["cache_dirs"]),
                          ("/simshare/plugin/keeps.py", "seed", str(p), ["/c"]))
         self.assertEqual(spec["runtime"]["shm_mb"], 64)
         cap = spec["capacity"]; self.assertEqual((cap["max_workers"], cap["idle_ttl_s"], cap["inst_idle_s"], cap["full_wait_s"]), (2, 99, 99, 5))
-        self.assertIn("SIMSHARE_EARLY", (self.c / "environment/docker-compose.yaml").read_text())
         shutil.rmtree(self.c); shutil.copytree(self.t, self.c)
         self.assertNotEqual(at.attach(self.c, self.state, "u", lease=False)["session"]["spec"], s["spec"])      # never one container with and without
         shutil.rmtree(self.c); shutil.copytree(self.t, self.c); f = self.c / "environment/sim/Dockerfile"; f.write_text(f.read_text().replace("COPY . /srv/", "COPY . /opt/x/"))

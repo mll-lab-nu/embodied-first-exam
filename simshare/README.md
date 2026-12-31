@@ -86,9 +86,6 @@ raises, the process ends and the next session gets a new one. `level`: `config` 
 process is replaced) are settings of the plugin's dict. `env_session.json` says for every session which process it got: `process` (`new`, `kept`, ...) and
 `sim`: worker, pid, sessions before this one, why a new one, and what the plugin's `record` returned.
 
-`attach(..., early=True)`: the session opens when the trial's containers start, as it would in a container of its own, and not at the agent's first
-request.
-
 ## Safety and limits
 
 - The agent's container gets no mount and no address of the broker. The proxy offers the service's port and nothing else; only the runner's side

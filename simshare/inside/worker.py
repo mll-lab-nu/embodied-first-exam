@@ -156,6 +156,7 @@ def port_open(port: int) -> bool:
 class Worker:
     roots = 0
     kept: tuple | list = ()                         # directories bound for the worker's whole life
+    was_live = False                                # this session has served
     env: dict | None = None                         # the session's, once its files are in place
     root = ""                                       # the session's root as this process sees it; "": the container's
 
@@ -306,6 +307,7 @@ class Worker:
                         more["record"] = self.plugin.record(self.holder)
                     except Exception as exc:  # noqa: BLE001     # it decides nothing
                         more["record"] = {"error": repr(exc)[:300]}
+                self.was_live = True
                 pid = os.getpid() if self.a.mode == "reuse" else getattr(self.child, "pid", None)
                 emit(self.out, ev="live", sid=self.sess["sid"], open_s=round(time.time() - t0, 3), forked=self.forked, why_not=self.why_not, pid=pid, **more); return
             time.sleep(0.05)
@@ -315,7 +317,7 @@ class Worker:
         if not self.ns:
             self.port = int(s["port"])              # sessiond: no two of its workers have the same one
         self.env = None
-        self.sess = s; self.ended.clear(); self.forked = self.why_not = None
+        self.sess = s; self.ended.clear(); self.forked = self.why_not = None; self.was_live = False
         if s.get("open") and os.path.exists(os.path.join(s["data"], "startups.jsonl")):      # an episode to resume: never from a kept start
             s["open"] = [x for x in s.get("open") or [] if x["level"] != "start"]
         env = self._apply_mounts(s)
@@ -329,12 +331,21 @@ class Worker:
         else:
             self._run_inprocess(s, env, data)
 
+    def _ended_too_early(self, s: dict, rc: int) -> bool:
+        """The server ended, whatever its code, before it ever served: no session. The caller has a better second try than we (a trial its own container)."""
+        if self.was_live or s.get("resuming") or s.get("hold") or self.sess is None or self.ended.is_set():
+            return False
+        emit(self.out, ev="crashed", sid=s["sid"], rc=rc, final=True, why=f"the server ended before it served ({rc})")
+        return True
+
     def _run_fresh(self, s: dict, env: dict, data: str) -> None:
         entry = self.spec["runtime"].get("entry", ""); restart_max = int(s.get("restart_max", self.spec["runtime"].get("restart_max", 6)))
         restarts = 0
         while True:
             if s.get("server") and (s.get("open") or s.get("record")):
                 rc = self._run_known(s, env)
+                if rc is not None and self._ended_too_early(s, rc):
+                    return
                 if self.sess is None or rc == 0:
                     return
                 if s.get("hold"):
@@ -349,7 +360,7 @@ class Worker:
             cmd, cwd = s.get("command") or shlex.split(entry), s.get("cwd") or self.spec["runtime"].get("workdir", "/tmp")
             self.child = subprocess.Popen(cmd, env=env, stdout=log, stderr=log, start_new_session=True, **self._place(cwd))
             rc = self.child.wait()
-            if self.sess is None or rc == 0 or rc < 0 and self.ended.is_set():
+            if self._ended_too_early(s, rc) or self.sess is None or rc == 0 or rc < 0 and self.ended.is_set():
                 return
             if restarts >= restart_max:
                 emit(self.out, ev="crashed", sid=s["sid"], rc=rc, final=True); return

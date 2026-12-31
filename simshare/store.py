@@ -54,8 +54,8 @@ class Store:
     def have(self, image: str) -> bool:
         return subprocess.run([self.engine, "image", "inspect", image], capture_output=True).returncode == 0
 
-    def image(self, e: Environment) -> str:
-        """The image of this environment, pulled or built once."""
+    def image(self, e: Environment, prebuilt: str = "") -> str:
+        """The image of this environment, pulled or built once. prebuilt: an image that was made from its recipe; used when it is here or can be pulled."""
         with self.locks["image " + e.key]:
             if e.key in self.alias:              # the caller knows the prebuilt image of this recipe
                 return self.alias[e.key]
@@ -66,6 +66,9 @@ class Store:
                 return base
             tag = f"localhost/simshare-env:{e.key}"
             if not self.have(tag):
+                ready = self.alias.get(prebuilt, prebuilt)
+                if ready and (self.have(ready) or subprocess.run([self.engine, "pull", ready], capture_output=True).returncode == 0):
+                    return ready
                 recipe = self.state / f"Dockerfile.{e.key}.{os.getpid()}-{threading.get_ident()}"
                 recipe.write_text(e.recipe)
                 run([self.engine, "build", "-t", tag, "-f", recipe, e.context])

@@ -74,6 +74,7 @@ class SimSpec:
     binds: tuple[tuple[str, str], ...] = ()           # container path (of Environment.mounts) -> path in the session
     collect: tuple[dict[str, Any], ...] = field(default=())
     tmpfs: tuple[str, ...] = ()     # those of scratch that start empty
+    prebuilt: str = ""              # build.cache_from: the image that was made from this Dockerfile's recipe
     image_entry: bool = False       # the command goes through the ENTRYPOINT of the base image (it may set the environment: conda)
 
 
@@ -309,5 +310,6 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
         command=command, cwd=svc.get("working_dir") or cwd, restarts=restarts, cpus=int(float(svc.get("cpus") or limits.get("cpus") or 0)),
         memory_mb=megabytes(svc["mem_limit"]) if svc.get("mem_limit") else None, shm_mb=megabytes(svc.get("shm_size", "64m")),
         records=tuple(r for r in records if r not in scratch), scratch=tuple(scratch), tmpfs=tuple(tmpfs), binds=tuple(binds),
+        prebuilt=expand(next(iter(build.get("cache_from") or []), ""), environ) if isinstance(build, dict) else "",
         image_entry=svc.get("entrypoint") is None and svc.get("command") is not None and not entry,
         collect=tuple(c for c in (toml.get("verifier") or {}).get("collect") or [] if c.get("service") == service))

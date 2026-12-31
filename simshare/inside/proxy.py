@@ -1,22 +1,20 @@
-"""The trial's `sim` service on the shared path (stdlib only, Python 3.8+). A thin trusted forwarder:
+"""What a trial's `sim` container runs first (stdlib only, Python 3.8+; `python -I`, so the task's PYTHONPATH can't change it).
 
-- listens on :8000 in the network namespace it shares with the agent (as the per-trial sim did); nothing else;
-- upstream is only Unix sockets in its own trial dir (/simshare/trial): ctl.sock (the broker's per-trial control socket) and
-  rcb.sock (the session's worker), mounted into this container only, never into `main`;
-- the start handshake is implicit: the agent's first request of any kind opens the session (seed + config are
-  trusted-side only); the episode clock starts when the session serves; every byte is forwarded verbatim (RCB1 streams
-  are not parsed). The proxy has no endpoint of its own, and its failures read like the per-trial service's: the agent
-  must not be able to tell the two paths apart from an answer;
-- `proxy.py finalize` is the trial's collect hook (`sh /srv/finalize.sh` runs it): the broker runs the spec's real
-  collect command in the worker, the session's data dir is this container's /data (Harbor collects from sim:/data).
-  The agent never sent a request: final.json = never_started (a graded agent failure, infra_error 0). It did, and no
-  session opened: infra_error 1.
-- pool mode (SIMSHARE_POOL=1, `attach --pool`: one task copy Harbor runs K times): /simshare/trial is the copy's pool dir; the proxy
-  claims its own attempt (POST /claim) when the session opens and talks to /c/<k>/...; the claim's data dir is copied
-  into this container's /data by the collect hook (Harbor collects from there).
-- SIMSHARE_EARLY=1: the session opens when the proxy starts (attach's `early`).
-- heartbeat: POST heartbeat every SIMSHARE_HB_S seconds while the proxy runs; the broker closes a session whose proxy stopped
-  beating (the trial is gone)."""
+`proxy.py run <the task's own command>`: asks the broker for a session in the shared container.
+- It opens: this is a thin forwarder on :8000, in the network namespace the task's own server would have. Upstream is only Unix sockets in its own
+  trial dir (/simshare/trial): ctl.sock (the broker's per-trial control socket) and rcb.sock (the session's worker), never mounted into the agent's
+  container. Every byte is forwarded verbatim; there is no endpoint of our own.
+- It does not open, for whatever reason: the task's own command takes this process over (exec), in the container the task would have had anyway. That is
+  decided once, before the port is open, so an agent sees what it always sees: nothing answers until the service is up. After a session has served there is
+  no way back: a broken one ends the episode, as a broken service does.
+
+`proxy.py finalize` is the trial's collect hook (finalize.sh, which attach.py writes, runs it): the broker runs the task's real collect command in the
+session, then the session's records are copied to where Harbor collects them. Exit code 77: the task's own server ran here, its hook is next.
+`proxy.py own-record` adds env_session.json to that case: which way it was, and why.
+`proxy.py serve`: without a command to fall back to; a session that did not open answers as a service that gave up.
+
+Pool (SIMSHARE_POOL=1, `attach --pool`: one task copy Harbor runs K times): every container claims its own attempt (POST /claim) and talks to /c/<k>/...
+Heartbeat: every SIMSHARE_HB_S seconds; the broker closes a session whose proxy stopped beating (the trial is gone)."""
 from __future__ import annotations
 import asyncio, contextlib, json, os, socket, sys, time
 import http.client
@@ -25,8 +23,9 @@ TRIAL = os.environ.get("SIMSHARE_TRIAL_DIR", "/simshare/trial")
 DATA = os.environ.get("SIMSHARE_RECORDS", "/data")
 PORT = int(os.environ.get("SIMSHARE_PORT", "8000"))
 POOL = os.environ.get("SIMSHARE_POOL", "") == "1"
-CLAIM_FILE = os.environ.get("SIMSHARE_CLAIM_FILE", "/tmp/simshare-claim.json")   # container-local: this proxy's attempt
-REQ_FILE = CLAIM_FILE + ".requested"       # container-local: the agent sent a request (it tried to start)
+HOME = os.environ.get("SIMSHARE_HOME", "/simshare")      # container-local, and there after a restart of the container
+CLAIM_FILE, OWN, SERVED = (os.path.join(HOME, n) for n in ("claim.json", "own", "served"))      # this container's attempt; which way was taken
+START_S = float(os.environ.get("SIMSHARE_START_S", "7200"))      # longer than the broker's own limits: it always answers first
 CTL_ERRORS = (OSError, http.client.HTTPException, ValueError)
 HB_S = float(os.environ.get("SIMSHARE_HB_S", "15"))
 CHUNK = 1 << 16
@@ -94,29 +93,56 @@ def claimed() -> dict | None:
 
 
 START: dict = {}
-START_LOCK = None
 
 
-async def ensure_started() -> dict:
-    async with START_LOCK:
-        if not START:
-            t0 = time.time()
-            open(REQ_FILE, "w").close()
-            loop = asyncio.get_running_loop()
-            try:
-                c = await loop.run_in_executor(None, claim)
-                code, r = await loop.run_in_executor(None, ctl, "POST", c["prefix"] + "/start")
-                START["dir"] = c["dir"]
-            except CTL_ERRORS as exc:
-                code, r = 500, {"started": False, "infra_error": 1, "reason": "broker_unreachable", "error": repr(exc)}
-            r["proxy_start_wait_s"] = round(time.time() - t0, 3)
-            START.update(r, code=code)
-            try:
-                with open(os.path.join(START.get("dir", TRIAL), "proxy_start.json"), "w") as f:
-                    json.dump(START, f)
-            except OSError:
-                pass
-        return START
+def start() -> dict:
+    """The session of this attempt, opened now or before (a restarted container): the broker's answer is the same."""
+    t0 = time.time()
+    try:
+        c = claim()
+        code, r = ctl("POST", c["prefix"] + "/start", timeout=START_S)
+        START["dir"] = c["dir"]
+    except CTL_ERRORS as exc:
+        code, r = 500, {"started": False, "infra_error": 1, "reason": "broker_unreachable", "error": repr(exc)}
+    START.update(r, code=code, proxy_start_wait_s=round(time.time() - t0, 3))
+    note(os.path.join(START.get("dir", TRIAL), "proxy_start.json"), START)
+    return START
+
+
+def note(path: str, obj: dict) -> None:
+    try:
+        with open(path + ".tmp", "w") as f:
+            json.dump(obj, f)
+        os.replace(path + ".tmp", path)
+    except OSError:
+        pass
+
+
+def why(st: dict) -> str:
+    return " ".join(str(st[k]) for k in ("reason", "why", "error") if st.get(k))[:600] or f"code {st.get('code')}"
+
+
+def own(argv: list, reason: str) -> None:
+    """The task's own command, in this process: never returns."""
+    print(f"[simshare] not shared, the task's own server starts: {reason}", flush=True)
+    note(OWN, {"reason": reason})
+    os.makedirs(os.path.join(TRIAL, "own"), exist_ok=True)
+    note(os.path.join(TRIAL, "own", socket.gethostname() + ".json"), {"reason": reason})      # for the runner's log
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SIMSHARE_")}
+    os.execvpe(argv[0], argv, env)
+
+
+def run(argv: list) -> None:
+    if os.path.exists(OWN):                      # the task's server ended and its container was started again
+        own(argv, json.load(open(OWN))["reason"])
+    try:
+        st = start()
+    except Exception as exc:  # noqa: BLE001     # whatever it is, the trial has its own way
+        st = {"reason": repr(exc)}
+    if not st.get("started") and not os.path.exists(SERVED):
+        own(argv, why(st))
+    note(SERVED, {})
+    asyncio.run(serve())
 
 
 async def pipe(r, w):
@@ -146,7 +172,7 @@ async def handle(cr, cw):
             if not d:
                 cw.close(); return
             head += d
-        st = await ensure_started()
+        st = START
         if not st.get("started"):            # as a per-trial service that gave up on the episode (the reason is in proxy_start.json)
             reply(cw, 409, {"error": "episode finished", "reason": "the sim service could not start this episode",
                             "gave_up": True, "infra_error": 1})
@@ -184,11 +210,7 @@ async def heartbeat() -> None:
 
 
 async def serve() -> None:
-    global START_LOCK
-    START_LOCK = asyncio.Lock()
     asyncio.ensure_future(heartbeat())
-    if os.environ.get("SIMSHARE_EARLY") == "1":
-        asyncio.ensure_future(ensure_started())
     srv = await asyncio.start_server(handle, host="0.0.0.0", port=PORT)
     print(f"[simshare] listening on :{PORT} -> {TRIAL}", flush=True)
     async with srv:
@@ -196,7 +218,7 @@ async def serve() -> None:
 
 
 def copy_back(src: str) -> None:
-    """Pool mode: the attempt's data dir into this container's /data (what Harbor collects)."""
+    """The session's records into this container's own directory, where Harbor collects them."""
     import shutil
     for name in os.listdir(src):
         a, b = os.path.join(src, name), os.path.join(DATA, name)
@@ -209,38 +231,64 @@ def copy_back(src: str) -> None:
             print(f"[simshare] copy {name}: {exc!r}", flush=True)
 
 
+def decided(timeout_s: float) -> str:
+    """Which way this container went: "own", "served", or "" when that is still open."""
+    end = time.time() + timeout_s
+    while True:
+        for name, path in (("own", OWN), ("served", SERVED)):
+            if os.path.exists(path):
+                return name
+        if time.time() > end:
+            return ""
+        time.sleep(0.2)
+
+
 def finalize(timeout_s: float) -> int:
+    t0 = time.time()
+    if decided(timeout_s / 2) == "own":
+        return 77
     os.makedirs(DATA, exist_ok=True)
+    timeout_s = max(30.0, timeout_s - (time.time() - t0))
     c = claimed()
-    if c is None:                        # pool mode, nothing claimed: the agent never started
-        code, r = 409, {"error": "not_started"}
+    if c is None:
+        code, r = 503, {"error": "start_failed", "reason": "start_pending", "infra_error": 1}
     else:
         try:
             code, r = ctl("POST", c["prefix"] + "/finalize", {"timeout_s": timeout_s}, timeout=timeout_s + 120)
         except CTL_ERRORS as exc:
             code, r = 599, {"error": repr(exc)}
-        if POOL and os.path.isdir(os.path.join(c["dir"], "data")):
+        if os.path.isdir(os.path.join(c["dir"], "data")):
             copy_back(os.path.join(c["dir"], "data"))
-    if code == 409 and os.path.exists(REQ_FILE):     # the agent did ask, but no start reached the broker: not its failure
-        code, r = 503, {"error": "start_failed", "reason": "start_failed", "infra_error": 1}
     print(json.dumps({"finalize": code, **r}), flush=True)
-    if code == 409:                      # no session was ever opened: the agent never started
-        fin = {"success": False, "reason": "never_started", "infra_error": 0, "finalized": True, "graded_by": "live", "replays": 0}
-        tmp = os.path.join(DATA, "final.json.tmp")
-        with open(tmp, "w") as f:
-            json.dump(fin, f)
-        os.replace(tmp, os.path.join(DATA, "final.json"))
-    elif code != 200 and not os.path.exists(os.path.join(DATA, "final.json")):
-        fin = {"success": False, "reason": r.get("reason") or ("lease_expired" if code == 410 else "session_lost"), "infra_error": 1,
-               "finalized": True, "error": r.get("error")}
-        with open(os.path.join(DATA, "final.json"), "w") as f:
-            json.dump(fin, f)
+    if code != 200 and not os.path.exists(os.path.join(DATA, "final.json")):
+        note(os.path.join(DATA, "final.json"), {"success": False, "reason": r.get("reason") or ("lease_expired" if code == 410 else "session_lost"), "infra_error": 1,
+                                                "finalized": True, "error": r.get("error")})
+    return 0
+
+
+def own_record() -> int:
+    task = {}
+    try:
+        task = json.load(open(os.path.join(TRIAL, "session.json")))
+    except (OSError, ValueError):
+        pass
+    os.makedirs(DATA, exist_ok=True)
+    reason = json.load(open(OWN))["reason"] if os.path.exists(OWN) else "no Python in the image"
+    note(os.path.join(DATA, "env_session.json"), {"format": "simshare-session/1", "env_path": "own", "process": "own container", "why_own": reason,
+                                                  "task": task.get("task"), "spec": task.get("spec"), "seed": task.get("seed")})
     return 0
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["finalize"]:
+    op = sys.argv[1] if len(sys.argv) > 1 else "serve"
+    if op == "finalize":
         sys.exit(finalize(float(sys.argv[2]) if len(sys.argv) > 2 else 3540))
+    if op == "own-record":
+        sys.exit(own_record())
     import signal
     signal.signal(signal.SIGTERM, lambda *_: os._exit(0))   # PID 1 of its container: stop at once (nothing to flush)
-    asyncio.run(serve())
+    if op == "run":
+        run(sys.argv[2:])
+    else:
+        start(); note(SERVED, {})
+        asyncio.run(serve())

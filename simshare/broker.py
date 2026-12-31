@@ -365,7 +365,7 @@ class Broker:
                     "env": s.get("env", {}), "open_timeout_s": float(s.get("open_timeout_s", 1800)), **self._own(t, s)}
             code, r = uds.call(inst.sock, "POST", "/v1/sessions", body, timeout=3700)
             if code >= 300:
-                res = {"started": False, "infra_error": 1, "reason": r.get("error", "open_failed")}
+                res = {"started": False, "infra_error": 1, "reason": r.get("error", "open_failed"), **({"why": r["why"]} if r.get("why") else {})}
                 t["start_result"] = res; return 500, res
             level = "image" if new else r["level"]
             timings = dict(r.get("timings", {}), instance_wait_s=round(t_inst - t0, 3), start_wait_s=round(time.time() - t0, 3))
@@ -567,7 +567,10 @@ class Broker:
 
     def _route_one(self, t: dict, m: str, p: str, b: dict):
         if m == "POST" and p == "/start":
-            return self.start(t)
+            code, r = self.start(t)
+            if not r.get("started"):
+                print(f"[simshare] {t['tid']}: no session: {r.get('reason')} {r.get('why') or r.get('error', '')}".rstrip()[:600], flush=True)
+            return code, r
         if m == "POST" and p == "/finalize":
             return self.finalize(t, b)
         if m == "POST" and p == "/heartbeat":
