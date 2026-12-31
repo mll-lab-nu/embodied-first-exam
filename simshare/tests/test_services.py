@@ -1087,6 +1087,30 @@ class Broker(unittest.TestCase):
 
 
 class Processes(unittest.TestCase):
+    def test_uds_backlog(self):
+        self.assertGreaterEqual(uds.UnixHTTPServer.request_queue_size, 128)
+
+    def test_uds_burst(self):
+        import errno
+        from concurrent.futures import ThreadPoolExecutor
+
+        path = os.path.join(self.enterContext(tempfile.TemporaryDirectory()), "burst.sock")
+        start = threading.Barrier(32, timeout=10)
+
+        def call(i):
+            start.wait()
+            return uds.call(path, "GET", f"/{i}", timeout=10)
+
+        try:
+            server = self.enterContext(uds.serve(path, lambda m, u, b: (200, {"url": u})))
+            self.addCleanup(server.shutdown)
+            with ThreadPoolExecutor(max_workers=32) as pool:
+                self.assertEqual(list(pool.map(call, range(32))), [(200, {"url": f"/{i}"}) for i in range(32)])
+        except PermissionError as exc:
+            if exc.errno == errno.EPERM:
+                self.skipTest(f"Unix sockets blocked: {exc}")
+            raise
+
     def test_long_socket_path(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "x" * 120, "s.sock")
