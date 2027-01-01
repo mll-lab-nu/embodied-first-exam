@@ -52,7 +52,10 @@ def broker_up(state: Path) -> bool:
 def up(state: Path, engine: str = "", *, gpu: str = "", cpus: str = "", lease_s: str = "") -> int:
     """The pid of the broker started here, 0 when one answered already. Several processes may call it at once."""
     state.mkdir(parents=True, exist_ok=True)
-    more = [x for k, v in (("--gpu", gpu), ("--cpus", cpus), ("--lease-idle", lease_s), ("--lease-max", lease_s)) if v for x in (k, str(v))]
+    more = [x for k, v in (("--gpu", gpu), ("--cpus", cpus), ("--lease-max", lease_s)) if v for x in (k, str(v))]
+    if lease_s:
+        broker.lease_limits(7200, float(lease_s))
+        more.append("--exit-after-lease")
     with open(state / "up.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if broker_up(state):

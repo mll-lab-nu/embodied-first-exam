@@ -681,6 +681,12 @@ class Broker:
                     subprocess.run([self.a.engine, "rm", "-f", "-t", "2", i.container], capture_output=True)
 
 
+def lease_limits(idle: float, maximum: float) -> tuple[float, float]:
+    if not 0 < maximum <= 86400 or not idle > 0:
+        raise ValueError("lease maximum must be in (0, 86400] and idle timeout must be positive")
+    return min(idle, 7200, maximum), maximum
+
+
 def main(argv: list[str] | None = None) -> None:
     import signal
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
@@ -699,15 +705,23 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--drain-grace", type=float, default=60.0, help="a draining instance is stopped this long after its last session")
     ap.add_argument("--reap-s", type=float, default=5.0)
     ap.add_argument("--worker-idle", type=float, default=None, help="sessiond idle worker TTL (default: the spec's, else 900)")
+    ap.add_argument("--exit-after-lease", action="store_true", help="stop this dedicated broker after one maximum lease")
     a = ap.parse_args(argv)
+    try:
+        a.lease_idle, a.lease_max = lease_limits(a.lease_idle, a.lease_max)
+    except ValueError as exc:
+        ap.error(str(exc))
     os.makedirs(os.path.join(a.state, "trials"), exist_ok=True)
     b = Broker(a)
     uds.serve(os.path.join(a.state, "broker.sock"), b.route, mode=0o660)
     threading.Thread(target=b.reap, daemon=True).start()
     print(f"[simshare] ready on {a.state}/broker.sock (engine {a.engine})", flush=True)
     try:
-        while True:
-            time.sleep(3600)
+        if a.exit_after_lease:
+            time.sleep(a.lease_max)
+        else:
+            while True:
+                time.sleep(3600)
     except KeyboardInterrupt:
         pass
     finally:

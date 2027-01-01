@@ -35,6 +35,38 @@ class UpDrop(unittest.TestCase):
         self.assertNotEqual(subprocess.run(self.run_("drop", "--trial-id", "../trials"), capture_output=True, timeout=90).returncode, 0)
         self.assertTrue(t.exists())
 
+    def test_lease_limits_and_dedicated_broker_exit(self):
+        import time
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import example  # noqa: E402
+        broker = example.module("broker")
+
+        self.assertEqual(broker.lease_limits(10000, 86400), (7200, 86400))
+        self.assertEqual(broker.lease_limits(7200, 600), (600, 600))
+        self.assertEqual(broker.lease_limits(300, 600), (300, 600))
+        for bad in ((0, 60), (-1, 60), (60, 0), (60, -1), (60, 86401)):
+            with self.assertRaises(ValueError):
+                broker.lease_limits(*bad)
+
+        # Reject out-of-range lease-s before starting a broker.
+        bad_run = subprocess.run(self.run_("up", "--engine", str(self.engine), "--lease-s", "86401"), capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(bad_run.returncode, 0)
+
+        # A dedicated broker started with --lease-s exits after one maximum lease.
+        out = subprocess.check_output(self.run_("up", "--engine", str(self.engine), "--lease-s", "1"), text=True, timeout=30).strip()
+        self.assertTrue(out.startswith("started "), out)
+        pid = int(out.split()[1])
+        end = time.time() + 10
+        while time.time() < end:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.1)
+        else:
+            os.kill(pid, signal.SIGTERM)
+            self.fail(f"dedicated broker {pid} did not exit after its lease")
+
 
 if __name__ == "__main__":
     unittest.main()
