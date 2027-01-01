@@ -494,5 +494,150 @@ class Processes(unittest.TestCase):
             self.assertFalse(alive())
 
 
+class AtomicSessionRecord(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.b = broker.Broker(types.SimpleNamespace(state=tmp.name, engine="podman", gpu=None))
+        self.inst = broker.Instance("s-1", {"name": "s"}, self.b.state_dir)
+        self.calls = self.enterContext(mock.patch.object(broker.uds, "call", return_value=(200, {})))
+        tdir = Path(tmp.name) / "trials" / "single"
+        (tdir / "data").mkdir(parents=True)
+        self.record = tdir / "data" / "env_session.json"
+        self.trial = {
+            "tid": "single", "dir": str(tdir), "cfg_dir": str(tdir / "cfg"),
+            "session": {"spec": "s", "task": "demo", "config_key": "k"},
+            "state": "live", "inst": self.inst, "lock": threading.Lock(),
+            "level": "fresh", "timings": {}, "last_hb": time.time(), "t_lease": time.time(),
+        }
+        self.b.trials["single"] = self.trial
+
+    def test_env_session_precedes_expiry_and_release(self):
+        replace = os.replace
+        events = []
+
+        def publish(src, dst):
+            if Path(dst) == self.record:
+                self.assertEqual(Path(src).parent, self.record.parent)
+                self.assertEqual(self.b._route_one(self.trial, "GET", "/status", {})[1]["state"], "live")
+                self.assertFalse(self.record.exists())
+                events.append("publish")
+            replace(src, dst)
+
+        def release(sock, method, *args, **kwargs):
+            self.assertEqual(method, "DELETE")
+            self.assertEqual(self.trial["state"], "expired")
+            self.assertTrue(self.record.is_file(), "slot released before env_session.json was published")
+            self.assertEqual(json.loads(self.record.read_bytes())["expired"], "heartbeat_lost")
+            events.append("release")
+            return 200, {}
+
+        self.calls.side_effect = release
+        with mock.patch.object(os, "replace", publish):
+            self.b.expire(self.trial, "heartbeat_lost")
+        self.assertEqual(events, ["publish", "release"])
+
+    def test_env_session_failed_replace_preserves_previous_record(self):
+        self.record.write_text('{"previous":true}')
+        before = set(self.record.parent.iterdir())
+        with mock.patch.object(os, "replace", side_effect=OSError("interrupted")) as replace:
+            self.assertEqual(self.b.finalize(self.trial, {})[0], 200)
+        replace.assert_called_once()
+        self.assertEqual(json.loads(self.record.read_bytes()), {"previous": True})
+        self.assertEqual(set(self.record.parent.iterdir()), before)
+
+
+class Shutdown(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.b = broker.Broker(types.SimpleNamespace(state=tmp.name, engine="engine", reap_s=0, inst_idle=900))
+        self.run = self.enterContext(mock.patch.object(subprocess, "run"))
+
+    def instances(self, n):
+        items = [broker.Instance(str(k), {"name": "s"}, self.b.state_dir) for k in range(1, n + 1)]
+        for i in items:
+            i.container = i.iid
+            i.ready.set()
+        self.b.instances["s"] = items.copy()
+        return items
+
+    def test_reaper_loses_earlier_containers_during_shutdown(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        items = self.instances(32)
+        gate = threading.Barrier(2, timeout=5)
+
+        def gone(i):
+            gate.wait()
+            if i is items[7]:
+                raise StopIteration  # end the sweep after seven losses
+            gate.wait()
+            return True
+
+        def remove(argv, **kwargs):
+            # While removing 7, 11, ..., 31 the sweep notices the loss of 1, 2, ..., 7.
+            if int(argv[-1]) in range(7, 32, 4):
+                gate.wait()
+                gate.wait()
+
+        self.run.side_effect = remove
+        with mock.patch.object(broker.Instance, "gone", gone), mock.patch.object(self.b, "_remove"), ThreadPoolExecutor(1) as pool:
+            sweep = pool.submit(self.b.reap)
+            gate.wait()
+            self.b.stop_all()
+            with self.assertRaises(StopIteration):
+                sweep.result(timeout=5)
+        self.assertCountEqual([c.args[0][-1] for c in self.run.call_args_list], [i.container for i in items])
+
+    def test_shutdown_rejects_a_new_spec_during_removal(self):
+        self.instances(2)
+
+        def remove(argv, **kwargs):
+            if argv[-1] == "1":
+                with contextlib.suppress(RuntimeError):
+                    self.b.start_instance("late")
+
+        self.run.side_effect = remove
+        with mock.patch.object(self.b, "_spec", return_value={"name": "late"}), mock.patch.object(self.b, "_boot") as boot:
+            self.b.stop_all()
+            boot.assert_not_called()
+        self.assertNotIn("late", self.b.instances)
+        self.assertEqual([c.args[0][-1] for c in self.run.call_args_list], ["1", "2"])
+
+    def test_shutdown_covers_detached_removals(self):
+        a, b, c = self.instances(3)
+        # Both paths detach under the lock before doing any engine I/O.
+        with mock.patch.object(self.b, "_remove"), mock.patch.object(threading.Thread, "start", threading.Thread.run):
+            self.b.stop_instance(a, "idle")
+            self.b.lose(b)
+            self.b.stop_all()
+        self.assertCountEqual([call.args[0][-1] for call in self.run.call_args_list], [a.container, b.container, c.container])
+
+    def test_shutdown_waits_for_a_container_being_created(self):
+        release = threading.Event()
+
+        def boot(i):
+            if release.wait(5):
+                i.container = "late"
+            i.ready.set()
+
+        with mock.patch.object(self.b, "_spec", return_value={"name": "s"}), mock.patch.object(self.b, "_boot", boot):
+            i = self.b.start_instance("s")
+            wait = i.ready.wait
+
+            def finish_launch():
+                release.set()
+                self.assertTrue(wait(5))
+
+            try:
+                with mock.patch.object(i.ready, "wait", finish_launch):
+                    self.b.stop_all()
+            finally:
+                release.set()
+                self.assertTrue(wait(5))
+        self.assertEqual([call.args[0][-1] for call in self.run.call_args_list], ["late"])
+
+
 if __name__ == "__main__":
     unittest.main()
