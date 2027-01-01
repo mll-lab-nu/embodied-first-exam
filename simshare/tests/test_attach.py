@@ -51,6 +51,48 @@ class Read(unittest.TestCase):
         with self.assertRaisesRegex(task.Unsupported, "no simulator service"):
             task.read_task(t)
 
+    def test_bind_mounts_are_keyed_by_content_and_reject_unsafe_sources(self):
+        a = example.make(self.d / "one", "a")
+        b = example.make(self.d / "two", "b")
+        for t in (a, b):
+            (t / "environment" / "assets" / "empty").mkdir(parents=True)
+            (t / "environment" / "assets" / "data.txt").write_text("same\n")
+            c = t / "environment/docker-compose.yaml"
+            c.write_text(c.read_text().rstrip("\n") + "\n      - ./assets:/opt/assets:ro\n")
+        spec_a, spec_b = task.read_task(a), task.read_task(b)
+        self.assertEqual(spec_a.environment.mount_keys, spec_b.environment.mount_keys)
+        self.assertEqual(spec_a.environment.key, spec_b.environment.key)
+
+        # Changing destination or content changes the key.
+        (b / "environment" / "assets" / "data.txt").write_text("different\n")
+        self.assertNotEqual(task.read_task(a).environment.key, task.read_task(b).environment.key)
+
+        # Unsafe sources: traversal, absolute path, symlink, missing, nested symlink.
+        outside = self.d / "outside.txt"
+        outside.write_text("secret\n")
+        link = a / "environment" / "link_assets"
+        link.symlink_to(outside)
+        nested = a / "environment" / "assets" / "nested_link"
+        nested.symlink_to(outside)
+        for bad, why in (
+            ("../../outside.txt:/opt/x:ro", "unsafe bind source"),
+            (f"{outside}:/opt/x:ro", "unsafe bind source"),
+            ("./link_assets:/opt/x:ro", "symlink in bind source"),
+            ("./missing:/opt/x:ro", "missing or special bind source"),
+            ("./assets:/opt/x:ro", "unsafe bind entry"),
+        ):
+            t = example.make(self.d / "bad", "bad")
+            if bad.startswith("./link_assets"):
+                (t / "environment" / "link_assets").symlink_to(outside)
+            elif bad.startswith("./assets"):
+                (t / "environment" / "assets").mkdir()
+                (t / "environment" / "assets" / "nested").symlink_to(outside)
+            c = t / "environment/docker-compose.yaml"
+            c.write_text(c.read_text().rstrip("\n") + f"\n      - {bad}\n")
+            with self.assertRaisesRegex(task.Unsupported, why, msg=bad):
+                task.read_task(t)
+            shutil.rmtree(self.d / "bad")
+
 
 class Attach(unittest.TestCase):
     def setUp(self):
