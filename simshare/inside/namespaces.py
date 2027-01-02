@@ -130,7 +130,7 @@ def engine_mounts() -> list[str]:
 
 def private_root(d: str, shm_mb: int = 64) -> str:
     """A root of its own for one session, visible only in this mount namespace: the container's files with a writable
-    layer above (d/upper), an empty /dev/shm. `d` must not lie on an overlay itself (the instance dir is a host dir)."""
+    layer above (d/upper), an empty /dev/shm. `d` must not lie on an overlay itself (the broker supplies a volume)."""
     for x in ("upper", "work", "root"):
         os.makedirs(os.path.join(d, x), exist_ok=True)
     root = os.path.join(d, "root")

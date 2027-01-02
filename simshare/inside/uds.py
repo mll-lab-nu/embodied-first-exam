@@ -20,18 +20,33 @@ def short(path: str):
         os.close(fd)
 
 
+def private_dir(path: str) -> None:
+    """The broker owns this dedicated directory, including when reusing an older state."""
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    os.chmod(path, 0o700)
+
+
+def private_socket(path: str) -> None:
+    """Give the host owner of the bind mount access even when Docker created the socket as root."""
+    uid = os.stat(os.path.dirname(path) or ".").st_uid
+    if uid != os.geteuid():
+        os.chown(path, uid, -1, follow_symlinks=False)
+    os.chmod(path, 0o600)
+
+
 class UnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
+    request_queue_size = 128
 
-    def __init__(self, path: str, handler, mode: int = 0o660):
+    def __init__(self, path: str, handler):
         try:
             os.unlink(path)
         except OSError:
             pass
-        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        os.makedirs(os.path.dirname(path) or ".", mode=0o700, exist_ok=True)
         with short(path) as p:
             super().__init__(p, handler)
-        os.chmod(path, mode)
+        private_socket(path)
 
 
 class JSONHandler(BaseHTTPRequestHandler):
@@ -73,9 +88,9 @@ class JSONHandler(BaseHTTPRequestHandler):
         self._go("DELETE")
 
 
-def serve(path: str, route, mode: int = 0o660) -> UnixHTTPServer:
+def serve(path: str, route) -> UnixHTTPServer:
     H = type("H", (JSONHandler,), {"route": lambda self, m, p, b: route(m, p, b)})
-    srv = UnixHTTPServer(path, H, mode)
+    srv = UnixHTTPServer(path, H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 

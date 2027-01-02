@@ -25,6 +25,7 @@ class Client(unittest.TestCase):
     def broker(self, m, p, b):
         if m == "DELETE":
             self.dropped.append(p.rsplit("/", 1)[-1])
+            return 200, {"released": True}
         return 200, {}
 
     def attach(self, copy, state, tid, **_):

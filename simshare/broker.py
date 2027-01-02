@@ -21,13 +21,43 @@ own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/
 The trial dir is written by attach.py: session.json (spec, config_key, env, files), cfg/ (per-session
 files), data/ (the session's /data: the proxy's /data too, so Harbor collects the artifacts from `sim:/data`)."""
 from __future__ import annotations
-import argparse, hashlib, http.client, json, os, shlex, shutil, socket, subprocess, sys, threading, time
+import argparse, hashlib, http.client, json, os, re, shutil, socket, stat, subprocess, sys, tempfile, threading, time
 
 from .inside import uds
 
 INSIDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "inside")      # the code that runs in the containers
 
 CT_TRIALS, CT_INST, CT_CODE = "/simshare/trials", "/simshare/inst", "/simshare/code"
+HB_TTL, HB_REAP = 30.0, 2.0
+
+
+def _enabled(path: str, value: str) -> bool:
+    try:
+        with open(path) as flag:
+            return flag.read().strip() == value
+    except OSError:
+        return False
+
+
+def selinux_enforcing() -> bool:
+    return _enabled("/sys/fs/selinux/enforce", "1")
+
+
+def isolation_args(ns: str, private: bool, docker: bool) -> list[str]:
+    # Bind mounts belong to the broker: traverse them and return sockets and output directories.
+    caps = ["CHOWN", "DAC_OVERRIDE", "FOWNER"]
+    args = ["--cap-drop", "ALL", "--network", "none"]
+    if selinux_enforcing():  # the proxy and service share the same bind mounts
+        args += ["--security-opt", "label=disable"]
+    if ns != "off":
+        caps += ["SYS_ADMIN", "NET_ADMIN"]        # unshare/mount and bring up the new loopback
+        if private:
+            caps.append("SYS_CHROOT")            # private_root and warm forks entering it
+        if docker and _enabled("/sys/module/apparmor/parameters/enabled", "Y"):
+            args += ["--security-opt", "apparmor=unconfined"]  # docker-default denies mount
+    for cap in caps:
+        args += ["--cap-add", cap]
+    return args
 
 
 def kept_copy(state: str, src: str) -> str:
@@ -83,6 +113,61 @@ def resource_caps(spec: dict, workers: int, cpus: float = 0, host_cpus: int | No
     return out
 
 
+def _claim_verdict(t: dict) -> bool:
+    """Called under the broker lock during a terminal transition. Only claims have data in a pool."""
+    if t.get("pool") or t.get("final_result") or t.get("verdict_done"):
+        return False
+    t["verdict_done"] = True
+    return True
+
+
+def _publish(path: str, content: bytes) -> None:
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+    try:
+        try:
+            os.fchmod(fd, 0o644)
+            with os.fdopen(fd, "wb", closefd=False) as f:
+                f.write(content)
+        finally:
+            os.close(fd)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def _mark_unfinalized(t: dict, reason: str, *, create: bool = False) -> None:
+    """Preserve the adapter's running record and publish an infra verdict after teardown."""
+    data = os.path.join(t["dir"], "data")
+    final = os.path.join(data, "final.json")
+    try:
+        try:
+            rfd = os.open(final, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except FileNotFoundError:
+            if not create or not os.path.isdir(data):
+                return
+        else:
+            try:
+                if not stat.S_ISREG(os.fstat(rfd).st_mode):
+                    return
+                with os.fdopen(rfd, "rb", closefd=False) as f:
+                    raw = f.read()
+            finally:
+                os.close(rfd)
+            try:
+                prev = json.loads(raw)
+            except ValueError:
+                pass  # A torn write is still an adapter record worth preserving.
+            else:
+                if not isinstance(prev, dict) or prev.get("finalized"):
+                    return
+            _publish(os.path.join(data, "final.unfinalized.json"), raw)
+        verdict = {"success": False, "reason": reason, "infra_error": 1, "finalized": True}
+        _publish(final, json.dumps(verdict).encode())
+    except (OSError, ValueError):
+        pass
+
+
 def process_of(t: dict) -> str:
     """Where the session's simulator process came from, always in env_session.json: `new`, or `imports` / `start` (a fork of an open process),
     or what a plugin kept."""
@@ -99,6 +184,23 @@ class Instance:
         self.digest = spec.get("service_digest")
         self.draining = False; self.stopped = False
         self.last_active = time.time(); self.pending = 0
+
+    def exited(self, engine: str) -> bool:
+        """A transport failure alone is not proof that a mounted session has ended."""
+        if self.stopped:
+            return True
+        if self.proc is not None:
+            return self.proc.poll() is not None
+        if not self.container:
+            return False
+        try:
+            check = subprocess.run([engine, "container", "inspect", "--format", "{{.State.Status}}", self.container],
+                                   capture_output=True, text=True, timeout=2)
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+        if check.returncode:
+            return "no such container" in check.stderr.lower()
+        return check.stdout.strip() in ("exited", "dead")
 
     def state(self) -> dict:
         try:
@@ -144,7 +246,9 @@ class Broker:
         with self.lock:
             self.n += 1
             iid = f"{name}-{self.n}"
-        d = os.path.join(self.state_dir, "inst", iid); os.makedirs(d, exist_ok=True)
+        d = os.path.join(self.state_dir, "inst", iid)
+        uds.private_dir(d)
+        uds.private_dir(os.path.join(d, "logs"))
         json.dump(spec, open(os.path.join(d, "spec.json"), "w"))
         inst = Instance(iid, spec, d)
         with self.lock:
@@ -165,20 +269,17 @@ class Broker:
                                              stdout=log, stderr=log)
             else:
                 name = f"simshare-{inst.iid}-{hashlib.sha256(self.state_dir.encode()).hexdigest()[:6]}"      # several brokers on one host
-                subprocess.run([self.a.engine, "rm", "-f", "-t", "2", name], capture_output=True)       # left by a broker of this state that was killed
-                argv = [self.a.engine, "run", "-d", "--name", name, "--cap-add", "SYS_ADMIN",
-                        "--security-opt", "label=disable", "--network", "none",
+                subprocess.run([self.a.engine, "rm", "-f", "-v", name], capture_output=True)  # stale instance after a crash
+                docker = os.path.basename(self.a.engine).startswith("docker")
+                argv = [self.a.engine, "run", "-d", "--name", name,
+                        *isolation_args(self.a.ns, rt.get("private", False), docker),
+                        "-v", "/simshare/work",  # disposable, non-overlay storage for private roots and kept starts
                         "-v", f"{inst.dir}:{CT_INST}", "-v", f"{os.path.join(self.state_dir, 'trials')}:{CT_TRIALS}",
                         "-v", f"{kept_copy(self.state_dir, INSIDE)}:{CT_CODE}:ro", "-w", "/tmp"]
-                if rt.get("private"):          # workers mount a root of their own (namespaces.private_root)
-                    argv += ["--cap-add", "NET_ADMIN", "--cap-add", "SYS_CHROOT"]
                 for h, c in rt.get("mounts", []):      # data sets, read-only
                     argv += ["-v", f"{h}:{c}:ro"]
                 if rt.get("plugin"):           # its directory, read-only
                     argv += ["-v", f"{kept_copy(self.state_dir, os.path.dirname(rt['plugin']))}:/simshare/plugin:ro"]
-                docker = os.path.basename(self.a.engine).startswith("docker")
-                if docker and rt.get("private"):      # its AppArmor profile forbids mounts, whatever the capabilities
-                    argv += ["--security-opt", "apparmor=unconfined"]
                 if rt.get("shm_gb"):
                     argv += ["--shm-size", f"{rt['shm_gb']}g"]
                 argv += cache_mounts(inst.spec)
@@ -190,8 +291,8 @@ class Broker:
                 argv += ["--entrypoint", *(through[:1] or ["sh"]), inst.spec["image"]["ref"], *(through[1:] + ["sh"] if through else []),
                          "-c", 'exec "$(command -v "$0" || command -v python3 || command -v python)" "$@"',
                          py, f"{CT_CODE}/sessiond.py",
-                         "--inst", CT_INST, "--spec", f"{CT_INST}/spec.json", "--max-workers", mw, "--ns", self.a.ns,
-                         *self._idle_arg()]
+                         "--inst", CT_INST, "--work", "/simshare/work", "--spec", f"{CT_INST}/spec.json",
+                         "--max-workers", mw, "--ns", self.a.ns, *self._idle_arg()]
                 out = subprocess.run(argv, capture_output=True, text=True)
                 if out.returncode != 0:
                     raise RuntimeError(out.stderr.strip()[-500:])
@@ -282,12 +383,14 @@ class Broker:
 
     # ---- leases and trials
     def _trial(self, tid: str, tdir: str, sess: dict, cfg_dir: str) -> dict:
-        now = time.time()
+        now = time.monotonic()
         return {"tid": tid, "dir": tdir, "cfg_dir": cfg_dir, "session": sess, "state": "leased", "t_lease": now,
                 "last_hb": now, "lock": threading.Lock()}
 
     def lease(self, b: dict) -> tuple[int, dict]:
         tid = b["trial_id"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", tid):
+            return 400, {"error": "invalid trial id"}
         tdir = os.path.join(self.state_dir, "trials", tid)
         sess = json.load(open(os.path.join(tdir, "session.json")))
         if self.a.engine != "local" and self.a.gpu is None and self._spec(sess["spec"]).get("runtime", {}).get("gpu"):
@@ -295,50 +398,91 @@ class Broker:
         t = self._trial(tid, tdir, sess, os.path.join(tdir, "cfg"))
         t["pool"] = bool(b.get("pool") or sess.get("pool")); t["claims"] = {}
         with self.lock:
-            old = self.trials.get(tid)
-            self.trials[tid] = t
+            if tid in self.trials:
+                return 409, {"error": "lease already exists"}
+            uds.private_dir(tdir)
             live = [i for i in self.instances.get(sess["spec"], []) if not i.stopped and not i.draining]
             if not live:                               # boot an instance now so /start does not pay for it (preload)
                 self._mark_drain(sess["spec"])
                 self.start_instance(sess["spec"])
-        if old and old.get("srv"):
-            self._shutdown(old)
-        t["srv"] = uds.serve(os.path.join(tdir, "ctl.sock"), lambda m, p, body: self.trial_route(t, m, p, body), mode=0o666)
+            t["srv"] = uds.serve(os.path.join(tdir, "ctl.sock"), lambda m, p, body: self.trial_route(t, m, p, body))
+            self.trials[tid] = t
         return 201, {"lease_id": tid, "ctl": os.path.join(tdir, "ctl.sock"), "pool": t["pool"]}
 
-    def drop(self, tid: str) -> tuple[int, dict]:
-        """The runner is done with a trial (client.py: reset, switch, close). A session still open is ended without a verdict."""
+    def _forget(self, t: dict) -> None:
+        # The socket remains as a marker until the last worker is gone, even after shutdown.
+        try:
+            os.unlink(os.path.join(t["dir"], "ctl.sock"))
+        except FileNotFoundError:
+            pass
+        del self.trials[t["tid"]]
+
+    def drop(self, tid: str, expected: dict | None = None) -> tuple[int, dict]:
+        """Stop admission, then drain this lease's sessions without holding up sibling leases."""
         with self.lock:
-            t = self.trials.pop(tid, None)
-            live = t is not None and t["state"] == "live"
-            if t is not None and t["state"] != "expired":
-                t["state"] = "closed"
-        if t is None:
-            return 404, {"error": "unknown lease"}
-        if live:
-            self._close_session(t, discard=True)
+            t = self.trials.get(tid)
+            if t is None or (expected is not None and t is not expected):
+                return 404, {"error": "unknown lease"}
+            if t.get("drop_busy"):
+                return 503, {"error": "drop in progress"}
+            t.update(dropping=True, drop_busy=True)
+            owned = list(t["claims"].values()) if t.get("pool") else [t]
+            for x in owned:
+                x["dropping"] = True
         self._shutdown(t)
-        return 200, {}
+        failed = False
+        for x in owned:
+            if not x["lock"].acquire(blocking=False):
+                failed = True                    # open or collect still owns this claim
+                continue
+            try:
+                if (x["state"] == "live" or x.get("pending_close")) and not self._close_session(x, discard=True):
+                    with self.lock:
+                        if x["state"] == "live":
+                            x["state"] = "closing"
+                    failed = True
+                    continue
+                with self.lock:
+                    mark = x["state"] in ("live", "closing") and _claim_verdict(x)
+                    if x["state"] != "expired":
+                        x["state"] = "closed"
+                if mark:
+                    _mark_unfinalized(x, "lease_closed")
+            finally:
+                x["lock"].release()
+        with self.lock:
+            if failed:
+                t["drop_busy"] = False
+                if t.get("pool"):
+                    t["state"] = "closing"
+                return 503, {"error": "session close unconfirmed"}
+            if t.get("pool"):
+                t["state"] = "closed"
+            self._forget(t)
+        return 200, {"released": True}
 
     def claim(self, pool: dict) -> tuple[int, dict]:
         with self.lock:
-            if pool["state"] == "expired":
+            if pool["state"] != "leased" or pool.get("dropping"):
                 return 410, {"error": "lease_expired", "why": pool.get("expired")}
             k = str(len(pool["claims"]) + 1)
             d = os.path.join(pool["dir"], "a", k)
+            uds.private_dir(d)
             os.makedirs(os.path.join(d, "data"), exist_ok=True); os.makedirs(os.path.join(d, "ctl"), exist_ok=True)
-            sub = self._trial(f"{pool['tid']}.a{k}", d, pool["session"], pool["cfg_dir"])
+            # ~ cannot appear in a top-level lease id, even on a shared instance.
+            sub = self._trial(f"{pool['tid']}~a{k}", d, pool["session"], pool["cfg_dir"])
             sub["parent"] = pool
-            pool["claims"][k] = sub; pool["last_hb"] = time.time()
+            pool["claims"][k] = sub; pool["last_hb"] = time.monotonic()
         return 200, {"claim": int(k), "dir": f"a/{k}"}
 
     def start(self, t: dict) -> tuple[int, dict]:
         with t["lock"]:
+            if t.get("dropping") or t["state"] in ("expired", "closed", "closing"):
+                reason = "lease_expired" if t["state"] == "expired" else "lease_closed"
+                return 410, {"started": False, "infra_error": 1, "reason": reason, "why": t.get("expired")}
             if t.get("start_result"):
                 return 200, t["start_result"]
             s = t["session"]; t0 = time.time()
-            if t["state"] in ("expired", "closed"):
-                return 410, {"started": False, "infra_error": 1, "reason": f"lease_{t['state']}", "why": t.get("expired")}
             try:
                 with self.lock:
                     inst, new = self.choose(s["spec"], s["config_key"], s.get("service_digest"))
@@ -352,11 +496,13 @@ class Broker:
             try:
                 return self._open(t, s, inst, new, t0)
             except Exception as exc:  # noqa: BLE001     # the instance died or does not answer
-                self._close_session(dict(t, inst=inst), discard=True)
+                self._close_session(t, discard=True, inst=inst)
                 return self._start_error(t, exc)
             finally:
                 with self.lock:
-                    inst.pending -= 1; inst.last_active = time.time()
+                    inst.pending -= 1
+                    if not t.get("pending_close"):
+                        inst.last_active = time.time()
 
     @staticmethod
     def _start_error(t: dict, exc: Exception) -> tuple[int, dict]:
@@ -392,14 +538,15 @@ class Broker:
                 t["start_result"] = res; return 500, res
             level = "image" if new else r["level"]
             timings = dict(r.get("timings", {}), instance_wait_s=round(t_inst - t0, 3), start_wait_s=round(time.time() - t0, 3))
-            t.update(inst=inst, level=level, timings=timings, last_hb=time.time(), forked=r.get("forked"), sim=r.get("sim"))
+            t.update(inst=inst, level=level, timings=timings, last_hb=time.monotonic(), forked=r.get("forked"), sim=r.get("sim"))
             with self.lock:
-                gone = t["state"] in ("expired", "closed")
+                gone = t.get("dropping") or t["state"] in ("expired", "closed")
                 if not gone:
                     t["state"] = "live"
             if gone:                               # expired or finalized while opening: close what was opened
                 self._close_session(t, discard=True)
-                return 410, {"started": False, "infra_error": 1, "reason": f"lease_{t['state']}"}
+                reason = "lease_closed" if t.get("dropping") else f"lease_{t['state']}"
+                return 410, {"started": False, "infra_error": 1, "reason": reason}
             t["start_result"] = {"started": True, "level": level, "timings": timings, **{k: r[k] for k in ("forked", "sim") if r.get(k)}}
             return 200, t["start_result"]
 
@@ -421,6 +568,8 @@ class Broker:
             if not t["lock"].acquire(timeout=max(1.0, end - time.time())):     # opened just now, or another finalize runs
                 return 503, {"error": "finalize_busy", "infra_error": 1}
         try:
+            if t.get("dropping") or t["state"] == "closing":
+                return 410, {"error": "lease_closed"}
             if "final_result" not in t:
                 t["final_result"] = self._finalize(t, dict(b, timeout_s=max(1.0, end - time.time())))
             return t["final_result"]
@@ -440,7 +589,6 @@ class Broker:
             if sr and not sr.get("started"):         # a start was tried and failed on our side: infra, not the agent
                 return 503, {"error": "start_failed", "reason": sr.get("reason"), "infra_error": 1}
             return 409, {"error": "not_started"}
-        inst.last_active = time.time()
         try:
             code, r = uds.call(inst.sock, "POST", f"/v1/sessions/{t['tid']}/finalize", {"timeout_s": b.get("timeout_s", 3600)},
                                timeout=float(b.get("timeout_s", 3600)) + 60)
@@ -449,9 +597,12 @@ class Broker:
         except (OSError, http.client.HTTPException):
             if inst.gone():
                 self.lose(inst)
-            if t["state"] != "expired":
-                raise
-            return 410, {"error": "lease_expired", "why": t.get("expired")}
+            if t["state"] == "expired":
+                return 410, {"error": "lease_expired", "why": t.get("expired")}
+            code2 = 503
+        if code2 not in (200, 404):
+            t.update(state="closed", pending_close=inst)
+            return 503, {"error": "session close unconfirmed", "infra_error": 1}
         out["returned_to_pool"] = r2.get("returned_to_pool")
         env_session = {"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
                        "service_digest": t["session"].get("service_digest"), "config_key": t["session"]["config_key"],
@@ -473,39 +624,41 @@ class Broker:
         if srv is not None:
             threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
 
-    def _close_session(self, t: dict, discard: bool) -> None:
-        inst = t.get("inst")
-        if inst is not None:
+    def _close_session(self, t: dict, discard: bool, inst=None) -> bool:
+        inst = inst or t.get("pending_close") or t.get("inst")
+        if inst is None:
+            return True
+        if not inst.stopped:
             try:
-                uds.call(inst.sock, "DELETE", f"/v1/sessions/{t['tid']}", {"discard": discard}, timeout=120)
-            except Exception:  # noqa: BLE001
-                pass
-            inst.last_active = time.time()
+                code, _ = uds.call(inst.sock, "DELETE", f"/v1/sessions/{t['tid']}", {"discard": discard}, timeout=5)
+            except (OSError, http.client.HTTPException):
+                code = 503
+            if code in (200, 404):
+                inst.last_active = time.time()
+            elif inst.exited(self.a.engine):
+                self.lose(inst)
+            else:
+                t["pending_close"] = inst
+                return False
+        t.pop("pending_close", None)
+        return True
 
     def expire(self, t: dict, why: str) -> None:
         """The trial is gone (no heartbeat) or past its lease: close its session (worker discarded), record why."""
         with self.lock:
             if t["state"] in ("closed", "expired"):
                 return
+            mark = _claim_verdict(t)
             was_live = t["state"] == "live"
             t["state"] = "expired"; t["expired"] = why
         print(f"[simshare] {t['tid']}: lease expired ({why})", flush=True)
         if was_live:
             self._close_session(t, discard=True)
+        if mark:
+            _mark_unfinalized(t, f"lease_expired: {why}", create=True)
         if not t.get("pool"):
             data = os.path.join(t["dir"], "data")
             try:
-                fj = os.path.join(data, "final.json")
-                prev = None
-                try:
-                    prev = json.load(open(fj))
-                except (OSError, ValueError):
-                    pass
-                if prev is not None and not prev.get("finalized"):      # the adapter's running record, never collected
-                    os.replace(fj, os.path.join(data, "final.unfinalized.json")); prev = None
-                if os.path.isdir(data) and prev is None:
-                    json.dump({"success": False, "reason": f"lease_expired: {why}", "infra_error": 1, "finalized": True},
-                              open(os.path.join(data, "final.json"), "w"))
                 json.dump({"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
                            "session_id": t["tid"], "level": t.get("level"), "expired": why, **({"process": process_of(t), "instance": t["inst"].iid} if t.get("inst") else {})},
                           open(os.path.join(data, "env_session.json"), "w"), indent=1)
@@ -514,34 +667,60 @@ class Broker:
         if not t.get("parent"):
             self._shutdown(t)
 
-    def reap(self) -> None:
-        """Lease expiry, instance idle reclaim and version drain; every --reap-s."""
+    def _reap_claim(self, x: dict, why: str | None) -> None:
+        # The sweep hands off the acquired claim lock. No second close can run until we return.
+        try:
+            if x.get("pending_close"):
+                self._close_session(x, discard=True)
+            if why:
+                self.expire(x, why)
+        finally:
+            x["lock"].release()
+
+    def reap_leases(self, now: float) -> None:
         a = self.a
-        while True:
-            time.sleep(a.reap_s)
-            now = time.time()
+        with self.lock:
+            tops = list(self.trials.values())
+        for t in tops:
+            if t.get("dropping") or t["state"] == "closing":
+                if not t.get("drop_busy"):
+                    threading.Thread(target=self.drop, args=(t["tid"], t), daemon=True).start()
+                continue
             with self.lock:
-                tops = list(self.trials.values())
-            for t in tops:
-                for x in ([t] if not t.get("pool") else list(t["claims"].values())):
-                    if x["state"] == "live" and now - x["last_hb"] > a.hb_ttl:
-                        self.expire(x, "heartbeat_lost")
-                    elif x["state"] == "leased" and now - x["last_hb"] > a.lease_idle:
-                        self.expire(x, "lease_idle")
-                    elif x["state"] in ("leased", "live") and now - x["t_lease"] > a.lease_max:
-                        self.expire(x, "lease_max")
+                owned = list(t["claims"].values()) if t.get("pool") else [t]
+            for x in owned:
+                if not x["lock"].acquire(blocking=False):
+                    continue                     # opening, collecting or already being reaped
+                why = None
+                if x["state"] == "live" and now - x["last_hb"] >= a.hb_ttl:
+                    why = "heartbeat_lost"
+                elif x["state"] == "leased" and now - x["last_hb"] > a.lease_idle:
+                    why = "lease_idle"
+                elif x["state"] in ("leased", "live") and now - t["t_lease"] > a.lease_max:
+                    why = "lease_max"
+                if why or x.get("pending_close"):
+                    threading.Thread(target=self._reap_claim, args=(x, why), daemon=True).start()
+                else:
+                    x["lock"].release()
+            with self.lock:
                 if t.get("pool") and t["state"] == "leased":
                     busy = any(c["state"] in ("leased", "live") for c in t["claims"].values())
                     if not busy and now - t["last_hb"] > a.lease_idle:
                         self.expire(t, "lease_idle")
                     elif now - t["t_lease"] > a.lease_max:
-                        for c in t["claims"].values():
-                            self.expire(c, "lease_max")
                         self.expire(t, "lease_max")
                 if t["state"] in ("closed", "expired") and now - t["last_hb"] > 3600:
-                    with self.lock:
-                        if self.trials.get(t["tid"]) is t:
-                            self.trials.pop(t["tid"])
+                    if self.trials.get(t["tid"]) is t and not t.get("dropping") and not any(
+                            x["lock"].locked() or x.get("pending_close") or x["state"] in ("leased", "live") for x in owned):
+                        self._forget(t)
+
+    def reap(self) -> None:
+        """Lease expiry, instance idle reclaim and version drain; every --reap-s."""
+        a = self.a
+        while True:
+            time.sleep(a.reap_s)
+            self.reap_leases(time.monotonic())
+            now = time.time()
             with self.lock:
                 insts = [i for v in self.instances.values() for i in v if not i.stopped and i.ready.is_set()]
                 active = set()
@@ -588,14 +767,14 @@ class Broker:
         threading.Thread(target=self._remove, args=(i,), daemon=True).start()
 
     def _remove(self, i: Instance) -> None:
-        if i.proc:
+        if i.proc and i.proc.poll() is None:
             i.proc.terminate()
             try:
                 i.proc.wait(10)
             except subprocess.TimeoutExpired:
                 i.proc.kill()
         if i.container:
-            subprocess.run([self.a.engine, "rm", "-f", "-t", "5", i.container], capture_output=True)
+            subprocess.run([self.a.engine, "rm", "-f", "-v", i.container], capture_output=True)
 
     def trial_route(self, t: dict, m: str, p: str, b: dict):
         if t.get("pool"):
@@ -606,10 +785,10 @@ class Broker:
                 sub = t["claims"].get(parts[1])
                 if sub is None:
                     return 404, {"error": "unknown claim"}
-                t["last_hb"] = time.time()
+                t["last_hb"] = time.monotonic()
                 return self._route_one(sub, m, "/" + "/".join(parts[2:]), b)
             if p == "/heartbeat":
-                t["last_hb"] = time.time()
+                t["last_hb"] = time.monotonic()
                 return (410, {"state": t["state"]}) if t["state"] == "expired" else (200, {"state": t["state"]})
             if m == "GET" and p == "/status":
                 return 200, {"state": t["state"], "claims": {k: c["state"] for k, c in t["claims"].items()}}
@@ -625,7 +804,7 @@ class Broker:
         if m == "POST" and p == "/finalize":
             return self.finalize(t, b)
         if m == "POST" and p == "/heartbeat":
-            t["last_hb"] = time.time()
+            t["last_hb"] = time.monotonic()
             return (410, {"state": t["state"], "why": t.get("expired")}) if t["state"] == "expired" else (200, {"state": t["state"]})
         if m == "GET" and p == "/status":
             return 200, {"state": t["state"], "level": t.get("level"), "timings": t.get("timings"), "expired": t.get("expired")}
@@ -678,7 +857,7 @@ class Broker:
                 if i.proc:
                     i.proc.kill()
                 if i.container:
-                    subprocess.run([self.a.engine, "rm", "-f", "-t", "2", i.container], capture_output=True)
+                    subprocess.run([self.a.engine, "rm", "-f", "-v", i.container], capture_output=True)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -692,17 +871,18 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--cpus", type=float, default=0)
     ap.add_argument("--max-workers", type=int, default=0)
     ap.add_argument("--max-instances", type=int, default=1)
-    ap.add_argument("--hb-ttl", type=float, default=90.0, help="a live session without a proxy heartbeat this long is closed")
+    ap.add_argument("--hb-ttl", type=float, default=HB_TTL, help="a live session without a proxy heartbeat this long is closed")
     ap.add_argument("--lease-idle", type=float, default=7200.0, help="a lease never started expires after this (2 h)")
     ap.add_argument("--lease-max", type=float, default=86400.0, help="any lease expires after this (24 h)")
     ap.add_argument("--inst-idle", type=float, default=900.0, help="an instance without sessions this long is stopped")
     ap.add_argument("--drain-grace", type=float, default=60.0, help="a draining instance is stopped this long after its last session")
-    ap.add_argument("--reap-s", type=float, default=5.0)
+    ap.add_argument("--reap-s", type=float, default=HB_REAP)
     ap.add_argument("--worker-idle", type=float, default=None, help="sessiond idle worker TTL (default: the spec's, else 900)")
     a = ap.parse_args(argv)
-    os.makedirs(os.path.join(a.state, "trials"), exist_ok=True)
+    uds.private_dir(a.state)
+    uds.private_dir(os.path.join(a.state, "trials"))
     b = Broker(a)
-    uds.serve(os.path.join(a.state, "broker.sock"), b.route, mode=0o660)
+    uds.serve(os.path.join(a.state, "broker.sock"), b.route)
     threading.Thread(target=b.reap, daemon=True).start()
     print(f"[simshare] ready on {a.state}/broker.sock (engine {a.engine})", flush=True)
     try:

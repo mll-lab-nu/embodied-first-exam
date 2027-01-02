@@ -112,7 +112,7 @@ class Bridge:
         import uds
         with uds.short(path) as p:
             self.srv.bind(p)
-        os.chmod(path, 0o666); self.srv.listen(64)
+        uds.private_socket(path); self.srv.listen(64)
         self.alive = True
         threading.Thread(target=self._accept, daemon=True).start()
 
@@ -391,6 +391,7 @@ class Worker:
                 import uds
                 with uds.short(s["hold"]) as p:
                     lsock.bind(p)
+                uds.private_socket(s["hold"])
                 lsock.listen(64); more["listen"] = lsock.fileno()
             try:
                 self.child = open_sims.fork(way, server, env, self.root, cwd, out, more)
@@ -638,7 +639,7 @@ def main() -> None:
     ap.add_argument("--spec", required=True)
     ap.add_argument("--plugin", default="")
     ap.add_argument("--logdir", default="/tmp")
-    ap.add_argument("--scratch", default="/tmp", help="where the private roots lie (a host dir)")
+    ap.add_argument("--scratch", default="/tmp", help="where the private roots lie (off overlayfs)")
     ap.add_argument("--ns", choices=["auto", "off"], default="auto")
     a = ap.parse_args()
     out_fd = os.dup(1)

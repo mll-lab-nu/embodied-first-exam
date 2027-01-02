@@ -633,7 +633,7 @@ def main() -> None:
         os._exit(3)
     gc.collect(); gc.freeze()
     s = socket.socket(socket.AF_UNIX)
-    s.bind(sock + ".new"); s.listen(64)
+    s.bind(sock + ".new"); os.chmod(sock + ".new", 0o600); s.listen(64)
     os.rename(sock + ".new", sock)              # who sees it can connect
     req, fds, conn = Forks(s, life=0).next()
     session(req, fds, conn, r["env"])

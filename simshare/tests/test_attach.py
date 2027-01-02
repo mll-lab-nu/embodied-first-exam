@@ -52,6 +52,44 @@ class Read(unittest.TestCase):
             task.read_task(t)
 
 
+class Export(unittest.TestCase):
+    def test_read_only_partial_export_preserves_original_error(self):
+        def remove(path, ignore_errors=False):
+            if path.exists() and not ignore_errors:
+                raise PermissionError("read-only directory")
+
+        with tempfile.TemporaryDirectory() as d:
+            st = store.Store(Path(d), "engine")
+            with mock.patch.object(st, "have", return_value=True), mock.patch.object(store.shutil, "rmtree", remove), \
+                    mock.patch.object(store.subprocess, "Popen") as export, mock.patch.object(store, "run", return_value="id"):
+                export.return_value.__enter__.return_value.wait.return_value = 1
+                with self.assertRaisesRegex(RuntimeError, "export of image failed"):
+                    st.files_of("image")
+
+    def test_literal_arguments_and_export_failure(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            engine = root / "engine ; false '"
+            engine.write_text("""#!/bin/sh
+case "$1" in
+  create) echo "id ; false '" ;;
+  export) test "$2" = "id ; false '" || exit 3
+          tar -cf - -C "$(dirname "$0")" sample
+          exit "${EXPORT_STATUS:-0}" ;;
+  rm) touch "$(dirname "$0")/removed" ;;
+esac
+""")
+            engine.chmod(0o700)
+            (root / "sample").write_text("ok")
+            st = store.Store(root, str(engine))
+            self.assertEqual((st.files_of("one") / "sample").read_text(), "ok")
+            (root / "removed").unlink()
+            with mock.patch.dict(os.environ, EXPORT_STATUS="1"), self.assertRaises(RuntimeError):
+                st.files_of("two")
+            self.assertTrue((root / "removed").exists())
+            self.assertEqual(len(list((root / "files").iterdir())), 1)
+
+
 class Attach(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup); self.d = Path(d.name)
@@ -59,6 +97,57 @@ class Attach(unittest.TestCase):
         self.enterContext(mock.patch.object(store.Store, "image", lambda s, e, *more: "localhost/x"))
         self.t = example.make(self.d / "tasks", "count-a", 2.0)
         self.c = Path(shutil.copytree(self.t, self.d / "copy" / self.t.name))
+
+    def test_drop_requires_confirmation_for_a_mounted_trial(self):
+        trial = self.state / "trials" / "t"
+        trial.mkdir(parents=True)
+        (trial / "ctl.sock").touch()
+        for reply in (TimeoutError(), (503, {}), (404, {}), (200, {})):
+            with mock.patch.object(at.uds, "call", side_effect=[reply]):
+                at.drop(self.state, "t")
+            self.assertTrue(trial.is_dir(), reply)
+        with self.assertRaises(at.CannotShare):
+            at.attach(self.c, self.state, "t", lease=False)
+        self.assertTrue((trial / "ctl.sock").exists())
+        with mock.patch.object(at.uds, "call", return_value=(200, {"released": True})):
+            at.drop(self.state, "t")
+            at.drop(self.state, "t")
+        self.assertFalse(trial.exists())
+
+    def test_locked_rejects_symlink_to_the_original_directory(self):
+        trial = self.state / "trial"
+        trial.mkdir()
+        original = self.state / "original"
+
+        def swap(*args):
+            trial.rename(original)
+            trial.symlink_to(original)
+
+        with mock.patch.object(at.fcntl, "flock", swap), at._locked(trial) as current:
+            self.assertFalse(current)
+
+    def test_selinux_enforcement_matches_on_service_and_proxy(self):
+        broker = example.module("broker")
+        for flag in ("1", "0"):
+            def read(path, *args, **kwargs):
+                if str(path) == "/sys/fs/selinux/enforce":
+                    return mock.mock_open(read_data=flag)()
+                return real_open(path, *args, **kwargs)
+
+            real_open = open
+            copy = Path(shutil.copytree(self.t, self.d / flag / self.t.name))
+            with mock.patch("builtins.open", read):
+                at.attach(copy, self.state, "trial" + flag, lease=False)
+                args = broker.isolation_args("off", False, False)
+            sim = yaml.safe_load((copy / "environment/docker-compose.yaml").read_text())["services"]["sim"]
+            self.assertEqual(sim.get("security_opt", []), ["label=disable"] if flag == "1" else [])
+            self.assertEqual("label=disable" in args, flag == "1")
+
+    def test_existing_state_and_trial_are_private(self):
+        self.state.chmod(0o755)
+        at.attach(self.c, self.state, "t", lease=False)
+        for path in (self.state, self.state / "trials/t"):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o700)
 
     def test_what_is_written(self):
         before = files(self.t)
@@ -77,6 +166,8 @@ class Attach(unittest.TestCase):
             self.assertIn({"source": s["records"] + "/env_session.json", "service": "sim"}, toml["artifacts"])
             sim = yaml.safe_load((c / "environment/docker-compose.yaml").read_text())["services"]["sim"]
             whole = yaml.safe_load((self.t / "environment/docker-compose.yaml").read_text())["services"]["sim"]       # everything of the task's own service is still there
+            if at.broker.selinux_enforcing():
+                whole["security_opt"] = ["label=disable"]
             self.assertEqual({k: v for k, v in sim.items() if k not in ("command", "environment", "volumes")}, {k: v for k, v in whole.items() if k not in ("command", "environment", "volumes")})
             self.assertEqual(sim["command"], ["sh", "/simshare/trial/proxy/run.sh", "python", "/srv/server.py"])
             self.assertEqual({k: v for k, v in sim["environment"].items() if k != "SIMSHARE_START_S"}, {"TASK": "count-a", **({"SIMSHARE_POOL": "1"} if pool else {})})

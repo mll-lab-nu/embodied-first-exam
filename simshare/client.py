@@ -19,6 +19,9 @@ from . import attach as at
 from .inside import uds
 
 
+HB_S = 4
+
+
 class SimError(RuntimeError):
     """The simulator could not be brought to this start: an infrastructure failure, never a result."""
 
@@ -46,8 +49,20 @@ class Session:
         self.trial: Path | None = None              # the broker's trial dir of the current episode
         self.level = self.seconds = self.forked = self.started = None      # started: the broker's whole answer to the last start
         self._n, self._doors = 0, []
-        s = socket.socket(socket.AF_UNIX); s.bind(self.socket); os.chmod(self.socket, 0o666)
+        s = socket.socket(socket.AF_UNIX); s.bind(self.socket); os.chmod(self.socket, 0o600)
         self._listen(s)
+        self._stop = threading.Event()
+        threading.Thread(target=self._beat, daemon=True).start()
+
+    def _beat(self) -> None:
+        # A blocked control socket must not delay other sessions' heartbeats.
+        while not self._stop.wait(HB_S):
+            t = self.trial
+            if t is not None:
+                try:
+                    uds.call(str(t / "ctl.sock"), "POST", "/heartbeat", {}, timeout=2)
+                except at.BROKER_GONE:
+                    pass
 
     # ---- the agent's side: one address for the session's whole life
     def _listen(self, s: socket.socket) -> None:
@@ -99,6 +114,7 @@ class Session:
         return self.trial / "data"
 
     def close(self) -> None:
+        self._stop.set()
         self._leave()
         for s in self._doors:
             try:
@@ -113,12 +129,7 @@ class Session:
     def _leave(self) -> None:
         t, self.trial = self.trial, None
         if t is not None:
-            try:
-                uds.call(self._sims.broker, "DELETE", f"/v1/leases/{t.name}", timeout=130)
-            except OSError:
-                pass                                # the broker is gone, and the session with it
-            if not self._sims.keep:
-                shutil.rmtree(t, ignore_errors=True)
+            at.drop(self._sims.state, t.name, keep=self._sims.keep)
 
     def _go(self, task: Path, seed: int | None) -> "Session":
         t0 = time.time()
@@ -154,9 +165,8 @@ class Sims:
         files, plugin: see attach.py."""
         self.reuse, self.seeds, self.by_name, self.files, self.plugin = reuse, seeds, find, files, plugin
         self.state = Path(state or tempfile.mkdtemp(prefix="simshare-")).resolve()
-        self.state.mkdir(parents=True, exist_ok=True)
+        uds.private_dir(self.state)
         self.broker, self.keep, self.sessions, self._proc = str(self.state / "broker.sock"), keep, set(), None
-        self._stop = threading.Event()
         if images:
             (self.state / "images.json").write_text(json.dumps(images))
         if not self._up():
@@ -169,22 +179,12 @@ class Sims:
                 if self._proc.poll() is not None or time.time() > end:
                     raise SimError(f"the broker did not start: {(self.state / 'broker.log').read_text()[-500:]}")
                 time.sleep(0.05)
-        threading.Thread(target=self._beat, daemon=True).start()
 
     def _up(self) -> bool:
         try:
             return uds.call(self.broker, "GET", "/v1/state", timeout=10)[0] == 200
         except OSError:
             return False
-
-    def _beat(self) -> None:
-        while not self._stop.wait(15):
-            for s in list(self.sessions):
-                t = s.trial
-                try:
-                    t is not None and uds.call(str(t / "ctl.sock"), "POST", "/heartbeat", {}, timeout=10)
-                except OSError:
-                    pass
 
     def find(self, task: str | Path) -> Path:
         if (Path(task) / "task.toml").is_file():
@@ -212,7 +212,6 @@ class Sims:
     def close(self) -> None:
         for s in list(self.sessions):
             s.close()
-        self._stop.set()
         if self._proc:
             self._proc.terminate()
             try:
