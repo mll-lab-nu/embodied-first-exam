@@ -113,7 +113,9 @@ harbor run -d embodied-first-exam@all -p tasks/roboarc -a codex -m openai/gpt-6-
 
 With a subscription: `codex login`, then `CODEX_FORCE_AUTH_JSON=1 harbor run ...`; or put the `claude setup-token` token in `.env` as `CLAUDE_CODE_OAUTH_TOKEN`, then `CLAUDE_FORCE_OAUTH=1 harbor run ... -a claude-code -m anthropic/claude-opus-5-5`.
 
-Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`. The paper counts 35 suites (all but HumanCLAW): 1156 tasks, 2294 task dirs.
+Without a clone: `uv tool install embodied-first-exam --with-executables-from harbor`.
+
+The [paper (v1, Tables 1 and 2)](https://arxiv.org/html/2611.12177v1#A1.T2) reports 1,156 tasks, 2,288 tests and 456 core tasks across 35 suites. This repository extends RoboDojo beyond v1. Excluding HumanCLAW, the checkout contains 1,156 tasks in 2,294 task dirs.
 <!-- /quick-start -->
 
 **Many trials on one machine:** the tasks of a suite share their images, and with the [shared simulator services](docs/operations.md#shared-simulator-services) (`efe run ... --shared-sim`, off by default) trials share a simulator container too.
