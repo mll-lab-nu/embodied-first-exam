@@ -21,7 +21,7 @@ own, and is stopped --drain-grace after its last session (POST /v1/specs/{name}/
 The trial dir is written by attach.py: session.json (spec, config_key, env, files), cfg/ (per-session
 files), data/ (the session's /data: the proxy's /data too, so Harbor collects the artifacts from `sim:/data`)."""
 from __future__ import annotations
-import argparse, hashlib, http.client, json, os, shlex, shutil, socket, subprocess, sys, threading, time
+import argparse, hashlib, http.client, json, os, shlex, shutil, socket, subprocess, sys, tempfile, threading, time
 
 from .inside import uds
 
@@ -126,6 +126,28 @@ class Instance:
         return True
 
 
+def _publish(path: str, content: bytes) -> None:
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+    try:
+        try:
+            os.fchmod(fd, 0o644)
+            with os.fdopen(fd, "wb", closefd=False) as f:
+                f.write(content)
+        finally:
+            os.close(fd)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def _publish_session(t: dict, record: dict) -> None:
+    try:
+        _publish(os.path.join(t["dir"], "data", "env_session.json"), json.dumps(record, indent=1).encode())
+    except OSError:
+        pass  # A storage failure must not prevent teardown.
+
+
 class Broker:
     def __init__(self, a):
         self.a = a
@@ -133,6 +155,8 @@ class Broker:
         self.instances: dict[str, list[Instance]] = {}
         self.trials: dict[str, dict] = {}
         self.lock = threading.RLock()
+        self._stopping = threading.Event()
+        self._removing: set[Instance] = set()
         self.n = 0
 
     # ---- instances
@@ -148,14 +172,16 @@ class Broker:
         json.dump(spec, open(os.path.join(d, "spec.json"), "w"))
         inst = Instance(iid, spec, d)
         with self.lock:
+            if self._stopping.is_set():
+                raise RuntimeError("broker is shutting down")
+            threading.Thread(target=self._boot, args=(inst,), daemon=True).start()
             self.instances.setdefault(name, []).append(inst)
-        threading.Thread(target=self._boot, args=(inst,), daemon=True).start()
         return inst
 
     def _boot(self, inst: Instance) -> None:
-        rt = inst.spec.get("runtime", {})
-        mw = str(self.a.max_workers or inst.spec.get("capacity", {}).get("max_workers", 4))
         try:
+            rt = inst.spec.get("runtime", {})
+            mw = str(self.a.max_workers or inst.spec.get("capacity", {}).get("max_workers", 4))
             if self.a.engine == "local":
                 code = INSIDE
                 log = open(os.path.join(inst.dir, "sessiond.log"), "ab")
@@ -198,6 +224,8 @@ class Broker:
                 inst.container = name
             t_end = time.time() + 600
             while time.time() < t_end:
+                if self._stopping.is_set():
+                    raise RuntimeError("broker is shutting down")
                 if os.path.exists(inst.sock):
                     try:
                         uds.call(inst.sock, "GET", "/v1/state", timeout=5); break
@@ -459,10 +487,7 @@ class Broker:
                        "timings": dict(t.get("timings") or {}, finalize_s=(r or {}).get("finalize_s")),
                        "returned_to_pool": out["returned_to_pool"], "reuse_level": inst.spec.get("reuse", {}).get("level"),
                        "process": process_of(t), **({"forked": t["forked"]} if t.get("forked") else {}), **({"sim": t["sim"]} if t.get("sim") else {})}
-        try:
-            json.dump(env_session, open(os.path.join(t["dir"], "data", "env_session.json"), "w"), indent=1)
-        except OSError:
-            pass
+        _publish_session(t, env_session)
         t["state"] = "closed"; inst.last_active = time.time()
         if not t.get("parent"):
             self._shutdown(t)
@@ -487,8 +512,16 @@ class Broker:
         with self.lock:
             if t["state"] in ("closed", "expired"):
                 return
+            # Observers may read the record as soon as expiry or slot return is visible.
+            if not t.get("pool"):
+                _publish_session(t, {
+                    "format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"),
+                    "spec": t["session"]["spec"], "session_id": t["tid"], "level": t.get("level"), "expired": why,
+                    **({"process": process_of(t), "instance": t["inst"].iid} if t.get("inst") else {}),
+                })
             was_live = t["state"] == "live"
-            t["state"] = "expired"; t["expired"] = why
+            t["expired"] = why
+            t["state"] = "expired"
         print(f"[simshare] {t['tid']}: lease expired ({why})", flush=True)
         if was_live:
             self._close_session(t, discard=True)
@@ -506,9 +539,6 @@ class Broker:
                 if os.path.isdir(data) and prev is None:
                     json.dump({"success": False, "reason": f"lease_expired: {why}", "infra_error": 1, "finalized": True},
                               open(os.path.join(data, "final.json"), "w"))
-                json.dump({"format": "simshare-session/1", "env_path": "shared", "task": t["session"].get("task"), "spec": t["session"]["spec"],
-                           "session_id": t["tid"], "level": t.get("level"), "expired": why, **({"process": process_of(t), "instance": t["inst"].iid} if t.get("inst") else {})},
-                          open(os.path.join(data, "env_session.json"), "w"), indent=1)
             except OSError:
                 pass
         if not t.get("parent"):
@@ -517,8 +547,7 @@ class Broker:
     def reap(self) -> None:
         """Lease expiry, instance idle reclaim and version drain; every --reap-s."""
         a = self.a
-        while True:
-            time.sleep(a.reap_s)
+        while not self._stopping.wait(a.reap_s):
             now = time.time()
             with self.lock:
                 tops = list(self.trials.values())
@@ -543,13 +572,14 @@ class Broker:
                         if self.trials.get(t["tid"]) is t:
                             self.trials.pop(t["tid"])
             with self.lock:
+                names = list(self.instances)
                 insts = [i for v in self.instances.values() for i in v if not i.stopped and i.ready.is_set()]
                 active = set()
                 for t in self.trials.values():
                     for x in ([t] if not t.get("pool") else t["claims"].values()):
                         if x["state"] == "live" and x.get("inst") is not None:
                             active.add(id(x["inst"]))
-            for name in list(self.instances):
+            for name in names:
                 self._mark_drain(name)
             for i in insts:
                 if i.gone():
@@ -562,9 +592,10 @@ class Broker:
 
     def stop_instance(self, i: Instance, why: str) -> None:
         with self.lock:
-            if i.stopped or i.pending:
+            if i.stopped or i.pending or self._stopping.is_set():
                 return
             i.stopped = True
+            self._removing.add(i)
             lst = self.instances.get(i.spec["name"], [])
             if i in lst:
                 lst.remove(i)
@@ -575,9 +606,10 @@ class Broker:
         """Its container ended by itself or was killed. Its sessions are over: their trials are ours to run again, and each proxy hears it with its next
         heartbeat. The next session gets a new container."""
         with self.lock:
-            if i.stopped:
+            if i.stopped or self._stopping.is_set():
                 return
             i.stopped = True
+            self._removing.add(i)
             lst = self.instances.get(i.spec["name"], [])
             if i in lst:
                 lst.remove(i)
@@ -596,6 +628,8 @@ class Broker:
                 i.proc.kill()
         if i.container:
             subprocess.run([self.a.engine, "rm", "-f", "-t", "5", i.container], capture_output=True)
+        with self.lock:
+            self._removing.discard(i)
 
     def trial_route(self, t: dict, m: str, p: str, b: dict):
         if t.get("pool"):
@@ -673,12 +707,18 @@ class Broker:
         return 404, {"error": "not found"}
 
     def stop_all(self) -> None:
-        for insts in self.instances.values():
-            for i in insts:
-                if i.proc:
-                    i.proc.kill()
-                if i.container:
-                    subprocess.run([self.a.engine, "rm", "-f", "-t", "2", i.container], capture_output=True)
+        with self.lock:
+            self._stopping.set()
+            # A daemon may have detached an instance but not finished removing it before exit.
+            insts = [i for group in self.instances.values() for i in group]
+            insts.extend(self._removing)
+        for i in insts:
+            if not i.proc and not i.container:
+                i.ready.wait()  # a concurrent launch must publish its handle or fail
+            if i.proc:
+                i.proc.kill()
+            if i.container:
+                subprocess.run([self.a.engine, "rm", "-f", "-t", "2", i.container], capture_output=True)
 
 
 def main(argv: list[str] | None = None) -> None:
