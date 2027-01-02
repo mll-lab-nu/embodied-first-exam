@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libosmesa6=25.0
 RUN mkdir -p /app/output /logs/verifier
 ENV MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 COPY video_view.json test.sh runtime_binding.json /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.10.0@sha256:232455ff90fbdfb3d01c54e1a0a1aec744d692d7341a70a4bd811bc4b5d764a8 /privileged/environment/rcb_ikea.py /privileged/tests/grade.py /privileged/tests/render_video.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:ikea-mujoco-files-0.10.1@sha256:86e4239a3c74dc961f8419519b667d8d78f5e986c6d05dccf3f52ca50a8d4b96 /privileged/environment/rcb_ikea.py /privileged/tests/grade.py /privileged/tests/render_video.py /tests/
 ENV PYTHONPATH=/tests
 WORKDIR /tests
 # resources (docs/protocol/resources.md) # rcb-monitor
