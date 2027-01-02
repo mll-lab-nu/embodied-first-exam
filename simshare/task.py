@@ -49,10 +49,11 @@ class Environment:
     gpu: bool = False
     mounts: tuple[tuple[str, str], ...] = ()          # host path -> path in the container, read-only (data sets)
     context_sha: str = ""
+    mount_keys: tuple[str, ...] = ()
 
     @property
     def key(self) -> str:
-        return hashlib.sha256(json.dumps([self.base, self.recipe, self.context_sha, self.gpu, self.mounts]).encode()).hexdigest()[:12]
+        return hashlib.sha256(json.dumps([self.base, self.recipe, self.context_sha, self.gpu, self.mount_keys or self.mounts]).encode()).hexdigest()[:12]
 
 
 @dataclass
@@ -126,6 +127,42 @@ def tree_sha(paths: list[Path]) -> str:
             s.update(f"{p.relative_to(top.parent)}\0{p.stat().st_mode & 0o777:o}\0".encode())
             s.update(hashlib.sha256(p.read_bytes()).digest())
     return s.hexdigest()
+
+
+def bind_source(task: Path, src: str) -> Path:
+    """Only plain files and directories inside this task can back a shared mount."""
+    host = task / "environment" / src
+    if ".." in host.parts or not host.is_relative_to(task) or host == task:
+        raise Unsupported(f"unsafe bind source: {src}")
+    for part in host.relative_to(task).parts:
+        task = task / part
+        if task.is_symlink():
+            raise Unsupported(f"symlink in bind source: {src}")
+    if not (host.is_file() or host.is_dir()):
+        raise Unsupported(f"missing or special bind source: {src}")
+    return host
+
+
+def bind_key(host: Path, dst: str) -> str:
+    """Hash the tree, including empty directories, without the checkout's absolute path."""
+    digest = hashlib.sha256()
+    digest.update(os.fsencode(dst) + b"\0")
+    pending = [host]
+    while pending:
+        path = pending.pop()
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise Unsupported(f"unsafe bind entry: {path.name}")
+        digest.update(os.fsencode(path.relative_to(host)) + b"\0")
+        digest.update(f"{path.stat().st_mode:o}\0".encode())
+        if path.is_dir():
+            pending.extend(sorted(path.iterdir(), reverse=True))
+        else:
+            content = hashlib.sha256()
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    content.update(block)
+            digest.update(content.digest())
+    return digest.hexdigest()
 
 
 def parse_copy(op: str, rest: str, cwd: str, stages: dict[str, str]) -> Copy:
@@ -288,11 +325,12 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
         elif "ro" not in how.split(","):
             raise Unsupported(f"a writable host directory: {src}")
         else:
-            host = str((path / "environment" / src).resolve())
+            source = bind_source(path, src).resolve()
+            host = str(source)
             if build is not None and host.startswith(sim_dir + "/") and os.path.isfile(host):
                 copies.append(Copy((os.path.relpath(host, sim_dir),), dst))      # a seed's own file: the session's, not the container's
                 continue
-            inside = "/simshare/data/" + hashlib.sha256(host.encode()).hexdigest()[:10]
+            inside = "/simshare/data/" + bind_key(source, dst)
             mounts.append((host, inside))
             binds.append((inside, dst))
     tmpfs = svc.get("tmpfs") or []
@@ -304,7 +342,8 @@ def read_task(path: str | Path, environ: dict[str, str] | None = None, service: 
     restarts = int(restart.partition(":")[2] or 6) if restart.startswith("on-failure") else 0 if restart == "no" else 6
     records = sorted({"/" + a["source"].strip("/").split("/")[0] for a in toml.get("artifacts") or [] if isinstance(a, dict) and a.get("service") == service})
     mode = path.name.rsplit("-", 1)[-1]
-    env0 = Environment(env0.base, env0.recipe, env0.context, gpu, tuple(sorted(set(mounts))), env0.context_sha)
+    env0 = Environment(env0.base, env0.recipe, env0.context, gpu, tuple(sorted(set(mounts))), env0.context_sha,
+                       tuple(sorted(inside for _, inside in mounts)))
     return SimSpec(
         name=path.name, mode=mode if mode in ("standard", "realtime") else "standard", path=path, environment=env0, copies=tuple(copies), env=env,
         command=command, cwd=svc.get("working_dir") or cwd, restarts=restarts, cpus=int(float(svc.get("cpus") or limits.get("cpus") or 0)),

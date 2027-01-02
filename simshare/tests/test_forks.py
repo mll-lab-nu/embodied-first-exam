@@ -166,13 +166,24 @@ class Fork(unittest.TestCase):
     # ---- a kept start
     def test_a_session_from_a_kept_start_has_its_own_files_and_id(self):
         srv = self.server("""
-            import faulthandler, json, os, threading
+            import faulthandler, fcntl, json, os, sysconfig, threading
+            def open_files():
+                return {int(x): os.readlink("/proc/self/fd/" + x) for x in os.listdir("/proc/self/fd")
+                        if int(x) > 2 and os.path.islink("/proc/self/fd/" + x)}
+
+            # Without getrandom, CPython caches a read-only fd when warm.py imports random.
+            cached = None
+            if sysconfig.get_config_var("HAVE_GETRANDOM") == sysconfig.get_config_var("HAVE_GETRANDOM_SYSCALL") == 0:
+                cached = next((fd for fd, path in open_files().items() if path == "/dev/urandom"), None)
             D = os.environ["RCB_DATA"]
             faulthandler.dump_traceback_later(50, exit=True)
             with open(D + "/startups.jsonl", "a") as f: f.write(json.dumps({"ts": 1, "pid": os.getpid()}) + "\\n")
             built = object(); f = open(D + "/../notes", "a"); f.write("one\\n"); f.flush()
             t = threading.Thread(target=lambda: None); t.start()                 # held before this
-            print(json.dumps([json.loads(open(D + "/startups.jsonl").read())["pid"] == os.getpid(), sorted(os.readlink("/proc/self/fd/" + x) for x in os.listdir("/proc/self/fd") if int(x) > 2 and os.path.exists("/proc/self/fd/" + x))]))
+            files = open_files()
+            if files.get(cached) == "/dev/urandom" and fcntl.fcntl(cached, fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY:
+                del files[cached]
+            print(json.dumps([json.loads(open(D + "/startups.jsonl").read())["pid"] == os.getpid(), sorted(files.values())]))
             """)
         w = self.open(self.learn(srv)); r, hold, _ = self.start(w, srv)
         self.assertEqual(r, {"held": "a thread"})
