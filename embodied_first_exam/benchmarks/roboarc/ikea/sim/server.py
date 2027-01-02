@@ -351,7 +351,8 @@ for c in CAMS:
                    "rgb_renderer": ("path tracer (32 samples per pixel, denoised, Reinhard tone "
                                     "mapping, SMAA, studio HDRI and point lights)" if NYX is not None else "OpenGL raster (EGL)")}
 SPEC = {
-    "protocol": PROTOCOL,
+    # "simulator" is required by L.check_spec and never served: blind.public() drops it
+    "protocol": PROTOCOL, "simulator": "mujoco 3.14.0 (CPU, float64; the scene's own runtime and mechanism)",
     "robot": R_SPEC["name"], "task_text": TEXTS["task_text"],
     "control_hz": CTRL_HZ, "control_dt": CTRL_DT, "physics_substeps": int(R.SUBSTEPS), "physics_dt": float(s.timestep),
     "max_chunk_s": MAX_CHUNK_S, "max_frames_per_call": MAX_FRAMES, "max_video_fps": MAX_VIDEO_FPS,
